@@ -236,8 +236,9 @@
       // type 'match' -> items: [{ key, label, answer }], choices: [...]; one
       // dropdown per item, graded item by item like fill-in parts.
       // `page` is a number, or a string like '24, 25, 29' for several pages.
+      // `follows: '<id>'` keeps a question directly after that one in the shuffle.
       // the answers are not in this file: they come from the database, after a signed-in student answers
-      const ANSKEY = '~17437df46c';
+      const ANSKEY = '~1c750b7cd9';
       const SECTIONS = [
         {
           id: 'id', eyebrow: 'Exercise 4', title: 'Identify the plants',
@@ -265,8 +266,6 @@
         {
           id: 'land', eyebrow: 'Exercise 4', title: 'Moving onto land',
           questions: [
-            { id: 'ancestors', type: 'tf', page: 43,
-              prompt: 'Land plants are considered the descendants of the aquatic green algae.' },
             { id: 'water', type: 'tf', page: 43,
               prompt: 'Water, as rain or dew, is essential for the reproduction of these plants.' },
             { id: 'moisture', type: 'fill', page: 43,
@@ -300,15 +299,16 @@
                 { key: 'c', label: 'Elators' },
                 { key: 'd', label: 'Neck of the archegonium' },
               ] },
-            { id: 'stoma', type: 'tf', page: 47,
-              prompt: 'The pore on the dorsal surface of the liverwort thallus is similar to a stoma in higher plants.' },
           ],
         },
         {
           id: 'liversex', eyebrow: 'Exercise 4', title: 'Liverwort sexual reproduction',
           questions: [
             { id: 'dioecious', type: 'fill', page: 45,
-              prompt: 'Marchantia is a ___ plant, since its male and female sexual reproductive organs form on separate thalli.',
+              prompt: 'Marchantia is a ___ plant since its sexual reproductive organs form on separate thalli.',
+              parts: [{ key: 'x' }] },
+            { id: 'dioecious-moss', type: 'fill', page: 48, follows: 'dioecious',
+              prompt: 'Polytrichum is a ___ moss, with the reproductive organs located at the tips of separate male and female plants.',
               parts: [{ key: 'x' }] },
             { id: 'archegonia', type: 'fill', page: 45,
               prompt: 'The female reproductive organs, each containing an egg, are called ___.',
@@ -323,8 +323,6 @@
             { id: 'foot', type: 'fill', page: 45,
               prompt: 'The ___ attaches the liverwort sporophyte to the gametophyte throughout its entire existence.',
               parts: [{ key: 'x' }] },
-            { id: 'capsule-open', type: 'tf', page: 45,
-              prompt: 'The liverwort capsule breaks open to release its spores.' },
           ],
         },
         {
@@ -336,14 +334,8 @@
                 { key: 'a', prompt: 'The protonema is the beginning of the moss (gametophyte or sporophyte): ___' },
                 { key: 'b', prompt: 'The protonema is (haploid or diploid): ___' },
               ] },
-            { id: 'tips', type: 'fill', page: 48,
-              prompt: 'Polytrichum is a dioecious moss, with the reproductive organs located at the ___ of separate male and female plants.',
-              parts: [{ key: 'x' }] },
             { id: 'nonmotile', type: 'tf', page: 49,
               prompt: 'The moss egg is nonmotile and is retained within the archegonium.' },
-            { id: 'above', type: 'fill', page: 49,
-              prompt: 'The moss sporophyte grows ___ the gametophyte and remains attached to it for its entire existence.',
-              parts: [{ key: 'x' }] },
             { id: 'plant-match', type: 'match', page: 49,
               prompt: 'When you sketch the living Polytrichum with its attached sporophyte (B1d), which plant does each part belong to?',
               choices: ['Gametophyte plant', 'Sporophyte plant'],
@@ -412,7 +404,7 @@
                 { key: '20', x: 26, y: 67 },
                 { key: '21', x: 19, y: 86 },
               ] },
-            { id: 'lc-ploidy', type: 'match', page: '45, 49, 52',
+            { id: 'lc-ploidy', type: 'match', page: '45, 52',
               prompt: 'The life cycle key shades each stage haploid (n) or diploid (2n). Sort each one.',
               choices: ['Haploid (n)', 'Diploid (2n)'],
               items: [
@@ -423,7 +415,6 @@
                 { key: 'e', label: 'Zygote' },
                 { key: 'f', label: 'Embryo' },
                 { key: 'g', label: 'Seta and capsule' },
-                { key: 'h', label: 'Spore mother cells' },
               ] },
             { id: 'lc-becomes', type: 'match', page: '48, 49',
               prompt: 'What does each one grow or develop into?',
@@ -523,6 +514,13 @@
       //           q: { id: { status: 'open'|'correct'|'revealed', attempts,
       //                      lastWrong, tfLast, voice, parts: { key: { ok, last, wrong } } } },
       //           recorded, history: [{ finishedAt, correct, firstTry, total, attempts }] }
+      function placeFollowers(ids) {
+        ALL.filter((q) => q.follows && ids.includes(q.id) && ids.includes(q.follows)).forEach((q) => {
+          ids.splice(ids.indexOf(q.id), 1);
+          ids.splice(ids.indexOf(q.follows) + 1, 0, q.id);
+        });
+        return ids;
+      }
       function shuffledOrder() {
         const order = {};
         SECTIONS.forEach((s) => {
@@ -532,7 +530,7 @@
             const j = Math.floor(Math.random() * (i + 1));
             [ids[i], ids[j]] = [ids[j], ids[i]];
           }
-          order[s.id] = ids;
+          order[s.id] = placeFollowers(ids);
         });
         return order;
       }
@@ -549,10 +547,20 @@
           const kept = (Array.isArray(s.order[sec.id]) ? s.order[sec.id] : []).filter((id) => ids.includes(id));
           const added = ids.filter((id) => !kept.includes(id));
           if (added.length) s.recorded = false;
-          s.order[sec.id] = kept.concat(added);
+          s.order[sec.id] = placeFollowers(kept.concat(added));
         });
         Object.keys(s.q).forEach((id) => { if (!BY_ID[id]) delete s.q[id]; });
         if (!s.lc) s.lc = { streak: 0, best: 0 };
+        // a part removed from a question can leave it open with every
+        // remaining part already right, and nothing left to check
+        Object.keys(s.q).forEach((id) => {
+          const st = s.q[id];
+          const keys = (BY_ID[id].items || BY_ID[id].parts || []).map((p) => p.key);
+          if (st.status === 'open' && keys.length && keys.every((k) => st.parts && st.parts[k] && st.parts[k].ok)) {
+            st.status = 'correct';
+            st.lastWrong = false;
+          }
+        });
         return true;
       }
       function loadLocal() {
