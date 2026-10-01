@@ -94,6 +94,55 @@
     .mq-page { color: var(--amber); white-space: nowrap; }
     @media (max-width: 560px) { .mq-match-row { grid-template-columns: 1fr; gap: 6px; } }
 
+    /* life cycle game */
+    .lc-hud {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 10px;
+      padding: 10px 14px; border: 1px solid var(--border); border-radius: var(--radius);
+      background: var(--bg-panel); font-size: 0.88rem; color: var(--text-dim);
+    }
+    .lc-hud strong { color: var(--text); font-weight: 500; font-variant-numeric: tabular-nums; }
+    .lc-hud .lc-win { flex-basis: 100%; color: var(--accent); }
+    .lc-hud .lc-hot, .lc-hud .lc-hot strong { color: var(--amber); }
+    .lc-help { margin: 8px 0 0; font-size: 0.86rem; color: var(--text-dim); }
+    .lc-dia { position: relative; margin: 4px 0 14px; border-radius: 8px; overflow: hidden; background: #fff; }
+    .lc-dia img { display: block; width: 100%; height: auto; }
+    .lc-pin {
+      position: absolute; transform: translate(-50%, -50%);
+      width: 26px; height: 26px; border-radius: 50%; padding: 0;
+      border: 2px solid #fff; background: #1d2b26; color: #fff;
+      font-family: inherit; font-size: 0.72rem; font-weight: 600; line-height: 1;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.45);
+    }
+    .lc-pin:disabled { cursor: default; }
+    .lc-pin.is-active { background: var(--amber); color: #1d2b26; box-shadow: 0 0 0 4px rgba(224,169,64,0.45); }
+    .lc-pin.pin-ok { background: var(--accent); }
+    .lc-pin.pin-shown { background: var(--amber); color: #1d2b26; }
+    .lc-pin.pin-no { background: var(--danger); animation: lc-shake 0.35s; }
+    .lc-tag {
+      position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: 3px;
+      padding: 1px 6px; border-radius: 4px; white-space: nowrap; pointer-events: none;
+      background: rgba(255,255,255,0.94); color: #14201b; font-size: 0.68rem; font-weight: 500;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+    }
+    .lc-tag:empty { display: none; }
+    .lc-tag.edge-l { left: 0; transform: none; }
+    .lc-tag.edge-r { left: auto; right: 0; transform: none; }
+    .lc-parts { display: grid; gap: 10px; }
+    .lc-part { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 4px 10px; align-items: center; }
+    .lc-num {
+      grid-row: span 2; align-self: start; margin-top: 8px;
+      width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-size: 0.72rem; font-weight: 600; background: #1d2b26; border: 1px solid var(--border);
+    }
+    .lc-num.pin-ok { background: var(--accent); }
+    .lc-cue { font-size: 0.8rem; color: var(--text-dim); font-style: italic; }
+    @media (max-width: 560px) {
+      .lc-pin { width: 22px; height: 22px; font-size: 0.64rem; }
+      .lc-tag { font-size: 0.6rem; padding: 0 4px; }
+    }
+    @keyframes lc-shake { 0%, 100% { margin-left: 0; } 25% { margin-left: -4px; } 75% { margin-left: 4px; } }
+
     .mq-fb { margin-top: 10px; font-size: 0.9rem; min-height: 1.2em; }
     .mq-fb.ok { color: var(--accent); }
     .mq-fb.no { color: var(--danger); }
@@ -117,6 +166,7 @@
     }
     @media (prefers-reduced-motion: reduce) {
       .mq-meter span, .mq-q { transition: none; }
+      .lc-pin.pin-no { animation: none; }
     }
   </style>
 </head>
@@ -132,6 +182,7 @@
         <li>Every answer is graded as soon as you submit it. Wrong answers can be retried as many times as you like.</li>
         <li>For fill-in-the-blank, type your answer or tap <strong>Speak</strong> and say it. Close spellings count.</li>
         <li>After 3 misses on a question you can choose to see the answer. Revealed answers don't count toward your score.</li>
+        <li>The <strong>moss life cycle game</strong> at the end has you name every part of the life cycle on the diagram, then match structures to what they do.</li>
         <li>Your work is saved to your BIOS102 account, so you can come back to it on any device all semester. <strong>Start over</strong> begins a new round with shuffled questions and keeps your past scores.</li>
       </ul>
     </div>
@@ -182,7 +233,7 @@
       // dropdown per item, graded item by item like fill-in parts.
       // `page` is a number, or a string like '24, 25, 29' for several pages.
       // the answers are not in this file: they come from the database, after a signed-in student answers
-      const ANSKEY = '~47ede4aed8';
+      const ANSKEY = '~5d910da601';
       const SECTIONS = [
         {
           id: 'id', eyebrow: 'Exercise 4', title: 'Identify the plants',
@@ -199,6 +250,12 @@
                 { key: 'a', prompt: 'The liverwort set up on the demonstration stereomicroscopes, whose thallus you sketch in cross-section: ___' },
                 { key: 'b', prompt: 'The moss studied alongside Polytrichum, whose female rosette you view as a slide: ___' },
               ] },
+            { id: 'next-plants', type: 'fill', page: 53,
+              prompt: 'Next lab, Exercise 5 covers Phylum Lycophyta (the club mosses) and Phylum Monilophyta (Psilotum and the true ferns).',
+              parts: [
+                { key: 'a', prompt: 'These plants are (seeded or seedless): ___' },
+                { key: 'b', prompt: 'These plants are (nonvascular or vascular): ___' },
+              ] },
           ],
         },
         {
@@ -206,12 +263,6 @@
           questions: [
             { id: 'ancestors', type: 'tf', page: 43,
               prompt: 'Land plants are considered the descendants of the aquatic green algae.' },
-            { id: 'amphibians', type: 'fill', page: 43,
-              prompt: 'The mosses and liverworts are sometimes called the “___ of the plant world,” since they are the transition group that brought plant life from the water onto land.',
-              parts: [{ key: 'x' }] },
-            { id: 'adaptations', type: 'multi', page: 43,
-              prompt: 'Select all of the adaptations the manual names as essential to enable survival on land.',
-              options: ['A cell wall made of chitin', 'A waxy cuticle layer', 'Cilia for moving and feeding', 'Stomata'] },
             { id: 'water', type: 'tf', page: 43,
               prompt: 'Water, as rain or dew, is essential for the reproduction of these plants.' },
             { id: 'moisture', type: 'fill', page: 43,
@@ -223,13 +274,19 @@
           id: 'thallus', eyebrow: 'Exercise 4', title: 'The liverwort thallus',
           questions: [
             { id: 'thallus', type: 'fill', page: 44,
-              prompt: 'Since liverworts lack vascular tissues, the plant body is not a stem or leaf. It is called a ___.',
+              prompt: 'The flat liverwort plant body is called a ___.',
               parts: [{ key: 'x' }] },
             { id: 'horizontal', type: 'tf', page: 44,
               prompt: 'Like the mosses, liverworts grow vertically, standing upright off the ground.' },
             { id: 'cuticle', type: 'fill', page: 44,
               prompt: 'The dorsal side of the Marchantia thallus appears shiny due to the presence of a waxy ___.',
               parts: [{ key: 'x' }] },
+            { id: 'rhizoids', type: 'fill', page: 44,
+              prompt: 'Liverworts have rootlike structures that anchor the thallus to the ground.',
+              parts: [
+                { key: 'a', prompt: 'These rootlike structures are called ___' },
+                { key: 'b', prompt: 'They are found on the (dorsal or ventral) side of the thallus: ___' },
+              ] },
             { id: 'layers-match', type: 'match', page: '45, 46',
               prompt: 'Match each structure you label on the liverwort slides to its description.',
               choices: ['A small canal that allows sperm to reach the egg', 'An opening in the upper epidermis', 'Attaches the sporophyte to the gametophyte', 'Large cells that store starch', 'Slender threadlike cells in the capsule that help release spores'],
@@ -269,13 +326,12 @@
         {
           id: 'moss', eyebrow: 'Exercise 4', title: 'Mosses',
           questions: [
-            { id: 'algae-look', type: 'tf', page: 48,
-              prompt: 'The moss protonema looks a lot like filamentous green algae.' },
-            { id: 'buds', type: 'fill', page: 48,
-              prompt: 'The protonema eventually forms ___ that grow into vertical, radially symmetrical, leafy green gametophyte plants.',
-              parts: [{ key: 'x' }] },
-            { id: 'radial', type: 'tf', page: 48,
-              prompt: 'The leafy green moss gametophyte is radially symmetrical.' },
+            { id: 'protonema', type: 'fill', page: '48, 52',
+              prompt: 'The protonema is the filamentous thread of cells that a moss starts out as.',
+              parts: [
+                { key: 'a', prompt: 'The protonema is the beginning of the moss (gametophyte or sporophyte): ___' },
+                { key: 'b', prompt: 'The protonema is (haploid or diploid): ___' },
+              ] },
             { id: 'tips', type: 'fill', page: 48,
               prompt: 'Polytrichum is a dioecious moss, with the reproductive organs located at the ___ of separate male and female plants.',
               parts: [{ key: 'x' }] },
@@ -293,8 +349,9 @@
                 { key: 'c', label: 'Archegonium (where the egg is retained)' },
                 { key: 'd', label: 'Foot' },
               ] },
-            { id: 'mother-cells', type: 'tf', page: 49,
-              prompt: 'In the Polytrichum capsule, the spore mother cells are located in the center of the capsule as a long string mass of cells.' },
+            { id: 'gametes', type: 'fill', page: 47,
+              prompt: 'The gametes (eggs and sperm) of these plants are formed by ___ (mitosis or meiosis).',
+              parts: [{ key: 'x' }] },
           ],
         },
         {
@@ -310,6 +367,81 @@
               prompt: 'In the moss life cycle, fertilization takes place within the archegonium.' },
             { id: 'arch-head', type: 'tf', page: 51,
               prompt: 'In the liverwort life cycle diagram, the archegonial head is found on the male gametophyte.' },
+          ],
+        },
+        {
+          // The life cycle game: every structure on the manual's moss life
+          // cycle (p. 52), redrawn without labels, in three rounds that follow
+          // the cycle. Pins are x/y percentages of moss-life-cycle.jpg.
+          id: 'mosscycle', eyebrow: 'Life cycle game', title: 'Label the moss life cycle', fixed: true, game: true,
+          questions: [
+            { id: 'lc-r1', type: 'diagram', page: 52,
+              prompt: 'Round 1 of 3: from spore to gametophyte. Name each numbered structure or process.',
+              parts: [
+                { key: '1', x: 5, y: 54 },
+                { key: '2', x: 13, y: 45 },
+                { key: '3', x: 14, y: 66, prompt: 'the process happening here' },
+                { key: '4', x: 30, y: 37 },
+                { key: '5', x: 23, y: 21 },
+                { key: '6', x: 48, y: 13 },
+                { key: '7', x: 49, y: 40 },
+                { key: '8', x: 52, y: 52 },
+              ] },
+            { id: 'lc-r2', type: 'diagram', page: 52,
+              prompt: 'Round 2 of 3: gametes and fertilization. Name each numbered structure or process.',
+              parts: [
+                { key: '9', x: 64, y: 10 },
+                { key: '10', x: 80, y: 7 },
+                { key: '11', x: 80, y: 16, prompt: 'what the sperm travel in' },
+                { key: '12', x: 62, y: 36 },
+                { key: '13', x: 70, y: 36 },
+                { key: '14', x: 95, y: 48, prompt: 'the process happening here' },
+              ] },
+            { id: 'lc-r3', type: 'diagram', page: 52,
+              prompt: 'Round 3 of 3: the sporophyte. Name each numbered structure.',
+              parts: [
+                { key: '15', x: 87, y: 57 },
+                { key: '16', x: 75, y: 75 },
+                { key: '17', x: 59, y: 76 },
+                { key: '18', x: 45, y: 66 },
+                { key: '19', x: 43, y: 75 },
+                { key: '20', x: 26, y: 67 },
+                { key: '21', x: 19, y: 86 },
+              ] },
+            { id: 'lc-ploidy', type: 'match', page: '45, 49, 52',
+              prompt: 'The life cycle key shades each stage haploid (n) or diploid (2n). Sort each one.',
+              choices: ['Haploid (n)', 'Diploid (2n)'],
+              items: [
+                { key: 'a', label: 'Spores' },
+                { key: 'b', label: 'Protonema' },
+                { key: 'c', label: 'Leafy male and female gametophytes' },
+                { key: 'd', label: 'Sperm and egg' },
+                { key: 'e', label: 'Zygote' },
+                { key: 'f', label: 'Embryo' },
+                { key: 'g', label: 'Seta and capsule' },
+                { key: 'h', label: 'Spore mother cells' },
+              ] },
+            { id: 'lc-becomes', type: 'match', page: '48, 49',
+              prompt: 'What does each one grow or develop into?',
+              choices: ['A filamentous protonema', 'A foot, seta, and capsule', 'A mature “leafy” gametophyte', 'An embryo', 'Spore mother cells'],
+              items: [
+                { key: 'a', label: 'A germinating spore' },
+                { key: 'b', label: 'A budlike structure on the protonema' },
+                { key: 'c', label: 'The zygote' },
+                { key: 'd', label: 'The embryo' },
+              ] },
+            { id: 'lc-function', type: 'match', page: '43, 44, 45, 48, 49',
+              prompt: 'Structure and function: match each part of the life cycle to what it does.',
+              choices: ['Attaches the sporophyte to the gametophyte', 'Contains the sperm', 'Holds the spore mother cells, which divide by meiosis', 'Large cells that store starch', 'Retains the nonmotile egg; a canal opens leading to it', 'Rootlike structures that anchor the plant to the ground', 'The stalk of the sporophyte', 'Water that the sperm swim through to reach the egg'],
+              items: [
+                { key: 'a', label: 'Antheridium' },
+                { key: 'b', label: 'Archegonium' },
+                { key: 'c', label: 'Capsule' },
+                { key: 'd', label: 'Seta' },
+                { key: 'e', label: 'Foot' },
+                { key: 'f', label: 'Raindrop' },
+                { key: 'g', label: 'Rhizoids' },
+              ] },
           ],
         },
       ];
@@ -386,7 +518,8 @@
         const order = {};
         SECTIONS.forEach((s) => {
           const ids = s.questions.map((q) => q.id);
-          for (let i = ids.length - 1; i > 0; i--) {
+          // the life cycle game's rounds follow the cycle, so they stay in order
+          for (let i = s.fixed ? 0 : ids.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
             [ids[i], ids[j]] = [ids[j], ids[i]];
           }
@@ -395,7 +528,7 @@
         return order;
       }
       function freshState(history) {
-        return { v: 2, updatedAt: 0, attempts: 0, order: shuffledOrder(), q: {}, recorded: false, history: history || [] };
+        return { v: 2, updatedAt: 0, attempts: 0, order: shuffledOrder(), q: {}, recorded: false, history: history || [], lc: { streak: 0, best: 0 } };
       }
       // A save made before the question bank was edited still loads: removed
       // questions drop out of the order, new ones are appended to their
@@ -410,6 +543,7 @@
           s.order[sec.id] = kept.concat(added);
         });
         Object.keys(s.q).forEach((id) => { if (!BY_ID[id]) delete s.q[id]; });
+        if (!s.lc) s.lc = { streak: 0, best: 0 };
         return true;
       }
       function loadLocal() {
@@ -517,6 +651,7 @@
         document.getElementById('quiz').innerHTML = SECTIONS.map((sec) => `
           <section class="mq-section">
             <h2><small>${esc(sec.eyebrow)}</small>${esc(sec.title)}</h2>
+            ${sec.game ? gameHudHtml() : ''}
             <div class="mq-list">
               ${state.order[sec.id].map((id) => questionHtml(BY_ID[id], ++n)).join('')}
             </div>
@@ -524,6 +659,19 @@
         `).join('');
         ALL.forEach((q) => { wire(q); paint(q); });
         updateHud();
+      }
+
+      function gameHudHtml() {
+        return `<p class="lc-help">Every part of the moss life cycle from your manual (p. 52), redrawn without labels.
+            Name each numbered pin. Correct labels lock onto the picture, and tapping a pin jumps to its blank.
+            Your streak counts labels right in a row.</p>
+          <div class="lc-hud" role="status" aria-live="polite">
+            <span>Labels <strong id="lc-found">0</strong> of <strong id="lc-total">0</strong></span>
+            <div class="mq-meter" aria-hidden="true"><span id="lc-meter"></span></div>
+            <span id="lc-streak-wrap">Streak <strong id="lc-streak">0</strong></span>
+            <span>Best <strong id="lc-best">0</strong></span>
+            <span class="lc-win" id="lc-win" hidden></span>
+          </div>`;
       }
 
       function inputRow(q, part, num, withCheck) {
@@ -561,6 +709,22 @@
               </label>`).join('')}
             </div>
             <div class="mq-row mq-check-row"><button type="button" class="mq-btn primary" id="${q.id}-go">Check</button></div>`;
+        } else if (q.type === 'diagram') {
+          controls = `<div class="lc-dia">
+              <img src="/BIOS102/img/moss-life-cycle.jpg" width="1305" height="1206" loading="lazy"
+                alt="Moss life cycle drawn without labels, with numbered pins on the structures to name" />
+              ${q.parts.map((p) => `<button type="button" class="lc-pin" id="${q.id}-${p.key}-pin"
+                style="left:${p.x}%;top:${p.y}%" aria-label="Go to blank ${p.key}">${p.key}<span
+                class="lc-tag${p.x < 14 ? ' edge-l' : p.x > 86 ? ' edge-r' : ''}" id="${q.id}-${p.key}-tag"></span></button>`).join('')}
+            </div>
+            <div class="lc-parts">
+              ${q.parts.map((p) => `<div class="lc-part">
+                <span class="lc-num" id="${q.id}-${p.key}-num">${p.key}</span>
+                ${p.prompt ? `<span class="lc-cue">${esc(p.prompt)}</span>` : ''}
+                ${inputRow(q, p, num, false)}
+              </div>`).join('')}
+            </div>
+            <div class="mq-row mq-check-row"><button type="button" class="mq-btn primary" id="${q.id}-go">Check</button></div>`;
         } else if (q.parts.length === 1) {
           controls = inputRow(q, q.parts[0], num, true);
         } else {
@@ -572,7 +736,7 @@
             </div>
             <div class="mq-row mq-check-row"><button type="button" class="mq-btn primary" id="${q.id}-go">Check</button></div>`;
         }
-        const kind = q.type === 'tf' ? 'True or false' : q.type === 'multi' ? 'Select all that apply' : q.type === 'match' ? `Match · ${q.items.length} items` : q.parts.length > 1 ? `Fill in the blanks · ${q.parts.length} parts` : 'Fill in the blank';
+        const kind = q.type === 'diagram' ? `Label the diagram · ${q.parts.length} labels` : q.type === 'tf' ? 'True or false' : q.type === 'multi' ? 'Select all that apply' : q.type === 'match' ? `Match · ${q.items.length} items` : q.parts.length > 1 ? `Fill in the blanks · ${q.parts.length} parts` : 'Fill in the blank';
         return `
           <article class="mq-q" id="${q.id}-card">
             <div class="mq-num">${num}.</div>
@@ -610,6 +774,12 @@
             });
             const mic = document.getElementById(`${q.id}-${p.key}-mic`);
             if (mic) mic.addEventListener('click', () => listen(q, p, mic, input));
+            if (q.type === 'diagram') {
+              const pin = document.getElementById(`${q.id}-${p.key}-pin`);
+              pin.addEventListener('click', () => { if (!input.disabled) input.focus(); });
+              input.addEventListener('focus', () => pin.classList.add('is-active'));
+              input.addEventListener('blur', () => pin.classList.remove('is-active'));
+            }
           });
         }
         document.getElementById(`${q.id}-reveal`).addEventListener('click', () => reveal(q));
@@ -732,6 +902,10 @@
           st.last = String(values[p.key]).trim();
           st.ok = matchesPart(values[p.key], p);
           st.wrong = !st.ok;
+          if (q.type === 'diagram') {
+            state.lc.streak = st.ok ? state.lc.streak + 1 : 0;
+            state.lc.best = Math.max(state.lc.best, state.lc.streak);
+          }
         });
         const allOk = q.parts.every((p) => ps(q.id, p.key).ok);
         s.lastWrong = toGrade.some((p) => !ps(q.id, p.key).ok);
@@ -808,6 +982,17 @@
             input.classList.toggle('part-ok', st.ok);
             input.classList.toggle('part-no', !locked && !!st.wrong);
             if (mic) mic.disabled = locked;
+            if (q.type === 'diagram') {
+              const pin = document.getElementById(`${q.id}-${p.key}-pin`);
+              pin.classList.toggle('pin-ok', st.ok);
+              pin.classList.toggle('pin-shown', s.status === 'revealed' && !st.ok);
+              pin.classList.toggle('pin-no', !locked && !!st.wrong);
+              pin.disabled = locked;
+              document.getElementById(`${q.id}-${p.key}-num`).classList.toggle('pin-ok', st.ok);
+              const label = p.accept[0];
+              document.getElementById(`${q.id}-${p.key}-tag`).textContent =
+                st.ok || s.status === 'revealed' ? label.charAt(0).toUpperCase() + label.slice(1) : '';
+            }
           });
           document.getElementById(`${q.id}-go`).disabled = done;
         }
@@ -817,7 +1002,7 @@
         fb.className = 'mq-fb' + (s.status === 'correct' ? ' ok' : s.status === 'revealed' ? ' shown' : s.lastWrong ? ' no' : '');
         note.hidden = !done;
         note.textContent = done ? `${q.note} (Lab manual ${pageRef(q)})` : '';
-        revealBtn.hidden = done || s.attempts < REVEAL_AFTER;
+        revealBtn.hidden = done || s.attempts < (q.type === 'diagram' ? REVEAL_AFTER * 2 : REVEAL_AFTER);
       }
 
       function feedbackHtml(q, s) {
@@ -847,6 +1032,14 @@
           const st = ps(q.id, p.key);
           return st.ok && squash(st.last) !== squash(p.accept[0]) ? ` Spelled: <strong>${esc(p.accept[0])}</strong>.` : '';
         };
+        if (q.type === 'diagram') {
+          const got = q.parts.filter((p) => ps(q.id, p.key).ok).length;
+          if (s.status === 'correct') return `Round complete: all ${q.parts.length} labels correct.`;
+          if (s.status === 'revealed') return 'The answers are on the picture. Not counted in your score.';
+          const wrong = q.parts.filter((p) => ps(q.id, p.key).wrong).map((p) => p.key);
+          if (!got && !wrong.length) return '';
+          return `${got} of ${q.parts.length} labeled.` + (wrong.length ? ` ${wrong.join(', ')} not quite, try again.` : '');
+        }
         if (s.status === 'revealed') {
           const ans = q.parts.map((p) => (q.parts.length > 1 ? `(${p.key}) ` : '') + `<strong>${esc(p.accept[0])}</strong>`).join(', ');
           return `Answer: ${ans}. Not counted in your score.`;
@@ -889,6 +1082,24 @@
           document.getElementById('done-text').textContent =
             `${firstTry} right on the first try` +
             (revealed ? `, ${revealed} revealed. Look up the revealed ones in your manual, then start over.` : '. Start over to check it sticks.');
+        }
+
+        const game = ALL.filter((q) => q.type === 'diagram');
+        if (game.length && document.getElementById('lc-found')) {
+          const parts = game.flatMap((q) => q.parts.map((p) => ps(q.id, p.key)));
+          const found = parts.filter((st) => st.ok).length;
+          document.getElementById('lc-found').textContent = found;
+          document.getElementById('lc-total').textContent = parts.length;
+          document.getElementById('lc-meter').style.width = (found / parts.length * 100) + '%';
+          document.getElementById('lc-streak').textContent = state.lc.streak;
+          document.getElementById('lc-streak-wrap').classList.toggle('lc-hot', state.lc.streak >= 5);
+          document.getElementById('lc-best').textContent = state.lc.best;
+          const win = document.getElementById('lc-win');
+          const allDone = game.every((q) => qs(q.id).status !== 'open');
+          win.hidden = !allDone;
+          win.textContent = !allDone ? '' : found === parts.length
+            ? `Life cycle complete: all ${parts.length} labels, best streak ${state.lc.best}. Start over to beat it.`
+            : `Life cycle finished with ${found} of ${parts.length} labels. Start over to get them all.`;
         }
 
         const hist = state.history || [];
