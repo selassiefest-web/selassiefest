@@ -235,7 +235,7 @@ window.BIOS = (() => {
   function scaleText() { return gradeScale.map((s) => s.letter + ' ' + s.min).join(', '); }
 
   // Point totals worked out from the student's own scores (data.items + exam1..3), so a score typed in the gradebook
-  // (for example Exam 3) is reflected everywhere at once and nothing depends on a Canvas import. Same meaning as the
+  // is reflected everywhere at once. Same meaning as the
   // stored data.cv: cd/cp = points graded/earned so far, fd = points in the whole course (excused items leave it),
   // fp = points earned. An excused exam stays in fd; the pages subtract it themselves (see autoExcused).
   // Extra credit scored by instructors on the gradebook page (lab manual, 0 to 5). It is added to the points earned
