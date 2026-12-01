@@ -201,7 +201,7 @@
   }
   function pjState() {
     if (!S.pj) {
-      var usual = cv.cd > 0 ? Math.max(0, Math.min(100, Math.round(cv.cp / cv.cd * 100))) : 85, pct = {};
+      var usual = cv.cd > 0 ? Math.max(0, Math.min(100, Math.round((cv.cp - (cv.extra || 0)) / cv.cd * 100))) : 85, pct = {};
       remItems().forEach(function (it) { pct[it.key] = usual; });
       S.pj = { pct: pct, ex: {}, target: 90, usual: usual };
     }
@@ -258,6 +258,7 @@
     var cols = (D.columns || []).filter(function (x) { return x.max && !x.formula; });
     h += '<div class="scroll"><table class="t"><thead><tr><th>Item</th><th>Score</th><th>Out of</th><th>Percent</th><th></th></tr></thead><tbody>' + cols.map(function (x) {
       var v = data[x.key], gk = cv.g && cv.g[x.key];
+      if (x.extra) return '<tr><td>' + esc(x.label) + '</td>' + (isNum(v) ? '<td>+' + num(v) + '</td><td>up to ' + num(x.max) + '</td><td colspan="2" style="text-align:left;color:var(--text-dim)">Added to your points</td>' : '<td colspan="4" style="text-align:left;color:var(--text-dim)">Not entered yet (up to ' + num(x.max) + ' extra points)</td>') + '</tr>';
       // a category with nothing graded yet is "not graded yet", not a score of zero
       if (gk && x.key !== 'exams' && !(isNum(gk.cd) && gk.cd > 0) && !(gk.cp > 0)) return '<tr><td>' + esc(x.label) + '</td><td colspan="4" style="text-align:left;color:var(--text-dim)">Not graded yet</td></tr>';
       if (!isNum(v)) return '<tr><td>' + esc(x.label) + '</td><td colspan="4" style="text-align:left;color:var(--text-dim)">' + ((data.excused || []).indexOf(x.key) >= 0 ? 'Excused' : 'No score yet') + '</td></tr>';
@@ -266,7 +267,7 @@
       if (gk && x.key !== 'exams' && isNum(gk.cd) && gk.cd > 0 && isNum(gk.cp)) { v = gk.cp; mx = gk.cd; }
       var p = v / mx * 100;
       return '<tr><td>' + esc(x.label) + '</td><td>' + num(v) + '</td><td>' + num(mx) + '</td><td>' + f(p, 1) + '%</td><td><div class="bar"><i style="width:' + Math.min(100, p) + '%"></i></div></td></tr>';
-    }).join('') + '</tbody></table></div><div class="help">Category rows (assignments, participation, lab write-ups, quizzes) show points earned out of the points graded so far in that category.</div></div>';
+    }).join('') + '</tbody></table></div><div class="help">Category rows (assignments, participation, lab write-ups, quizzes) show points earned out of the points graded so far in that category. Extra credit adds to the points you have earned without adding to the points in the course.</div></div>';
     return h;
   }
 
