@@ -238,9 +238,22 @@ window.BIOS = (() => {
   // (for example Exam 3) is reflected everywhere at once and nothing depends on a Canvas import. Same meaning as the
   // stored data.cv: cd/cp = points graded/earned so far, fd = points in the whole course (excused items leave it),
   // fp = points earned. An excused exam stays in fd; the pages subtract it themselves (see autoExcused).
+  // Extra credit scored by instructors on the gradebook page (lab manual, 0 to 5). It is added to the points earned
+  // (cp, fp) and never to the points possible (cd, fd), so a blank cannot lower a grade.
+  const EXTRA = { key: 'ec_lab_manual', label: 'Lab manual (extra credit)', max: 5, group: 'Extra credit', extra: true };
+  function extraOf(d) {
+    const v = d ? d[EXTRA.key] : null;
+    return typeof v === 'number' && isFinite(v) ? Math.max(0, Math.min(EXTRA.max, v)) : 0;
+  }
   function cvFromData(d) {
+    const t = baseTotals(d), e = extraOf(d);
+    if (!t) return null;
+    return Object.assign({}, t, { cp: Math.round((t.cp + e) * 10000) / 10000, fp: Math.round((t.fp + e) * 10000) / 10000, extra: e });
+  }
+  // Totals without extra credit: from the item list when there is one, otherwise the totals saved at import.
+  function baseTotals(d) {
     const items = d && Array.isArray(d.items) ? d.items : null;
-    if (!items || !items.length) return null;
+    if (!items || !items.length) return (d && d.cv) || null;
     const ok = (v) => typeof v === 'number' && isFinite(v);
     const g = {};
     ['assignments', 'participation', 'labs', 'quizzes', 'exams'].forEach((k) => { g[k] = { cp: 0, cd: 0, fp: 0, fd: 0 }; });
@@ -265,7 +278,7 @@ window.BIOS = (() => {
   }
 
   return {
-    cvFromData,
+    cvFromData, EXTRA,
     loadGradeScale, getGradeScale, setGradeScaleLocal, bandOf, fmtGrade, clampNum, scaleText,
     getSession, setSession, clearSession, requireSession, mountTopbar,
     escapeHtml, humanizeKey, getExercises, getExercise,

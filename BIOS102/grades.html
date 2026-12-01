@@ -227,7 +227,7 @@
   function short12(s) { return s.length > 14 ? s.slice(0, 13) + '…' : s; }
 
   function viewInsights() {
-    var scored = cur.columns.filter(function (c) { return c.max; });
+    var scored = cur.columns.filter(function (c) { return c.max && !c.extra; });
     if (!scored.length || !cur.rows.length) { $('view').innerHTML = '<div class="card2">No gradebook yet. Use Import &amp; manage.</div>'; return; }
     var rows = analysisRows();
     if (!rows.length) { $('view').innerHTML = '<div class="card2">No students match the current filters and selection, so there is nothing to chart. Clear a filter, or tick students back in on the Gradebook tab.</div>'; return; }
@@ -431,8 +431,8 @@
   /* ---------------- Gradebook ---------------- */
   function fmtCell(row, col) {
     var v = show(row, col);
-    if (v == null) return '<td class="none' + (col.formula ? ' calc' : '') + '">excused</td>';
-    var low = col.max && (val(row, col) / col.max * 100) < ui.pass;
+    if (v == null) return '<td class="none' + (col.formula ? ' calc' : '') + '">' + (col.extra ? 'not entered' : 'excused') + '</td>';
+    var low = !col.extra && col.max && (val(row, col) / col.max * 100) < ui.pass;
     return '<td class="' + (low ? 'low ' : '') + (col.formula ? 'calc' : '') + '">' + f(v, ui.pct ? 1 : (Number.isInteger(v) ? 0 : 2)) + (ui.pct && col.max ? '%' : '') + '</td>';
   }
   function viewBook() {
@@ -450,18 +450,18 @@
     var h = '<div class="toolbar"><button class="b' + (ui.edit ? ' on' : '') + '" id="edit" type="button">' + (ui.edit ? 'Editing: on' : 'Edit scores') + '</button>' +
       '<button class="b pri" id="save" type="button"' + (cur.dirty ? '' : ' disabled') + '>Save changes</button>' +
       '<button class="b" id="csv" type="button">Download CSV (current view)</button>' +
-      '<span>Click a column heading to sort. Untick a student to leave them out of the statistics. Students marked dropped or on leave are always left out (change that under Edit scores). Red is below the pass line. Type exam scores in the boxes while editing, then Save changes: students see them right away. Lab item scores come from the Canvas export.</span></div>';
+      '<span>Click a column heading to sort. Untick a student to leave them out of the statistics. Students marked dropped or on leave are always left out (change that under Edit scores). Red is below the pass line. Type exam scores and lab manual extra credit (0 to 5) in the boxes while editing, then Save changes: students see them right away. Extra credit adds to points earned, never to points possible. Lab item scores come from the Canvas export.</span></div>';
     h += '<div class="scroll" style="max-height:70vh"><table class="t"><thead><tr class="grp"><th></th><th class="l"></th>' +
       groups.map(function (g) { return '<th colspan="' + g.n + '" style="text-align:center">' + esc(g.g) + '</th>'; }).join('') + '</tr><tr><th></th><th class="l" data-sort="_n">Student</th>' +
       cur.columns.map(function (c) { return '<th data-sort="' + esc(c.key) + '">' + esc(c.label) + (ui.sortKey === c.key ? (ui.sortDir > 0 ? ' ▲' : ' ▼') : '') + (c.formula ? '<span class="tag">calc</span>' : '') + '</th>'; }).join('') + '</tr>';
     h += '<tr><th></th><th class="l" style="color:var(--text-dim)">Max points</th>' + cur.columns.map(function (c) {
-      return '<th style="color:var(--text-dim);cursor:default">' + (ui.edit && !c.formula ? '<input type="number" data-max="' + esc(c.key) + '" value="' + (c.max == null ? '' : c.max) + '" step="any">' : (c.max == null ? '' : c.max)) + '</th>';
+      return '<th style="color:var(--text-dim);cursor:default">' + (ui.edit && !c.formula && !c.extra ? '<input type="number" data-max="' + esc(c.key) + '" value="' + (c.max == null ? '' : c.max) + '" step="any">' : (c.max == null ? '' : c.max)) + '</th>';
     }).join('') + '</tr></thead><tbody>';
     rows.forEach(function (r) {
       h += '<tr class="' + (ui.off[r.student] || r.data.status ? 'off' : '') + '"><td><input type="checkbox" data-inc="' + esc(r.student) + '"' + (ui.off[r.student] || r.data.status ? '' : ' checked') + (r.data.status ? ' disabled' : '') + ' aria-label="Include ' + esc(r.student) + '"></td><td class="l">' + esc(r.student) +
         (ui.edit ? ' <select data-status="' + esc(r.student) + '" aria-label="Status for ' + esc(r.student) + '"><option value="">active</option>' + Object.keys(STATUS).map(function (k) { return '<option value="' + k + '"' + (r.data.status === k ? ' selected' : '') + '>' + STATUS[k] + '</option>'; }).join('') + '</select>' : (r.data.status ? '<span class="tag">' + esc(STATUS[r.data.status] || r.data.status) + '</span>' : '')) + '</td>' +
         cur.columns.map(function (c) {
-          if (ui.edit && !c.formula && /^exam[0-9]$/.test(c.key)) { var v = r.data[c.key]; return '<td><input type="number" step="any" data-cell="' + esc(r.student) + '|' + esc(c.key) + '" value="' + (isNum(v) ? v : '') + '"></td>'; }
+          if (ui.edit && !c.formula && (c.extra || /^exam[0-9]$/.test(c.key))) { var v = r.data[c.key]; return '<td><input type="number" min="0"' + (c.extra ? ' max="' + c.max + '"' : '') + ' step="any" aria-label="' + esc(c.label + ' for ' + r.student) + '" data-cell="' + esc(r.student) + '|' + esc(c.key) + '" value="' + (isNum(v) ? v : '') + '"></td>'; }
           return fmtCell(r, c);
         }).join('') + '</tr>';
     });
@@ -693,7 +693,7 @@
   function projState(r) {
     var ps = ui.proj = ui.proj || {};
     if (!ps[r.student]) {
-      var cv = cvOf(r), usual = cv.cd > 0 ? Math.max(0, Math.min(100, Math.round(cv.cp / cv.cd * 100))) : 85, pct = {};
+      var cv = cvOf(r), usual = cv.cd > 0 ? Math.max(0, Math.min(100, Math.round((cv.cp - (cv.extra || 0)) / cv.cd * 100))) : 85, pct = {};
       remItems(r).items.forEach(function (it) { pct[it.key] = usual; });
       ps[r.student] = { pct: pct, ex: {}, target: 90, usual: usual };
     }
@@ -767,7 +767,7 @@
       if (r0) {
         h += '<h2 style="margin-top:24px">' + esc(r0.student) + ' <a class="b" style="font-size:.8rem;text-decoration:none;margin-left:10px" target="_blank" rel="noopener" href="/BIOS102/my-grades.html?preview=' + encodeURIComponent(r0.student) + '">View as this student &rarr;</a></h2><div class="scroll"><table class="t"><thead><tr><th class="l">Column</th><th>Score</th><th>Class mean</th><th>Difference</th><th>z</th></tr></thead><tbody>' + cur.columns.map(function (col) {
           var v = show(r0, col), vals = colValues(col, analysisRows()), mm = vals.length ? mean(vals) : NaN, ss = sd(vals);
-          return '<tr><td class="l">' + esc(col.label) + '</td><td>' + (v == null ? 'excused' : f(v, 1)) + '</td><td>' + f(mm, 1) + '</td><td>' + (v == null ? '-' : (v - mm >= 0 ? '+' : '') + f(v - mm, 1)) + '</td><td>' + (v == null ? '-' : f((v - mm) / ss, 2)) + '</td></tr>';
+          return '<tr><td class="l">' + esc(col.label) + '</td><td>' + (v == null ? (col.extra ? 'not entered' : 'excused') : f(v, 1)) + '</td><td>' + f(mm, 1) + '</td><td>' + (v == null ? '-' : (v - mm >= 0 ? '+' : '') + f(v - mm, 1)) + '</td><td>' + (v == null ? '-' : f((v - mm) / ss, 2)) + '</td></tr>';
         }).join('') + '</tbody></table></div>';
         h += machineCard(r0) + projectionCard(r0);
       }
@@ -1009,7 +1009,10 @@
       var pcols = {}; prev.columns.forEach(function (c) { pcols[c.key] = c; });
       columns.forEach(function (c) { var o = pcols[c.key]; if (o && c.max == null && o.max != null) c.max = o.max; });
       prev.columns.forEach(function (c) { if (c.formula && !columns.some(function (x) { return x.key === c.key; })) columns.push(c); });
+      // extra credit is typed on this page, not in the Canvas export, so a re-import keeps it
+      rows.forEach(function (r) { var o = pm[r.student], k = BIOS.EXTRA.key; if (o && isNum(o.data[k])) r.data[k] = o.data[k]; });
     }
+    if (!columns.some(function (x) { return x.key === BIOS.EXTRA.key; })) columns.push(Object.assign({}, BIOS.EXTRA));
     try { await window.sfSupabase.bios102GradesSave(session.sessionToken, name, columns, rows); } catch (e) { say('Could not save: ' + (e.message || e)); return; }
     await reloadSets(name); say('Imported ' + rows.length + ' students into "' + name + '".'); ui.tab = 'book'; render();
   }
@@ -1046,6 +1049,8 @@
     else if (t.dataset.sc != null) { var chosen = pickCols(); var k = t.dataset.sc; ui.statCols = t.checked ? chosen.concat([k]) : chosen.filter(function (x) { return x !== k; }); render(); }
     else if (t.dataset.cell != null) { var p = t.dataset.cell.split('|'), row = cur.rows.filter(function (r) { return r.student === p[0]; })[0]; var nv = t.value === '' ? null : parseFloat(t.value);
       if (nv !== null && (!isFinite(nv) || nv < 0)) { t.value = row.data[p[1]] == null ? '' : row.data[p[1]]; return say('A score must be a number, zero or more. The cell was put back.'); }
+      var ec = colByKey(p[1]);
+      if (nv !== null && ec && ec.extra && nv > ec.max) { t.value = row.data[p[1]] == null ? '' : row.data[p[1]]; return say(ec.label + ' is from 0 to ' + ec.max + '. The cell was put back.'); }
       row.data[p[1]] = nv; cur.dirty = true; say('Unsaved changes.'); $('save').disabled = false; }
     else if (t.dataset.max != null) { var c = colByKey(t.dataset.max), mv = t.value === '' ? null : parseFloat(t.value);
       if (mv !== null && (!isFinite(mv) || mv <= 0)) { t.value = c.max == null ? '' : c.max; return say('A maximum must be a number above zero. It was put back.'); }
