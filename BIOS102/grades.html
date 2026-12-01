@@ -66,7 +66,7 @@
 </head>
 <body>
   <div id="topbar" class="topbar"></div>
-  <div class="sd-wrap" style="max-width:1280px;margin:0 auto;padding:12px 20px 0"><header class="sd-head"><div class="sd-bannerbg" style="background-image:url(/BIOS102/img/headers/grades-instructor.webp)"></div><p class="sd-kicker">Instructor tools</p><h1 class="rm-h1">Gradebook</h1><p class="rm-lede">Scores, averages, charts and imports for the class.</p></header></div>
+  <div class="sd-wrap" style="max-width:1280px;margin:0 auto;padding:12px 20px 0"><header class="sd-head"><div class="sd-bannerbg" style="background-image:url(/BIOS102/img/headers/grades-instructor.webp)"></div><p class="sd-kicker">Instructor tools</p><h1 class="rm-h1">Gradebook</h1><p class="rm-lede">Enter scores and see averages and charts for the class.</p></header></div>
   <div class="wrap wide" id="app">
     <div class="gate" id="gate">Checking your instructor access&hellip;</div>
   </div>
@@ -160,24 +160,24 @@
       sets = d.sets || [];
       await BIOS.loadGradeScale(session.sessionToken);
     } catch (e) { $('gate').textContent = 'Could not load the gradebook: ' + (e.message || e); return; }
-    if (sets.length) pick(sets[0].id); else { cur = { id: null, name: 'New gradebook', columns: [], rows: [], dirty: false }; }
+    if (sets.length) pick(sets[0].id); else { cur = { id: null, name: 'New gradebook', columns: [], rows: [], dirty: false }; refreshItems(); }
     $('gate').remove(); shell(); render();
   }
   function pick(id) {
     var s = sets.filter(function (x) { return x.id === id; })[0];
-    cur = { id: s.id, name: s.name, columns: JSON.parse(JSON.stringify(s.columns)), rows: JSON.parse(JSON.stringify(s.rows)), dirty: false };
-    ui.off = {}; ui.filters = []; ui.sortKey = null; ui.statCols = null; fnCache = {};
+    cur = { id: s.id, name: s.name, columns: JSON.parse(JSON.stringify(s.columns)), rows: JSON.parse(JSON.stringify(s.rows)), dirty: false, stamp: s.updated_at };
+    refreshItems(); ui.item = null; ui.exc = {}; ui.exPick = null; ui.proj = {}; ui.off = {}; ui.filters = []; ui.sortKey = null; ui.statCols = null; fnCache = {};
   }
 
   /* ---------------- shell ---------------- */
   function shell() {
     $('app').insertAdjacentHTML('beforeend',
-      '<p class="lede" style="margin-top:0">Instructor-only. Names are first names, with a last initial only where two students share one; nothing here is visible to students. Excused or missing scores are blank and are left out of every statistic, never counted as zero.</p>' +
+      '<p class="lede" style="margin-top:0">Instructor-only. Names are first names, with a last initial only where two students share one; nothing here is visible to students. A blank score has not been entered yet. A blank exam is left out of the statistics. A blank lab item earns no points until it is entered, and an excused item leaves that student’s course.</p>' +
       '<div class="toolbar" id="viewas" style="border-color:var(--accent);background:var(--accent-soft)"></div>' +
       '<div class="toolbar" id="topbar2"></div>' +
       '<div class="chips" id="chips" style="margin-bottom:12px"></div>' +
       '<div class="tabs2" id="tabs"></div><div class="msg" id="msg" role="status"></div><div id="view"></div>');
-    $('tabs').innerHTML = [['insights', 'Insights'], ['book', 'Gradebook'], ['stats', 'Statistics'], ['charts', 'Charts'], ['people', 'Students'], ['quiz', 'Video quiz'], ['final', 'Final lab scores'], ['manage', 'Import & manage']]
+    $('tabs').innerHTML = [['insights', 'Insights'], ['enter', 'Enter scores'], ['book', 'Gradebook'], ['stats', 'Statistics'], ['charts', 'Charts'], ['people', 'Students'], ['quiz', 'Video quiz'], ['final', 'Final lab scores'], ['manage', 'Students & assessments']]
       .map(function (t) { return '<button type="button" data-tab="' + t[0] + '">' + t[1] + '</button>'; }).join('');
     $('tabs').addEventListener('click', function (e) { var b = e.target.closest('[data-tab]'); if (b) { ui.tab = b.dataset.tab; render(); } });
   }
@@ -194,7 +194,7 @@
     var opts = sets.map(function (s) { return '<option value="' + s.id + '"' + (cur.id === s.id ? ' selected' : '') + '>' + esc(s.name) + '</option>'; }).join('');
     var colOpts = cur.columns.map(function (c) { return '<option value="' + esc(c.key) + '">' + esc(c.label) + '</option>'; }).join('');
     $('topbar2').innerHTML =
-      (sets.length ? '<label>Gradebook <select id="setpick">' + opts + '</select></label>' : '<b>No gradebook yet. Use Import &amp; manage.</b>') +
+      (sets.length ? '<label>Gradebook <select id="setpick">' + opts + '</select></label>' : '<b>No gradebook yet.</b>') +
       '<label>Show <select id="unit"><option value="pts"' + (ui.pct ? '' : ' selected') + '>points</option><option value="pct"' + (ui.pct ? ' selected' : '') + '>percent of max</option></select></label>' +
       '<label>Pass line <input type="number" id="pass" min="0" max="100" value="' + ui.pass + '" style="width:64px">%</label>' +
       '<span>Filter:</span><label><select id="f-col"><option value="">column&hellip;</option>' + colOpts + '</select></label>' +
@@ -211,7 +211,7 @@
 
   function render() {
     renderTop();
-    ({ insights: viewInsights, book: viewBook, stats: viewStats, charts: viewCharts, people: viewPeople, quiz: viewQuiz, final: viewFinal, manage: viewManage })[ui.tab]();
+    ({ insights: viewInsights, enter: viewEnter, book: viewBook, stats: viewStats, charts: viewCharts, people: viewPeople, quiz: viewQuiz, final: viewFinal, manage: viewManage })[ui.tab]();
     $('msg').textContent = ui.msg;
   }
 
@@ -228,7 +228,7 @@
 
   function viewInsights() {
     var scored = cur.columns.filter(function (c) { return c.max && !c.extra; });
-    if (!scored.length || !cur.rows.length) { $('view').innerHTML = '<div class="card2">No gradebook yet. Use Import &amp; manage.</div>'; return; }
+    if (!scored.length || !cur.rows.length) { $('view').innerHTML = '<div class="card2">No gradebook yet.</div>'; return; }
     var rows = analysisRows();
     if (!rows.length) { $('view').innerHTML = '<div class="card2">No students match the current filters and selection, so there is nothing to chart. Clear a filter, or tick students back in on the Gradebook tab.</div>'; return; }
     var exams = scored.filter(function (c) { return /exam/i.test(c.label) || c.group === 'Exams'; }).filter(function (c) { return rows.filter(function (r) { return pctOf(r, c) != null; }).length >= 3; });
@@ -450,7 +450,7 @@
     var h = '<div class="toolbar"><button class="b' + (ui.edit ? ' on' : '') + '" id="edit" type="button">' + (ui.edit ? 'Editing: on' : 'Edit scores') + '</button>' +
       '<button class="b pri" id="save" type="button"' + (cur.dirty ? '' : ' disabled') + '>Save changes</button>' +
       '<button class="b" id="csv" type="button">Download CSV (current view)</button>' +
-      '<span>Click a column heading to sort. Untick a student to leave them out of the statistics. Students marked dropped or on leave are always left out (change that under Edit scores). Red is below the pass line. Type exam scores and lab manual extra credit (0 to 5) in the boxes while editing, then Save changes: students see them right away. Extra credit adds to points earned, never to points possible. Lab item scores come from the Canvas export.</span></div>';
+      '<span>Click a column heading to sort. Untick a student to leave them out of the statistics. Students marked dropped or on leave are always left out (change that under Edit scores). Red is below the pass line. Type exam scores and lab manual extra credit (0 to 5) in the boxes while editing, then Save changes: students see them right away. Extra credit adds to points earned, never to points possible. Lab item scores (assignments, participation, write-ups, quizzes) are typed on the Enter scores tab; the totals here follow them.</span></div>';
     h += '<div class="scroll" style="max-height:70vh"><table class="t"><thead><tr class="grp"><th></th><th class="l"></th>' +
       groups.map(function (g) { return '<th colspan="' + g.n + '" style="text-align:center">' + esc(g.g) + '</th>'; }).join('') + '</tr><tr><th></th><th class="l" data-sort="_n">Student</th>' +
       cur.columns.map(function (c) { return '<th data-sort="' + esc(c.key) + '">' + esc(c.label) + (ui.sortKey === c.key ? (ui.sortDir > 0 ? ' ▲' : ' ▼') : '') + (c.formula ? '<span class="tag">calc</span>' : '') + '</th>'; }).join('') + '</tr>';
@@ -471,7 +471,7 @@
       '<input type="text" id="cc-formula" placeholder="Formula, e.g. avg(exam1/120, quizzes/30)*100" style="width:100%;margin-bottom:6px">' +
       '<div style="display:flex;gap:8px;align-items:center"><input type="number" id="cc-max" placeholder="Max (optional)" style="width:130px"><button class="b pri" id="cc-add" type="button">Add column</button></div>' +
       '<div class="help">Use column keys: ' + cur.columns.filter(function (c) { return !c.formula; }).map(function (c) { return '<code>' + esc(c.key) + '</code>'; }).join(' ') + '. Functions: avg (skips blank scores), min, max, round, abs, sqrt. Any other math with a blank score gives a blank.</div></div>' +
-      '<div class="card2"><h3>Remove a column</h3><select id="rm-col">' + cur.columns.map(function (c) { return '<option value="' + esc(c.key) + '">' + esc(c.label) + '</option>'; }).join('') + '</select> <button class="b danger" id="rm-go" type="button">Remove</button><div class="help">Only changes the saved gradebook after you press Save changes.</div></div></div>';
+      '<div class="card2"><h3>Remove a calculated column</h3><select id="rm-col">' + cur.columns.filter(function (c) { return c.formula; }).map(function (c) { return '<option value="' + esc(c.key) + '">' + esc(c.label) + '</option>'; }).join('') + '</select> <button class="b danger" id="rm-go" type="button">Remove</button><div class="help">Only changes the saved gradebook after you press Save changes.</div></div></div>';
     $('view').innerHTML = h;
   }
 
@@ -513,7 +513,7 @@
   /* ---------------- Charts ---------------- */
   function opt(selected) { return cur.columns.map(function (c) { return '<option value="' + esc(c.key) + '"' + (c.key === selected ? ' selected' : '') + '>' + esc(c.label) + '</option>'; }).join(''); }
   function viewCharts() {
-    if (!cur.columns.length) { $('view').innerHTML = '<div class="card2">No columns yet. Import a gradebook first.</div>'; return; }
+    if (!cur.columns.length) { $('view').innerHTML = '<div class="card2">No columns yet.</div>'; return; }
     var cs = ui.chart = ui.chart || { x: null, y: null, bins: 8 };
     var keys = cur.columns.map(function (c) { return c.key; });
     if (!cs.x || !colByKey(cs.x)) cs.x = keys[0]; if (!cs.y || !colByKey(cs.y)) cs.y = keys[Math.min(3, keys.length - 1)];
@@ -574,30 +574,44 @@
   }
 
   /* ---------------- Excuse machine ---------------- */
-  // Canvas grades this course by TOTAL POINTS (no category weights): grade = points earned / points possible.
+  // The course is graded by TOTAL POINTS (no category weights): grade = points earned / points possible.
   // An excused assignment is removed from both sides, so it helps when the score on it was below the student's
-  // overall average and hurts when it was above. Item list = the published assignments in the Canvas course
-  // (Assignments page, read 2026-10-26). Quiz 7 was published after the grade export, so the export's totals
-  // do not include it yet. User-facing wording avoids the LMS's own terms: an excuse is an excuse.
-  var LATE = 0;           // was 10 while Quiz 7 was missing from the Canvas export; the scores now carry every item
-  var BASE_FINAL = 440;   // 15 assignments + 30 participation + 35 lab reports + 70 quizzes (7 x 10) + 290 exams
-  function cvOf(r) { var c = BIOS.cvFromData(r.data) || r.data.cv; return c ? { cp: c.cp, cd: c.cd, fp: c.fp, fd: c.fd + LATE, g: c.g } : null; }
-  var ITEMS = [
-    ['Assignments', 'Lab 1a: Scientific Method', 1.75], ['Assignments', 'Lab 1a: Phylogeny Reading', 2.5], ['Assignments', 'Lab 1a: Evolution Videos', 2],
-    ['Assignments', 'Lab 1a: Strange Fish (Part I)', 2], ['Assignments', 'Lab 1a: Strange Fish (Part II)', 5], ['Assignments', 'Lab 1a: Strange Fish (Part III)', 1.75],
-    ['Participation', 'Lab 1', 3], ['Participation', 'Labs 2/3', 3], ['Participation', 'Lab 4', 3], ['Participation', 'Lab 5', 3], ['Participation', 'Lab 6', 3],
-    ['Participation', 'Lab 7', 3], ['Participation', 'Lab 8', 3], ['Participation', 'Lab 9', 3], ['Participation', 'Lab 10', 3], ['Participation', 'Lab 11', 3],
-    ['Lab Reports', 'Pilobolus Lab Write-Up', 15], ['Lab Reports', 'Animal Behavior Lab Write-Up', 20],
-    ['Quizzes', 'Quiz 1', 10], ['Quizzes', 'Quiz 2', 10], ['Quizzes', 'Quiz 3', 10], ['Quizzes', 'Quiz 4', 10], ['Quizzes', 'Quiz 5', 10], ['Quizzes', 'Quiz 6', 10],
-    ['Quizzes', 'Quiz 7', 10],
-    ['Exams', 'Exam 1', 120, 'exam1'], ['Exams', 'Exam 2', 50, 'exam2'], ['Exams', 'Exam 3', 120, 'exam3']
-  ].map(function (a) { return { g: a[0], n: a[1], p: a[2], key: a[3] && a[3] !== 'late' ? a[3] : null, late: a[3] === 'late' }; });
-  var STATES = { posted: 'Graded and posted', unposted: 'Graded, not posted yet', missing: 'No score (not taken or not graded)' };
+  // overall average and hurts when it was above. The assessment list is built from the scores stored in this gradebook.
+  var LATE = 0, BASE_FINAL = 0, ITEMS = [];
+  function cvOf(r) { var c = BIOS.cvFromData(r.data) || r.data.cv; return c ? { cp: c.cp, cd: c.cd, fp: c.fp, fd: c.fd + LATE, g: c.g, extra: c.extra || 0 } : null; }
+  var CATS = [['assignments', 'Assignments'], ['participation', 'Participation'], ['labs', 'Lab Reports'], ['quizzes', 'Quizzes']];
+  var EXAMS = [['exam1', 'Exam 1', 120], ['exam2', 'Exam 2', 50], ['exam3', 'Exam 3', 120]];
+  function catName(g) { var c = CATS.filter(function (x) { return x[0] === g; })[0]; return c ? c[1] : g; }
+  function hasItems(r) { return Array.isArray(r.data.items) && r.data.items.length > 0; }
+  function itemOf(r, g, l) { return (r.data.items || []).filter(function (x) { return x.g === g && x.l === l; })[0]; }
+  function classItems() {
+    var seen = {}, out = [];
+    cur.rows.forEach(function (r) { (r.data.items || []).forEach(function (x) { var k = x.g + '|' + x.l; if (!seen[k]) { seen[k] = 1; out.push({ g: x.g, l: x.l, p: x.p }); } }); });
+    var order = CATS.map(function (c) { return c[0]; });
+    return out.sort(function (a, b) { return order.indexOf(a.g) - order.indexOf(b.g); });
+  }
+  function refreshItems() {
+    ITEMS = classItems().map(function (x) { return { g: catName(x.g), gk: x.g, n: x.l, p: x.p, key: null }; })
+      .concat(EXAMS.map(function (e) { return { g: 'Exams', gk: 'exams', n: e[1], p: e[2], key: e[0] }; }));
+    BASE_FINAL = ITEMS.reduce(function (s, x) { return s + x.p; }, 0);
+  }
+  // The category columns are the sum of that student's item scores.
+  function syncTotals(r) {
+    if (!hasItems(r)) return;
+    CATS.forEach(function (c) {
+      var xs = r.data.items.filter(function (x) { return x.g === c[0] && !x.x && isNum(x.s); });
+      r.data[c[0]] = xs.length ? Math.round(xs.reduce(function (s, x) { return s + x.s; }, 0) * 100) / 100 : null;
+    });
+  }
+  function syncMax() {
+    var list = classItems();
+    CATS.forEach(function (c) { var col = colByKey(c[0]); if (col) col.max = list.filter(function (x) { return x.g === c[0]; }).reduce(function (s, x) { return s + x.p; }, 0) || null; });
+  }
+  var STATES = { posted: 'Has a score', missing: 'No score (not taken or not graded)' };
 
   function mDefaults(r, i) {
-    var it = ITEMS[i], v = it.key ? r.data[it.key] : null;
-    if (it.key) return isNum(v) ? { status: 'posted', score: v } : { status: 'missing', score: 0 };
-    return { status: 'posted', score: null };
+    var it = ITEMS[i], x = it.key ? null : itemOf(r, it.gk, it.n), v = it.key ? r.data[it.key] : x && x.s;
+    return isNum(v) ? { status: 'posted', score: v } : { status: 'missing', score: 0 };
   }
   function mCompute(r, list) {
     var cv = cvOf(r); if (!cv) return null;
@@ -622,7 +636,7 @@
     var cv = cvOf(r), st = ui.exc = ui.exc || {}, list = st[r.student] = st[r.student] || [], nm = esc(r.student);
     var h = '<div class="card2" style="margin-top:24px"><h3>Excuse machine: how an excuse changes ' + nm + '’s grade</h3>' +
       '<p class="help" style="margin-top:0;font-size:.88rem;line-height:1.55">A grade is <b>points earned ÷ points in the whole course</b>. The whole course is ' + BASE_FINAL + ' points. When an assignment is <b>excused</b> it is taken out of the course completely: it is not counted as a zero and it is not counted as a score. The course gets smaller, and the student’s grade is worked out on what is left.</p>';
-    if (!cv) return h + '<p class="help">No point totals are stored for this student. Re-import the grade export to enable this.</p></div>';
+    if (!cv) return h + '<p class="help">No point totals are stored for this student.</p></div>';
 
     // students already excused from an exam (blank score + marked excused) start with that excuse switched on
     ui.exInit = ui.exInit || {};
@@ -635,15 +649,14 @@
     if (pre > 0.01) h += '<div class="hint" style="background:var(--accent-soft)">' + nm + ' is <b>already excused from ' + num(pre) + ' points</b> of work, so the whole course is <b>' + num(cv.fd) + ' points</b> for ' + nm + ', not ' + BASE_FINAL + '. That is already included in every number below.</div>';
     if (exBlank.length) h += '<div class="hint" style="background:var(--amber-soft)">' + nm + ' is <b>excused from ' + exBlank.map(function (k) { var x = ITEMS.filter(function (y) { return y.key === k; })[0]; return esc(x ? x.n : k); }).join(' and ') + '</b>. The comparison below is already filled in so you can see excused next to not excused.</div>';
 
-    var pick = ui.exPick = ui.exPick || { item: 0, status: 'posted', score: null };
-    if (!ITEMS[pick.item]) pick.item = 0;
+    if (!ui.exPick || !ITEMS[ui.exPick.item] || ui.exPick.who !== r.student) { var d1 = mDefaults(r, 0); ui.exPick = { who: r.student, item: 0, status: d1.status, score: d1.score }; }
+    var pick = ui.exPick;
     var groups = {}; ITEMS.forEach(function (it, i) { (groups[it.g] = groups[it.g] || []).push('<option value="' + i + '"' + (i === pick.item ? ' selected' : '') + '>' + esc(it.n) + ' (' + it.p + ' pts)</option>'); });
     h += '<div class="toolbar" style="margin-top:12px"><label>Excuse <select id="ex-item">' + Object.keys(groups).map(function (g) { return '<optgroup label="' + g + '">' + groups[g].join('') + '</optgroup>'; }).join('') + '</select></label>' +
       '<label>Status of that work <select id="ex-status">' + Object.keys(STATES).map(function (k) { return '<option value="' + k + '"' + (pick.status === k ? ' selected' : '') + '>' + STATES[k] + '</option>'; }).join('') + '</select></label>' +
       (pick.status === 'missing' ? '' : '<label>Score earned <input type="number" id="ex-score" step="any" min="0" style="width:84px" value="' + (isNum(pick.score) ? pick.score : '') + '"> of ' + ITEMS[pick.item].p + '</label>') +
       '<button class="b pri" type="button" id="ex-add">Add to the comparison</button></div>';
     if (ITEMS[pick.item].key) h += '<div class="help" style="margin:-6px 0 8px">' + (isNum(r.data[ITEMS[pick.item].key]) ? 'Score filled in from the gradebook.' : 'No score on file for this exam.') + '</div>';
-    if (ITEMS[pick.item].n === 'Quiz 7') h += '<div class="help" style="margin:-6px 0 8px">Quiz 7 counts in the whole course (it was published after the grade export), so enter its score only if it has been graded.</div>';
 
     if (!list.length) return h + '<div class="help">Add an assignment to compare <b>not excused</b> with <b>excused</b>.</div><div class="help" style="margin-top:8px">Nothing here changes the saved gradebook.</div></div>';
 
@@ -662,7 +675,7 @@
       '<p style="margin-bottom:10px"><b>With these numbers.</b> ' + nm + ' has earned ' + num(cv.fp) + ' points. Out of ' + num(D0) + ' points that is ' + pcell(tg0) + '. With ' + names + ' excused the course is ' + num(D1) + ' points, and the same ' + num(m.fin.n) + ' points is ' + pcell(tg1) + '.</p>' +
       '<p style="margin-bottom:10px"><b>The workload does not change.</b> ' + nm + ' still does all the same remaining work. What changes is that each point now moves the grade more: earning 10 more points adds ' + f(up(D0), 1) + ' to the percentage when the course is ' + num(D0) + ' points, and ' + (D1 > 0 ? f(up(D1), 1) : '-') + ' when it is ' + num(D1) + '.</p>' +
       '<p style="margin-bottom:10px"><b>Excused or not?</b> Being excused is like scoring exactly the usual percentage on that assignment. A score above the usual would have helped; a score below it would have hurt, so the excuse helps. A zero is the worst outcome, which is why a blank and an excuse are so different.</p></div>';
-    return h + '<div class="help" style="margin-top:8px">This is a what-if. Nothing here changes the saved gradebook. The point totals come from the last Canvas import; editing a score on the Gradebook tab does not change them.</div></div>';
+    return h + '<div class="help" style="margin-top:8px">This is a what-if. Nothing here changes the saved gradebook. The point totals come from the scores in this gradebook.</div></div>';
   }
 
   /* ---------------- Projection: "what if I score this on the rest?" ---------------- */
@@ -728,7 +741,7 @@
     return h + '<div class="hint" style="background:var(--accent-soft)">' + t + '</div>';
   }
   function projectionCard(r) {
-    if (!r.data.cv) return '';
+    if (!cvOf(r)) return '';
     var ri = remItems(r), P = projState(r), nm = esc(r.student);
     var h = '<div class="card2" style="margin-top:20px"><h3>Projection: what if ' + nm + ' scores this on the rest of the course?</h3>' +
       '<p class="help" style="margin-top:0;font-size:.88rem;line-height:1.55">Everything already earned stays as it is. Move each slider to the score ' + nm + ' expects on the work still to come, and the final grade updates. Tick <b>Excused</b> on any piece to take it out of the course.</p>';
@@ -751,7 +764,7 @@
 
   /* ---------------- Students ---------------- */
   function viewPeople() {
-    if (!cur.columns.length) { $('view').innerHTML = '<div class="card2">No columns yet. Import a gradebook first.</div>'; return; }
+    if (!cur.columns.length) { $('view').innerHTML = '<div class="card2">No columns yet.</div>'; return; }
     var pc = ui.pcol = (ui.pcol && colByKey(ui.pcol)) ? ui.pcol : (cur.columns[0] || {}).key;
     var c = colByKey(pc), rows = analysisRows(), a = colValues(c || {}, rows), m = a.length ? mean(a) : NaN, s = sd(a);
     var rk = rows.filter(function (r) { return isNum(show(r, c)); }).sort(function (x, y) { return show(y, c) - show(x, c); });
@@ -788,7 +801,8 @@
       ['exam1', 'exam2', 'exam3'].forEach(function (k) { o[k] = isNum(r.data[k]) ? r.data[k] : (exc.indexOf(k) >= 0 ? 'excused' : ''); });
       o.assign = (g.assignments || {}).fp; o.partic = (g.participation || {}).fp; o.labs = (g.labs || {}).fp; o.quiz = (g.quizzes || {}).fp;
       var miss = ['exam1', 'exam2', 'exam3'].filter(function (k) { return o[k] === ''; });
-      o.check = miss.length ? miss.map(function (k) { return 'Exam ' + k.slice(4); }).join(', ') + ' not entered' : '';
+      var blank = miss.map(function (k) { return 'Exam ' + k.slice(4); }).concat((r.data.items || []).filter(function (x) { return !x.x && !isNum(x.s); }).map(function (x) { return x.l; }));
+      o.check = blank.length ? blank.join(', ') + ' not entered' : '';
       return o;
     });
   }
@@ -806,7 +820,7 @@
     var canMark = /^harria01@uwp\.edu$/i.test((session && session.email) || '');
     var h = '<div class="card2"><h3>Final lab scores</h3><p style="line-height:1.6;margin:0 0 10px">' + esc(FINAL_NOTE) + '</p>' +
       '<div class="hint" id="fin-status" style="margin:10px 0"></div>' +
-      (missing.length ? '<div class="hint" style="background:var(--amber-soft);margin:10px 0"><b>' + missing.length + ' student' + (missing.length > 1 ? 's are' : ' is') + ' still missing a score.</b> ' + Object.keys(missing.reduce(function (m, o) { m[o.check] = 1; return m; }, {})).map(function (k) { return esc(k) + ': ' + missing.filter(function (o) { return o.check === k; }).map(function (o) { return esc(o.student); }).join(', '); }).join('. ') + '. Enter exam scores under Gradebook &rarr; Edit scores.</div>' : '') +
+      (missing.length ? '<div class="hint" style="background:var(--amber-soft);margin:10px 0"><b>' + missing.length + ' student' + (missing.length > 1 ? 's are' : ' is') + ' still missing a score.</b> ' + Object.keys(missing.reduce(function (m, o) { m[o.check] = 1; return m; }, {})).map(function (k) { return esc(k) + ': ' + missing.filter(function (o) { return o.check === k; }).map(function (o) { return esc(o.student); }).join(', '); }).join('. ') + '. Enter them on the Enter scores tab, or mark them excused.</div>' : '') +
       '<div class="ctl"><button class="b pri" type="button" id="fin-xlsx">Download Excel (.xlsx)</button><button class="b" type="button" id="fin-csv">Download CSV</button>' +
       (canMark ? '<button class="b" type="button" id="fin-mark">Mark lab scores final</button><button class="b" type="button" id="fin-unmark">Back to draft</button>' : '') + '</div>' +
       '<div class="help">The file has one row per student: name, login email (to match your roster), status, lab score and its 50% share. Students who dropped or are on leave have no score.</div></div>';
@@ -887,12 +901,72 @@
     saveBlob(zipStore(files), 'BIOS102-lab-scores-' + fileStamp() + '.xlsx');
   }
 
-  /* ---------------- Import & manage ---------------- */
+  /* ---------------- Enter scores: one assessment, the whole class ---------------- */
+  function assessments() {
+    return classItems().map(function (x) { return { id: 'i|' + x.g + '|' + x.l, g: x.g, l: x.l, p: x.p, group: catName(x.g) }; })
+      .concat(EXAMS.map(function (e) { return { id: 'e|' + e[0], key: e[0], l: e[1], p: e[2], group: 'Exams' }; }))
+      .concat([{ id: 'x|' + BIOS.EXTRA.key, key: BIOS.EXTRA.key, l: BIOS.EXTRA.label, p: BIOS.EXTRA.max, group: BIOS.EXTRA.group, extra: true }]);
+  }
+  function curAssessment() { var a = assessments(); return a.filter(function (x) { return x.id === ui.item; })[0] || a[0]; }
+  function cellOf(r, a) {      // { can, score, excused }
+    if (a.key) return { can: true, score: r.data[a.key], excused: (r.data.excused || []).indexOf(a.key) >= 0 };
+    var x = itemOf(r, a.g, a.l); return x ? { can: true, score: x.s, excused: !!x.x } : { can: false };
+  }
+  function setCell(r, a, score, excused) {
+    if (a.key) {
+      r.data[a.key] = excused ? null : score;
+      if (!a.extra) { var ex = (r.data.excused || []).filter(function (k) { return k !== a.key; }); if (excused) ex.push(a.key); if (ex.length) r.data.excused = ex; else delete r.data.excused; }
+    } else {
+      var x = itemOf(r, a.g, a.l); x.s = excused ? null : score; if (excused) x.x = 1; else delete x.x; syncTotals(r);
+    }
+    cur.dirty = true;
+  }
+  function countText(a) {
+    var act = cur.rows.filter(function (r) { return !r.data.status; }).map(function (r) { return cellOf(r, a); }).filter(function (c) { return c.can; });
+    var sc = act.filter(function (c) { return !c.excused && isNum(c.score); }), ex = act.filter(function (c) { return c.excused; }).length;
+    return 'Active students: ' + sc.length + ' scored, ' + ex + ' excused, ' + (act.length - sc.length - ex) + ' blank' + (sc.length ? ' · average ' + f(mean(sc.map(function (c) { return c.score; })), 2) + ' of ' + a.p : '');
+  }
+  function viewEnter() {
+    if (!cur.rows.length) { $('view').innerHTML = '<div class="card2">No students yet. Add them under Students &amp; assessments.</div>'; return; }
+    var list = assessments(), a = curAssessment(); ui.item = a.id;
+    var groups = {}; list.forEach(function (x) { (groups[x.group] = groups[x.group] || []).push('<option value="' + esc(x.id) + '"' + (x.id === a.id ? ' selected' : '') + '>' + esc(x.l) + ' (' + x.p + ' pts)</option>'); });
+    var h = '<div class="toolbar"><label><b>Assessment</b> <select id="en-item">' + Object.keys(groups).map(function (g) { return '<optgroup label="' + esc(g) + '">' + groups[g].join('') + '</optgroup>'; }).join('') + '</select></label>' +
+      '<button class="b pri" id="save" type="button"' + (cur.dirty ? '' : ' disabled') + '>Save changes</button>' +
+      (a.extra ? '' : '<button class="b" id="en-full" type="button">Give every blank ' + a.p + ' points</button>') +
+      '<button class="b" id="en-csv" type="button">Download all scores (backup)</button>' +
+      '<span>Type each score and press Enter to move down. Nothing is saved until you press Save changes; then students see it right away.</span></div>' +
+      '<div class="help" id="en-count" style="margin-bottom:8px">' + countText(a) + '</div>' +
+      '<div class="scroll"><table class="t"><thead><tr><th class="l">Student</th><th>Score (out of ' + a.p + ')</th><th>' + (a.extra ? '' : 'Excused') + '</th></tr></thead><tbody>';
+    cur.rows.forEach(function (r, i) {
+      var c = cellOf(r, a);
+      h += '<tr' + (r.data.status ? ' class="off"' : '') + '><td class="l">' + esc(r.student) + (r.data.status ? '<span class="tag">' + esc(STATUS[r.data.status] || r.data.status) + '</span>' : '') + '</td>' +
+        (!c.can ? '<td colspan="2" style="text-align:left;color:var(--text-dim)">No item list for this student</td>'
+          : '<td><input type="number" min="0" max="' + a.p + '" step="any" data-en="' + i + '" value="' + (isNum(c.score) ? c.score : '') + '"' + (c.excused ? ' disabled placeholder="excused"' : '') + ' aria-label="' + esc(a.l + ' score for ' + r.student) + '"></td>' +
+            '<td>' + (a.extra ? '' : '<input type="checkbox" data-enx="' + i + '"' + (c.excused ? ' checked' : '') + ' aria-label="' + esc('Excuse ' + r.student) + '">') + '</td>') + '</tr>';
+    });
+    $('view').innerHTML = h + '</tbody></table></div>';
+  }
+  function scoresCsv() {
+    var list = assessments();
+    var lines = [['Student', 'Login email', 'Status'].concat(list.map(function (a) { return a.l + ' (' + a.p + ')'; }))].concat(cur.rows.map(function (r) {
+      return [r.student, r.email || '', r.data.status || ''].concat(list.map(function (a) { var c = cellOf(r, a); return !c.can ? '' : c.excused ? 'excused' : isNum(c.score) ? c.score : ''; }));
+    }));
+    var txt = lines.map(function (l) { return l.map(function (x) { x = String(x); if (/^[=+\-@]/.test(x)) x = "'" + x; return /[",\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; }).join(','); }).join('\n');
+    saveBlob(new Blob(['﻿' + txt], { type: 'text/csv;charset=utf-8' }), 'BIOS102-all-scores-' + new Date().toISOString().slice(0, 10) + '.csv');
+  }
+
+  /* ---------------- Students & assessments ---------------- */
   function viewManage() {
-    var h = '<div class="grid2"><div class="card2"><h3>Import a Canvas gradebook CSV</h3><p class="help" style="margin-top:0">Export from Canvas (Grades &rarr; Export). The file is read in your browser; student names are cut down to first name (plus a last initial only where two students share a first name) <b>before</b> anything is saved, and IDs, logins and emails are never kept.</p>' +
-      '<input type="file" id="imp-file" accept=".csv,text/csv"><div id="imp-body"></div></div>' +
-      '<div class="card2"><h3>Gradebooks</h3>' + (sets.length ? sets.map(function (s) { return '<div style="display:flex;justify-content:space-between;gap:10px;margin-bottom:6px"><span>' + esc(s.name) + ' <span class="help">(' + s.rows.length + ' students)</span></span><span><button class="b" data-open="' + s.id + '" type="button">Open</button> <button class="b danger" data-del="' + s.id + '" type="button">Delete</button></span></div>'; }).join('') : '<p class="help">None saved.</p>') +
-      '<div class="help">Importing with the same name replaces that gradebook but keeps the statuses (dropped, medical leave), excused marks, column maximums and calculated columns you set. Keep a copy of the Canvas CSV if you may want the original back.</div></div></div>';
+    var items = classItems();
+    var h = '<div class="toolbar"><button class="b pri" id="save" type="button"' + (cur.dirty ? '' : ' disabled') + '>Save changes</button><span>New students and assessments are kept only after you press Save changes. The grade scale and late-work deadline have their own buttons.</span></div>' +
+      '<div class="grid2"><div class="card2"><h3>Add a student</h3><input type="text" id="st-name" placeholder="First name, or First L. if two share it" style="width:100%;margin-bottom:6px">' +
+      '<input type="text" id="st-email" placeholder="BIOS102 login email" style="width:100%;margin-bottom:6px"><button class="b" id="st-add" type="button">Add student</button>' +
+      '<div class="help">The login email is what lets the student see their own grades. A student who leaves is not deleted: mark them dropped or on leave under Gradebook &rarr; Edit scores.</div></div>' +
+      '<div class="card2"><h3>Add an assessment</h3><input type="text" id="as-name" placeholder="Name, e.g. Quiz 8" style="width:100%;margin-bottom:6px">' +
+      '<div style="display:flex;flex-wrap:wrap;gap:8px"><select id="as-cat">' + CATS.map(function (c) { return '<option value="' + c[0] + '">' + c[1] + '</option>'; }).join('') + '</select><input type="number" id="as-pts" min="0" step="any" placeholder="Points" style="width:100px"><button class="b" id="as-add" type="button">Add</button></div>' +
+      '<div class="help">It is added to every student who has an item list, blank until you score it, and it adds to the points in the course.</div>' +
+      '<h3 style="margin-top:14px">Remove an assessment</h3><select id="as-rm">' + items.map(function (x) { return '<option value="' + esc(x.g + '|' + x.l) + '">' + esc(x.l) + ' (' + x.p + ' pts)</option>'; }).join('') + '</select> <button class="b danger" id="as-rm-go" type="button">Remove</button><div class="help">Removes it and every score on it.</div></div></div>' +
+      '<div class="card2" style="margin-top:16px"><h3>Gradebooks</h3>' + (sets.length ? sets.map(function (s) { return '<div style="display:flex;justify-content:space-between;gap:10px;margin-bottom:6px"><span>' + esc(s.name) + ' <span class="help">(' + s.rows.length + ' students)</span></span><button class="b" data-open="' + s.id + '" type="button">Open</button></div>'; }).join('') : '<p class="help">None saved.</p>') + '</div>';
     h += '<div class="card2" style="margin-top:16px"><h3>Letter-grade scale</h3><p class="help" style="margin-top:0">One scale for this page and every student’s My grades page, stored in the database. A score gets the highest letter whose minimum it reaches. Minimums must go down from top to bottom, and the last one must be 0.</p><div id="sc-rows">' +
       BIOS.getGradeScale().map(function (b, i) { return '<label style="display:inline-block;margin:0 14px 8px 0"><b style="display:inline-block;min-width:26px">' + esc(b.letter) + '</b> from <input type="number" step="0.01" min="0" max="100" data-sc-min="' + i + '" value="' + b.min + '" style="width:72px"' + (b.min === 0 ? ' disabled' : '') + '>%</label>'; }).join('') +
       '</div><button class="b pri" type="button" id="sc-save">Save scale</button></div>';
@@ -921,107 +995,6 @@
     $('late-input').value = iso ? chiToInput(iso) : '';
     $('late-msg').textContent = iso ? 'Students see: late work accepted until ' + new Date(iso).toLocaleString('en-US', { timeZone: 'America/Chicago', weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' (Chicago time).' : 'No deadline is set, so students do not see a late-work window.';
   }
-  function parseCSV(t) {
-    var rows = [], row = [], f_ = '', q = false;
-    for (var i = 0; i < t.length; i++) {
-      var ch = t[i];
-      if (q) { if (ch === '"') { if (t[i + 1] === '"') { f_ += '"'; i++; } else q = false; } else f_ += ch; }
-      else if (ch === '"') q = true; else if (ch === ',') { row.push(f_); f_ = ''; }
-      else if (ch === '\n' || ch === '\r') { if (ch === '\r' && t[i + 1] === '\n') i++; row.push(f_); rows.push(row); row = []; f_ = ''; }
-      else f_ += ch;
-    }
-    if (f_ !== '' || row.length) { row.push(f_); rows.push(row); }
-    return rows;
-  }
-  // First name only; the last initial is added later, and only where two students share a first name.
-  function nameParts(full) {
-    full = full.trim(); var p;
-    if (full.indexOf(',') >= 0) { p = full.split(','); return { first: p[1].trim().split(/\s+/)[0], init: p[0].trim().charAt(0).toUpperCase() }; }
-    p = full.split(/\s+/); return { first: p[0], init: p.length > 1 ? p[p.length - 1].charAt(0).toUpperCase() : '' };
-  }
-  var imp = null;
-  function startImport(text, fname) {
-    var rows = parseCSV(text), H = rows[0] || [], si = H.indexOf('Student');
-    if (si < 0) { $('imp-body').innerHTML = '<p class="help" style="color:var(--danger)">This does not look like a Canvas gradebook export (no Student column).</p>'; return; }
-    var possible = rows.filter(function (r) { return /points possible/i.test(r[si] || ''); })[0] || [];
-    var students = rows.slice(1).filter(function (r) { return r[si] && !/points possible|student, test/i.test(r[si]) && r[si].trim(); });
-    var skip = /^(Student|ID|SIS User ID|SIS Login ID|Root Account|Section)$|Unposted|Final Points|\(OLD_|Extra Credit/;
-    var cand = [];
-    H.forEach(function (name, i) {
-      if (skip.test(name)) return;
-      var vals = students.map(function (r) { return parseFloat(r[i]); }).filter(isNum);
-      if (!vals.length) return;
-      var isAssign = /\(\d{4,}\)\s*$/.test(name), isTotal = /^(Current|Final) (Points|Score)$/.test(name) || / Current Points$/.test(name) || (/ Current Score$/.test(name) && false);
-      cand.push({ i: i, name: name, on: isAssign || / Current Points$/.test(name), max: parseFloat(possible[i]) });
-    });
-    imp = { students: students, si: si, cand: cand, fname: fname, H: H };
-    $('imp-body').innerHTML = '<div class="help">Found ' + students.length + ' students and ' + cand.length + ' score columns. Tick the ones to keep:</div><div class="checks" id="imp-cols">' + cand.map(function (c, k) { return '<label><input type="checkbox" data-ic="' + k + '"' + (c.on ? ' checked' : '') + '>' + esc(c.name) + '</label>'; }).join('') + '</div>' +
-      '<input type="text" id="imp-name" value="' + esc(cur && cur.id ? cur.name : 'BIOS 102 gradebook') + '" style="width:100%;margin-bottom:8px" aria-label="Gradebook name"><button class="b pri" id="imp-go" type="button">Import and save</button><div class="help">A blank score in Canvas becomes excused/missing, not zero. Category maximums are not in the export; set them later with Edit scores.</div>';
-  }
-  async function finishImport() {
-    var keep = imp.cand.filter(function (c, k) { var el = document.querySelector('[data-ic="' + k + '"]'); return el && el.checked; });
-    if (!keep.length) { say('Tick at least one column.'); return; }
-    // Stable keys: the excuse machine and projection look scores up by 'exam1', 'exam2', 'exam3', so an import must
-    // never rename them (slug('Exam 1') would give 'exam_1').
-    var CAT = { 'Assignments Current Points': ['assignments', 'Assignments'], 'Participation Points Current Points': ['participation', 'Participation'], 'Lab Reports Current Points': ['labs', 'Lab Reports'], 'Quizzes Current Points': ['quizzes', 'Quizzes'] };
-    var used = {}, cols = keep.map(function (c) {
-      var cat = CAT[c.name], label = cat ? cat[1] : c.name.replace(/\s*\(\d{4,}\)\s*$/, '').replace(/ Current Points$/, ' (points)');
-      var em = cat ? null : /^Exam (\d+)$/i.exec(label), key = cat ? cat[0] : em ? 'exam' + em[1] : slug(label), base = key, n = 1;
-      while (used[key]) key = base + '_' + (++n); used[key] = 1;
-      var group = cat ? 'Coursework' : em ? 'Exams' : /\(\d{4,}\)\s*$/.test(c.name) ? 'Assignments' : /^(Current|Final) /.test(c.name) ? 'Canvas' : 'Categories';
-      return { key: key, label: label, max: isNum(c.max) ? c.max : (/Score$/.test(c.name) ? 100 : null), group: group, src: c.i };
-    });
-    var rows = imp.students.map(function (r) {
-      var d = {}; cols.forEach(function (c) { var v = parseFloat(r[c.src]); d[c.key] = isNum(v) ? v : null; });
-      var ci = ['Current Points', 'Current Score', 'Final Points', 'Final Score'].map(function (k) { return imp.H.indexOf(k); });
-      if (ci.every(function (x) { return x >= 0; })) {
-        var cp = parseFloat(r[ci[0]]), cs = parseFloat(r[ci[1]]), fp = parseFloat(r[ci[2]]), fs = parseFloat(r[ci[3]]), q4 = function (x) { return Math.round(x * 4) / 4; };
-        if (isNum(cp) && cs > 0 && isNum(fp) && fs > 0) {
-          d.cv = { cp: cp, cd: q4(cp / cs * 100), fp: fp, fd: q4(fp / fs * 100) };
-          var gg = {};
-          [['assignments', 'Assignments'], ['participation', 'Participation Points'], ['labs', 'Lab Reports'], ['quizzes', 'Quizzes'], ['exams', 'Exams']].forEach(function (x) {
-            var a = ['Current Points', 'Final Points', 'Current Score', 'Final Score'].map(function (k) { return imp.H.indexOf(x[1] + ' ' + k); });
-            if (a.some(function (i) { return i < 0; })) return;
-            var gcp = parseFloat(r[a[0]]), gfp = parseFloat(r[a[1]]), gcs = parseFloat(r[a[2]]), gfs = parseFloat(r[a[3]]);
-            gg[x[0]] = { cp: isNum(gcp) ? gcp : null, fp: isNum(gfp) ? gfp : null, cd: gcs > 0 ? q4(gcp / gcs * 100) : null, fd: gfs > 0 ? q4(gfp / gfs * 100) : null };
-          });
-          d.cv.g = gg;
-        }
-      }
-      return { parts: nameParts(r[imp.si]), data: d };
-    });
-    var firsts = {}; rows.forEach(function (r) { firsts[r.parts.first] = (firsts[r.parts.first] || 0) + 1; });
-    rows.forEach(function (r) { r.student = firsts[r.parts.first] > 1 && r.parts.init ? r.parts.first + ' ' + r.parts.init + '.' : r.parts.first; delete r.parts; });
-    var names = rows.map(function (r) { return r.student; });
-    if (new Set(names).size !== names.length) { say('Two students would show the same name even with a last initial. Stopping so nobody is merged.'); return; }
-    var CATMAP = {}; Object.keys(CAT).forEach(function (k) { CATMAP[k] = CAT[k][0]; });
-    cols.forEach(function (c) {
-      if (c.max != null) return;
-      var gk = CATMAP[imp.H[c.src]]; if (!gk) return;
-      var best = 0; rows.forEach(function (r) { var gd = r.data.cv && r.data.cv.g && r.data.cv.g[gk]; if (gd && isNum(gd.cd) && gd.cd > best) best = gd.cd; });
-      if (best > 0) c.max = best;
-    });
-    var name = $('imp-name').value.trim() || 'BIOS 102 gradebook', columns = cols.map(function (c) { return { key: c.key, label: c.label, max: c.max, group: c.group }; });
-    var prev = sets.filter(function (s) { return s.name === name; })[0];
-    if (prev) {
-      var pm = {}; prev.rows.forEach(function (r) { pm[r.student] = r; });
-      rows.forEach(function (r) { var o = pm[r.student]; if (o) { if (o.data.status) r.data.status = o.data.status; if (o.data.excused) r.data.excused = o.data.excused; } });
-      var pcols = {}; prev.columns.forEach(function (c) { pcols[c.key] = c; });
-      columns.forEach(function (c) { var o = pcols[c.key]; if (o && c.max == null && o.max != null) c.max = o.max; });
-      prev.columns.forEach(function (c) { if (c.formula && !columns.some(function (x) { return x.key === c.key; })) columns.push(c); });
-      // extra credit is typed on this page, not in the Canvas export, so a re-import keeps it
-      rows.forEach(function (r) { var o = pm[r.student], k = BIOS.EXTRA.key; if (o && isNum(o.data[k])) r.data[k] = o.data[k]; });
-    }
-    if (!columns.some(function (x) { return x.key === BIOS.EXTRA.key; })) columns.push(Object.assign({}, BIOS.EXTRA));
-    try { await window.sfSupabase.bios102GradesSave(session.sessionToken, name, columns, rows); } catch (e) { say('Could not save: ' + (e.message || e)); return; }
-    await reloadSets(name); say('Imported ' + rows.length + ' students into "' + name + '".'); ui.tab = 'book'; render();
-  }
-  async function reloadSets(selectName) {
-    var d = await window.sfSupabase.bios102GradesLoad(session.sessionToken); sets = d.sets || [];
-    var s = sets.filter(function (x) { return x.name === selectName; })[0] || sets[0];
-    if (s) pick(s.id); else cur = { id: null, name: 'New gradebook', columns: [], rows: [], dirty: false };
-  }
-
   /* ---------------- events ---------------- */
   function csvOut() {
     var rows = visibleRows(), head = ['Student'].concat(cur.columns.map(function (c) { return c.label; }));
@@ -1036,7 +1009,7 @@
     else if (t.dataset.status != null) { var sr = cur.rows.filter(function (r) { return r.student === t.dataset.status; })[0]; if (t.value) sr.data.status = t.value; else delete sr.data.status; cur.dirty = true; say('Unsaved changes. Press Save changes to keep it.'); render(); }
     else if (t.id === 'ins-exam') { ui.exam = t.value; render(); }
     else if (t.dataset.pjx != null) { var P1 = projState(cur.rows.filter(function (r) { return r.student === ui.stu; })[0]); if (t.checked) P1.ex[t.dataset.pjx] = true; else delete P1.ex[t.dataset.pjx]; render(); }
-    else if (t.id === 'ex-item') { var rs = cur.rows.filter(function (r) { return r.student === ui.stu; })[0]; var d0 = mDefaults(rs, +t.value); ui.exPick = { item: +t.value, status: d0.status, score: d0.score }; render(); }
+    else if (t.id === 'ex-item') { var rs = cur.rows.filter(function (r) { return r.student === ui.stu; })[0]; var d0 = mDefaults(rs, +t.value); ui.exPick = { who: ui.stu, item: +t.value, status: d0.status, score: d0.score }; render(); }
     else if (t.id === 'ex-status') { ui.exPick.status = t.value; if (t.value === 'missing') ui.exPick.score = 0; render(); }
     else if (t.id === 'ex-score') {
       var xi = ITEMS[ui.exPick.item], xs = t.value === '' ? null : clampNum(t.value, 0, xi.p);
@@ -1047,11 +1020,17 @@
     else if (t.id === 'pass') { ui.pass = Math.max(0, Math.min(100, +t.value || 0)); render(); }
     else if (t.dataset.inc != null) { if (t.checked) delete ui.off[t.dataset.inc]; else ui.off[t.dataset.inc] = 1; render(); }
     else if (t.dataset.sc != null) { var chosen = pickCols(); var k = t.dataset.sc; ui.statCols = t.checked ? chosen.concat([k]) : chosen.filter(function (x) { return x !== k; }); render(); }
+    else if (t.id === 'en-item') { ui.item = t.value; say(''); render(); }
+    else if (t.dataset.en != null) { var er = cur.rows[+t.dataset.en], ea = curAssessment(), had = cellOf(er, ea).score, ev = t.value === '' ? null : parseFloat(t.value);
+      if (t.validity.badInput || (ev !== null && (!isFinite(ev) || ev < 0 || ev > ea.p))) { t.value = isNum(had) ? had : ''; return say(ea.l + ' is from 0 to ' + ea.p + '. The score for ' + er.student + ' was put back.'); }
+      if (ev === (isNum(had) ? had : null)) return;
+      setCell(er, ea, ev, false); say('Unsaved changes.'); $('save').disabled = false; $('en-count').textContent = countText(ea); }
+    else if (t.dataset.enx != null) { setCell(cur.rows[+t.dataset.enx], curAssessment(), null, t.checked); say('Unsaved changes. Press Save changes to keep it.'); render(); }
     else if (t.dataset.cell != null) { var p = t.dataset.cell.split('|'), row = cur.rows.filter(function (r) { return r.student === p[0]; })[0]; var nv = t.value === '' ? null : parseFloat(t.value);
       if (nv !== null && (!isFinite(nv) || nv < 0)) { t.value = row.data[p[1]] == null ? '' : row.data[p[1]]; return say('A score must be a number, zero or more. The cell was put back.'); }
       var ec = colByKey(p[1]);
       if (nv !== null && ec && ec.extra && nv > ec.max) { t.value = row.data[p[1]] == null ? '' : row.data[p[1]]; return say(ec.label + ' is from 0 to ' + ec.max + '. The cell was put back.'); }
-      row.data[p[1]] = nv; cur.dirty = true; say('Unsaved changes.'); $('save').disabled = false; }
+      row.data[p[1]] = nv; if (nv !== null && row.data.excused) row.data.excused = row.data.excused.filter(function (k) { return k !== p[1]; }); cur.dirty = true; say('Unsaved changes.'); $('save').disabled = false; }
     else if (t.dataset.max != null) { var c = colByKey(t.dataset.max), mv = t.value === '' ? null : parseFloat(t.value);
       if (mv !== null && (!isFinite(mv) || mv <= 0)) { t.value = c.max == null ? '' : c.max; return say('A maximum must be a number above zero. It was put back.'); }
       c.max = mv; cur.dirty = true; say('Unsaved changes.'); $('save').disabled = false; }
@@ -1059,7 +1038,6 @@
     else if (t.id === 's-x') { ui.chart.x = t.value; render(); } else if (t.id === 's-y') { ui.chart.y = t.value; render(); }
     else if (t.id === 'p-col') { ui.pcol = t.value; render(); }
     else if (t.id === 'p-stu') { ui.stu = t.value || null; render(); }
-    else if (t.id === 'imp-file' && t.files[0]) { var rd = new FileReader(); rd.onload = function () { startImport(String(rd.result), t.files[0].name); }; rd.readAsText(t.files[0]); }
   });
   document.addEventListener('click', async function (e) {
     var t = e.target.closest('button, a[data-stu], th[data-sort]'); if (!t) return;
@@ -1072,9 +1050,43 @@
     else if (t.id === 'f-clear') { ui.filters = []; render(); }
     else if (t.id === 'edit') { ui.edit = !ui.edit; render(); }
     else if (t.id === 'csv') csvOut();
+    else if (t.id === 'en-csv') scoresCsv();
+    else if (t.id === 'en-full') { var fa = curAssessment(), fn = 0; cur.rows.forEach(function (r) { var c = cellOf(r, fa); if (!r.data.status && c.can && !c.excused && !isNum(c.score)) { setCell(r, fa, fa.p, false); fn++; } }); say(fn ? fn + ' blank scores set to ' + fa.p + '. Press Save changes to keep them.' : 'There were no blank scores.'); render(); }
+    else if (t.id === 'st-add') {
+      var sn = $('st-name').value.trim(), se = $('st-email').value.trim().toLowerCase();
+      if (!sn) return say('Type the student’s name.');
+      if (cur.rows.some(function (r) { return r.student.toLowerCase() === sn.toLowerCase(); })) return say('There is already a student shown as ' + sn + '. Add a last initial.');
+      if (se && !/^\S+@\S+\.\S+$/.test(se)) return say('That email address does not look complete.');
+      if (se && cur.rows.some(function (r) { return String(r.email || '').toLowerCase() === se; })) return say('That email already belongs to another student.');
+      var nr = { student: sn, email: se || null, data: { items: classItems().map(function (x) { return { g: x.g, l: x.l, p: x.p, s: null }; }) } }; syncTotals(nr);
+      cur.rows.push(nr); cur.dirty = true; say(sn + ' added. Press Save changes to keep it.'); render();
+    }
+    else if (t.id === 'as-add') {
+      var an = $('as-name').value.trim(), ag = $('as-cat').value, ap = parseFloat($('as-pts').value);
+      if (!an || !(ap > 0)) return say('Give the assessment a name and points above zero.');
+      if (assessments().some(function (x) { return x.l.toLowerCase() === an.toLowerCase(); })) return say('There is already an assessment named ' + an + '.');
+      if (!cur.rows.some(hasItems)) return say('No student has an item list to add it to.');
+      cur.rows.forEach(function (r) { if (hasItems(r)) r.data.items.push({ g: ag, l: an, p: ap, s: null }); });
+      refreshItems(); syncMax(); ui.exc = {}; ui.exPick = null; ui.proj = {}; cur.dirty = true; say(an + ' added. Press Save changes to keep it.'); render();
+    }
+    else if (t.id === 'as-rm-go') {
+      var rv = $('as-rm').value; if (!rv) return;
+      if (t.dataset.armed !== rv) { t.dataset.armed = rv; t.textContent = 'Click again to remove it and its scores'; setTimeout(function () { t.dataset.armed = ''; t.textContent = 'Remove'; }, 4000); return; }
+      cur.rows.forEach(function (r) { if (!hasItems(r)) return; r.data.items = r.data.items.filter(function (x) { return x.g + '|' + x.l !== rv; }); syncTotals(r); });
+      refreshItems(); syncMax(); ui.exc = {}; ui.exPick = null; ui.proj = {}; ui.item = null; cur.dirty = true; say('Assessment removed. Press Save changes to keep it.'); render();
+    }
     else if (t.id === 'save') {
       t.disabled = true; say('Saving…');
-      try { await window.sfSupabase.bios102GradesSave(session.sessionToken, cur.name, cur.columns, cur.rows); cur.dirty = false; var d = await window.sfSupabase.bios102GradesLoad(session.sessionToken); sets = d.sets || []; say('Saved.'); } catch (err) { t.disabled = false; say('Could not save: ' + (err.message || err)); }
+      try {
+        // saving replaces the whole gradebook, so never write over a version someone else saved after this page loaded it
+        var before = ((await window.sfSupabase.bios102GradesLoad(session.sessionToken)).sets || []).filter(function (x) { return x.id === cur.id; })[0];
+        if (before && cur.stamp && before.updated_at !== cur.stamp) { say('Not saved: this gradebook was changed somewhere else after you opened it. Note your unsaved changes, reload the page, and enter them again.'); render(); return; }
+        await window.sfSupabase.bios102GradesSave(session.sessionToken, cur.name, cur.columns, cur.rows); cur.dirty = false;
+        sets = (await window.sfSupabase.bios102GradesLoad(session.sessionToken)).sets || [];
+        var after = sets.filter(function (x) { return x.name === cur.name; })[0];
+        if (after) { cur.id = after.id; cur.stamp = after.updated_at; cur.rows = JSON.parse(JSON.stringify(after.rows)); }
+        say('Saved.');
+      } catch (err) { t.disabled = false; say('Could not save: ' + (err.message || err)); }
       render();
     }
     else if (t.id === 'cc-add') {
@@ -1086,7 +1098,7 @@
       if (cur.rows.length && cur.rows.every(function (r) { return val(r, col) == null; })) { cur.columns.pop(); return say('That formula gave no result for any student. Check the column keys listed below the form.'); }
       cur.dirty = true; say('Column added. Press Save changes to keep it.'); render();
     }
-    else if (t.id === 'rm-go') { var rk = $('rm-col').value; cur.columns = cur.columns.filter(function (c) { return c.key !== rk; }); cur.rows.forEach(function (r) { delete r.data[rk]; }); fnCache = {}; cur.dirty = true; say('Column removed. Press Save changes to keep it.'); render(); }
+    else if (t.id === 'rm-go') { var rk = $('rm-col').value; if (!rk) return; cur.columns = cur.columns.filter(function (c) { return c.key !== rk; }); cur.rows.forEach(function (r) { delete r.data[rk]; }); fnCache = {}; cur.dirty = true; say('Column removed. Press Save changes to keep it.'); render(); }
     else if (t.id === 'ex-add') {
       var pk = ui.exPick || { item: 0, status: 'posted', score: null }, it0 = ITEMS[pk.item], sc = $('ex-score') ? clampNum($('ex-score').value, 0, it0.p) : 0;
       if (pk.status !== 'missing' && sc === null) { say('Enter the score this student earned on ' + it0.n + ', or choose "No score".'); return; }
@@ -1102,7 +1114,6 @@
     }
     else if (t.id === 'vq-reload') { ui.vq = null; render(); }
     else if (t.id === 'vq-csv') vqCsv();
-    else if (t.id === 'imp-go') finishImport();
     else if (t.id === 'fin-csv') downloadFinalCsv();
     else if (t.id === 'fin-xlsx') downloadFinalXlsx();
     else if (t.id === 'fin-mark' || t.id === 'fin-unmark') {
@@ -1131,12 +1142,14 @@
       window.sfSupabase.bios102GradeScaleSet(session.sessionToken, nxt).then(function (saved) { BIOS.setGradeScaleLocal(saved); say('Grade scale saved.'); render(); }).catch(function (err) { say('Could not save the scale: ' + (err.message || err)); });
     }
     else if (t.dataset.open) { pick(t.dataset.open); ui.tab = 'book'; render(); }
-    else if (t.dataset.del) {
-      if (t.dataset.armed !== '1') { t.dataset.armed = '1'; t.textContent = 'Click again to delete'; setTimeout(function () { t.dataset.armed = ''; t.textContent = 'Delete'; }, 3500); return; }
-      try { await window.sfSupabase.bios102GradesDelete(session.sessionToken, t.dataset.del); await reloadSets(); say('Deleted.'); render(); } catch (err) { say('Could not delete: ' + (err.message || err)); }
-    }
+  });
+  document.addEventListener('keydown', function (e) {
+    var t = e.target; if (e.key !== 'Enter' || !t.dataset || t.dataset.en == null) return;
+    e.preventDefault(); var all = [].slice.call(document.querySelectorAll('[data-en]:not([disabled])')), nx = all[all.indexOf(t) + 1];
+    if (nx) { nx.focus(); nx.select(); } else t.blur();
   });
   document.addEventListener('input', function (e) {
+    var d = e.target.dataset; if (d && (d.en != null || d.cell != null || d.max != null) && $('save')) $('save').disabled = false;   // enabled while typing, so the first click on Save counts
     var t = e.target, rr = cur && cur.rows.filter(function (r) { return r.student === ui.stu; })[0];
     if (!rr) return;
     if (t.dataset && t.dataset.pj != null) {

@@ -69,20 +69,17 @@
   var f = function (v, d) { return isNum(v) ? v.toFixed(d == null ? 1 : d) : '-'; };
   var pc = function (v) { return v == null ? '-' : f(v, 2) + '%'; };
 
-  /* ---- how this course is graded (published assignments in the Canvas course) ---- */
-  // Total points, no category weights: grade = points earned / points in the whole course.
-  // An excused assignment leaves the course entirely (it is not a zero and not a score).
-  var LATE = 0;           // was 10 while Quiz 7 was missing from the export; the Nov 24 export includes it
-  var BASE = 440;         // 15 assignments + 30 participation + 35 lab write-ups + 70 quizzes + 290 exams
-  var ITEMS = [
-    ['Assignments', 'Lab 1a: Scientific Method', 1.75], ['Assignments', 'Lab 1a: Phylogeny Reading', 2.5], ['Assignments', 'Lab 1a: Evolution Videos', 2],
-    ['Assignments', 'Lab 1a: Strange Fish (Part I)', 2], ['Assignments', 'Lab 1a: Strange Fish (Part II)', 5], ['Assignments', 'Lab 1a: Strange Fish (Part III)', 1.75],
-    ['Participation', 'Lab 1', 3], ['Participation', 'Labs 2/3', 3], ['Participation', 'Lab 4', 3], ['Participation', 'Lab 5', 3], ['Participation', 'Lab 6', 3],
-    ['Participation', 'Lab 7', 3], ['Participation', 'Lab 8', 3], ['Participation', 'Lab 9', 3], ['Participation', 'Lab 10', 3], ['Participation', 'Lab 11', 3],
-    ['Lab write-ups', 'Pilobolus Lab Write-Up', 15], ['Lab write-ups', 'Animal Behavior Lab Write-Up', 20],
-    ['Quizzes', 'Quiz 1', 10], ['Quizzes', 'Quiz 2', 10], ['Quizzes', 'Quiz 3', 10], ['Quizzes', 'Quiz 4', 10], ['Quizzes', 'Quiz 5', 10], ['Quizzes', 'Quiz 6', 10], ['Quizzes', 'Quiz 7', 10],
-    ['Exams', 'Exam 1', 120, 'exam1'], ['Exams', 'Exam 2', 50, 'exam2'], ['Exams', 'Exam 3', 120, 'exam3']
-  ].map(function (a) { return { g: a[0], n: a[1], p: a[2], key: a[3] || null }; });
+  /* ---- how this course is graded: total points, no category weights ---- */
+  // grade = points earned / points in the whole course. An excused assignment leaves the course entirely
+  // (it is not a zero and not a score). The assessment list is built from the student's own stored scores.
+  var LATE = 0, BASE = 0, ITEMS = [];
+  var CAT_LABEL = { assignments: 'Assignments', participation: 'Participation', labs: 'Lab write-ups', quizzes: 'Quizzes' };
+  function buildItems() {
+    var list = Array.isArray(data.items) ? data.items : [];
+    var exams = [['Exam 1', 120, 'exam1'], ['Exam 2', 50, 'exam2'], ['Exam 3', 120, 'exam3']].map(function (a) { return { g: 'Exams', n: a[0], p: a[1], key: a[2] }; });
+    ITEMS = list.filter(function (x) { return !x.x; }).map(function (x) { return { g: CAT_LABEL[x.g] || x.g, n: x.l, p: x.p, key: null, s: x.s }; }).concat(exams);
+    BASE = list.reduce(function (s, x) { return s + x.p; }, 0) + 290;
+  }
   var STD = { assignments: 15, participation: 30, labs: 35, quizzes: 60 };
   var GROUP_LABEL = { assignments: 'Lab 1a assignments', participation: 'Lab participation', labs: 'Lab write-ups', quizzes: 'Quizzes' };
 
@@ -119,10 +116,10 @@
     return { cur: cur, fin: fin, removed: p, base: c.fd, c: c };
   }
   function defaults(i) {
-    var it = ITEMS[i], v = it.key ? data[it.key] : null;
-    return it.key ? (isNum(v) ? { status: 'posted', score: v } : { status: 'missing', score: 0 }) : { status: 'posted', score: null };
+    var it = ITEMS[i], v = it.key ? data[it.key] : it.s;
+    return isNum(v) ? { status: 'posted', score: v } : { status: 'missing', score: 0 };
   }
-  var STATES = { posted: 'Graded and posted', unposted: 'Graded, not posted yet', missing: 'No score (not taken or not graded)' };
+  var STATES = { posted: 'Has a score', missing: 'No score (not taken or not graded)' };
 
   function excuseHTML() {
     var c = cvOf(), h = '<div class="card2" id="sec-excuse"><h2>If I were excused from an assignment</h2>' +
@@ -436,6 +433,7 @@
     if (!hasPts(D)) { D = null; $('app').innerHTML = banner + '<div class="card2"><h2>Your grades are not available here yet</h2><p class="lead">Nothing has been set up for your account on this page. Please check with your instructor.</p></div>'; return; }
     await BIOS.loadGradeScale(session.sessionToken);
     data = D.data; cv = BIOS.cvFromData(data) || data.cv;
+    buildItems(); var first = defaults(0); S.pick = { item: 0, status: first.status, score: first.score };
     // exams a student is already excused from start with that excuse switched on, so the comparison is ready
     autoExcused().forEach(function (k) { var i = ITEMS.findIndex(function (x) { return x.key === k; }); if (i >= 0) S.exc.push({ item: i, status: 'missing', score: 0 }); });
     if (!PREVIEW) { try { var st = await window.sfSupabase.bios102GradesStateGet(session.sessionToken) || {}; LEC = isNum(st.lec) ? st.lec : null; FIN.score = isNum(st.exam3) ? st.exam3 : null; FIN.want = isNum(st.want) ? st.want : null; } catch (e) { /* start blank */ } }
