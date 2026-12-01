@@ -129,10 +129,23 @@
     if (col.formula) return evalFormula(col, row, depth);
     var v = row.data[col.key]; return isNum(v) ? v : null;
   }
+  // Excused: an exam listed in data.excused with no score, or a category whose every item is excused.
+  function isExcused(row, col) {
+    if ((row.data.excused || []).indexOf(col.key) >= 0 && !isNum(row.data[col.key])) return true;
+    var xs = (row.data.items || []).filter(function (x) { return x.g === col.key; });
+    return xs.length > 0 && xs.every(function (x) { return x.x; });
+  }
+  // This student's maximum for a column: excused items leave it, so they never count against the percent.
+  function maxFor(row, col) {
+    if (!col.max) return col.max;
+    return col.max - (row.data.items || []).reduce(function (s, x) { return s + (x.g === col.key && x.x ? x.p : 0); }, 0);
+  }
+  function blankWord(row, col) { return isExcused(row, col) ? 'excused' : 'not entered'; }
   function show(row, col) {          // value in the units the page is currently showing
     var v = val(row, col);
     if (v == null) return null;
-    return ui.pct && col.max ? v / col.max * 100 : v;
+    if (!ui.pct || !col.max) return v;
+    var m = maxFor(row, col); return m ? v / m * 100 : null;
   }
 
   function passes(row) {
@@ -222,7 +235,7 @@
     if (p < 60) { a = RED; b = AMB; t = p / 60; } else { a = AMB; b = GRN; t = (p - 60) / 40; }
     return 'rgb(' + [0, 1, 2].map(function (i) { return Math.round(a[i] + (b[i] - a[i]) * t); }).join(',') + ')';
   }
-  function pctOf(r, c) { var v = val(r, c); return v != null && c.max ? v / c.max * 100 : null; }
+  function pctOf(r, c) { var v = val(r, c), m = maxFor(r, c); return v != null && m ? v / m * 100 : null; }
   function tile(label, big, sub) { return '<div><small>' + label + '</small><b>' + big + '</b><small>' + (sub || '') + '</small></div>'; }
   function short12(s) { return s.length > 14 ? s.slice(0, 13) + '…' : s; }
 
@@ -241,11 +254,11 @@
     if (ex) {
       var pairs = rows.map(function (r) { return { s: r.student, p: pctOf(r, ex) }; }).filter(function (x) { return x.p != null; });
       var a = pairs.map(function (x) { return x.p; }), n = a.length, m = mean(a), md = quant(a, 0.5), s = sd(a), q1 = quant(a, 0.25), q3 = quant(a, 0.75);
-      var below = pairs.filter(function (x) { return x.p < ui.pass; }), exc = rows.length - n;
+      var below = pairs.filter(function (x) { return x.p < ui.pass; }), exc = rows.filter(function (r) { return isExcused(r, ex); }).length, none = rows.length - n - exc;
       h += '<div class="stat-grid">' + tile(esc(ex.label) + ' mean', f(m, 1) + '%', 'median ' + f(md, 1) + '%') + tile('Spread (std dev)', f(s, 1) + ' pts', 'middle half ' + f(q1, 0) + '–' + f(q3, 0) + '%') +
-        tile('Range', f(Math.min.apply(null, a), 0) + '–' + f(Math.max.apply(null, a), 0) + '%', n + ' students tested' + (exc ? ', ' + exc + ' excused' : '')) +
+        tile('Range', f(Math.min.apply(null, a), 0) + '–' + f(Math.max.apply(null, a), 0) + '%', n + ' students tested' + (exc ? ', ' + exc + ' excused' : '') + (none ? ', ' + none + ' not entered' : '')) +
         tile('At or above ' + ui.pass + '%', f((n - below.length) / n * 100, 0) + '%', (n - below.length) + ' of ' + n) + '</div>';
-      story.push('<b>' + n + ' students</b> sat ' + esc(ex.label) + (exc ? ' (' + exc + ' excused and left out)' : '') + '. The class averaged <b>' + f(m, 1) + '%</b> (median ' + f(md, 1) + '%); half the class scored between ' + f(q1, 0) + '% and ' + f(q3, 0) + '%.');
+      story.push('<b>' + n + ' students</b> sat ' + esc(ex.label) + (exc ? ' (' + exc + ' excused and left out)' : '') + (none ? ' (' + none + ' with no score entered)' : '') + '. The class averaged <b>' + f(m, 1) + '%</b> (median ' + f(md, 1) + '%); half the class scored between ' + f(q1, 0) + '% and ' + f(q3, 0) + '%.');
       if (Math.abs(m - md) >= 2) story.push(m < md ? 'The mean sits below the median: a few low scores pull the average down, so the typical student did better than the average suggests.' : 'The mean sits above the median: a few high scores lift the average, so the typical student did a little worse than the average suggests.');
       story.push(below.length ? '<b>' + below.length + '</b> scored below the ' + ui.pass + '% line: ' + below.sort(function (x, y) { return x.p - y.p; }).map(function (x) { return esc(x.s) + ' (' + f(x.p, 0) + '%)'; }).join(', ') + '.' : 'Everyone tested is at or above the ' + ui.pass + '% line.');
     }
@@ -329,7 +342,7 @@
       s += '<text x="' + (L - 10) + '" y="' + (y + rh / 2 + 4) + '" text-anchor="end" style="fill:#17241f">' + esc(r.student) + '</text>';
       cols.forEach(function (c, i) {
         var p = pctOf(r, c), x = L + i * cw;
-        if (p == null) s += '<rect x="' + (x + 2) + '" y="' + (y + 2) + '" width="' + (cw - 4) + '" height="' + (rh - 4) + '" rx="5" fill="url(#hatch)"><title>' + esc(r.student) + ', ' + esc(c.label) + ': excused / no score</title></rect>';
+        if (p == null) s += '<rect x="' + (x + 2) + '" y="' + (y + 2) + '" width="' + (cw - 4) + '" height="' + (rh - 4) + '" rx="5" fill="url(#hatch)"><title>' + esc(r.student) + ', ' + esc(c.label) + ': ' + blankWord(r, c) + '</title></rect>';
         else s += '<rect x="' + (x + 2) + '" y="' + (y + 2) + '" width="' + (cw - 4) + '" height="' + (rh - 4) + '" rx="5" fill="' + heat(p) + '" opacity=".92"><title>' + esc(r.student) + ', ' + esc(c.label) + ': ' + f(p, 0) + '%</title></rect><text x="' + (x + cw / 2) + '" y="' + (y + rh / 2 + 4) + '" text-anchor="middle" style="fill:#fffcf6;font-weight:500">' + f(p, 0) + '</text>';
       });
     });
@@ -431,9 +444,9 @@
   /* ---------------- Gradebook ---------------- */
   function fmtCell(row, col) {
     var v = show(row, col);
-    if (v == null) return '<td class="none' + (col.formula ? ' calc' : '') + '">' + (col.extra ? 'not entered' : 'excused') + '</td>';
-    var low = !col.extra && col.max && (val(row, col) / col.max * 100) < ui.pass;
-    return '<td class="' + (low ? 'low ' : '') + (col.formula ? 'calc' : '') + '">' + f(v, ui.pct ? 1 : (Number.isInteger(v) ? 0 : 2)) + (ui.pct && col.max ? '%' : '') + '</td>';
+    if (v == null) return '<td class="none' + (col.formula ? ' calc' : '') + '">' + blankWord(row, col) + '</td>';
+    var low = !col.extra && col.max && pctOf(row, col) < ui.pass, m = maxFor(row, col);
+    return '<td class="' + (low ? 'low ' : '') + (col.formula ? 'calc' : '') + '">' + f(v, ui.pct ? 1 : (Number.isInteger(v) ? 0 : 2)) + (ui.pct && col.max ? '%' : '') + (!ui.pct && m !== col.max ? ' <small title="Excused work is not counted">of ' + num(m) + '</small>' : '') + '</td>';
   }
   function viewBook() {
     var rows = visibleRows().slice();
@@ -461,7 +474,7 @@
       h += '<tr class="' + (ui.off[r.student] || r.data.status ? 'off' : '') + '"><td><input type="checkbox" data-inc="' + esc(r.student) + '"' + (ui.off[r.student] || r.data.status ? '' : ' checked') + (r.data.status ? ' disabled' : '') + ' aria-label="Include ' + esc(r.student) + '"></td><td class="l">' + esc(r.student) +
         (ui.edit ? ' <select data-status="' + esc(r.student) + '" aria-label="Status for ' + esc(r.student) + '"><option value="">active</option>' + Object.keys(STATUS).map(function (k) { return '<option value="' + k + '"' + (r.data.status === k ? ' selected' : '') + '>' + STATUS[k] + '</option>'; }).join('') + '</select>' : (r.data.status ? '<span class="tag">' + esc(STATUS[r.data.status] || r.data.status) + '</span>' : '')) + '</td>' +
         cur.columns.map(function (c) {
-          if (ui.edit && !c.formula && (c.extra || /^exam[0-9]$/.test(c.key))) { var v = r.data[c.key]; return '<td><input type="number" min="0"' + (c.extra ? ' max="' + c.max + '"' : '') + ' step="any" aria-label="' + esc(c.label + ' for ' + r.student) + '" data-cell="' + esc(r.student) + '|' + esc(c.key) + '" value="' + (isNum(v) ? v : '') + '"></td>'; }
+          if (ui.edit && !c.formula && (c.extra || /^exam[0-9]$/.test(c.key))) { var v = r.data[c.key]; return '<td><input type="number" min="0"' + (c.extra ? ' max="' + c.max + '"' : '') + ' step="any" aria-label="' + esc(c.label + ' for ' + r.student) + '" data-cell="' + esc(r.student) + '|' + esc(c.key) + '"' + (isExcused(r, c) ? ' placeholder="excused" title="Excused. Typing a score removes the excuse."' : '') + ' value="' + (isNum(v) ? v : '') + '"></td>'; }
           return fmtCell(r, c);
         }).join('') + '</tr>';
     });
@@ -484,7 +497,7 @@
   function statRow(c, rows) {
     var a = colValues(c, rows), all = rows.length;
     if (!a.length) return { c: c, n: 0, miss: all };
-    var m = mean(a), s = sd(a), passN = a.filter(function (x) { var pc = c.max ? (ui.pct ? x : x / c.max * 100) : x; return pc >= ui.pass; }).length;
+    var m = mean(a), s = sd(a), passN = rows.filter(function (r) { var pc = c.max ? pctOf(r, c) : val(r, c); return pc != null && pc >= ui.pass; }).length;
     return { c: c, n: a.length, miss: all - a.length, mean: m, med: quant(a, .5), sd: s, cv: s / m * 100, min: Math.min.apply(null, a), q1: quant(a, .25), q3: quant(a, .75), max: Math.max.apply(null, a), sum: a.reduce(function (x, y) { return x + y; }, 0), pass: passN / a.length * 100 };
   }
   function viewStats() {
@@ -564,7 +577,7 @@
     for (var g = 0; g <= 100; g += 20) { var yy = Hh - B - (Hh - B - T) * g / 100; s += '<line x1="' + L + '" x2="' + (W - 8) + '" y1="' + yy + '" y2="' + yy + '" stroke="#2a3330"/><text x="' + (L - 6) + '" y="' + (yy + 4) + '" text-anchor="end">' + g + '</text>'; }
     var Y = function (v) { return Hh - B - (Hh - B - T) * Math.max(0, Math.min(110, v)) / 100; };
     keys.forEach(function (c, i) {
-      var a = colValues(c, rows).map(function (v) { return ui.pct ? v : v / c.max * 100; }), cx = L + 50 + i * 90;
+      var a = rows.map(function (r) { return pctOf(r, c); }).filter(isNum), cx = L + 50 + i * 90;
       var q1 = quant(a, .25), q3 = quant(a, .75), md = quant(a, .5), iqr = q3 - q1, lo = Math.min.apply(null, a.filter(function (v) { return v >= q1 - 1.5 * iqr; })), hi = Math.max.apply(null, a.filter(function (v) { return v <= q3 + 1.5 * iqr; }));
       s += '<line x1="' + cx + '" x2="' + cx + '" y1="' + Y(lo) + '" y2="' + Y(hi) + '" stroke="#5e6a62"/><rect x="' + (cx - 20) + '" y="' + Y(q3) + '" width="40" height="' + Math.max(1, Y(q1) - Y(q3)) + '" fill="rgba(27,77,62,.35)" stroke="#1b4d3e"/><line x1="' + (cx - 20) + '" x2="' + (cx + 20) + '" y1="' + Y(md) + '" y2="' + Y(md) + '" stroke="#a24b28" stroke-width="2"/>';
       a.forEach(function (v) { if (v < lo || v > hi) s += '<circle cx="' + cx + '" cy="' + Y(v) + '" r="3" fill="none" stroke="#a24b28"/>'; });
@@ -774,13 +787,13 @@
       h += '<tr><td class="l">' + (i + 1) + '</td><td class="l"><a href="#" data-stu="' + esc(r.student) + '">' + esc(r.student) + '</a></td><td>' + f(v, 1) + '</td><td' + (Math.abs(z) >= 1.5 ? ' style="color:var(--amber)"' : '') + '>' + f(z, 2) + '</td><td>' + f(below, 0) + '</td><td>' + (v - m >= 0 ? '+' : '') + f(v - m, 1) + '</td></tr>';
     });
     var excl = rows.filter(function (r) { return !isNum(show(r, c)); });
-    h += '</tbody></table></div>' + (excl.length ? '<div class="help">Left out of the ranking: ' + excl.map(function (r) { return esc(r.student) + ' (' + (c && (r.data.excused || []).indexOf(c.key) >= 0 ? 'excused' : 'no score') + ')'; }).join(', ') + '</div>' : '');
+    h += '</tbody></table></div>' + (excl.length ? '<div class="help">Left out of the ranking: ' + excl.map(function (r) { return esc(r.student) + ' (' + (c ? blankWord(r, c) : 'not entered') + ')'; }).join(', ') + '</div>' : '');
     if (ui.stu) {
       var r0 = cur.rows.filter(function (r) { return r.student === ui.stu; })[0];
       if (r0) {
         h += '<h2 style="margin-top:24px">' + esc(r0.student) + ' <a class="b" style="font-size:.8rem;text-decoration:none;margin-left:10px" target="_blank" rel="noopener" href="/BIOS102/my-grades.html?preview=' + encodeURIComponent(r0.student) + '">View as this student &rarr;</a></h2><div class="scroll"><table class="t"><thead><tr><th class="l">Column</th><th>Score</th><th>Class mean</th><th>Difference</th><th>z</th></tr></thead><tbody>' + cur.columns.map(function (col) {
           var v = show(r0, col), vals = colValues(col, analysisRows()), mm = vals.length ? mean(vals) : NaN, ss = sd(vals);
-          return '<tr><td class="l">' + esc(col.label) + '</td><td>' + (v == null ? (col.extra ? 'not entered' : 'excused') : f(v, 1)) + '</td><td>' + f(mm, 1) + '</td><td>' + (v == null ? '-' : (v - mm >= 0 ? '+' : '') + f(v - mm, 1)) + '</td><td>' + (v == null ? '-' : f((v - mm) / ss, 2)) + '</td></tr>';
+          return '<tr><td class="l">' + esc(col.label) + '</td><td>' + (v == null ? blankWord(r0, col) : f(v, 1)) + '</td><td>' + f(mm, 1) + '</td><td>' + (v == null ? '-' : (v - mm >= 0 ? '+' : '') + f(v - mm, 1)) + '</td><td>' + (v == null ? '-' : f((v - mm) / ss, 2)) + '</td></tr>';
         }).join('') + '</tbody></table></div>';
         h += machineCard(r0) + projectionCard(r0);
       }
@@ -998,7 +1011,7 @@
   /* ---------------- events ---------------- */
   function csvOut() {
     var rows = visibleRows(), head = ['Student'].concat(cur.columns.map(function (c) { return c.label; }));
-    var lines = [head].concat(rows.map(function (r) { return [/^[=+\-@]/.test(r.student) ? "'" + r.student : r.student].concat(cur.columns.map(function (c) { var v = show(r, c); return v == null ? '' : v; })); }));
+    var lines = [head].concat(rows.map(function (r) { return [/^[=+\-@]/.test(r.student) ? "'" + r.student : r.student].concat(cur.columns.map(function (c) { var v = show(r, c); return v == null ? (isExcused(r, c) ? 'excused' : '') : v; })); }));
     var txt = lines.map(function (l) { return l.map(function (x) { x = String(x); return /[",\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; }).join(','); }).join('\n');
     var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/csv' })); a.download = (cur.name || 'gradebook').replace(/[^a-z0-9]+/gi, '-') + '.csv'; a.click();
   }
