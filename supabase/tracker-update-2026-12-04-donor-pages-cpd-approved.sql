@@ -4,7 +4,7 @@
 begin;
 update rti_donor_pages set html = replace(html,
  '<b>Proposed program.</b> Dates, times and the venue are subject to Chicago Park District approval. Nothing here is a confirmed reservation.',
- '<b>Approved by the Chicago Park District, December 3, 2026.</b> The Park District approved our Rainbow Beach Park partnership and is drafting the written agreement. Event dates, times and spaces are still being set with the park, so nothing here is a confirmed reservation yet.')
+ '<b>Approved by the Chicago Park District, December 3, 2026.</b> The Park District approved our Rainbow Beach Park partnership. Event dates, times and spaces are still being set with the park, so nothing here is a confirmed reservation yet.')
  where key in ('9cvcv8ptwcx2dw7w','9nxymcfgp5p3cduu');
 update rti_donor_pages set html = replace(replace(html,
  'Proposed program, subject to Chicago Park District approval &middot;',
@@ -14,7 +14,7 @@ update rti_donor_pages set html = replace(replace(html,
  where key in ('yrnunq5cmfxe6yry','23wkyvh675aak98v','yef5fwsf95zjwbgt');
 update rti_donor_pages set html = replace(html,
  '<b>Proposed program.</b> Dates, times and the venue are subject to Chicago Park District approval. Partner names appear only with written permission.',
- '<b>Approved by the Chicago Park District, December 3, 2026.</b> The Park District approved our Rainbow Beach Park partnership and is drafting the written agreement. Dates, times and spaces are still being set with the park. Partner names appear only with written permission.')
+ '<b>Approved by the Chicago Park District, December 3, 2026.</b> The Park District approved our Rainbow Beach Park partnership. Dates, times and spaces are still being set with the park. Partner names appear only with written permission.')
  where key = '9nxymcfgp5p3cduu';
 commit;
 select donor, left(key,6) k,
