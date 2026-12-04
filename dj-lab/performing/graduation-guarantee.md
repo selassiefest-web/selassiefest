@@ -9,9 +9,9 @@ Every child who graduates from the Rainbow DJ Lab is **guaranteed an Open Decks 
 
 ## The condition
 
-**Rainbow Wednesdays is proposed.** It isn't approved yet. The guarantee applies **when Rainbow Wednesdays runs**. If the series doesn't run, there is no slot to give, and we'll tell families plainly.
+**Rainbow Wednesdays is proposed.** Its dates, permits and funding aren't confirmed yet. The guarantee applies **when Rainbow Wednesdays runs**. If the series doesn't run, there is no slot to give, and we'll tell families plainly.
 
-The Rainbow DJ Lab itself is also proposed. The Chicago Park District hasn't approved or permitted it yet, and no class dates are set.
+The Rainbow DJ Lab itself is also proposed. The Chicago Park District approved the partnership on December 3, 2026, but the written agreement is not signed yet, and no class dates are set.
 
 ## What the guarantee means
 

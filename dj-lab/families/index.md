@@ -9,7 +9,7 @@ Rainbow DJ Lab is a free DJ class run by Ras Tafari Inc., a Chicago not-for-prof
 
 > **Status: Proposed. The Lab is not running yet.**
 >
-> - The Chicago Park District has **not** approved or permitted the program.
+> - The Chicago Park District approved Ras Tafari Inc.'s Rainbow Beach Park partnership on December 3, 2026; the written agreement is **not** signed yet.
 > - No class dates are set, and no staff have been hired.
 >
 > No class runs until every item on the [launch checklist](/dj-lab/governance/index.html) is checked. Where a page below says "to be confirmed," that's why.

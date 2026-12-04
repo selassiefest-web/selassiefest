@@ -7,11 +7,11 @@ description: How enrollment works from start to finish, who can join, what it co
 
 The Rainbow DJ Lab is a **proposed** program. Ras Tafari Inc. has written the full curriculum, and it already runs in our class app. Several things are still pending:
 
-- The Chicago Park District has **not** yet approved or permitted the program.
+- The Chicago Park District approved Ras Tafari Inc.'s Rainbow Beach Park partnership on December 3, 2026. The written agreement is **not** signed yet.
 - **No class dates are set.**
 - No staff are hired yet.
 
-**No class runs until every launch requirement is checked off.** You can read the full list on the [launch checklist](/dj-lab/governance/index.html). It covers Park District approval, insurance, background checks for every adult, mandated reporter training, first aid/CPR certification, an emergency plan built with park staff, forms in English and Spanish, a board vote adopting our safety policies, music licensing, a published class budget and a conflict-of-interest disclosure.
+**No class runs until every launch requirement is checked off.** You can read the full list on the [launch checklist](/dj-lab/governance/index.html). It covers the signed Park District agreement, insurance, background checks for every adult, mandated reporter training, first aid/CPR certification, an emergency plan built with park staff, forms in English and Spanish, a board vote adopting our safety policies, music licensing, a published class budget and a conflict-of-interest disclosure.
 
 You're welcome to read everything here and ask questions now. You don't need to commit to anything until dates are posted.
 

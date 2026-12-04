@@ -6,7 +6,7 @@ description: Straight answers to the questions parents ask most about the Rainbo
 ## Status and basics
 
 ### 1. Is this program actually happening?
-It's **proposed**. The curriculum is written and runs in our class app. The Chicago Park District has **not** approved or permitted the program yet, no class dates are set, and no staff are hired. **No class runs until every item on our [launch checklist](/dj-lab/governance/index.html) is done.**
+It's **proposed**. The curriculum is written and runs in our class app. The Chicago Park District approved Ras Tafari Inc.'s Rainbow Beach Park partnership on December 3, 2026, but the written agreement is **not** signed yet, no class dates are set, and no staff are hired. **No class runs until every item on our [launch checklist](/dj-lab/governance/index.html) is done.**
 
 ### 2. Who runs it?
 **Ras Tafari Inc.**, an Illinois not-for-profit corporation and 501(c)(3) public charity at 1401 E. 71st St., Chicago. Its President, **Stephen Henry**, leads the Lab and is your contact. The other officers are Paul Kelly (Vice President and Treasurer) and Albert Harris (Corporate Secretary). Ras Tafari Inc. also produces SelassieFest (which makes its own decisions about its lineup). The Lab is a Ras Tafari Inc. program, proposed to the Chicago Park District for Rainbow Beach Park. **No Ras Tafari Inc. officer, director or staff member is paid for work on the Lab.** See [about](/dj-lab/about/index.html) and the [conflict of interest policy](/dj-lab/governance/conflict-of-interest.html).
@@ -15,7 +15,7 @@ It's **proposed**. The curriculum is written and runs in our class app. The Chic
 **Nothing.** There's no tuition, and all equipment is provided. Ras Tafari Inc. is seeking grants and donations for the DJ gear, which will be used only for its programs.
 
 ### 4. When are classes?
-Every Tuesday from 4:00 to 6:00 pm, year-round, starting January 12, 2027 once the park approves the program. Children join any Tuesday. See [schedule](/dj-lab/enroll/schedule.html).
+Every Tuesday from 4:00 to 6:00 pm, year-round, starting January 12, 2027 once the written agreement with the park is signed. Children join any Tuesday. See [schedule](/dj-lab/enroll/schedule.html).
 
 ### 5. Can I sign my child up now?
 Not yet. Until launch, the online form is an **[interest list](/dj-lab/enroll/register.html)**. It asks only your child's first name and last initial, age and age group, your name, email and phone, and your permission for us to contact you. **It is not enrollment** and doesn't hold a place. It collects no health, pickup, custody or emergency-contact details, no consents and no free-text notes. If the Lab hasn't started within 12 months, we delete the list, and you can ask to come off it at any time. **Full registration** (health and allergies, two emergency contacts, authorized pickup, a custody note, and each consent separately) opens only when every launch-checklist item is complete. The [printable forms](/dj-lab/enroll/forms/index.html) are for full registration after launch.

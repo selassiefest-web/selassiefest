@@ -248,6 +248,8 @@
     ['bizcard', 'Business-size cards', '3.5 × 2 in, to hand out or drop into bags']
   ];
   var LOGO_BASE = 'https://xdjbgcqaynnzykrglgnf.supabase.co/storage/v1/object/public/fs-partner-logos/';
+  // The Chicago Park District approved Partnership #8134 on Dec 3, 2026: that step is done for every partner.
+  var CPD_APPROVED_AT = '2026-12-03T19:42:32Z';
   var flyer = null, editing = false;
 
   async function loadFlyer(){
@@ -264,7 +266,7 @@
   function drawSample(){
     var box = document.createElement('div'); box.className = 'card'; box.id = 'sampleFlyer'; box.hidden = true;
     box.innerHTML = '<h2 style="font-size:1.15rem">What your flyer could look like</h2>' +
-      '<p class="fly-lead small">Every supporter gets a free custom flyer, counter card or poster with their own logo at the top. It asks your neighbors to sign a child up for the free DJ Lab and to come out to Rainbow Wednesdays on the beach. It goes up only after the Chicago Park District approves the program.</p>' +
+      '<p class="fly-lead small">Every supporter gets a free custom flyer, counter card or poster with their own logo at the top. It asks your neighbors to sign a child up for the free DJ Lab and to come out to Rainbow Wednesdays on the beach. The Chicago Park District approved the program on December 3, 2026.</p>' +
       '<img class="sample" alt="Sample flyer with your name at the top">' +
       '<p class="small" style="margin:10px 0 0; text-align:center">Want one? Say yes below, and we’ll ask for your logo.</p>';
     var img = box.querySelector('img');
@@ -274,7 +276,7 @@
   }
   function fdate(ts){ try { return new Date(ts).toLocaleDateString('en-US', {month:'short', day:'numeric'}); } catch(e){ return ''; } }
   function drawFlyer(){
-    var st = flyer.steps || {}, cur = STEPS.findIndex(function(s){ return !st[s[0]]; });
+    var st = Object.assign({}, flyer.steps || {}); if (!st.cpd) st.cpd = CPD_APPROVED_AT; var cur = STEPS.findIndex(function(s){ return !st[s[0]]; });
     var box = $('flyer');
     if (!box){ box = document.createElement('div'); box.className = 'card'; box.id = 'flyer'; var first = $('main').firstElementChild; $('main').insertBefore(box, first ? first.nextSibling : null); }
     var steps = '<ol class="steps">' + STEPS.map(function(s, i){
@@ -285,11 +287,10 @@
     if (!st.logo || editing) body = (!st.logo ? sampleImg() : '') + logoForm();
     else if (!flyer.proof_url) body = '<div class="fbox"><b>Thank you, we have everything.</b><p class="small" style="margin:4px 0 0">We’re designing your flyer now and will email you when it’s ready to review here.</p><button class="linkbtn" id="fEdit" type="button">Change my logo or sizes</button></div>';
     else if (!st.ok) body = proofBox();
-    else if (!st.cpd) body = '<div class="fbox"><b>Your flyer is approved and ready.</b><p class="small" style="margin:4px 0 0">The program can begin only when the Chicago Park District approves it. As soon as it does, we print your flyers and bring them to you.</p>' + (flyer.proof_url ? '<img class="proof" src="' + esc(flyer.proof_url) + '" alt="Your flyer">' : '') + '</div>';
-    else if (!st.delivered) body = '<div class="fbox"><b>' + (st.printed ? 'Your flyers are printed and on their way.' : 'The Park District said go. We’re printing your flyers now.') + '</b></div>';
+    else if (!st.delivered) body = '<div class="fbox"><b>' + (st.printed ? 'Your flyers are printed and on their way.' : 'Your flyer is approved and ready. The Park District approved the program on December 3, 2026; we’ll email you when your flyers are printed.') + '</b>' + (!st.printed && flyer.proof_url ? '<img class="proof" src="' + esc(flyer.proof_url) + '" alt="Your flyer">' : '') + '</div>';
     else body = '<div class="fbox"><b>Your flyers are delivered. Thank you!</b><p class="small" style="margin:4px 0 0">Need more? Call Stephen at <a href="tel:8722559333">872-255-9333</a>.</p></div>';
     box.innerHTML = '<h2 style="font-size:1.15rem">Your flyer</h2>' +
-      '<p class="fly-lead small">A custom flyer with your logo at the top. It asks your customers to sign a child up for the free DJ Lab and to come out to Rainbow Wednesdays on the beach. It goes up only after the Chicago Park District approves the program.</p>' + steps + body;
+      '<p class="fly-lead small">A custom flyer with your logo at the top. It asks your customers to sign a child up for the free DJ Lab and to come out to Rainbow Wednesdays on the beach. The Chicago Park District approved the program on December 3, 2026.</p>' + steps + body;
     wireFlyer();
   }
   function logoForm(){

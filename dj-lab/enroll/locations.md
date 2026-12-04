@@ -10,7 +10,7 @@ description: Classes are planned at Rainbow Beach Park, indoors at the fieldhous
 
 This is a Chicago Park District park in the South Region and the 7th Ward. Its official listing includes a fieldhouse with a gymnasium and a clubroom.
 
-**Status:** the Chicago Park District has **not yet approved** the program or given permission to use space at this park. Everything below describes what we're requesting.
+**Status:** The Chicago Park District approved Ras Tafari Inc.'s Rainbow Beach Park partnership on December 3, 2026 (Partnership #8134), which covers space at this park for 2027 at times worked out with the Park Supervisor. The written agreement is **not signed yet**, and the Lab's room and times are not confirmed in it. Everything below describes what we're requesting.
 
 ## Indoors and outdoors
 
