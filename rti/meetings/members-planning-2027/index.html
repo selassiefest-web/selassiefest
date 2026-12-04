@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Ras Tafari Inc. · 2027 Members Planning Meeting</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#0f1210; --surface:#171c19; --surface2:#1f2622; --line:#2e3832; --fg:#f2efe6; --muted:#a9b3ab;
+  --rd-red:#D2292D; --rd-gold:#EDBB2E; --rd-blue:#2F6AC0; --rd-green:#4B5320;
+  --ok:#5fcf8f; --warn:#f08a5d; --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 "Jost",system-ui,sans-serif}
+a{color:var(--rd-gold)}
+.wrap{max-width:1100px;margin:0 auto;padding:0 18px}
+.stripe{height:8px;background:linear-gradient(90deg,var(--rd-red) 0 33.3%,var(--rd-gold) 33.3% 66.6%,var(--rd-blue) 66.6%)}
+header.top{padding:34px 0 18px}
+.kicker{font-weight:700;letter-spacing:.18em;text-transform:uppercase;font-size:.78rem;color:var(--rd-gold)}
+h1{font-size:clamp(1.9rem,5vw,3rem);line-height:1.08;margin:8px 0 10px;font-weight:800}
+.lede{color:var(--muted);max-width:760px;font-size:1.08rem;margin:0}
+h2{font-size:1.5rem;margin:0 0 4px;font-weight:800}
+h3{font-size:1.1rem;margin:0 0 6px;font-weight:700}
+.sub{color:var(--muted);margin:0 0 16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;margin:0 0 16px}
+.card.red{border-left:5px solid var(--rd-red)} .card.gold{border-left:5px solid var(--rd-gold)} .card.blue{border-left:5px solid var(--rd-blue)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.field{display:flex;flex-direction:column;gap:4px;flex:1 1 200px;font-size:.85rem;color:var(--muted)}
+input,select,textarea{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:9px 11px;width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--rd-gold);outline-offset:1px}
+textarea{resize:vertical;min-height:54px}
+.btn{font:700 .95rem "Jost",sans-serif;background:var(--rd-gold);color:#1a1405;border:0;border-radius:10px;padding:10px 18px;cursor:pointer}
+.btn:hover{filter:brightness(1.08)} .btn:disabled{opacity:.5;cursor:default}
+.btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--line)}
+.btn.sm{padding:6px 12px;font-size:.85rem}
+.linkbtn{background:none;border:0;color:var(--muted);text-decoration:underline;font:inherit;cursor:pointer}
+.gmsg{min-height:1.4em;margin:8px 0 0;font-weight:600}
+.signed{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+
+/* nav */
+nav.tabs{position:sticky;top:0;z-index:20;background:rgba(15,18,16,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:9px;padding-bottom:9px;scrollbar-width:none}
+nav.tabs button{font:600 .9rem "Jost",sans-serif;white-space:nowrap;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:7px 15px;cursor:pointer}
+nav.tabs button.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.pane{display:none;padding:22px 0 60px}.pane.on{display:block}
+
+/* scoreboard */
+.score{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:0 0 18px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px}
+.stat .n{font-size:2rem;font-weight:800;line-height:1}
+.stat .l{color:var(--muted);font-size:.82rem;text-transform:uppercase;letter-spacing:.06em;margin-top:6px}
+.bar{height:10px;background:var(--surface2);border-radius:6px;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--rd-red),var(--rd-gold),var(--rd-blue));width:0;transition:width .3s}
+
+/* agenda */
+.agenda{list-style:none;margin:0;padding:0}
+.ag{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:start;padding:14px;border:1px solid var(--line);border-radius:12px;margin:0 0 10px;background:var(--surface);cursor:pointer}
+.ag.now{border-color:var(--rd-gold);box-shadow:0 0 0 2px rgba(237,187,46,.35)}
+.ag.done{opacity:.55}
+.ag .num{width:38px;height:38px;border-radius:50%;background:var(--surface2);display:grid;place-items:center;font-weight:800}
+.ag.now .num{background:var(--rd-gold);color:#1a1405}
+.ag .min{font-family:var(--mono);color:var(--muted);font-size:.9rem;white-space:nowrap}
+.ag ul{margin:6px 0 0;padding-left:18px;color:var(--muted);font-size:.95rem}
+.timer{position:sticky;top:56px;z-index:15;display:flex;gap:14px;flex-wrap:wrap;align-items:center;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 14px}
+.timer .clock{font:700 1.6rem var(--mono)}
+.timer .clock.over{color:var(--warn)}
+.timer .grow{flex:1 1 200px;color:var(--muted)}
+
+/* flags */
+.flags{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.flag{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--warn);border-radius:12px;padding:14px}
+.flag b{display:block;margin-bottom:4px}
+.flag small{color:var(--muted)}
+.flag label{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:.9rem;color:var(--fg)}
+.flag input[type=checkbox]{width:auto}
+.flag.cleared{border-top-color:var(--ok);opacity:.75}
+
+/* calendar */
+.qhead{display:flex;align-items:center;gap:10px;margin:26px 0 10px}
+.qhead .dot{width:14px;height:14px;border-radius:50%}
+.qhead h3{margin:0;font-size:1.25rem}
+.ev{background:var(--surface);border:1px solid var(--line);border-radius:14px;margin:0 0 12px;overflow:hidden}
+.ev.noLead{border-left:5px solid var(--warn)} .ev.hasLead{border-left:5px solid var(--ok)}
+.ev summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:78px 1fr auto;gap:12px;align-items:center;padding:13px 14px}
+.ev summary::-webkit-details-marker{display:none}
+.date{font:700 .9rem var(--mono);background:var(--surface2);border-radius:9px;padding:7px 4px;text-align:center;line-height:1.2}
+.date b{display:block;font-size:1.25rem;font-family:"Jost"}
+.ev .t{font-weight:700;font-size:1.05rem}
+.ev .meta{color:var(--muted);font-size:.85rem}
+.badges{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.badge{font-size:.72rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;border-radius:999px;padding:3px 9px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.badge.pub{color:var(--rd-gold);border-color:var(--rd-gold)} .badge.req{color:#8db6f0;border-color:#8db6f0}
+.badge.prop{color:var(--warn);border-color:var(--warn)} .badge.star{background:var(--rd-gold);color:#1a1405;border-color:var(--rd-gold)}
+.badge.lead{color:var(--ok);border-color:var(--ok)}
+.evbody{padding:4px 16px 16px;border-top:1px solid var(--line)}
+.evbody ul{margin:10px 0;padding-left:20px;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:10px}
+.checks{display:flex;gap:18px;flex-wrap:wrap;margin-top:10px}
+.checks label{display:flex;gap:8px;align-items:center;font-size:.95rem}
+.checks input{width:auto}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 6px}
+.chip{font:600 .85rem "Jost";background:var(--surface);color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:6px 13px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+
+/* tables */
+table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;padding:8px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.06em}
+td input,td select{padding:6px 8px}
+.tablewrap{overflow-x:auto}
+.big{font-size:1.25rem;font-weight:700}
+.pledge{background:linear-gradient(135deg,rgba(210,41,45,.18),rgba(237,187,46,.14),rgba(47,106,192,.18));border:1px solid var(--line);border-radius:14px;padding:22px;text-align:center}
+.pledge p{margin:6px 0}
+.teamgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.srcrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:var(--fg);color:var(--bg);padding:12px 20px;border-radius:10px;font-weight:700;transition:transform .25s;z-index:50}
+.toast.show{transform:translateX(-50%) translateY(0)}
+pre.out{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:16px;font:14px/1.55 var(--mono);max-height:520px;overflow:auto}
+footer{color:var(--muted);text-align:center;font-size:.9rem;padding:20px 0 40px}
+@media (max-width:620px){.ev summary{grid-template-columns:64px 1fr}.badges{grid-column:1/-1;justify-content:flex-start}.srcrow{grid-template-columns:1fr}.ag{grid-template-columns:38px 1fr}.ag .min{grid-column:2}}
+@media print{
+  body{background:#fff;color:#000}.stripe,nav.tabs,#gate,.timer,.btn,.chip,footer,.noprint{display:none!important}
+  .pane{display:block!important;padding:8px 0;page-break-inside:avoid}.card,.ev,.flag,.stat{background:#fff;color:#000;border-color:#999}
+  .ev .evbody{display:block}.muted,.sub,.lede,.meta{color:#333}
+  input,select,textarea{background:#fff;color:#000;border-color:#999}pre.out{background:#fff;color:#000;max-height:none}
+}
+</style>
+</head>
+<body>
+<div class="stripe"></div>
+<div class="wrap">
+  <header class="top">
+    <div class="kicker">Ras Tafari Inc. · Members only · December 2026</div>
+    <h1>2027 Members Planning Meeting</h1>
+    <p class="lede">Building a year-round community presence through music, culture, education and recreation. We leave this meeting with one agreed calendar, an accountable lead for every event, preliminary budgets and a 30-day action plan.</p>
+  </header>
+
+  <!-- Sign in: the standard Ras Tafari Inc. members gate (emailed 6-digit code) -->
+  <section class="card gold" id="gate">
+    <div id="gateIn">
+      <h2>🔒 Members sign in</h2>
+      <p class="sub">Enter the email Ras Tafari Inc. has on file for you. We'll email you a 6-digit code. It is the same sign-in used on our other members pages.</p>
+      <div class="row">
+        <label class="field"><span>Your email</span><input id="gEmail" type="email" autocomplete="email" inputmode="email"></label>
+        <button class="btn" id="gSend" type="button">Email me a code</button>
+      </div>
+      <div class="row" id="gCodeRow" hidden style="margin-top:12px">
+        <label class="field"><span>6-digit code</span><input id="gCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>
+        <button class="btn" id="gVerify" type="button">Open the meeting</button>
+      </div>
+      <p class="gmsg" id="gMsg" aria-live="polite"></p>
+      <p class="sub">No code? Check the spelling and your spam folder. Still nothing? Email <a href="mailto:stephen@selassiefest.com">stephen@selassiefest.com</a>.</p>
+    </div>
+    <div id="gateOk" class="signed" hidden>
+      <span>Signed in as <b id="gWho"></b></span>
+      <button class="linkbtn" id="gOut" type="button">Sign out</button>
+    </div>
+  </section>
+</div>
+
+<div id="app" hidden>
+<nav class="tabs"><div class="wrap" id="tabbar"></div></nav>
+<main class="wrap">
+
+<!-- ============ AGENDA ============ -->
+<section class="pane" id="p-agenda">
+  <div class="score" id="score"></div>
+  <div class="timer noprint" id="timer">
+    <div class="clock" id="clock">00:00</div>
+    <div class="grow" id="clockLabel">Tap an agenda item to start its clock. Tap again to stop.</div>
+    <button class="btn ghost sm" id="clockReset" type="button">Reset</button>
+  </div>
+  <h2>Agenda</h2>
+  <p class="sub">90–120 minutes. Date, time and location: to be determined. <b>Primary objective:</b> establish the 2027 organizational calendar, confirm event leadership, identify resources and mobilize members around the new Chicago Park District partnership.</p>
+  <ol class="agenda" id="agenda"></ol>
+  <div class="card blue">
+    <h3>Notes for the room</h3>
+    <textarea id="roomNotes" rows="5" placeholder="Anything said in the meeting that needs to be remembered (saved on this device)."></textarea>
+  </div>
+</section>
+
+<!-- ============ DECIDE IN THE ROOM ============ -->
+<section class="pane" id="p-decide">
+  <h2>Decide in the room</h2>
+  <p class="sub">Five scheduling questions we should settle with the members, not assume. Tick each one once the room has an answer, and write the answer.</p>
+  <div class="flags" id="flags"></div>
+  <div class="card gold" style="margin-top:18px"><b>The one rule:</b> every 2027 event leaves the room with an accountable event lead. That turns the calendar from a collection of exciting ideas into an executable plan.</div>
+</section>
+
+<!-- ============ CALENDAR ============ -->
+<section class="pane" id="p-calendar">
+  <h2>2027 events calendar</h2>
+  <p class="sub">Open an event, name its lead, set the status, and add a rough budget. Green edge = lead named. Orange edge = still needs a lead.</p>
+  <div class="filters noprint" id="filters"></div>
+  <div id="calendar"></div>
+</section>
+
+<!-- ============ WEDNESDAYS ============ -->
+<section class="pane" id="p-wed">
+  <h2>Rainbow Wednesdays</h2>
+  <p class="sub">Fourteen Wednesday evenings at Rainbow Beach Park, June 2 to September 1, 2027. Regular programming 6:00–8:30 PM, with 7:00 PM starts on the first Wednesday of each month. The 14 dates are requested from the Park District and not yet finally confirmed.</p>
+  <div class="card"><div class="tablewrap"><table id="wedTable"></table></div></div>
+  <div class="card blue"><h3>Discuss</h3><ul style="margin:0;padding-left:20px;color:var(--muted)">
+    <li>Weekly event coordinators, featured DJs and youth performers</li><li>Sound system and production</li><li>Visual artists and community partners</li>
+    <li>Accessibility and family programming</li><li>Weekly volunteer assignments</li><li>Funding and sponsorship</li></ul>
+    <p class="sub" style="margin:10px 0 0">Full program page: <a href="/rainbow-wednesdays/">selassiefest.com/rainbow-wednesdays</a></p></div>
+</section>
+
+<!-- ============ CPD ============ -->
+<section class="pane" id="p-cpd">
+  <h2>Chicago Park District partnership</h2>
+  <p class="sub">Partnership #8134 is officially approved. Our job in 2027 is to deliver on it, and to document every hour.</p>
+  <div class="score">
+    <div class="stat"><div class="n">#8134</div><div class="l">CPD partnership, approved</div></div>
+    <div class="stat"><div class="n">468</div><div class="l">hours of free community programming</div></div>
+    <div class="stat"><div class="n">$10,296</div><div class="l">approved in-kind contribution</div></div>
+    <div class="stat"><div class="n">2027</div><div class="l">Rainbow Beach Park, Jan 1 – Dec 31</div></div>
+  </div>
+  <div class="card red"><h3>How we fulfill it</h3><ul style="margin:0;padding-left:20px;color:var(--muted)">
+    <li><b style="color:var(--fg)">Tuesday DJ Lab:</b> 4:00–6:00 PM, opening January 12, 2027</li>
+    <li><b style="color:var(--fg)">Wednesday community programming:</b> Rainbow Wednesdays, June 2 – September 1</li>
+    <li>Annual programming documentation and reporting</li><li>Volunteer recruitment and scheduling</li>
+    <li>Park facility access and operational requirements</li><li>Member participation and accountability</li></ul></div>
+  <div class="card gold">
+    <h3>Who owns the hours record?</h3>
+    <div class="grid2">
+      <label class="field"><span>Hours and attendance log: lead</span><input data-k="cpd.log"></label>
+      <label class="field"><span>Park staff liaison: lead</span><input data-k="cpd.liaison"></label>
+      <label class="field"><span>Volunteer scheduling: lead</span><input data-k="cpd.vol"></label>
+      <label class="field"><span>Annual CPD report: lead</span><input data-k="cpd.report"></label>
+    </div>
+    <label class="field" style="margin-top:12px"><span>How we will document hours, attendance, participation and community impact</span><textarea data-k="cpd.method" rows="3"></textarea></label>
+  </div>
+</section>
+
+<!-- ============ FUNDING ============ -->
+<section class="pane" id="p-fund">
+  <h2>Funding, sponsorship and revenue</h2>
+  <p class="sub">What it takes to deliver the 2027 calendar. For each source, write who in the room can open a door and a first step.</p>
+  <div id="fundList"></div>
+  <div class="card blue"><h3>Event-specific budgets</h3><p class="sub" style="margin:0">Budgets entered on each event in the Calendar tab roll up on the Summary tab.</p></div>
+</section>
+
+<!-- ============ TEAMS ============ -->
+<section class="pane" id="p-teams">
+  <h2>Working teams</h2>
+  <p class="sub">Each team names a lead, supporting members and one measurable responsibility.</p>
+  <div class="teamgrid" id="teams"></div>
+</section>
+
+<!-- ============ ACTIONS ============ -->
+<section class="pane" id="p-actions">
+  <h2>Decisions and 30-day action plan</h2>
+  <p class="sub">Named people, real deadlines. Nothing leaves the room unowned.</p>
+  <div class="card gold"><h3>Before we close, answer</h3><div id="closing"></div></div>
+  <div class="card"><h3>30-day action plan</h3>
+    <div class="tablewrap"><table><thead><tr><th>Action</th><th>Owner</th><th>Due</th><th>Done</th><th></th></tr></thead><tbody id="actRows"></tbody></table></div>
+    <div class="row" style="margin-top:12px"><button class="btn" id="addAct" type="button">+ Add an action</button></div>
+  </div>
+</section>
+
+<!-- ============ SUMMARY ============ -->
+<section class="pane" id="p-summary">
+  <h2>Meeting summary</h2>
+  <p class="sub">Built from everything entered on this device. Copy it, download it, or print it, then send it to the members.</p>
+  <div class="row noprint" style="margin-bottom:12px">
+    <button class="btn" id="sCopy" type="button">Copy summary</button>
+    <button class="btn ghost" id="sDown" type="button">Download .txt</button>
+    <button class="btn ghost" id="sPrint" type="button">Print</button>
+    <button class="btn ghost" id="sClear" type="button">Clear everything on this device</button>
+  </div>
+  <pre class="out" id="summary"></pre>
+  <div class="pledge" style="margin-top:22px">
+    <p class="big">Our 2027 commitment</p>
+    <p>468 hours of free programming. A year-round presence at Rainbow Beach Park. A stronger community. A growing platform for music, culture, education and youth development.</p>
+    <p><b>Ras Tafari Inc. · Roots. Culture. Community.</b></p>
+  </div>
+</section>
+
+</main>
+<footer class="wrap">
+  Reference: <a href="/full-spectrum/">Full Spectrum</a> · <a href="/rainbow-wednesdays/">Rainbow Wednesdays</a> · <a href="/">SelassieFest 2027</a> · <a href="/dj-lab/">Rainbow DJ Lab</a><br>
+  Entries save on this device only. Use the Summary tab to share them.
+</footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="/assets/js/supabase-client.js"></script>
+<script>
+(function(){
+"use strict";
+var $ = function(id){ return document.getElementById(id); };
+var esc = function(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); };
+
+/* ================= DATA ================= */
+var AGENDA = [
+  {m:10, t:"Opening and organizational update", b:["Welcome and introductions","Review the mission and 2027 organizational priorities","Announce the official approval of Chicago Park District Partnership #8134, Rainbow Beach Park, January 1 – December 31, 2027","Review the $10,296 approved in-kind contribution and 468 hours of free community programming","What this partnership means for the organization and its members"]},
+  {m:40, t:"2027 events calendar", b:["Review and discuss every initiative, then name an event lead for each","Use the Decide in the room tab for the five open scheduling questions"], go:"calendar"},
+  {m:15, t:"Chicago Park District partnership", b:["How we fulfill 468 hours: Tuesday DJ Lab, Wednesday programming","Documentation, volunteers, park access, member accountability"], go:"cpd"},
+  {m:15, t:"Funding, sponsorship and revenue", b:["Sponsors, donations, grants, vendors, equipment and in-kind","Who can introduce sponsors, donors and community partners"], go:"fund"},
+  {m:10, t:"Membership and organizational responsibilities", b:["Eight working teams, each with a lead, support and a measurable responsibility"], go:"teams"},
+  {m:10, t:"Decisions and action items", b:["Priorities, funding needs, owners, dates and venues to confirm","Build the 30-day action plan with named people and deadlines"], go:"actions"},
+  {m:5,  t:"Closing remarks", b:["Member participation, organizational unity and accountability"], go:"summary"}
+];
+
+var QUARTERS = [
+  {id:"q1", name:"January – March", sub:"Education, Music & Heritage", color:"var(--rd-red)"},
+  {id:"q2", name:"April – May", sub:"Preparation & Community Recruitment", color:"var(--rd-gold)"},
+  {id:"q3", name:"June – September", sub:"Rainbow Wednesdays & Summer Festivals", color:"var(--rd-blue)"},
+  {id:"q4", name:"October – December", sub:"Fall & Holiday Programming", color:"var(--rd-green)"}
+];
+
+/* st: pub = published on the website, req = requested from CPD, prop = proposed, tbc = date or venue to confirm */
+var EVENTS = [
+  {id:"djlab", q:"q1", mon:"Jan", day:"12", title:"Rainbow DJ Lab opening", when:"Every Tuesday, 4:00–6:00 PM", st:"pub", cat:"Youth", bullets:["Year-round DJ education and mentorship","Develop the next generation of Prestige Sound DJs","Recruit students, instructors, mentors and equipment sponsors","Discuss the 14-Mission curriculum and participant registration"]},
+  {id:"rtr1", q:"q1", mon:"Feb", day:"6", title:"Remix the Record: Find Your Story", when:"Saturday · Black History Month", st:"pub", cat:"Heritage", bullets:["Four Saturday sessions: research, music production, families, guest educators and a final presentation"]},
+  {id:"rtr2", q:"q1", mon:"Feb", day:"13", title:"Remix the Record: Check It, Then Write It", when:"Saturday · Black History Month", st:"pub", cat:"Heritage", bullets:["Same day as the Lovers Rock Valentine's Party. Needs separate scheduling and leadership"]},
+  {id:"lovers", q:"q1", mon:"Feb", day:"13", title:"Lovers Rock Valentine's Party", when:"Saturday", st:"prop", cat:"Party", bullets:["Music, romance and cultural heritage","Discuss venue, entertainment, promotion and sponsorship","Coordinate with the Feb 13 Remix the Record session"]},
+  {id:"rtr3", q:"q1", mon:"Feb", day:"20", title:"Remix the Record: Make the Tracks", when:"Saturday · Black History Month", st:"pub", cat:"Heritage", bullets:["Music production session"]},
+  {id:"rtr4", q:"q1", mon:"Feb", day:"27", title:"Remix the Record: The Journey Set", when:"Saturday · 5:00–8:00 PM", st:"pub", cat:"Heritage", bullets:["Final presentation set for families and community"]},
+  {id:"spring", q:"q2", mon:"Apr–May", day:"", title:"Rainbow DJ Lab spring workshops", when:"April and May · dates to set", st:"tbc", cat:"Youth", bullets:["Beatmatching and blending; live looping and music production","Playing with live musicians; youth DJ auditions and open calls","Recruit young instrumentalists; volunteer and mentor training","Planning: finalize performers and DJs, confirm production and sound, recruit sponsors and partners, prepare promotion, coordinate logistics with Rainbow Beach Park staff"]},
+  {id:"juneteenth", q:"q3", mon:"Jun", day:"19", title:"Juneteenth Celebration", when:"Saturday · also Rainbow Wednesdays June 16: Freedom Sounds", st:"prop", cat:"Heritage", bullets:["Produce directly, or develop with a community organization?"]},
+  {id:"reggaeday", q:"q3", mon:"Jul", day:"1", title:"International Reggae Day", when:"Thursday", st:"prop", cat:"Heritage", bullets:["Produce directly, or develop with a community organization?"]},
+  {id:"belize", q:"q3", mon:"Aug", day:"1", title:"Belize Day", when:"Sunday", st:"prop", cat:"Heritage", bullets:["Needs an event partner, budget and date discussion"]},
+  {id:"jamaica65", q:"q3", mon:"Aug", day:"6", title:"Jamaica 65: Independence Celebration", when:"Friday", st:"prop", cat:"Heritage", bullets:["Needs an event partner, budget and date discussion"]},
+  {id:"garvey", q:"q3", mon:"Aug", day:"~17", title:"Marcus Garvey Festival", when:"Around August 17", st:"tbc", cat:"Heritage", bullets:["Date to settle; needs an event partner and budget"]},
+  {id:"tt", q:"q3", mon:"Aug", day:"31", title:"Trinidad & Tobago Independence", when:"Tuesday · also Rainbow Wednesdays Sept 1 finale", st:"prop", cat:"Heritage", bullets:["Needs an event partner, budget and date discussion"]},
+  {id:"sf27", q:"q3", mon:"Jul", day:"24", title:"SelassieFest 2027", when:"Saturday · date published · venue to be announced", st:"tbc", cat:"Festival", bullets:["The major annual roots reggae and cultural festival. Rainbow Beach is under consideration; the venue is not confirmed","Sound System Yard · Main Stage · Higher Learning Roots · Heritage Village","Marketplace and Ital Kitchens · Empress Empowerment Village · Pickney Time · Basketball Tournament","Vendors, sponsors and community organizations"]},
+  {id:"football", q:"q3", mon:"Jul", day:"25", title:"North vs. South Football Match", when:"Sunday · proposed second day of SelassieFest weekend", st:"prop", cat:"Festival", bullets:["Chicago North Side versus South Side. Proposed, not confirmed","Discuss feasibility, venue, teams, permits and funding"]},
+  {id:"kids", q:"q4", mon:"Oct", day:"31", title:"Kids Kostume Party", when:"Sunday", st:"prop", cat:"Party", bullets:["Children's costume celebration, youth DJ performances, games and family activities","Discuss indoor venue and volunteer support"]},
+  {id:"icons", q:"q4", mon:"Nov", day:"Early", title:"Icons Party", when:"Early November · date to set", st:"tbc", cat:"Party", bullets:["Celebrate Prince, Michael Jackson, Bob Marley and Chicago's own musical icons"]},
+  {id:"xmas", q:"q4", mon:"Dec", day:"", title:"Christmas Party", when:"December · date to set", st:"tbc", cat:"Party", bullets:["Family-centered holiday celebration with youth DJ performances","Community fellowship, gifts, activities and entertainment"]}
+];
+var WEDS = [
+  ["Jun 2","Opening Night: Rainbow Rising"],["Jun 9","Chicago House"],["Jun 16","Freedom Sounds: Juneteenth Week"],["Jun 23","Riddim & Steel"],
+  ["Jun 30","Footwork & Juke"],["Jul 7","Old School / New School"],["Jul 14","Afrobeats & Amapiano"],["Jul 21","Roots & Culture: SelassieFest Warm-Up"],
+  ["Jul 28","Soul & R&B Sing-Along"],["Aug 4","Gospel at Sunset"],["Aug 11","Back-to-School Youth Takeover"],["Aug 18","Band Meets Booth"],
+  ["Aug 25","Theme Clash Semifinals"],["Sep 1","Season Finale: The Rainbow Crown"]
+];
+var ST = {pub:["Published","pub"], req:["Requested","req"], prop:["Proposed","prop"], tbc:["To confirm","prop"]};
+var AGREED = ["Not decided","Confirmed","Go, needs funding","Hold","Drop"];
+
+var FLAGS = [
+  {id:"f1", t:"February 13: two events, one day", d:"Remix the Record (Check It, Then Write It) and the Lovers Rock Valentine's Party. They need separate scheduling and separate leadership."},
+  {id:"f2", t:"Rainbow Wednesdays: requested, not confirmed", d:"The website lists all 14 dates, described as requested from the Park District rather than finally confirmed."},
+  {id:"f3", t:"SelassieFest: July 24 date, venue open", d:"July 24 is the published date. The venue is unconfirmed, and Rainbow Beach is under consideration."},
+  {id:"f4", t:"July 25 football match: proposed", d:"North vs. South is proposed, not confirmed. Feasibility, venue, teams, permits and funding all need answers."},
+  {id:"f5", t:"Heritage celebrations: partners needed", d:"Each needs an event partner, a budget and a scheduling discussion. Which do we produce directly, and which with community organizations?"}
+];
+var FUND = [
+  ["Corporate and local business sponsorships"],["Individual donations and fundraising"],["Grants and foundation support"],
+  ["Vendor and marketplace participation"],["Equipment and material donations"],["Volunteer and in-kind contributions"]
+];
+var TEAMS = [
+  "Events and Production","Music, DJs and Entertainment","Youth Development and Education","Heritage and Cultural Programming",
+  "Marketing, Public Relations and Social Media","Sponsorship and Fundraising","Volunteer Coordination and Community Outreach","Finance, Administration and Compliance"
+];
+var CLOSING = [
+  ["c1","Which events are organizational priorities?"],["c2","Which events require additional funding?"],["c3","Who is responsible for each event?"],
+  ["c4","Which dates and venues need confirmation?"],["c5","What sponsorship opportunities need immediate attention?"],["c6","What must be completed during December 2026 and January 2027?"]
+];
+
+/* ================= STATE ================= */
+var KEY = "rtiMeet2027";
+var S = {}; try { S = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch(e) {}
+S.ev = S.ev || {}; S.f = S.f || {}; S.v = S.v || {}; S.acts = S.acts || [];
+if (!S.acts.length) S.acts = [
+  {a:"Confirm the meeting date, time and location with all members", o:"", d:"", x:false},
+  {a:"Send the agreed 2027 calendar and event leads to every member", o:"", d:"", x:false},
+  {a:"Confirm Rainbow Wednesdays dates with Chicago Park District", o:"", d:"", x:false}
+];
+var saveT; function save(){ clearTimeout(saveT); saveT = setTimeout(function(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} refreshScore(); }, 250); }
+function ev(id){ return S.ev[id] || (S.ev[id] = {}); }
+function toast(m){ var t=$("toast"); t.textContent=m; t.classList.add("show"); setTimeout(function(){ t.classList.remove("show"); }, 2200); }
+
+/* ================= TABS ================= */
+var TABS = [["agenda","Agenda"],["decide","Decide in the room"],["calendar","Calendar"],["wed","Wednesdays"],["cpd","Park District"],["fund","Funding"],["teams","Teams"],["actions","Actions"],["summary","Summary"]];
+function renderTabs(){
+  $("tabbar").innerHTML = TABS.map(function(t){ return '<button type="button" data-tab="'+t[0]+'">'+t[1]+'</button>'; }).join("");
+}
+function go(id){
+  if (!document.getElementById("p-"+id)) id = "agenda";
+  document.querySelectorAll(".pane").forEach(function(p){ p.classList.toggle("on", p.id === "p-"+id); });
+  document.querySelectorAll("#tabbar button").forEach(function(b){ b.classList.toggle("on", b.dataset.tab === id); });
+  if (id === "summary") buildSummary();
+  if (location.hash.slice(1) !== id) history.replaceState(null, "", "#"+id);
+  window.scrollTo({top:0});
+}
+$("tabbar").addEventListener("click", function(e){ var b = e.target.closest("button[data-tab]"); if (b) go(b.dataset.tab); });
+
+/* ================= AGENDA + TIMER ================= */
+var cur = -1, startAt = 0, tick = null;
+function renderAgenda(){
+  $("agenda").innerHTML = AGENDA.map(function(a, i){
+    return '<li class="ag'+(i===cur?' now':'')+(S.v["done"+i]?' done':'')+'" data-i="'+i+'"><div class="num">'+(i+1)+'</div><div><h3 style="margin:0">'+esc(a.t)+'</h3><ul>'+a.b.map(function(x){return '<li>'+esc(x)+'</li>';}).join("")+'</ul>'+
+      (a.go?'<p style="margin:8px 0 0" class="noprint"><button class="btn ghost sm" data-go="'+a.go+'" type="button">Open this section →</button></p>':'')+'</div><div class="min">'+a.m+' min</div></li>';
+  }).join("");
+}
+function fmt(sec){ var m=Math.floor(Math.abs(sec)/60), s=Math.abs(sec)%60; return (sec<0?"+":"")+String(m).padStart(2,"0")+":"+String(s).padStart(2,"0"); }
+function runClock(){
+  clearInterval(tick);
+  if (cur < 0) { $("clock").textContent = "00:00"; $("clock").classList.remove("over"); $("clockLabel").textContent = "Tap an agenda item to start its clock. Tap again to stop."; return; }
+  var total = AGENDA[cur].m * 60;
+  function paint(){ var left = total - Math.floor((Date.now()-startAt)/1000); $("clock").textContent = fmt(left); $("clock").classList.toggle("over", left < 0);
+    $("clockLabel").textContent = "Now: " + (cur+1) + ". " + AGENDA[cur].t + " (" + AGENDA[cur].m + " min)" + (left<0?" · over time":""); }
+  paint(); tick = setInterval(paint, 1000);
+}
+$("agenda").addEventListener("click", function(e){
+  var g = e.target.closest("[data-go]"); if (g) { go(g.dataset.go); return; }
+  var li = e.target.closest(".ag"); if (!li) return;
+  var i = +li.dataset.i;
+  if (cur === i) { S.v["done"+i] = true; cur = -1; save(); } else { if (cur >= 0) S.v["done"+cur] = true; cur = i; startAt = Date.now(); S.v["done"+i] = false; save(); }
+  renderAgenda(); runClock();
+});
+$("clockReset").addEventListener("click", function(){ cur = -1; for (var i=0;i<AGENDA.length;i++) S.v["done"+i] = false; save(); renderAgenda(); runClock(); });
+$("roomNotes").value = S.v.notes || "";
+$("roomNotes").addEventListener("input", function(){ S.v.notes = this.value; save(); });
+
+/* ================= SCOREBOARD ================= */
+function allUnits(){
+  var u = EVENTS.map(function(e){ return {n:e.title, lead:(ev(e.id).lead||"").trim()}; });
+  WEDS.forEach(function(w,i){ u.push({n:"Rainbow Wednesday "+w[0], lead:(ev("wed"+i).lead||"").trim()}); });
+  return u;
+}
+function refreshScore(){
+  var u = allUnits(), led = u.filter(function(x){return x.lead;}).length;
+  var teams = TEAMS.filter(function(t,i){ return (S.v["team"+i+"lead"]||"").trim(); }).length;
+  var acts = S.acts.filter(function(a){return a.a && a.o;}).length;
+  var pct = Math.round(led/u.length*100);
+  $("score").innerHTML =
+    '<div class="stat"><div class="n">'+led+' / '+u.length+'</div><div class="l">events with an accountable lead</div><div class="bar"><i style="width:'+pct+'%"></i></div></div>'+
+    '<div class="stat"><div class="n">'+teams+' / '+TEAMS.length+'</div><div class="l">working teams with a lead</div></div>'+
+    '<div class="stat"><div class="n">'+acts+'</div><div class="l">actions with a named owner</div></div>'+
+    '<div class="stat"><div class="n">'+FLAGS.filter(function(f){return S.f[f.id+"ok"];}).length+' / '+FLAGS.length+'</div><div class="l">open questions settled</div></div>';
+  document.querySelectorAll(".ev[data-id]").forEach(function(d){
+    var l = (ev(d.dataset.id).lead||"").trim();
+    d.classList.toggle("hasLead", !!l); d.classList.toggle("noLead", !l);
+    var b = d.querySelector(".leadbadge"); if (b) { b.hidden = !l; b.textContent = l ? "Lead: "+l : ""; }
+  });
+}
+
+/* ================= DECIDE ================= */
+function renderFlags(){
+  $("flags").innerHTML = FLAGS.map(function(f){
+    return '<div class="flag'+(S.f[f.id+"ok"]?' cleared':'')+'"><b>'+esc(f.t)+'</b><small>'+esc(f.d)+'</small>'+
+      '<label><input type="checkbox" data-fk="'+f.id+'ok"'+(S.f[f.id+"ok"]?' checked':'')+'> Settled in the room</label>'+
+      '<textarea data-fk="'+f.id+'ans" rows="2" placeholder="What we decided" style="margin-top:8px">'+esc(S.f[f.id+"ans"]||"")+'</textarea></div>';
+  }).join("");
+}
+$("flags").addEventListener("input", function(e){ var k = e.target.dataset.fk; if (!k) return; S.f[k] = e.target.type==="checkbox" ? e.target.checked : e.target.value; if (e.target.type==="checkbox") e.target.closest(".flag").classList.toggle("cleared", e.target.checked); save(); });
+
+/* ================= CALENDAR ================= */
+var filter = "all";
+function evCard(e){
+  var d = ev(e.id), s = ST[e.st];
+  return '<details class="ev noLead" data-id="'+e.id+'"><summary><div class="date">'+esc(e.mon)+'<b>'+esc(e.day||"·")+'</b></div>'+
+    '<div><div class="t">'+esc(e.title)+'</div><div class="meta">'+esc(e.when)+' · '+esc(e.cat)+'</div></div>'+
+    '<div class="badges"><span class="badge '+s[1]+'">'+s[0]+'</span><span class="badge lead leadbadge" hidden></span>'+(d.pri?'<span class="badge star">Priority</span>':'')+'</div></summary>'+
+    '<div class="evbody"><ul>'+e.bullets.map(function(b){return '<li>'+esc(b)+'</li>';}).join("")+'</ul>'+
+    '<div class="grid2"><label class="field"><span>Event lead (accountable)</span><input data-e="'+e.id+'" data-f="lead" value="'+esc(d.lead||"")+'" placeholder="Name"></label>'+
+    '<label class="field"><span>Supporting members</span><input data-e="'+e.id+'" data-f="team" value="'+esc(d.team||"")+'"></label>'+
+    '<label class="field"><span>Agreed status</span><select data-e="'+e.id+'" data-f="agreed">'+AGREED.map(function(a){return '<option'+((d.agreed||AGREED[0])===a?' selected':'')+'>'+a+'</option>';}).join("")+'</select></label>'+
+    '<label class="field"><span>Venue</span><input data-e="'+e.id+'" data-f="venue" value="'+esc(d.venue||"")+'"></label>'+
+    '<label class="field"><span>Preliminary budget ($)</span><input data-e="'+e.id+'" data-f="budget" inputmode="numeric" value="'+esc(d.budget||"")+'"></label>'+
+    '<label class="field"><span>Confirmed date</span><input data-e="'+e.id+'" data-f="date" value="'+esc(d.date||"")+'" placeholder="e.g. Sat Feb 13, 2 PM"></label></div>'+
+    '<div class="checks"><label><input type="checkbox" data-e="'+e.id+'" data-f="pri"'+(d.pri?' checked':'')+'> Organizational priority</label><label><input type="checkbox" data-e="'+e.id+'" data-f="fund"'+(d.fund?' checked':'')+'> Needs additional funding</label><label><input type="checkbox" data-e="'+e.id+'" data-f="partner"'+(d.partner?' checked':'')+'> Develop with a community partner</label></div>'+
+    '<label class="field" style="margin-top:12px"><span>Notes</span><textarea data-e="'+e.id+'" data-f="notes" rows="2">'+esc(d.notes||"")+'</textarea></label></div></details>';
+}
+function renderFilters(){
+  var cats = ["all","Youth","Heritage","Party","Festival","Needs lead","Priority"];
+  $("filters").innerHTML = cats.map(function(c){ return '<button class="chip" type="button" data-c="'+c+'" aria-pressed="'+(filter===c)+'">'+(c==="all"?"All events":c)+'</button>'; }).join("");
+}
+function renderCalendar(){
+  var open = {}; document.querySelectorAll(".ev[open]").forEach(function(d){ open[d.dataset.id] = 1; });
+  $("calendar").innerHTML = QUARTERS.map(function(q){
+    var list = EVENTS.filter(function(e){
+      if (e.q !== q.id) return false;
+      if (filter==="all") return true;
+      if (filter==="Needs lead") return !(ev(e.id).lead||"").trim();
+      if (filter==="Priority") return !!ev(e.id).pri;
+      return e.cat === filter;
+    });
+    var extra = q.id==="q3" && (filter==="all"||filter==="Youth") ? '<div class="card blue" style="margin:0 0 12px"><b>June 2 – September 1: Rainbow Wednesdays</b><div class="meta" style="color:var(--muted)">Fourteen Wednesday evenings at Rainbow Beach Park. Set each night\'s lead on the <a href="#wed" data-tab-link="wed">Wednesdays tab</a>.</div></div>' : "";
+    if (!list.length && !extra) return "";
+    return '<div class="qhead"><span class="dot" style="background:'+q.color+'"></span><h3>'+q.name+' <span style="color:var(--muted);font-weight:500">· '+q.sub+'</span></h3></div>'+extra+list.map(evCard).join("");
+  }).join("") || '<div class="card">No events match this filter.</div>';
+  Object.keys(open).forEach(function(id){ var d = document.querySelector('.ev[data-id="'+id+'"]'); if (d) d.open = true; });
+  refreshScore();
+}
+$("filters").addEventListener("click", function(e){ var b = e.target.closest("[data-c]"); if (!b) return; filter = b.dataset.c; renderFilters(); renderCalendar(); });
+$("calendar").addEventListener("click", function(e){ var a = e.target.closest("[data-tab-link]"); if (a) { e.preventDefault(); go(a.dataset.tabLink); } });
+function onEvInput(e){
+  var t = e.target, id = t.dataset.e, f = t.dataset.f; if (!id) return;
+  ev(id)[f] = t.type==="checkbox" ? t.checked : t.value;
+  if (f==="pri") { var b = t.closest(".ev"); if (b){ var bd = b.querySelector(".badges"); var s = bd.querySelector(".star"); if (t.checked && !s) bd.insertAdjacentHTML("beforeend",'<span class="badge star">Priority</span>'); if (!t.checked && s) s.remove(); } }
+  save();
+}
+$("calendar").addEventListener("input", onEvInput);
+
+/* ================= WEDNESDAYS ================= */
+function renderWeds(){
+  $("wedTable").innerHTML = '<thead><tr><th>Date</th><th>Theme</th><th>Night lead</th><th>Featured DJ / performers</th><th>Needs</th></tr></thead><tbody>'+
+    WEDS.map(function(w,i){ var d = ev("wed"+i);
+      return '<tr><td><b>'+w[0]+'</b></td><td>'+esc(w[1])+'</td>'+
+      '<td><input data-e="wed'+i+'" data-f="lead" value="'+esc(d.lead||"")+'" placeholder="Lead"></td>'+
+      '<td><input data-e="wed'+i+'" data-f="djs" value="'+esc(d.djs||"")+'"></td>'+
+      '<td><input data-e="wed'+i+'" data-f="needs" value="'+esc(d.needs||"")+'" placeholder="Sponsor, artist, volunteers…"></td></tr>'; }).join("")+'</tbody>';
+}
+$("wedTable").addEventListener("input", onEvInput);
+
+/* ================= CPD ================= */
+document.querySelectorAll("[data-k]").forEach(function(el){ el.value = S.v[el.dataset.k] || ""; el.addEventListener("input", function(){ S.v[el.dataset.k] = el.value; save(); }); });
+
+/* ================= FUNDING ================= */
+function renderFund(){
+  $("fundList").innerHTML = FUND.map(function(f,i){
+    return '<div class="card"><h3>'+esc(f[0])+'</h3><div class="srcrow"><label class="field"><span>Who in the room can open a door</span><input data-v="fund'+i+'who" value="'+esc(S.v["fund"+i+"who"]||"")+'"></label>'+
+      '<label class="field"><span>First step and who we approach</span><input data-v="fund'+i+'step" value="'+esc(S.v["fund"+i+"step"]||"")+'"></label></div></div>';
+  }).join("");
+}
+$("fundList").addEventListener("input", function(e){ var k = e.target.dataset.v; if (k) { S.v[k] = e.target.value; save(); } });
+
+/* ================= TEAMS ================= */
+function renderTeams(){
+  $("teams").innerHTML = TEAMS.map(function(t,i){
+    return '<div class="card"><h3>'+(i+1)+'. '+esc(t)+'</h3>'+
+      '<label class="field"><span>Team lead</span><input data-v="team'+i+'lead" value="'+esc(S.v["team"+i+"lead"]||"")+'"></label>'+
+      '<label class="field" style="margin-top:8px"><span>Supporting members</span><input data-v="team'+i+'mem" value="'+esc(S.v["team"+i+"mem"]||"")+'"></label>'+
+      '<label class="field" style="margin-top:8px"><span>Measurable responsibility</span><textarea data-v="team'+i+'goal" rows="2">'+esc(S.v["team"+i+"goal"]||"")+'</textarea></label></div>';
+  }).join("");
+}
+$("teams").addEventListener("input", function(e){ var k = e.target.dataset.v; if (k) { S.v[k] = e.target.value; save(); } });
+
+/* ================= ACTIONS ================= */
+function renderClosing(){
+  $("closing").innerHTML = CLOSING.map(function(c){ return '<label class="field" style="margin-bottom:10px"><span>'+esc(c[1])+'</span><textarea data-v="'+c[0]+'" rows="2">'+esc(S.v[c[0]]||"")+'</textarea></label>'; }).join("");
+}
+$("closing").addEventListener("input", function(e){ var k = e.target.dataset.v; if (k) { S.v[k] = e.target.value; save(); } });
+function renderActs(){
+  $("actRows").innerHTML = S.acts.map(function(a,i){
+    return '<tr><td><input data-a="'+i+'" data-f="a" value="'+esc(a.a)+'"></td><td><input data-a="'+i+'" data-f="o" value="'+esc(a.o)+'" placeholder="Name"></td>'+
+      '<td><input type="date" data-a="'+i+'" data-f="d" value="'+esc(a.d)+'"></td><td><input type="checkbox" style="width:auto" data-a="'+i+'" data-f="x"'+(a.x?' checked':'')+'></td>'+
+      '<td><button class="linkbtn" data-del="'+i+'" type="button" aria-label="Remove">✕</button></td></tr>';
+  }).join("");
+}
+$("actRows").addEventListener("input", function(e){ var t = e.target, i = t.dataset.a; if (i == null) return; S.acts[i][t.dataset.f] = t.type==="checkbox" ? t.checked : t.value; save(); });
+$("actRows").addEventListener("click", function(e){ var b = e.target.closest("[data-del]"); if (!b) return; S.acts.splice(+b.dataset.del,1); save(); renderActs(); });
+$("addAct").addEventListener("click", function(){ S.acts.push({a:"",o:"",d:"",x:false}); save(); renderActs(); var r = $("actRows").querySelectorAll("tr"); r[r.length-1].querySelector("input").focus(); });
+
+/* ================= SUMMARY ================= */
+function buildSummary(){
+  var L = [], line = function(s){ L.push(s == null ? "" : s); };
+  line("RAS TAFARI INC. · 2027 MEMBERS PLANNING MEETING"); line("Summary built " + new Date().toLocaleString("en-US",{dateStyle:"long",timeStyle:"short"})); line("");
+  line("CHICAGO PARK DISTRICT PARTNERSHIP #8134 (approved): Rainbow Beach Park, Jan 1 – Dec 31, 2027. 468 hours of free programming. $10,296 approved in-kind contribution."); line("");
+  var total = 0;
+  QUARTERS.forEach(function(q){
+    line("== " + q.name.toUpperCase() + " · " + q.sub + " ==");
+    EVENTS.filter(function(e){return e.q===q.id;}).forEach(function(e){
+      var d = ev(e.id), b = parseFloat(String(d.budget||"").replace(/[^0-9.]/g,"")) || 0; total += b;
+      line("- " + (e.mon + " " + e.day).trim() + ": " + e.title + " [" + ST[e.st][0] + (d.agreed && d.agreed!==AGREED[0] ? " → " + d.agreed : "") + "]");
+      line("    Lead: " + (d.lead||"NEEDS A LEAD") + (d.team ? " · Support: " + d.team : "") + (d.venue ? " · Venue: " + d.venue : "") + (d.date ? " · Date: " + d.date : "") + (b ? " · Budget: $" + b.toLocaleString("en-US") : ""));
+      var fl = []; if (d.pri) fl.push("PRIORITY"); if (d.fund) fl.push("needs funding"); if (d.partner) fl.push("with community partner"); if (fl.length) line("    " + fl.join(" · "));
+      if (d.notes) line("    Notes: " + d.notes);
+    });
+    if (q.id==="q3") { line("- Rainbow Wednesdays, Jun 2 – Sep 1 (requested from CPD, not yet finally confirmed):");
+      WEDS.forEach(function(w,i){ var d = ev("wed"+i); line("    " + w[0] + " · " + w[1] + " · Lead: " + (d.lead||"NEEDS A LEAD") + (d.djs ? " · DJs: " + d.djs : "") + (d.needs ? " · Needs: " + d.needs : "")); }); }
+    line("");
+  });
+  if (total) { line("Preliminary event budgets entered: $" + total.toLocaleString("en-US")); line(""); }
+  line("== DECIDED IN THE ROOM ==");
+  FLAGS.forEach(function(f){ line("- " + f.t + ": " + (S.f[f.id+"ok"] ? "SETTLED" : "open") + (S.f[f.id+"ans"] ? " · " + S.f[f.id+"ans"] : "")); }); line("");
+  line("== CPD DELIVERY OWNERS ==");
+  [["cpd.log","Hours and attendance log"],["cpd.liaison","Park staff liaison"],["cpd.vol","Volunteer scheduling"],["cpd.report","Annual CPD report"]].forEach(function(p){ line("- " + p[1] + ": " + (S.v[p[0]]||"unassigned")); });
+  if (S.v["cpd.method"]) line("- Documentation method: " + S.v["cpd.method"]); line("");
+  line("== FUNDING AND INTRODUCTIONS ==");
+  FUND.forEach(function(f,i){ var w = S.v["fund"+i+"who"], s = S.v["fund"+i+"step"]; line("- " + f[0] + ": " + (w||"no door-opener yet") + (s ? " · First step: " + s : "")); }); line("");
+  line("== WORKING TEAMS ==");
+  TEAMS.forEach(function(t,i){ line("- " + t + ": Lead " + (S.v["team"+i+"lead"]||"unassigned") + (S.v["team"+i+"mem"] ? " · With " + S.v["team"+i+"mem"] : "") + (S.v["team"+i+"goal"] ? " · Measure: " + S.v["team"+i+"goal"] : "")); }); line("");
+  line("== CLOSING DECISIONS =="); CLOSING.forEach(function(c){ line("- " + c[1] + " " + (S.v[c[0]]||"(not answered)")); }); line("");
+  line("== 30-DAY ACTION PLAN ==");
+  S.acts.filter(function(a){return a.a;}).forEach(function(a){ line("- [" + (a.x?"x":" ") + "] " + a.a + " · Owner: " + (a.o||"UNASSIGNED") + " · Due: " + (a.d||"no date")); }); line("");
+  if (S.v.notes) { line("== NOTES FROM THE ROOM =="); line(S.v.notes); line(""); }
+  line("Our 2027 commitment: 468 hours of free programming. A year-round presence at Rainbow Beach Park. A stronger community. A growing platform for music, culture, education and youth development.");
+  line("Ras Tafari Inc. · Roots. Culture. Community.");
+  $("summary").textContent = L.join("\n");
+}
+$("sCopy").addEventListener("click", function(){ buildSummary(); var t = $("summary").textContent; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function(){ toast("Summary copied"); }, function(){ var r = document.createRange(); r.selectNode($("summary")); getSelection().removeAllRanges(); getSelection().addRange(r); toast("Press Ctrl+C to copy"); }); });
+$("sDown").addEventListener("click", function(){ buildSummary(); var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([$("summary").textContent], {type:"text/plain"})); a.download = "RTI-2027-planning-meeting-summary.txt"; document.body.appendChild(a); a.click(); a.remove(); });
+$("sPrint").addEventListener("click", function(){ buildSummary(); document.querySelectorAll(".ev").forEach(function(d){ d.open = true; }); window.print(); });
+$("sClear").addEventListener("click", function(){ if (!confirm("Clear everything entered on this device? This cannot be undone.")) return; try{ localStorage.removeItem(KEY); }catch(e){} location.reload(); });
+
+/* ================= SIGN-IN (standard RTI members gate: rti-bgcheck-access) ================= */
+var ACCESS_FUNCTION = "rti-bgcheck-access";
+var READY = typeof SUPABASE_URL === "string" && typeof sfTurnstileToken === "function";
+var EXPIRED = "Your sign-in expired. Sign in again with your email.";
+function saveSession(p){ ["localStorage","sessionStorage"].forEach(function(st){ try{ p ? window[st].setItem("rtiBgPass", JSON.stringify(p)) : window[st].removeItem("rtiBgPass"); }catch(e){} }); }
+function loadSession(){ var out = null; ["localStorage","sessionStorage"].forEach(function(st){ if (out) return; try{ var p = JSON.parse(window[st].getItem("rtiBgPass") || "null"); if (p && new Date(p.expires) > new Date()) out = p; }catch(e){} }); return out; }
+function gateMsg(m, err){ $("gMsg").textContent = m; $("gMsg").style.color = err ? "var(--warn)" : ""; }
+function call(fn, payload){
+  return fetch(SUPABASE_URL + "/functions/v1/" + fn, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload)})
+    .then(function(res){ return res.json().catch(function(){ return {}; }).then(function(out){
+      if (!res.ok || !out.ok) { var e = new Error(out.error || "Something went wrong. Please try again."); e.relogin = !!out.relogin; throw e; }
+      return out; }); });
+}
+var built = false;
+function unlock(p){
+  saveSession(p);
+  $("gateIn").hidden = true; $("gateOk").hidden = false; $("gWho").textContent = p.email;
+  $("app").hidden = false;
+  if (!built) { built = true; renderTabs(); renderAgenda(); renderFlags(); renderFilters(); renderCalendar(); renderWeds(); renderFund(); renderTeams(); renderClosing(); renderActs(); refreshScore(); }
+  go((location.hash || "#agenda").slice(1));
+}
+function lock(msg){
+  saveSession(null);
+  $("app").hidden = true; $("gateIn").hidden = false; $("gateOk").hidden = true;
+  $("gCodeRow").hidden = true; $("gCode").value = ""; gateMsg(msg || "", !!msg);
+}
+function resume(p){
+  return call(ACCESS_FUNCTION, {action:"check", pass:p.pass})
+    .then(function(){ gateMsg(""); unlock(p); })
+    .catch(function(e){ if (e.relogin) lock(EXPIRED); else gateMsg("Couldn't reach the sign-in service. Reload to try again.", true); });
+}
+$("gSend").addEventListener("click", function(){
+  var em = $("gEmail").value.trim(), b = $("gSend");
+  if (!$("gEmail").checkValidity() || !em) { gateMsg("Enter your email address.", true); $("gEmail").focus(); return; }
+  if (!READY) { gateMsg("Sign-in isn't available right now. Email stephen@selassiefest.com.", true); return; }
+  b.disabled = true; gateMsg("Running a quick security check…");
+  sfTurnstileToken().then(function(token){ gateMsg("Sending your code…"); return call(ACCESS_FUNCTION, {action:"request", email:em, token:token}); })
+    .then(function(out){ gateMsg(out.message); $("gCodeRow").hidden = false; $("gCode").focus(); b.textContent = "Send a new code"; })
+    .catch(function(e){ gateMsg(e.message, true); });
+  setTimeout(function(){ b.disabled = false; }, 30000);
+});
+$("gVerify").addEventListener("click", function(){
+  var code = $("gCode").value.replace(/\D/g, ""), b = $("gVerify");
+  if (code.length !== 6) { gateMsg("Enter the 6-digit code from the email.", true); $("gCode").focus(); return; }
+  b.disabled = true; gateMsg("Checking your code…");
+  call(ACCESS_FUNCTION, {action:"verify", email:$("gEmail").value.trim(), code:code})
+    .then(function(out){ return resume({pass:out.pass, email:out.email, expires:out.expires}); })
+    .catch(function(e){ gateMsg(e.message, true); })
+    .then(function(){ b.disabled = false; });
+});
+$("gCode").addEventListener("keydown", function(e){ if (e.key === "Enter") { e.preventDefault(); $("gVerify").click(); } });
+$("gEmail").addEventListener("keydown", function(e){ if (e.key === "Enter") { e.preventDefault(); $("gSend").click(); } });
+$("gOut").addEventListener("click", function(){ lock(); });
+window.addEventListener("hashchange", function(){ if (built) go(location.hash.slice(1)); });
+var saved = loadSession();
+if (saved && READY) { gateMsg("Signing you in…"); resume(saved); }
+})();
+</script>
+</body>
+</html>
