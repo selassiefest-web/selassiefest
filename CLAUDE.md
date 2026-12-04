@@ -111,6 +111,10 @@ Project agents live in `C:\Users\mkepr\Documents\GitHub\selassiefest\.claude\age
 
 The main session: talks to Stephen, applies approved writes, runs approved sends only after Stephen says "send", commits and pushes, and handles anything outside these scopes. It does NOT re-derive an agent's analysis itself. **Before giving Stephen any list of open items, the owning agent verifies each item against the live tracker, `eml-processed.md` and Stephen's chat** (CURRENT-STATUS.md can be stale: a done item once went on a list this way). Stephen's word in chat that something is done beats any file.
 
+## Salutation is always "Greetings" (Stephen, Dec 4, 2026; standing rule)
+
+Every email, reply, letter and draft from Ras Tafari Inc. / SelassieFest opens with **"Greetings [First name],"** (or "Greetings," when there is no name). Never "Blessings", "Hello", "Hi", "Dear" or "Good morning". Applies to the main session and every agent drafting for Stephen. Replies he writes himself in someone else's register are his call; drafts we produce use Greetings.
+
 ## Writing funder emails and answers: lead with the child, not our history (Stephen, Nov 23, 2026; standing rule)
 
 - **Never write** "our first event, the free SelassieFest ... drew about 273 people and was planned in 47 days" (or any variant: first festival, 47 days, 273 neighbors) **unless the funder's form or question absolutely requires attendance or history.** It frames us as new and small and does not earn a reply.
