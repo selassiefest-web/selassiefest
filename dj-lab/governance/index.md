@@ -24,7 +24,7 @@ As of December 3, 2026, **none of these items is complete.** Item 1 is partly do
 | # | Requirement | Why it matters | Status | Evidence (where proof will be posted) |
 |---|---|---|---|---|
 | 1 | Chicago Park District approval and the permit or agreement for space | The Lab may only use park space with the Park District's written permission. | Partly done: approved Dec. 3, 2026; agreement not signed | [Park District permits](/dj-lab/governance/park-district-permits.html) |
-| 2 | General liability insurance ($1,000,000 per occurrence, naming the Chicago Park District as additional insured) plus sexual abuse and molestation coverage | If something goes wrong, families and the park need to know there is coverage in place, including coverage specific to abuse claims. | Not yet complete | [Insurance certificate](/dj-lab/governance/insurance-certificate.html) |
+| 2 | General liability insurance ($1,000,000 per occurrence, naming the Chicago Park District as additional insured) plus sexual abuse and molestation coverage | If something goes wrong, families and the park need to know there is coverage in place, including coverage specific to abuse claims. | Partly done: general liability bound Oct. 23, 2026, certificate to the Park District issued Oct. 27; abuse coverage and broker confirmation pending | [Insurance certificate](/dj-lab/governance/insurance-certificate.html) |
 | 3 | CPD background checks complete for every adult under CPD rules | The Chicago Park District runs background checks for adults who work with children, under its own rules; Ras Tafari Inc. does not substitute its own process. No adult works with children until CPD's check, references and youth-protection training are complete. CPD's process also applies to vendor staff on site. | Not yet complete | [Staff screening](/dj-lab/safety/staff-screening.html) (completion summary; no personal data posted) |
 | 4 | DCFS mandated reporter training certificates on file for every adult | Every adult in the program is a mandated reporter under Illinois law and must know how to report suspected abuse or neglect. | Not yet complete | [Staff screening](/dj-lab/safety/staff-screening.html) |
 | 5 | Pediatric first aid/CPR/AED certification for at least one adult per class | Someone trained must be in the room every class, ready to act in the first minutes of an emergency. | Not yet complete | [Staff screening](/dj-lab/safety/staff-screening.html) |
@@ -85,7 +85,7 @@ The 37 safety, privacy and governance policies on this site were **adopted by th
 | [Financial transparency](/dj-lab/governance/financial-transparency.html) | Commitment; the one-page class budget is published (item 14) |
 | [MOU with the Chicago Park District](/dj-lab/governance/mou-park-district.html) | Being drafted by the Park District; not signed |
 | [Park District permits](/dj-lab/governance/park-district-permits.html) | Partnership approved Dec. 3, 2026; agreement not signed |
-| [Insurance certificate](/dj-lab/governance/insurance-certificate.html) | Not yet in place |
+| [Insurance certificate](/dj-lab/governance/insurance-certificate.html) | Partly in place |
 | [Data-sharing agreement with SelassieFest](/dj-lab/governance/data-sharing-agreement-selassiefest.html) | Proposed internal policy |
 | [Enforcement and self-accountability](/dj-lab/governance/enforcement-self-accountability.html) | Commitment; adopted with the policy vote |
 | [Annual safety review](/dj-lab/governance/annual-safety-review.html) | Process defined; first review after the first season |
