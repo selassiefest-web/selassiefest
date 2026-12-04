@@ -909,7 +909,7 @@ function formatDjlabRegistrationConfirmation(record: Record<string, any>) {
       html: `
         <h2>Thank you, ${escapeHtml(record.guardian_name || '')}!</h2>
         <p>${kid} is on the interest list for the free Rainbow DJ Lab, a <b>proposed</b> program of Ras Tafari Inc. at Rainbow Beach Park.</p>
-        <p><b>This is not enrollment.</b> The program is pending approval by the Chicago Park District and funding, and no dates are set. When it is approved and every item on our <a href="https://selassiefest.com/dj-lab/governance/">launch checklist</a> is complete, we'll invite you to finish registration (health, pickup and permissions). If the Lab hasn't started within 12 months, we'll delete your information.</p>
+        <p><b>This is not enrollment.</b> The Chicago Park District approved our Rainbow Beach Park partnership on December 3, 2026, but the written agreement is not signed yet, funding is still being sought, and no dates are set. When the agreement is signed and every item on our <a href="https://selassiefest.com/dj-lab/governance/">launch checklist</a> is complete, we'll invite you to finish registration (health, pickup and permissions). If the Lab hasn't started within 12 months, we'll delete your information.</p>
         <p>Meanwhile you can read how the Lab will work, including safety, pickup and privacy, at <a href="https://selassiefest.com/dj-lab/">selassiefest.com/dj-lab</a>.</p>
         <p>Questions, or want off the list? Reply to this email or call Stephen Henry at 872-255-9333.</p>
         <p style="color:#888;font-size:0.85rem;">Rainbow DJ Lab &middot; Ras Tafari Inc., a 501(c)(3) nonprofit</p>

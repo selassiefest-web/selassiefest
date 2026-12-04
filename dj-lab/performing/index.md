@@ -21,10 +21,10 @@ We want you to know exactly where things stand.
 
 | Item | Status |
 |---|---|
-| Rainbow DJ Lab classes | **Proposed.** The Chicago Park District hasn't approved or permitted them yet, and no class dates are set. |
+| Rainbow DJ Lab classes | **Proposed.** The Chicago Park District approved the partnership on December 3, 2026, but the written agreement is not signed yet, and no class dates are set. |
 | Spotlight (in class) | Part of the written curriculum. It runs in every class once classes begin. |
 | Rainbow Showcase (families attend) | Part of the written curriculum. A child plays at the next Showcase after earning all 42 stamps. |
-| Rainbow Wednesdays (free summer DJ series) | **Proposed. Not yet approved.** |
+| Rainbow Wednesdays (free summer DJ series) | **Proposed.** The Park District approved our partnership on December 3, 2026; the series' dates, permits and funding are not yet confirmed. |
 | Open Decks slot for graduates | Guaranteed **when Rainbow Wednesdays runs.** See [Graduation guarantee](/dj-lab/performing/graduation-guarantee.html). |
 | Youth Showcase open call, Theme Clash semifinals and Finale | **Proposed** stage shows. Not yet approved. |
 | SelassieFest | Produced by Ras Tafari Inc., but it makes its own decisions about its lineup. Lab performers reach it **only by event audience vote**, counted by someone with no interest in the result. See [the performance pathway](/dj-lab/performing/pathway.html). |

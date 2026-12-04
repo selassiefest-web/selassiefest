@@ -44,7 +44,7 @@ See [Locations](/dj-lab/enroll/locations.html) for more.
 
 **Status: Proposed. Not running yet.**
 
-- The Chicago Park District has not approved or permitted the program.
+- The Chicago Park District approved Ras Tafari Inc.'s Rainbow Beach Park partnership on December 3, 2026. Its written agreement is not signed yet.
 - No class dates are set.
 - No staff are hired.
 

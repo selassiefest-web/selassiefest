@@ -9,7 +9,7 @@ Rainbow DJ Lab is a free DJ class run by **Ras Tafari Inc.**, an Illinois not-fo
 
 **Privacy contact:** Stephen Henry, President. 872-255-9333, stephen@selassiefest.com.
 
-> **Status:** The Lab is proposed and not running yet. The Chicago Park District has not approved or permitted it. The app described here is built. These policies were adopted by the Ras Tafari Inc. board on October 17, 2026.
+> **Status:** The Lab is proposed and not running yet. The Chicago Park District approved the partnership on December 3, 2026; the written agreement is not signed yet. The app described here is built. These policies were adopted by the Ras Tafari Inc. board on October 17, 2026.
 
 ## The short version
 
