@@ -5,7 +5,7 @@ description: The status of liability and abuse coverage for the Rainbow DJ Lab, 
 
 # Insurance Certificate
 
-**Status: Not yet in place.** No insurance policy for the Lab has been bound. Coverage is required before the first class, and the certificate will be posted on this page.
+**Status: Partly in place.** A general liability policy was bound on October 23, 2026, and a certificate naming the Chicago Park District as additional insured was issued on October 27, 2026. Confirmation that sexual abuse and molestation coverage is included, and our broker's written confirmation that the policy is current, are still to come. Coverage is required before the first class, and the certificate will be posted on this page.
 
 ## Required coverage
 
@@ -36,8 +36,8 @@ Q-Ality Sound provides sound, stage and lighting under a written [vendor agreeme
 
 | Certificate | On file |
 |---|---|
-| Ras Tafari Inc. general liability (Chicago Park District as additional insured) | No |
-| Ras Tafari Inc. sexual abuse and molestation coverage | No |
+| Ras Tafari Inc. general liability (Chicago Park District as additional insured) | Issued Oct. 27, 2026; to be posted |
+| Ras Tafari Inc. sexual abuse and molestation coverage | Being confirmed |
 | Ras Tafari Inc. coverage for the donated DJ gear | No |
 | Q-Ality Sound general liability, naming Ras Tafari Inc. as additional insured | No |
 | Q-Ality Sound automobile liability (if vehicles are used) | No |
