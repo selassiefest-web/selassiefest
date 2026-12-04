@@ -32,3 +32,6 @@ where id='c3f702e4-7d9c-4051-9e83-2f4bad6c9a33'
 
 select id, ball_with, next_step_due, last_contact_at from fs_partners where id in ('381db08e-a28a-4466-b74b-261cd248a4a1','c3f702e4-7d9c-4051-9e83-2f4bad6c9a33');
 commit;
+
+-- Applied separately Dec 4, 2026: LIO row ball_with set to us (reply to Chante Forde is ours).
+update fs_partners set ball_with = 'us' where id = 'c3f702e4-7d9c-4051-9e83-2f4bad6c9a33';
