@@ -144,6 +144,7 @@ footer{padding:25px 0;border-top:1px solid var(--line)}
  var v=document.getElementById('hero-video'),b=document.getElementById('sound-btn'),ico=document.getElementById('sound-ico'),txt=document.getElementById('sound-txt'),userPaused=false,unlocked=false;
  function ui(){var playing=!v.paused&&!v.ended&&!v.muted;
   if(v.ended){ico.innerHTML='&#8635;';txt.textContent='Play again';b.setAttribute('aria-label','Play the song again')}
+  else if(!v.paused&&v.muted){ico.innerHTML='&#128266;';txt.textContent='Tap for sound';b.setAttribute('aria-label','Turn the sound on and restart the song')}
   else if(playing){ico.innerHTML='&#10074;&#10074;';txt.textContent='Pause song';b.setAttribute('aria-label','Pause the song')}
   else{ico.innerHTML='&#9654;';txt.textContent='Play song';b.setAttribute('aria-label','Play the song with sound')}
   b.setAttribute('aria-pressed',playing?'false':'true')}
