@@ -1,0 +1,173 @@
+/* SelassieFest 2027 facelift: Rainbow Beach lakefront look.
+   Loaded after each page's inline <style>, so it restyles the shared pieces
+   (header, nav, hero, cards, buttons, footer) without touching page markup.
+   Rainbow Division colors only: red, gold, blue (+ army green border). */
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&display=swap');
+
+:root{
+  --rd-red:#D2292D; --rd-gold:#EDBB2E; --rd-blue:#2F6AC0; --rd-green:#4B5320;
+  --lake-deep:#06121f; --lake-mid:#0b2540; --sand:#f3e9d2;
+  --card-bg:rgba(255,255,255,.05);
+  --border-dim:rgba(255,255,255,.12);
+  --radius:18px;
+  --display:'Fraunces',Georgia,serif;
+}
+html{scroll-behavior:smooth}
+body{
+  background:
+    radial-gradient(1200px 600px at 85% -10%,rgba(47,106,192,.22),transparent 60%),
+    radial-gradient(900px 500px at -10% 10%,rgba(14,94,54,.25),transparent 60%),
+    #0b0d10 !important;
+  background-attachment:fixed;
+}
+:focus-visible{outline:3px solid var(--rd-gold);outline-offset:3px;border-radius:6px}
+
+/* ---------- Header ---------- */
+.site-header{
+  position:relative;
+  background:linear-gradient(180deg,#07101a 0%,#0b0d10 100%) !important;
+  border-bottom:0 !important;
+  padding:26px 32px 22px !important;
+}
+.site-header::after,.main-nav::after{ /* Rainbow Division stripe: red, gold, blue */
+  content:"";position:absolute;left:0;right:0;bottom:0;height:5px;
+  background:linear-gradient(90deg,var(--rd-red) 0 33.33%,var(--rd-gold) 33.33% 66.66%,var(--rd-blue) 66.66% 100%);
+}
+.main-nav::after{display:none}
+.site-title{
+  font-family:var(--display) !important;font-weight:600 !important;
+  letter-spacing:.06em !important;font-size:clamp(1.9rem,4.5vw,3rem) !important;
+  background:linear-gradient(90deg,#fff 0%,var(--sand) 60%,var(--rd-gold) 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent !important;
+}
+.tagline{border-top:2px solid var(--rd-gold) !important;color:var(--sand) !important;letter-spacing:.28em !important}
+
+/* ---------- Nav ---------- */
+.main-nav{
+  background:rgba(7,16,26,.88) !important;
+  backdrop-filter:blur(14px) saturate(1.4);
+  border-bottom:1px solid var(--border-dim) !important;
+  padding:10px 16px !important;
+}
+.nav-links{gap:.35rem .5rem !important;max-width:1280px !important}
+.nav-links li a{
+  display:inline-block;padding:7px 13px !important;border-radius:999px;
+  border-bottom:0 !important;font-size:.78rem !important;font-weight:500 !important;
+  letter-spacing:.08em !important;color:#e8e4d8 !important;
+  transition:background .2s,color .2s,transform .2s !important;
+}
+.nav-links li a:hover,.nav-links li a:focus-visible{
+  background:rgba(237,187,46,.16) !important;color:var(--rd-gold) !important;transform:translateY(-1px);
+}
+.nav-links li a.nav-announce{background:var(--rd-red) !important;color:#fff !important;box-shadow:0 4px 14px rgba(210,41,45,.4)}
+
+/* Header badges (Donate, BBPAC) */
+.bbpac-badge-wrapper,.global-badge-wrapper{border-radius:999px !important}
+
+/* ---------- Hero ---------- */
+.hero{
+  background:#06121f !important;border-bottom:0 !important;
+  padding:clamp(56px,9vw,110px) 24px clamp(64px,9vw,100px) !important;
+}
+.hero-overlay{
+  background:
+    linear-gradient(to top,#0b0d10 0%,rgba(6,18,31,.78) 38%,rgba(11,37,64,.45) 72%,rgba(47,106,192,.25) 100%) !important;
+}
+.festival-hero-title{
+  font-family:var(--display) !important;font-weight:600 !important;
+  letter-spacing:.18em !important;font-size:clamp(1.5rem,4vw,2.6rem) !important;
+  text-shadow:0 2px 24px rgba(0,0,0,.6);
+}
+.festival-date{
+  font-family:var(--display) !important;font-weight:700 !important;
+  font-size:clamp(1.6rem,5vw,3rem) !important;letter-spacing:.06em !important;
+  color:var(--rd-gold) !important;text-shadow:0 2px 24px rgba(0,0,0,.6);
+}
+.hero-countdown-strip{
+  background:rgba(6,18,31,.55) !important;border:1px solid var(--border-dim) !important;
+  border-radius:var(--radius) !important;backdrop-filter:blur(8px);
+  display:inline-block;padding:14px 26px !important;
+}
+.hero-countdown-unit .n{font-family:var(--display) !important;font-weight:700 !important;color:#fff !important}
+.venue-gate-info{
+  background:rgba(6,18,31,.55) !important;border:1px solid var(--border-dim) !important;
+  border-radius:var(--radius) !important;backdrop-filter:blur(8px);
+}
+.hero-community-badge{background:linear-gradient(135deg,var(--rd-gold),#ffd966) !important}
+
+/* ---------- Cards ---------- */
+.village-card,.event-card,.fest-card,.mini-card,.trc-event-card{
+  border-radius:var(--radius) !important;overflow:hidden;
+  border:1px solid var(--border-dim) !important;
+  background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.03)) !important;
+  box-shadow:0 10px 30px rgba(0,0,0,.35);
+  transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease !important;
+}
+.village-card:hover,.event-card:hover,.fest-card:hover,.mini-card:hover,.trc-event-card:hover{
+  transform:translateY(-5px);border-color:rgba(237,187,46,.55) !important;
+  box-shadow:0 18px 44px rgba(0,0,0,.5),0 0 0 1px rgba(237,187,46,.25);
+}
+.village-card img{transition:transform .5s ease}
+.village-card:hover img{transform:scale(1.05)}
+
+/* ---------- Sections & type ---------- */
+.container{max-width:1180px !important}
+.section-title{
+  font-family:var(--display) !important;font-weight:600 !important;letter-spacing:.04em !important;
+  position:relative;padding-bottom:16px;
+}
+.section-title::after{
+  content:"";display:block;width:96px;height:4px;margin:14px 0 0;border-radius:4px;
+  background:linear-gradient(90deg,var(--rd-red) 0 33%,var(--rd-gold) 33% 66%,var(--rd-blue) 66%);
+}
+.section-title span{color:var(--rd-gold) !important}
+.schedule-preview,.schedule-grid{border-radius:var(--radius) !important}
+.event-card h3,.fest-card h3{font-family:var(--display);font-weight:600}
+
+/* ---------- Buttons & links ---------- */
+.cta-button,.card-link{
+  border-radius:999px !important;transition:transform .2s,box-shadow .2s,background .2s !important;
+}
+.cta-button:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(237,187,46,.35)}
+
+/* ---------- Rainbow Beach section (homepage) ---------- */
+.rb-section{max-width:1180px;margin:0 auto;padding:72px 24px 24px}
+.rb-panel{
+  display:grid;grid-template-columns:1.15fr .85fr;gap:0;overflow:hidden;
+  border-radius:24px;border:1px solid var(--border-dim);
+  background:linear-gradient(135deg,#0b2540 0%,#0a1a2b 55%,#0d0f12 100%);
+  box-shadow:0 24px 60px rgba(0,0,0,.5);
+}
+.rb-copy{padding:clamp(28px,5vw,56px)}
+.rb-eyebrow{font-size:.78rem;letter-spacing:.3em;text-transform:uppercase;color:var(--rd-gold);font-weight:500}
+.rb-copy h2{font-family:var(--display);font-weight:600;font-size:clamp(1.8rem,4vw,2.8rem);line-height:1.1;margin:10px 0 16px}
+.rb-copy p{color:#d9d6cc;font-size:1.05rem;max-width:56ch;margin-bottom:12px}
+.rb-facts{list-style:none;margin:20px 0 26px;display:grid;gap:10px}
+.rb-facts li{display:flex;gap:12px;align-items:flex-start;color:#ece8dc}
+.rb-facts i{color:var(--rd-gold);margin-top:5px;width:18px;text-align:center}
+.rb-btns{display:flex;flex-wrap:wrap;gap:12px}
+.rb-btn{display:inline-block;padding:12px 24px;border-radius:999px;font-weight:600;letter-spacing:.04em;
+  background:var(--rd-gold);color:#0b0d10;transition:transform .2s,box-shadow .2s}
+.rb-btn:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(237,187,46,.4)}
+.rb-btn.ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.35)}
+.rb-btn.ghost:hover{border-color:var(--rd-gold);color:var(--rd-gold);box-shadow:none}
+.rb-art{
+  position:relative;min-height:320px;
+  background:
+    radial-gradient(circle at 70% 110%,rgba(237,187,46,.35),transparent 55%),
+    linear-gradient(180deg,#143a66 0%,#0b2540 55%,#c9b27a 55.2%,#e6d3a0 100%);
+}
+.rb-art::before{ /* quarter-rainbow: red outermost, gold, blue inner, like the 42nd Division patch */
+  content:"";position:absolute;right:-10%;bottom:-38%;width:120%;aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle,transparent 0 40%,var(--rd-blue) 40% 52%,var(--rd-gold) 52% 64%,var(--rd-red) 64% 76%,transparent 76%);
+  opacity:.95;
+}
+.rb-art span{position:absolute;left:22px;bottom:18px;font-size:.78rem;letter-spacing:.2em;text-transform:uppercase;color:#4a3d1c;font-weight:600}
+@media (max-width:860px){.rb-panel{grid-template-columns:1fr}.rb-art{min-height:220px}}
+
+/* ---------- Footer ---------- */
+.sf-footer{border-top:0 !important;position:relative}
+.sf-footer::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;
+  background:linear-gradient(90deg,var(--rd-red) 0 33.33%,var(--rd-gold) 33.33% 66.66%,var(--rd-blue) 66.66% 100%)}
+
+@media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}html{scroll-behavior:auto}}
