@@ -273,8 +273,9 @@ body:has(.social-layout) .festival-date{font-size:clamp(1.3rem,3vw,2.2rem) !impo
 
 /* feed as one column */
 .social-main .feed-title{margin-top:26px}
-.social-main .feed-scroll{display:flex;flex-direction:column;gap:22px;overflow:visible}
-.social-main .post{flex:none;width:100%}
+.social-main .feed-scroll{display:flex;flex-direction:row;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:8px;cursor:grab}
+.social-main .post{flex:0 0 82%;scroll-snap-align:start}
+.social-main .feed-scroll::-webkit-scrollbar{display:none}
 .social-main .post-img{aspect-ratio:4/3}
 .social-main .stories{justify-content:flex-start}
 
@@ -328,3 +329,17 @@ body:has(.social-layout) .festival-date{font-size:clamp(1.3rem,3vw,2.2rem) !impo
 @media (min-width:1000px) and (max-width:1199px){
   .rail{display:grid;grid-template-columns:repeat(3,1fr)}
 }
+
+/* carousel arrows + drag (laptop and phone) */
+.car-wrap{position:relative}
+.car-btn{position:absolute;top:50%;transform:translateY(-50%);z-index:6;width:42px;height:42px;border-radius:50%;border:1px solid var(--border-dim);
+  background:rgba(7,16,26,.88);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(8px);
+  box-shadow:0 6px 18px rgba(0,0,0,.45);transition:opacity .2s,background .2s}
+.car-btn:hover:not(:disabled){background:var(--rd-gold);color:#0b0d10}
+.car-btn:disabled{opacity:0;pointer-events:none}
+.car-btn.prev{left:-12px}.car-btn.next{right:-12px}
+.stories+*,.car-wrap .stories{margin:0}
+.car-wrap:has(.stories) .car-btn{top:42px}
+.dragging{cursor:grabbing !important;scroll-snap-type:none !important;user-select:none}
+.dragging *{pointer-events:none}
+@media (hover:none){.car-btn{display:none}}
