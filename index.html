@@ -1053,19 +1053,7 @@
   <div class="festival-date">SATURDAY, JULY 24, 2027</div>
   <p class="planning-status" style="max-width:720px;margin:6px auto 0;padding:0 16px;text-align:center;font-size:0.92rem;line-height:1.5;opacity:0.9;"><strong>Planning update:</strong> Saturday, July 24, 2027 is confirmed. The festival is at Rainbow Beach, Chicago.</p>
 
-  <div class="hero-countdown-strip">
-    <div class="hero-countdown-nums">
-      <div class="hero-countdown-unit"><span class="n" id="hero-cd-days">—</span><span class="u">Days</span></div>
-      <span class="hero-countdown-sep">:</span>
-      <div class="hero-countdown-unit"><span class="n" id="hero-cd-hours">—</span><span class="u">Hours</span></div>
-      <span class="hero-countdown-sep">:</span>
-      <div class="hero-countdown-unit"><span class="n" id="hero-cd-mins">—</span><span class="u">Minutes</span></div>
-      <span class="hero-countdown-sep">:</span>
-      <div class="hero-countdown-unit"><span class="n" id="hero-cd-secs">—</span><span class="u">Seconds</span></div>
-    </div>
-  </div>
-  
-  <!-- Venue address + smart directions + gate hours -->
+<!-- Venue address + smart directions + gate hours -->
   <div class="venue-gate-info">
     <div class="venue-address">
       <i class="fas fa-map-marker-alt"></i> Rainbow Beach, 3111 E. 77th St., Chicago, IL 60649
@@ -1167,35 +1155,6 @@
   (function() {
     console.log("🌿 SelassieFest 2027 – One Day. One Love. One Society.");
   })();
-</script>
-<script>
-(function() {
-  var fest = new Date('2027-07-24T10:00:00-05:00').getTime();
-  function pad(n) { return String(n).padStart(2, '0'); }
-  function tick() {
-    var diff = fest - Date.now();
-    var ids = ['hero-cd-days', 'hero-cd-hours', 'hero-cd-mins', 'hero-cd-secs'];
-    if (diff <= 0) {
-      ids.forEach(function(id) {
-        var el = document.getElementById(id);
-        if (el) el.textContent = '00';
-      });
-      return;
-    }
-    var vals = {
-      'hero-cd-days':  Math.floor(diff / 86400000),
-      'hero-cd-hours': Math.floor((diff % 86400000) / 3600000),
-      'hero-cd-mins':  Math.floor((diff % 3600000) / 60000),
-      'hero-cd-secs':  Math.floor((diff % 60000) / 1000)
-    };
-    ids.forEach(function(id) {
-      var el = document.getElementById(id);
-      if (el) el.textContent = pad(vals[id]);
-    });
-  }
-  tick();
-  setInterval(tick, 1000);
-})();
 </script>
 <!-- ===== SF-CANONICAL-FOOTER v1.1.0 ===== -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
