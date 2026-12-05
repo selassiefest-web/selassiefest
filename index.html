@@ -1091,7 +1091,7 @@
 
 <!-- FEED: story circles + latest posts (fixed content styled like social media) -->
 <section class="feed-wrap" id="latest">
-  <div class="stories" role="navigation" aria-label="Festival villages">
+  <div class="stories" data-carousel role="navigation" aria-label="Festival villages">
       <a class="story" href="/sound-system-yard/"><span class="ring"><img src="/assets/images/villages/01-yard.jpg" alt="" loading="lazy"></span><span class="lbl">Yard</span></a>
       <a class="story" href="/main-stage/"><span class="ring"><img src="/assets/images/villages/02-stage.jpg" alt="" loading="lazy"></span><span class="lbl">Stage</span></a>
       <a class="story" href="/higher-learning-roots/"><span class="ring"><img src="/assets/images/villages/03-roots.jpg" alt="" loading="lazy"></span><span class="lbl">Roots</span></a>
@@ -1103,7 +1103,7 @@
   </div>
 
   <h2 class="feed-title">Latest</h2>
-  <div class="feed-scroll">
+  <div class="feed-scroll" data-carousel>
     <article class="post">
       <header class="post-head"><img class="avatar" src="/assets/images/selassielogo.png" alt=""><div><strong>SelassieFest</strong><small>Rainbow Beach, Chicago</small></div></header>
       <a class="post-img" href="/festival-guide/"><img src="/assets/images/events/drummers-hero-poster.jpg" alt="Drummers at SelassieFest" loading="lazy"></a>
@@ -1185,6 +1185,28 @@ document.getElementById('shareBtn')&&document.getElementById('shareBtn').addEven
   if(navigator.share){navigator.share(d).catch(function(){});}
   else if(navigator.clipboard){navigator.clipboard.writeText(d.url);this.textContent='Link copied';}
 });
+</script>
+<script>
+(function(){
+  document.querySelectorAll('[data-carousel]').forEach(function(el){
+    var wrap=document.createElement('div');wrap.className='car-wrap';
+    el.parentNode.insertBefore(wrap,el);wrap.appendChild(el);
+    function mk(dir,label,icon){var b=document.createElement('button');b.type='button';b.className='car-btn '+dir;b.setAttribute('aria-label',label);b.innerHTML='<i class="fas fa-chevron-'+icon+'" aria-hidden="true"></i>';wrap.appendChild(b);return b;}
+    var prev=mk('prev','Previous','left'),next=mk('next','Next','right');
+    function step(){var c=el.firstElementChild;return c?c.getBoundingClientRect().width+16:el.clientWidth*0.8;}
+    prev.addEventListener('click',function(){el.scrollBy({left:-step(),behavior:'smooth'});});
+    next.addEventListener('click',function(){el.scrollBy({left:step(),behavior:'smooth'});});
+    function upd(){prev.disabled=el.scrollLeft<12;next.disabled=el.scrollLeft+el.clientWidth>=el.scrollWidth-4;}
+    el.addEventListener('scroll',upd,{passive:true});window.addEventListener('resize',upd);upd();
+    // click-and-drag with a mouse
+    var down=false,sx=0,sl=0,moved=false;
+    el.addEventListener('mousedown',function(e){down=true;moved=false;sx=e.pageX;sl=el.scrollLeft;el.classList.add('dragging');});
+    window.addEventListener('mouseup',function(){down=false;el.classList.remove('dragging');});
+    window.addEventListener('mousemove',function(e){if(!down)return;var dx=e.pageX-sx;if(Math.abs(dx)>4)moved=true;el.scrollLeft=sl-dx;});
+    el.addEventListener('click',function(e){if(moved){e.preventDefault();e.stopPropagation();moved=false;}},true);
+    el.addEventListener('dragstart',function(e){e.preventDefault();});
+  });
+})();
 </script>
 <!-- MOBILE TAB BAR -->
 <nav class="tabbar" aria-label="Quick navigation">
