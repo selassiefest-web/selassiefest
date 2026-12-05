@@ -1,0 +1,51 @@
+# cl_Start_deepreview: TOTAL AGENT REPORT (read-only)
+
+## 0 START-UP CHECKLIST
+1. Confirm the mcp__claude-in-chrome__* tools are loaded (ToolSearch "chrome"). If not, say so and stop; Stephen restarts with the launcher.
+2. Run supabase db query --linked "select 1" to confirm Supabase works. Run git fetch.
+3. Then do the report below. READ-ONLY: do not send, write to Supabase, commit, or change any file except the report itself.
+
+## GOAL
+Give me one verified picture of everything open, done, and overdue across Ras Tafari Inc. / SelassieFest, as of today. Check every source below before you say anything. Never write "I haven't looked", "Outlook is unavailable" or "please check". If a source fails, say what you tried and try the next route.
+
+## SOURCES (all of them, in this order)
+1. Live Supabase (supabase db query --linked): fs_partners, fs_partner_activity, fs_grant_deadlines, fs_partner_letters, rti_calendar_events, gifts/in-kind tables, signing tables.
+   - Find rows with a stale or past next_step_due.
+   - Find ball_with = 'us' rows.
+   - Find rows at reached_out / committed / confirmed with no activity.
+   - Find duplicate or companion partner rows.
+   - Find grants with passed, open or unfiled deadlines.
+2. GitHub: git fetch, git log origin/main, git status. List the supabase/tracker-update-*.sql scripts that exist but may not be applied.
+3. C:\Users\mkepr\Downloads\BOB\*.eml: list every file. Check each Message-ID against fs_partner_activity.summary and grant notes in Supabase. Do not use eml-processed.md as the check. For every .eml not logged, give the sender, date, substance, and the rows that need to change.
+4. Outlook on the web (https://outlook.office.com/mail/, signed in as stephen@selassiefest.com), every mailbox and folder:
+   - Inbox, Partnered, Sent Items, Drafts, Junk, Archive, Deleted Items, and any custom folders.
+   - Find replies not in BOB or Supabase, unanswered sent mail, and half-finished drafts.
+5. Gmail via Chrome, especially rastafari501c3@gmail.com (the FOIA address), including Inbox, Sent, Spam and All Mail. Also any other Google account signed in.
+6. Local notes, for background only. Supabase wins on any conflict, and I want each conflict flagged: C:\Users\mkepr\Documents\GitHub\selassiefest\legal\documents-inbox\CURRENT-STATUS.md, C:\Users\mkepr\Documents\GitHub\selassiefest\legal\documents-inbox\eml-processed.md, C:\Users\mkepr\Documents\GitHub\selassiefest\.claude-notes\next-session.md, C:\Users\mkepr\Documents\GitHub\selassiefest\Claude outputs\todays-outreach\48-hour-blitz-list.md, C:\Users\mkepr\Documents\GitHub\selassiefest\Claude outputs\blitz-drafts\.
+
+## ROUTE BY OWNER (CLAUDE.md "Who does what"), in parallel where independent
+- partner-records-steward: partners, activity, every unlogged .eml.
+- grants-awards-steward: grant rows, awards, declines, past-due.
+- foia-steward: every FOIA request, deadline, extension and reply (replies come from the address in the FOIA .eml, never stephen@).
+- calendar-keeper: meetings and calls with no calendar event, time, link or acceptance.
+- partner-grant-data-quality-reviewer: review every proposed change set before you show it to me.
+Each owner verifies its items against live Supabase before they reach me.
+
+## STANDING RULES TO HONOR
+- CPD hold: no partner sends until CPD's GO. The Dec 3, 2026 approval and the GO-update emails are in progress; report which partners got one and which are left.
+- Do not mention Obama or Rainbow Beach PAC. Use the old South Holland address on IRS-matched registries.
+- SelassieFest 2027 is Sat July 24, 2027 (set). EIN 42-3036705.
+- The Humphries hyperfocus window ended Fri Nov 27. Report where that list stands, then drop the hyperfocus restriction.
+- Do not ask me to pick between contacts or tell me to check anything. Decide and state it.
+
+## REPORT FORMAT
+Use full absolute paths or full URLs for every file or link.
+1. Needs a reply or action from me today (who, what, the Message-ID, draft ready yes/no).
+2. Unlogged .eml files and mail: proposed tracker changes per row.
+3. Overdue or due within 14 days: grants, filings, FOIA, meetings.
+4. GO-update status by partner.
+5. Conflicts between local notes and Supabase.
+6. Draft change sets, reviewed, ready for me to approve. Do not apply them.
+7. Closing line: the next item on the list and what it needs.
+
+When you are done, close any Chrome tabs you opened. Do not leave drafts or forms open unless they are waiting on me.
