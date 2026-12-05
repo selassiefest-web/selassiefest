@@ -1198,11 +1198,11 @@ document.getElementById('shareBtn')&&document.getElementById('shareBtn').addEven
     next.addEventListener('click',function(){el.scrollBy({left:step(),behavior:'smooth'});});
     function upd(){prev.disabled=el.scrollLeft<12;next.disabled=el.scrollLeft+el.clientWidth>=el.scrollWidth-4;}
     el.addEventListener('scroll',upd,{passive:true});window.addEventListener('resize',upd);upd();
-    // click-and-drag with a mouse
+    // click-and-drag with a real mouse only (never touch or pen, so taps on links always work)
     var down=false,sx=0,sl=0,moved=false;
-    el.addEventListener('mousedown',function(e){down=true;moved=false;sx=e.pageX;sl=el.scrollLeft;el.classList.add('dragging');});
-    window.addEventListener('mouseup',function(){down=false;el.classList.remove('dragging');});
-    window.addEventListener('mousemove',function(e){if(!down)return;var dx=e.pageX-sx;if(Math.abs(dx)>4)moved=true;el.scrollLeft=sl-dx;});
+    el.addEventListener('pointerdown',function(e){if(e.pointerType!=='mouse'||e.button!==0)return;down=true;moved=false;sx=e.pageX;sl=el.scrollLeft;});
+    window.addEventListener('pointerup',function(e){if(e.pointerType!=='mouse')return;down=false;el.classList.remove('dragging');});
+    window.addEventListener('pointermove',function(e){if(!down||e.pointerType!=='mouse')return;var dx=e.pageX-sx;if(Math.abs(dx)>4){moved=true;el.classList.add('dragging');}if(moved)el.scrollLeft=sl-dx;});
     el.addEventListener('click',function(e){if(moved){e.preventDefault();e.stopPropagation();moved=false;}},true);
     el.addEventListener('dragstart',function(e){e.preventDefault();});
   });
