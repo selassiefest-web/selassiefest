@@ -222,6 +222,7 @@
   (function(){
     var m = { kf: "n", kl: "l", ge: "e", gn: "gn" };
     Object.keys(m).forEach(function(id){ var v = QS.get(m[id]); if(v && $(id)) $(id).value = v.slice(0, 120); });
+    var src = QS.get("src"); if(src && $("heard")){ Array.prototype.forEach.call($("heard").options, function(o){ if(o.value.toLowerCase()===src.toLowerCase()) $("heard").value=o.value; }); }
     var g = QS.get("g"); if(g && $("grp")){ $("grp").value = g; $("grp").dispatchEvent(new Event("change")); }
   })();
   $("form").addEventListener("input", saveDraft);
