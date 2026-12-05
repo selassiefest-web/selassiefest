@@ -24,7 +24,7 @@ This section walks through the Lab the way your family will live it. Each page d
 
 - **The same 9 blocks,** in the same order: Drop In, Mission Card, Watch Me Think, Deck Time 1, Move Break, Deck Time 2, Wordplay Lab, Spotlight, Check Out. See [Curriculum](/dj-lab/about/curriculum.html).
 - **The same safety routine:** you sign your child in, and they're released only to an adult on your authorized-pickup list after a photo ID check. See [Arrival and sign-out](/dj-lab/safety/arrival-signout.html).
-- **The same small group:** 4 kids per controller, rotating jobs every 3 minutes 45 seconds.
+- **The same setup:** 12 stations, one deck per child, so nobody waits for a turn.
 - **A home question every class,** taken from that Mission's lesson. It's on each journey page, and in the optional recap email after class if you opt in.
 
 ## Questions that work after any class

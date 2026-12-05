@@ -5,7 +5,7 @@ description: The year-round Tuesday schedule of the Rainbow DJ Lab, how a class 
 
 ## Every Tuesday, 4 to 6 pm
 
-The Lab is a **year-round program, every Tuesday from 4:00 to 6:00 pm** in the Rainbow Beach Park fieldhouse game room. The first class is planned for **January 12, 2027**, with **39 class Tuesdays** in 2027. The calendar skips every federal-holiday week and CPS spring break. The full dated calendar is on the [Rainbow DJ Lab 2027 page](/full-spectrum/dj-lab-2027.html). Classes start only after the written agreement with the Chicago Park District is signed (the Park District approved the partnership on December 3, 2026) and the other launch requirements are complete (see the [launch checklist](/dj-lab/governance/index.html)). We'll email every registered family.
+The Lab is a **year-round program, every Tuesday from 4:00 to 6:00 pm** in the Rainbow Beach Park fieldhouse game room. The first class is planned for **January 12, 2027**, with **39 class Tuesdays** in 2027. The calendar skips every federal-holiday week and CPS spring break. The full dated calendar is on the [Rainbow DJ Lab 2027 page](/full-spectrum/dj-lab-2027.html). Classes start only after the launch requirements are complete (see the [launch checklist](/dj-lab/governance/index.html)); the Park District approved the partnership on December 3, 2026. We'll email every registered family.
 
 ## Join any Tuesday
 

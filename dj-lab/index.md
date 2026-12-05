@@ -11,7 +11,7 @@ The Lab is the free DJ-class part of **Full Spectrum at Rainbow Beach**, a propo
 
 > **Status: Proposed. The Lab is not running yet.**
 >
-> - The Chicago Park District approved Ras Tafari Inc.'s Rainbow Beach Park partnership on December 3, 2026; the written agreement is **not** signed yet.
+> - The Chicago Park District approved Ras Tafari Inc.'s Rainbow Beach Park partnership on December 3, 2026.
 > - No class dates are set, and no staff have been hired.
 >
 > **No class runs until every launch requirement is met.** You can follow each item on the [launch checklist](/dj-lab/governance/index.html).

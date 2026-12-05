@@ -5,7 +5,7 @@ description: The status of a written agreement with the Chicago Park District, a
 
 # MOU with the Chicago Park District
 
-**Status: In progress, not signed.** The Chicago Park District approved Ras Tafari Inc.'s partnership on December 3, 2026 (Partnership #8134). Nothing has been signed. A written agreement or MOU with the Chicago Park District is required before the first class.
+**Status: In progress.** The Chicago Park District approved Ras Tafari Inc.'s partnership on December 3, 2026 (Partnership #8134). A written agreement or MOU with the Chicago Park District is required before the first class.
 
 ## What an MOU is
 

@@ -21,7 +21,7 @@ We want you to know exactly where things stand.
 
 | Item | Status |
 |---|---|
-| Rainbow DJ Lab classes | **Proposed.** The Chicago Park District approved the partnership on December 3, 2026, but the written agreement is not signed yet, and no class dates are set. |
+| Rainbow DJ Lab classes | **Proposed.** The Chicago Park District approved the partnership on December 3, 2026. And no class dates are set. |
 | Spotlight (in class) | Part of the written curriculum. It runs in every class once classes begin. |
 | Rainbow Showcase (families attend) | Part of the written curriculum. A child plays at the next Showcase after earning all 42 stamps. |
 | Rainbow Wednesdays (free summer DJ series) | **Proposed.** The Park District approved our partnership on December 3, 2026; the series' dates, permits and funding are not yet confirmed. |

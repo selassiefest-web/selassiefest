@@ -39,7 +39,7 @@ Fall through spring, classes are planned indoors at the fieldhouse. In summer, i
 
 ## Indoor space depends on the park
 
-Indoor fallback space depends on what the Chicago Park District makes available. The written park agreement is **not signed yet**, and the exact indoor rooms will be confirmed after our site walk with park staff. See [location](/dj-lab/enroll/locations.html).
+Indoor fallback space depends on what the Chicago Park District makes available. The exact indoor rooms will be confirmed after our site walk with park staff. See [location](/dj-lab/enroll/locations.html).
 
 ## Missed classes because of weather
 

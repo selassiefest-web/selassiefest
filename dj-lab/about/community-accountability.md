@@ -13,7 +13,7 @@ A program for children has to earn trust in public, not just ask for it. This pa
 You are the first check. You can watch class, ask questions, read every policy on this site, and tell us when something doesn't match what you see.
 
 ### The Chicago Park District
-The program needs the Park District's approval, a permit or agreement for space, and a written memorandum of understanding (MOU) before any class runs. **The Park District approved the partnership on December 3, 2026 (Partnership #8134); the written agreement is not signed yet.** See [MOU with the Park District](/dj-lab/governance/mou-park-district.html) and [Park District permits](/dj-lab/governance/park-district-permits.html).
+The program needs the Park District's approval, a permit or agreement for space, and a written memorandum of understanding (MOU) before any class runs. **The Park District approved the partnership on December 3, 2026 (Partnership #8134).** See [MOU with the Park District](/dj-lab/governance/mou-park-district.html) and [Park District permits](/dj-lab/governance/park-district-permits.html).
 
 ### The Ras Tafari Inc. board
 The board is responsible for the organization. **A board vote adopting the Lab's policies is a launch requirement and hasn't happened yet.** See [Board](/dj-lab/governance/board.html).
