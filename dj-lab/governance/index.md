@@ -19,7 +19,7 @@ When an item is finished, its Status will change to "Complete" with the date, an
 
 ## Launch Readiness Checklist
 
-As of December 3, 2026, **none of these items is complete.** Item 1 is partly done (the Park District's approval is in hand) and item 7 is in progress (the Park District is drafting the agreement).
+As of December 3, 2026, **none of these items is complete.** Item 1 is partly done (the Park District's approval is in hand) and item 7 (the written agreement) is not signed yet.
 
 | # | Requirement | Why it matters | Status | Evidence (where proof will be posted) |
 |---|---|---|---|---|
@@ -29,7 +29,7 @@ As of December 3, 2026, **none of these items is complete.** Item 1 is partly do
 | 4 | DCFS mandated reporter training certificates on file for every adult | Every adult in the program is a mandated reporter under Illinois law and must know how to report suspected abuse or neglect. | Not yet complete | [Staff screening](/dj-lab/safety/staff-screening.html) |
 | 5 | Pediatric first aid/CPR/AED certification for at least one adult per class | Someone trained must be in the room every class, ready to act in the first minutes of an emergency. | Not yet complete | [Staff screening](/dj-lab/safety/staff-screening.html) |
 | 6 | Emergency action plan finalized after a site walk with park staff, with maps drawn | Exits, shelter spots, lockdown rooms and meeting points must be planned for the actual building and lawn, with the people who run the park. | Not yet complete | [Safety overview](/dj-lab/safety/index.html) |
-| 7 | A written MOU with the Chicago Park District | A signed agreement spells out who is responsible for what: space, schedule, safety, insurance, screening and incident reporting. | In progress: the Park District is drafting the agreement; not signed | [MOU with the Park District](/dj-lab/governance/mou-park-district.html) |
+| 7 | A written MOU with the Chicago Park District | A signed agreement spells out who is responsible for what: space, schedule, safety, insurance, screening and incident reporting. | Not signed yet | [MOU with the Park District](/dj-lab/governance/mou-park-district.html) |
 | 8 | Parent forms available in English and Spanish | Every family must be able to read and understand what they are signing. | Not yet complete | [For families](/dj-lab/families/index.html) |
 | 9 | Dates and the schedule posted | Families need to know exactly when and where their child will be before they enroll. | Not yet complete | [For families](/dj-lab/families/index.html) |
 | 10 | A board vote adopting these policies | Policies only bind an organization once its board formally adopts them. | Complete: adopted Oct. 17, 2026 ([live status](#board-vote)) | [Board and officers](/dj-lab/governance/board.html) |
@@ -83,7 +83,7 @@ The 37 safety, privacy and governance policies on this site were **adopted by th
 | [Equipment use: donated DJ gear and Q-Ality Sound](/dj-lab/governance/equipment-use-agreement-qality.html) | Draft for board approval, part of the vendor agreement |
 | [Whistleblower policy](/dj-lab/governance/whistleblower.html) | Adopted Oct. 17, 2026 |
 | [Financial transparency](/dj-lab/governance/financial-transparency.html) | Commitment; the one-page class budget is published (item 14) |
-| [MOU with the Chicago Park District](/dj-lab/governance/mou-park-district.html) | Being drafted by the Park District; not signed |
+| [MOU with the Chicago Park District](/dj-lab/governance/mou-park-district.html) | Not signed yet |
 | [Park District permits](/dj-lab/governance/park-district-permits.html) | Partnership approved Dec. 3, 2026; agreement not signed |
 | [Insurance certificate](/dj-lab/governance/insurance-certificate.html) | Partly in place |
 | [Data-sharing agreement with SelassieFest](/dj-lab/governance/data-sharing-agreement-selassiefest.html) | Proposed internal policy |
