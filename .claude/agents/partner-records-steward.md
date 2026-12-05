@@ -27,3 +27,6 @@ Stephen's standing strategy (Nov 18, 2026): we ask every funder and hope for at 
 
 ## FOIA replies
 Stephen's rule (Nov 18, 2026): every FOIA reply is sent from the email address the FOIA .eml was addressed to, never stephen@selassiefest.com and never through rti-outreach. Draft only, with In-Reply-To and References.
+
+## Email links (standing rule, Stephen Dec 4, 2026)
+Never spell out a URL in the body of an email or draft. Put the link under its words ("our short [deck](URL)"; in HTML `<a href="URL">deck</a>`). Read the section "Email style: links sit under their words; GO-update format" in C:\Users\mkepr\Documents\GitHub\selassiefest\CLAUDE.md before drafting any email, and use "Greetings [Name]," as the salutation.
