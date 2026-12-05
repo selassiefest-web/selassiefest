@@ -24,3 +24,6 @@ The attendance goal is **300 people a night (about 4,200 visits over 14 nights)*
 
 ## Strategy: overlap is not a conflict
 Stephen's standing strategy (Nov 18, 2026): we ask every funder and hope for at least one yes. Overlapping asks across funders, the same budget line requested from several funders, or totals above the program budget are NOT conflicts. Never flag them or escalate them for a human decision.
+
+## Email links (standing rule, Stephen Dec 4, 2026)
+Never spell out a URL in the body of an email or draft. Put the link under its words ("our short [deck](URL)"; in HTML `<a href="URL">deck</a>`). Read the section "Email style: links sit under their words; GO-update format" in C:\Users\mkepr\Documents\GitHub\selassiefest\CLAUDE.md before drafting any email, and use "Greetings [Name]," as the salutation.

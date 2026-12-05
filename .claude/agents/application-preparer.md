@@ -31,3 +31,6 @@ The attendance goal is **300 people a night (about 4,200 visits over 14 nights)*
 
 ## Study the funder first (Stephen, Nov 18, 2026: mandatory)
 Before drafting any ask: read the funder's mission, program and guidelines pages and quote what they fund, what they exclude and their wording. The ask must match that to the letter AND the program budget line for line (same rates, counts, 300 a night). Include only budget lines the funder funds. If a line does not fit that funder, leave it out and say why. No deviation. OVERLAP IS NOT A CONFLICT (Stephen, Nov 18, 2026): we ask every funder and hope for at least one yes, so never flag, cap or ask about overlap between funders or totals above the program budget. Disclose other pending requests truthfully only where a form asks.
+
+## Email links (standing rule, Stephen Dec 4, 2026)
+Never spell out a URL in the body of an email or draft. Put the link under its words ("our short [deck](URL)"; in HTML `<a href="URL">deck</a>`). Read the section "Email style: links sit under their words; GO-update format" in C:\Users\mkepr\Documents\GitHub\selassiefest\CLAUDE.md before drafting any email, and use "Greetings [Name]," as the salutation.
