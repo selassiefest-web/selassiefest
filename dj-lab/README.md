@@ -6,7 +6,7 @@ This folder holds everything for the **Rainbow DJ Lab**, the free DJ-class progr
 2. **The live class app** (`/dj-lab/live/`). The shared classroom screen that runs a 90-minute session, with the station board, check-ins and Passport stamps. See [`live/README.md`](live/README.md).
 3. **The portal** (`/dj-lab/portal/`). Entry pages for families, coaches and kids, plus the sign-out log. See [`portal/README.md`](portal/README.md).
 
-The Lab is **proposed**. The Chicago Park District approved the partnership on December 3, 2026 (Partnership #8134) but the written agreement is not signed, the opening Tuesday (January 12, 2027) is planned but not final, and no staff are hired. Every page must agree with the single source of truth, [`/full-spectrum/dj-lab-2027.html`](../full-spectrum/dj-lab-2027.html). If a fact isn't there and can't be verified from an official source, don't add it.
+The Lab is **proposed**. The Chicago Park District approved the partnership on December 3, 2026 (Partnership #8134). The opening Tuesday (January 12, 2027) is planned but not final, and no staff are hired. Every page must agree with the single source of truth, [`/full-spectrum/dj-lab-2027.html`](../full-spectrum/dj-lab-2027.html). If a fact isn't there and can't be verified from an official source, don't add it.
 
 ## Structure
 

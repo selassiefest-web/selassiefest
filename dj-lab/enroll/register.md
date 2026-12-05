@@ -7,7 +7,7 @@ description: What the Rainbow DJ Lab interest list asks today, what full registr
 
 The online form is at **[/dj-lab/enroll/register.html](/dj-lab/enroll/register.html)**. This page explains it so you know what to expect before you open it.
 
-**Please note:** no class dates are set yet, and the written agreement with the Chicago Park District is not signed yet. Until every item on the [launch checklist](/dj-lab/governance/index.html) is complete, the online form is an **interest list**, not a registration. See the [enrollment overview](/dj-lab/enroll/index.html).
+**Please note:** no class dates are set yet. Until every item on the [launch checklist](/dj-lab/governance/index.html) is complete, the online form is an **interest list**, not a registration. See the [enrollment overview](/dj-lab/enroll/index.html).
 
 ## Today: the interest list
 
@@ -83,7 +83,7 @@ These are policy commitments. You may ask to review, correct or delete your info
 
 ## What happens after you submit
 
-**The interest list:** you'll get an email confirming you're on the list and that it is not enrollment. When the park agreement is signed and every launch-checklist item is complete, we'll invite you to finish full registration. Want off the list? Reply to that email or call Stephen.
+**The interest list:** you'll get an email confirming you're on the list and that it is not enrollment. When every launch-checklist item is complete, we'll invite you to finish full registration. Want off the list? Reply to that email or call Stephen.
 
 **Full registration (after launch):**
 

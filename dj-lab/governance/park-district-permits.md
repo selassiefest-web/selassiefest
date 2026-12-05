@@ -5,13 +5,12 @@ description: The status of Chicago Park District approval and permits for the Ra
 
 # Chicago Park District Permits
 
-**Status: Approved December 3, 2026; agreement not signed.** The Chicago Park District approved Ras Tafari Inc.'s partnership (Partnership #8134). A signed agreement for space is still required before the first class.
+**Status: Approved December 3, 2026.** The Chicago Park District approved Ras Tafari Inc.'s partnership (Partnership #8134). A signed agreement for space is still required before the first class.
 
 ## Where things stand
 
 - The Lab is **proposed** as part of Full Spectrum at Rainbow Beach, a proposed year-round music and culture program at Rainbow Beach Park (3111 E. 77th St., Chicago, IL 60649; Chicago Park District, South Region; 7th Ward).
 - **Approved December 3, 2026:** Partnership #8134, free music and cultural programs for youth at Rainbow Beach Park, January 1 to December 31, 2027, fees waived, with 468 free programming hours (9 hours a week) at times worked out with the Park Supervisor.
-- The written agreement is not signed, and the Lab's room and Tuesday times are not confirmed in it yet.
 - No permit for amplified sound or public events has been issued.
 - No class dates are set.
 

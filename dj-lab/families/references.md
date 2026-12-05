@@ -7,7 +7,7 @@ description: Who can speak to the work of Ras Tafari Inc. and Rainbow DJ Lab, an
 
 A careful parent should be able to check us out with people who aren't us. We take that seriously. That's also why we won't list references here until they've agreed to be contacted and our agreements are in place. We will not list anyone who hasn't agreed.
 
-> **Status:** The Lab is proposed and not running yet. The Chicago Park District approved the partnership on December 3, 2026, but the written agreement is not signed yet, and no staff are hired. There are no past Lab families to refer you to yet.
+> **Status:** The Lab is proposed and not running yet. The Chicago Park District approved the partnership on December 3, 2026. No staff are hired. There are no past Lab families to refer you to yet.
 
 ## What we can tell you now
 

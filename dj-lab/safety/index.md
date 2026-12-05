@@ -5,7 +5,7 @@ description: The safety promises Rainbow DJ Lab makes to every family, at a glan
 
 ## Where things stand
 
-Rainbow DJ Lab is **proposed**. The Chicago Park District approved the partnership on December 3, 2026, but the written agreement is not signed yet, no class dates are set, and no staff are hired.
+Rainbow DJ Lab is **proposed**. The Chicago Park District approved the partnership on December 3, 2026. No class dates are set, and no staff are hired.
 
 Every policy in this section is a commitment that takes effect **before the first class**. These policies were adopted by the Ras Tafari Inc. board on October 17, 2026. No class runs until every item on the [launch checklist](/dj-lab/governance/index.html) is checked.
 
