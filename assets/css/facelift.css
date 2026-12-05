@@ -228,3 +228,103 @@ body{
   .venue-address,.gate-hours{font-size:.82rem !important;white-space:normal !important;max-width:100%}
   .hero-countdown-strip{padding:10px 16px !important}
 }
+
+/* ================= Social layout (homepage): sidebar, profile, feed, right rail ================= */
+body:has(.social-layout) .site-header,
+body:has(.social-layout) .main-nav{position:static}
+.side{display:contents}
+body:has(.social-layout) .planning-status,
+body:has(.social-layout) .venue-gate-info{display:none !important}
+body:has(.social-layout) .hero{padding:44px 24px 96px !important;min-height:0}
+body:has(.social-layout) .festival-hero-title{font-size:clamp(1.1rem,2.4vw,1.8rem) !important}
+body:has(.social-layout) .festival-date{font-size:clamp(1.3rem,3vw,2.2rem) !important}
+
+.social-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:28px;max-width:1040px;margin:0 auto;padding:0 20px}
+.social-main{min-width:0}
+.social-main .feed-wrap,.social-main .rb-section{padding-left:0;padding-right:0}
+.social-main .rb-panel{grid-template-columns:1fr}
+.social-main .rb-art{min-height:200px}
+.social-main .trc-events-section{padding:40px 0}
+.rail{display:flex;flex-direction:column;gap:18px}
+.rcard{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.03));border:1px solid var(--border-dim);border-radius:var(--radius);padding:16px 16px 8px}
+.rcard h3{font-size:1rem;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--rd-gold);margin-bottom:8px}
+.ritem{display:block;padding:10px 6px;border-top:1px solid var(--border-dim);color:#ece8dc}
+.ritem:first-of-type{border-top:0}
+.ritem strong{display:block;font-weight:500}
+.ritem span{display:block;font-size:.82rem;color:#9fb3c8;margin-top:2px}
+.ritem:hover strong{color:var(--rd-gold)}
+
+/* profile card */
+.profile{position:relative;z-index:5;margin-top:-72px;display:flex;gap:20px;align-items:flex-start;
+  background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.03));border:1px solid var(--border-dim);
+  border-radius:24px;padding:20px;box-shadow:0 18px 44px rgba(0,0,0,.45);backdrop-filter:blur(10px)}
+.p-avatar{width:112px;height:112px;object-fit:contain;flex:0 0 auto;border-radius:50%;padding:8px;background:#0b0d10;
+  border:3px solid transparent;background-image:linear-gradient(#0b0d10,#0b0d10),conic-gradient(var(--rd-red),var(--rd-gold),var(--rd-blue),var(--rd-red));
+  background-origin:border-box;background-clip:padding-box,border-box;margin-top:-56px}
+.p-name{font-size:1.7rem;font-weight:300;letter-spacing:.06em;line-height:1.1}
+.p-handle{color:#9fb3c8;font-size:.9rem;margin-top:2px}
+.p-bio{margin:10px 0 14px;color:#e6e2d6;max-width:60ch}
+.p-stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.p-stats div{background:rgba(255,255,255,.06);border:1px solid var(--border-dim);border-radius:14px;padding:8px 14px}
+.p-stats strong{display:block;font-weight:500;color:var(--rd-gold)}
+.p-stats span{font-size:.78rem;color:#9fb3c8}
+.p-actions{display:flex;gap:10px;flex-wrap:wrap}
+.p-actions .rb-btn{padding:9px 20px;font-size:.9rem;cursor:pointer;font-family:inherit}
+
+/* feed as one column */
+.social-main .feed-title{margin-top:26px}
+.social-main .feed-scroll{display:flex;flex-direction:column;gap:22px;overflow:visible}
+.social-main .post{flex:none;width:100%}
+.social-main .post-img{aspect-ratio:4/3}
+.social-main .stories{justify-content:flex-start}
+
+@media (max-width:760px){
+  .profile{flex-direction:column;margin-top:-56px;padding:16px}
+  .p-avatar{margin-top:-60px;width:96px;height:96px}
+  .social-main .feed-scroll{display:flex}
+}
+
+/* Desktop: left sidebar + center feed + right rail */
+@media (min-width:1000px){
+  body:has(.social-layout){padding-left:268px}
+  body:has(.social-layout) .side{display:flex;flex-direction:column;position:fixed;left:0;top:0;bottom:0;width:268px;z-index:150;
+    background:#07101a;overflow-y:auto;border-right:1px solid var(--border-dim);scrollbar-width:thin}
+  body:has(.social-layout) .side::after{content:"";position:fixed;left:263px;top:0;bottom:0;width:5px;z-index:151;
+    background:linear-gradient(180deg,var(--rd-red) 0 33.33%,var(--rd-gold) 33.33% 66.66%,var(--rd-blue) 66.66% 100%)}
+  body:has(.social-layout) .site-header{padding:22px 20px 8px !important;background:transparent !important}
+  body:has(.social-layout) .site-header::after{display:none}
+  body:has(.social-layout) .header-flex{flex-direction:column;align-items:flex-start;gap:12px}
+  body:has(.social-layout) .site-title{font-size:1.7rem !important;letter-spacing:.06em !important}
+  body:has(.social-layout) .tagline{font-size:.62rem !important;letter-spacing:.16em !important;padding-top:6px;margin-top:4px}
+  body:has(.social-layout) .bbpac-badge-wrapper,body:has(.social-layout) .global-badge-wrapper{align-self:flex-start}
+  body:has(.social-layout) .main-nav{background:transparent !important;border:0 !important;padding:6px 12px 90px !important;backdrop-filter:none;position:static}
+  body:has(.social-layout) .nav-links{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:2px !important;max-width:none !important}
+  body:has(.social-layout) .nav-links li a{display:flex !important;align-items:center;padding:10px 14px !important;border-radius:14px;
+    font-size:.82rem !important;white-space:normal}
+  body:has(.social-layout) .nav-links li a::before{font-family:"Font Awesome 6 Free","Font Awesome 5 Free";font-weight:900;width:26px;flex:0 0 26px;
+    margin-right:8px;text-align:center;color:var(--rd-gold);content:"\f111"}
+  body:has(.social-layout) .nav-links li a.nav-announce::before{color:#fff}
+  .nav-links a[href="/media/blitz/01-rainbow-beach/"]::before{content:"\f001" !important}
+  .nav-links a[href="/Blaqs/"]::before{content:"\f073" !important}
+  .nav-links a[href="/about/"]::before{content:"\f05a" !important}
+  .nav-links a[href="/festival-guide/"]::before{content:"\f14e" !important}
+  .nav-links a[href="/map/"]::before{content:"\f5a0" !important}
+  .nav-links a[href="/sound-system-yard/"]::before{content:"\f028" !important}
+  .nav-links a[href="/main-stage/"]::before{content:"\f130" !important}
+  .nav-links a[href="/higher-learning-roots/"]::before{content:"\f4d8" !important}
+  .nav-links a[href="/heritage-village/"]::before{content:"\f70e" !important}
+  .nav-links a[href="/marketplace/"]::before{content:"\f54e" !important}
+  .nav-links a[href="/empress-empowerment-village/"]::before{content:"\f521" !important}
+  .nav-links a[href="/pickney-time/"]::before{content:"\f1ae" !important}
+  .nav-links a[href="/tickets/"]::before{content:"\f145" !important}
+  .nav-links a[href="/contact/"]::before{content:"\f0e0" !important}
+  body:has(.social-layout) .tabbar{display:none}
+  body:has(.social-layout) .hero{margin:0}
+}
+@media (min-width:1200px){
+  .social-layout{grid-template-columns:minmax(0,640px) 320px;justify-content:center}
+  .rail{position:sticky;top:20px;align-self:start}
+}
+@media (min-width:1000px) and (max-width:1199px){
+  .rail{display:grid;grid-template-columns:repeat(3,1fr)}
+}
