@@ -289,8 +289,11 @@ body:has(.social-layout) .festival-date{font-size:clamp(1.3rem,3vw,2.2rem) !impo
 @media (min-width:1000px){
   body:has(.side){padding-left:268px}
   body:has(.side) .side{display:flex;flex-direction:column;position:fixed;left:0;top:0;bottom:0;width:268px;z-index:150;
-    background:#07101a;overflow-y:auto;border-right:1px solid var(--border-dim);scrollbar-width:thin}
-  body:has(.side) .side::after{content:"";position:fixed;left:263px;top:0;bottom:0;width:5px;z-index:151;
+    background:#07101a;overflow-y:auto;border-right:1px solid var(--border-dim);scrollbar-width:auto;scrollbar-color:#8a8f99 #0d1824}
+  body:has(.side) .side::-webkit-scrollbar{width:14px}
+  body:has(.side) .side::-webkit-scrollbar-track{background:#0d1824}
+  body:has(.side) .side::-webkit-scrollbar-thumb{background:#8a8f99;border-radius:7px;border:3px solid #0d1824}
+  body:has(.side) .side::after{content:"";position:fixed;left:268px;top:0;bottom:0;width:5px;z-index:151;
     background:linear-gradient(180deg,var(--rd-red) 0 33.33%,var(--rd-gold) 33.33% 66.66%,var(--rd-blue) 66.66% 100%)}
   body:has(.side) .site-header{padding:22px 20px 8px !important;background:transparent !important}
   body:has(.side) .site-header::after{display:none}
