@@ -3,13 +3,13 @@
 Full path: C:\Users\mkepr\Documents\GitHub\selassiefest\DAILY-START.md
 
 ## The whole routine is one double-click
-1. **Morning, FIRST and only:** double-click `C:\Users\mkepr\Documents\GitHub\selassiefest\cl_Start_deepreview.bat`.
+1. **Morning, FIRST and only:** double-click `C:\Users\mkepr\Documents\GitHub\selassiefest\1_Start_Morning_CL.bat`.
    Wait for the preflight to finish; it fixes what it can by itself, in this order:
    one-session check, account, Chrome, git, Supabase, **mail catch-up** (if the hourly sorter or the 10 AM / 10 PM export is stale
    because the PC was asleep, it runs the Windows task now and waits), stray .eml in Downloads, **mail audit** (every .eml in BOB by two methods,
    SHA-256 inventory, MISSING alarm), **vault copy**, **Windows write-protection** of all saved mail.
    Then Claude starts with `cl_Start_deepreview.md` loaded and gives the total report (read-only). Approve its change sets; it applies them.
-2. **Later, for each separate work session:** double-click `C:\Users\mkepr\Documents\GitHub\selassiefest\cl_start_claudeChrome.bat`
+2. **Later, for each separate work session:** double-click `C:\Users\mkepr\Documents\GitHub\selassiefest\2_Start_Work_CL.bat`
    (same preflight; it loads the newest `Claude outputs\restart-prompt-*.md`). Switches: `-Resume` continue the last chat, `-NoPrompt` start empty,
    `-AcceptEdits`. Close the morning window first: ONE Claude window at a time (two sessions overwrote each other's work on Dec 6).
 
@@ -32,11 +32,13 @@ and "SelassieFest Partnered Mail Export" at 10 AM and 10 PM. A sleeping PC just 
 ## Minimum file set (everything else in the repo root is retired or occasional)
 | File | Role |
 |---|---|
-| `cl_Start_deepreview.bat` + `cl_Start_deepreview.md` | morning total report (the first double-click) |
-| `cl_start_claudeChrome.bat` + `cl_start_claudeChrome.ps1` | the one real launcher and preflight (git-excluded on purpose: it holds your sign-in email) |
+| `1_Start_Morning_CL.bat` + `1_Start_Morning_CL.ps1` + `cl_Start_deepreview.md` | RUN 1: preflight + morning total report. The .ps1 is the one real launcher (git-excluded: holds your sign-in email) |
+| `2_Start_Work_CL.bat` + `2_Start_Work_CL.ps1` | RUN 2: later work sessions; calls the 1_ launcher with -Work (newest restart prompt) |
 | `scripts\bob-reconcile.py`, `bob-vault.py`, `bob-protect.ps1` | audit, vault copy, Windows protection (run by the launcher) |
 | `.claude\settings.json` + `.claude\hooks\guard-bob.py` | guard hook (locked) |
 | `Sort-Partner-Mail.*`, `Export-Partnered-Mail.*` | mail pipeline, run by Task Scheduler; the .bat only to repair or re-install |
 
-Retired (kept, not deleted) in `C:\Users\mkepr\Documents\GitHub\selassiefest\Claude outputs\retired-launchers\`: `Backfill-14-Days.bat` (one-time calendar backfill; the calendar assistant was never set up), `cl_Start_deepreview.ps1` (folded into the .bat), the Dec 6 launcher backup that contains the old auto-archive code (do not restore).
-Still in the repo root and redundant, your call to remove: `start-claude-chrome.*`, `Open-Claude-Here.*`, `Auto-Sync.ps1` (older launchers), `Outlook-Calendar-Assistant.*` (optional Outlook appointments; never set up).
+Retired (kept, not deleted) in `C:\Users\mkepr\Documents\GitHub\selassiefest\Claude outputs\retired-launchers\`: `Backfill-14-Days.bat` (one-time calendar backfill; the calendar assistant was never set up), the old `cl_Start_deepreview.*` and `cl_start_claudeChrome.*` (replaced by the 1_ and 2_ files), the Dec 6 launcher backup that contains the old auto-archive code (do not restore).
+Left alone on purpose (they start a different Claude account): `start-claude-chrome.*`, `Open-Claude-Here.*`, `Auto-Sync.ps1`. `Outlook-Calendar-Assistant.*` is optional and never set up.
+
+
