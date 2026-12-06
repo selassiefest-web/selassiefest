@@ -261,14 +261,14 @@ let S={core:'xdjan',laptop:1,sway:1,pa:1,n:13,drv:1,students:12,spares:2,acc:2,t
 function derive(s){
   const core=CORE.find(c=>c.id===s.core), sa=core.standalone;
   const laptopLock = true;
-  const laptop = 1; // controller: one per station; self-contained: one for the whole lab
+  const laptop = 1; // every station has its own laptop
   const sway = s.sway;
   const items=[]; const add=(p,qty=1)=>items.push({p,qty});
   add({...core},1);
   add(P.laptop);add(P.serato);
   if(sway){add(P.sway);add(P.swaypsu);}
   add(P.phones);
-  let plugs=2; if(sway)plugs++;
+  let plugs=2; if(sway)plugs++; // deck supply + laptop charger, plus the Sway supply
   const strip = plugs>1;
   if(strip)add(P.strip);
   if(!sa)add(P.anker);
@@ -279,14 +279,11 @@ function derive(s){
   // lab-level (shared) items
   const drv=(sa||s.drv)?1:0, drives=drv?(s.students||0)+(s.spares||0):0, prep=false;
   const lab=[];
-  if(sa){
-    
-  }
   if(drives)lab.push({p:P.drive,qty:drives});
   if(s.acc)lab.push({p:P.stream,qty:s.acc});
   if(s.trk)lab.push({p:{...P.tracks,price:s.trk},qty:1});
   const d={core,sa,laptop,laptopLock,sway,items,plugs,strip,pa,drives,drv,prep,lab};
-  // view = the station drawn and wired (for self-contained decks, the one laptop station when Sway is on)
+  // view = the one station drawn and wired (all stations are identical)
   d.view={...d,laptop:1,plugs:plugs,strip:true};
   return d;
 }
@@ -353,7 +350,7 @@ function checks(d,t){
   ok('Computer and software.',(d.sa?'One shared Windows ThinkPad for the lab runs Serato DJ Pro; the other stations play from USB drives.':'A Windows ThinkPad at each station runs Serato DJ Pro.')+' Serato is donated, so $0 (retail $11.99 a month).');
   ok('Cue audio.',`Donated Shure SRH440A into the ${hw.hp}.`);
   ok('Adapters.','Nothing to buy. The SRH440A comes with a threaded ¼-inch adapter: leave it on for a ¼-inch jack, unscrew it for a 3.5 mm jack. The Hosa lead goes straight from the deck’s RCA outputs to the mixer.');
-  d.plugs<=4?ok('Power.',d.strip?`${d.plugs} of 4 surge-protector sockets used, one upstream receptacle.`:'One plug, one receptacle.'):b('Power.',`${d.plugs} plugs but only 4 sockets.`);
+  d.plugs<=4?ok('Power.',d.strip?`${d.plugs} of 4 surge-protector sockets used (deck, laptop${d.sway?', Sway':''}), one upstream receptacle.`:'One plug, one receptacle.'):b('Power.',`${d.plugs} plugs but only 4 sockets.`);
   if(d.sway)ok('Sway.',`Sway works with the ${d.core.name} through Serato DJ Pro on the laptop${d.sa?' (a Sway at every station)':''}. Audima will confirm; see the questions below.`);
   else w('Sway.','Not in this build. Turn it on under Step 2 to add gesture control; the laptop and Serato come with it.');
   S.pa?ok('Room sound.',`Shared PA included. The ${d.core.name} sends sound out of its ${hw.out} to the Hosa lead and the mixer.`):w('Room sound.','No PA in this build. Students hear only their headphones; a PA is needed for instruction and showcases.');
