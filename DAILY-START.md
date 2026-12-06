@@ -47,6 +47,9 @@ Left alone on purpose (they start a different Claude account): `start-claude-chr
 - **Approval:** the file `C:\Users\mkepr\Documents\GitHub\selassiefest\.claude\bob-move-approval.txt`, which only you create: line 1 an expiry `YYYY-MM-DD HH:MM`, then exact `.eml` names (or `ALL`). `3_File_Approved_Mail_CL.bat` is a dry run; add `-Go` to file for real. It lifts the Windows protection on the store, files, and re-applies it.
 - **Old folder:** `C:\Users\mkepr\Downloads\BOB` is a frozen, protected backup (676 emails, copied byte-for-byte into the store). Nothing new is written to it. The audit, vault and protection cover both.
 
+## One-time: retire the old BOB folder
+`C:\Users\mkepr\Documents\GitHub\selassiefest\4_Retire_Old_Folder_CL.bat` (Stephen only). Dry run first: it runs `scripts\mail-retire-proof.py`, which proves every old `.eml` has an identical copy (SHA-256) in the store AND in the vault. Then create the approval file (line 1 expiry, line 2 `RETIRE-OLD-FOLDER`) and run it with `-Go`: it deletes only the old folder's `.eml` files and never touches other files. After that Claude drops the old folder from the audit, vault and sorter lists.
+
 ## What the restart prompt is
 A note file `Claude outputs\restart-prompt-*.md` that a previous session wrote to brief the next one. `2_Start_Work_CL.bat` loads the newest one as Claude's first instruction; the morning launcher ignores it. When its job is done, put `ARCHIVED-` at the front of its file name so it stops loading.
 
