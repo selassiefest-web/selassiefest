@@ -168,6 +168,7 @@ footer.page{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 2
   <div class="opts" id="o-core"></div>
   <div class="you" id="you"></div>
   <div class="bar"><label class="stations" style="margin-left:0">How many stations are you pricing? <input id="n" type="number" min="1" max="15" value="13"> <span style="text-transform:none;letter-spacing:0">(12 student stations plus the instructor deck = 13; up to 15)</span></label>
+  <div id="scbox" style="margin-top:10px"></div>
   <button class="btn" id="copy" style="margin-left:auto">Copy link to this build</button><span class="mono" id="copied" style="font-size:.68rem;color:var(--mint)"></span></div>
 </section>
 
@@ -219,6 +220,7 @@ const $=s=>document.querySelector(s), money=n=>'$'+n.toLocaleString('en-US',{min
 /* ── CATALOG (every figure from Rainbow-DJ-Lab-Station-01.html) ── */
 const CORE=[
  {id:'flx4',brand:'AlphaTheta / Pioneer DJ',name:'DDJ-FLX4',price:329,img:'AlphaTheta-Pioneer-DJ-DDJ-FLX4',sp:'A student controller with two jog wheels and faders. Runs Serato on the laptop. Best for learning the basics.',tag:'Controller · needs laptop',link:'https://www.sweetwater.com/store/detail/DDJFLX4--pioneer-dj-ddj-flx4-2-deck-rekordbox-and-serato-dj-controller-graphite',standalone:false},
+ {id:'flx10',brand:'AlphaTheta / Pioneer DJ',name:'DDJ-FLX10',price:1729,img:'AlphaTheta-Pioneer-DJ-DDJ-FLX4',sp:'Four-channel controller with 206 mm mechanical jog wheels (adjustable resistance), a four-sensor MAGVEL crossfader and two mic inputs. Serato DJ Pro unlocks with the hardware. The scratch and fast-cut station. (Photo shown is the FLX4; the FLX10 is larger.)',tag:'Controller · needs laptop · scratch station',link:'https://www.pioneerdj.com/en/product/dj-controllers/ddj-flx10/',standalone:false,nopd:true,pro:'Pro hardware unlock'},
  {id:'xdjan',brand:'AlphaTheta',name:'XDJ-AN',price:1199,img:'AlphaTheta-XDJ-AN',sp:'Self-contained: built-in touchscreen, plays music from a USB drive. Lowest-cost self-contained machine.',tag:'Standalone · 2 ch',link:'https://www.sweetwater.com/store/detail/XDJAN--alphatheta-xdj-an-dj-system',standalone:true,pro:'Paid Pro upgrade'},
  {id:'omnis',brand:'AlphaTheta',name:'OMNIS-DUO',price:1599,img:'AlphaTheta-OMNIS-DUO',sp:'Self-contained with a built-in battery. Plays from a USB drive or SD card, good for portable sessions.',tag:'Standalone · battery',link:'https://www.sweetwater.com/store/detail/OmnisDuo--alphatheta-omnis-duo-2-deck-portable-dj-system',standalone:true,pro:'Paid Pro upgrade'},
  {id:'rx3',brand:'Pioneer DJ',name:'XDJ-RX3',price:2269,img:'Pioneer-DJ-XDJ-RX3',sp:'Self-contained with a large 10.1-inch screen. Plays from a USB drive.',tag:'Standalone · 2 ch',link:'https://www.sweetwater.com/store/detail/XDJRX3--pioneer-dj-xdj-rx3-digital-dj-system',standalone:true,pro:'Pro hardware unlock'},
@@ -248,6 +250,7 @@ const P={
 };
 const HW={
  flx4:{hp:'front 3.5 mm stereo jack (per Station 01)',out:'MASTER RCA L/R',pwr:'9 V / 3 A USB-C PD supply'},
+ flx10:{hp:'front ¼-inch and 3.5 mm headphone jacks (confirm on the unit)',out:'MASTER RCA L/R (confirm on the unit)',pwr:'supplied AC adapter (confirm in the box)'},
  xdjan:{hp:'one 3.5 mm stereo mini jack',out:'MASTER 2 RCA L/R (also has an XLR master)',pwr:'supplied adapter'},
  omnis:{hp:'two jacks: ¼-inch and 3.5 mm',out:'rear RCA (shared with Booth) or XLR master',pwr:'supplied power adapter'},
  rx3:{hp:'¼-inch stereo jack (retailers also list a 3.5 mm jack, but Pioneer’s own page calls it an input, so use the ¼-inch)',out:'MASTER 2 RCA L/R (also has an XLR master)',pwr:'supplied AC power cord'},
@@ -255,7 +258,7 @@ const HW={
  az:{hp:'two jacks: ¼-inch and 3.5 mm',out:'MASTER 2 RCA L/R (also has an XLR master)',pwr:'supplied AC power cord'}
 };
 const PA_KEYS=['mic','mixer','spk','stand','rca','xlr'];
-let S={core:'xdjan',laptop:1,sway:1,pa:1,n:13,drv:1,students:12,spares:2,acc:2,trk:0};
+let S={core:'xdjan',laptop:1,sway:1,pa:1,n:13,sc:3,drv:1,students:12,spares:2,acc:2,trk:0};
 
 /* ── RULES ── */
 function derive(s){
@@ -271,10 +274,10 @@ function derive(s){
   let plugs=2; if(sway)plugs++; // deck supply + laptop charger, plus the Sway supply
   const strip = plugs>1;
   if(strip)add(P.strip);
-  if(!sa)add(P.anker);
+  if(!sa&&!core.nopd)add(P.anker);
   const usbcc=(!sa?1:0)+(sway?2:0);
   if(usbcc)add(P.usbcc,usbcc);
-  if(!sa)add(P.usbac);
+  if(!sa&&!core.nopd)add(P.usbac);
   const pa=[]; if(s.pa)PA_KEYS.forEach(k=>pa.push({p:P[k],qty:P[k].qty||1}));
   // lab-level (shared) items
   const drv=(sa||s.drv)?1:0, drives=drv?(s.students||0)+(s.spares||0):0, prep=false;
@@ -287,11 +290,14 @@ function derive(s){
   d.view={...d,laptop:1,plugs:plugs,strip:true};
   return d;
 }
+function scratchN(s){return s.core==='flx10'?0:Math.max(0,Math.min(s.sc||0,s.n));}
 function totals(d,s){
   let st=0; d.items.forEach(i=>{st+=(i.p.price||0)*i.qty;});
   let pa=0; d.pa.forEach(i=>pa+=i.p.price*i.qty);
   let lo=0,mo=0; d.lab.forEach(i=>{lo+=(i.p.price||0)*i.qty;mo+=(i.p.monthly||0)*i.qty;});
-  return {st,pa,lo,mo,lab:st*s.n+pa+lo};
+  const sc=scratchN(s); let st2=st;
+  if(sc){st2=0; derive({...s,core:'flx10'}).items.forEach(i=>{st2+=(i.p.price||0)*i.qty;});}
+  return {st,st2,sc,pa,lo,mo,lab:st*(s.n-sc)+st2*sc+pa+lo};
 }
 
 /* ── RENDER ── */
@@ -315,7 +321,8 @@ function musicCard(){const p=P.stream;return `<div class="tog" style="cursor:def
 function render(){
   const d=derive(S), t=totals(d,S);
   // presets
-  $('#you').innerHTML='<b>Your build:</b> '+d.core.name+(d.sa?' + Windows laptop with Serato at each station'+(d.sway?' + Sway at each station':''):' + Windows laptop with Serato at each station'+(d.sway?' + Sway gesture device':''))+(d.drives?' + '+d.drives+' take-home USB drives':'')+(S.pa?' + shared room PA':'');
+  $('#you').innerHTML='<b>Your build:</b> '+d.core.name+(d.sa?' + Windows laptop with Serato at each station'+(d.sway?' + Sway at each station':''):' + Windows laptop with Serato at each station'+(d.sway?' + Sway gesture device':''))+(scratchN(S)?' ('+scratchN(S)+' of the stations use the DDJ-FLX10 for scratching)':'')+(d.drives?' + '+d.drives+' take-home USB drives':'')+(S.pa?' + shared room PA':'');
+  $('#scbox').innerHTML=S.core==='flx10'?'':'<b>Scratch stations (DDJ-FLX10 instead of '+d.core.name+'):</b>'+stepper('sc',scratchN(S),1,'of '+S.n+' stations; mechanical jogs and MAGVEL crossfader for scratch and fast cuts');
   // core
   $('#o-core').innerHTML=CORE.map(c=>{const dd=derive({...S,core:c.id,laptop:c.standalone?S.laptop:1}),tt=totals(dd,S);return optCard({...c,sp:c.sp+'<br><b style="color:var(--text)">'+money(tt.st)+' per station</b> with your choices'},`data-core="${c.id}"`,{on:S.core===c.id})}).join('');
   // add-ons
@@ -330,7 +337,7 @@ function render(){
   const paItems=d.pa;
   $('#o-auto').innerHTML=autoItems.concat(paItems).map(i=>`<div class="a"><div class="photo">${img(i.p.img,i.p.name)}</div><div class="ob"><span class="brand">${i.p.brand}</span><h4>${i.p.name}${i.qty>1?`<span class="qty">×${i.qty}</span>`:''}</h4><span class="px${i.p.price===0?' free':''}">${i.p.price===0?'$0 · donated':money(i.p.price)+(i.qty>1?' each':'')}</span></div></div>`).join('')||'<p class="note">No extra parts.</p>';
   // tally
-  $('#t-station').textContent=money(t.st);$('#t-lab-l').textContent=S.n>1?'Total: '+S.n+' stations'+(S.pa?' + shared PA':''):'Total'+(S.pa?' with shared PA':'');$('#t-lab').textContent=money(t.lab);
+  $('#t-station').textContent=money(t.st);$('#t-lab-l').textContent=S.n>1?'Total: '+S.n+' stations'+(t.sc?' ('+(S.n-t.sc)+' '+d.core.name+' + '+t.sc+' DDJ-FLX10)':'')+(S.pa?' + shared PA':''):'Total'+(S.pa?' with shared PA':'');$('#t-lab').textContent=money(t.lab);
   $('#t-mo').textContent=t.mo?money(t.mo)+' a month':'none';
   $('#t-sock').textContent=d.plugs+(d.strip?' of 4 on strip':' (no strip)');
   // checks
@@ -339,18 +346,19 @@ function render(){
   $('#chk-meta').textContent=bad?bad+' problem(s)':warn+' item(s) to verify';
   const b=$('#t-badge');b.className='badge '+(bad?'no':'ok');b.textContent=bad?'Incomplete':'Complete build';
   wiring(d.view); topo(d.view); bom(d,t);
-  try{location.hash=btoa(JSON.stringify({c:S.core,l:S.laptop,s:S.sway,p:S.pa,n:S.n,v:S.drv,st:S.students,sp:S.spares,a:S.acc,k:S.trk}))}catch(e){}
+  try{location.hash=btoa(JSON.stringify({c:S.core,l:S.laptop,s:S.sway,p:S.pa,n:S.n,x:S.sc,v:S.drv,st:S.students,sp:S.spares,a:S.acc,k:S.trk}))}catch(e){}
   isaac(d);setup(d.view);
 }
 function checks(d,t){
   const c=[]; const ok=(t,x)=>c.push({s:'ok',t,d:x}), w=(t,x)=>c.push({s:'warn',t,d:x}), b=(t,x)=>c.push({s:'bad',t,d:x});
   const hw=HW[d.core.id];
   ok('Sound source.',`${d.core.name} is the deck system.`);
-  if(d.laptop&&d.sa)ok('Serato licence.',d.core.pro==='Pro hardware unlock'?d.core.name+' unlocks Serato DJ Pro while it is connected, so standard use needs no subscription.':d.core.name+' needs a paid Serato DJ Pro licence; Serato’s planned donation is meant to cover it.');
-  ok('Computer and software.',(d.sa?'One shared Windows ThinkPad for the lab runs Serato DJ Pro; the other stations play from USB drives.':'A Windows ThinkPad at each station runs Serato DJ Pro.')+' Serato is donated, so $0 (retail $11.99 a month).');
+  if(d.laptop&&(d.sa||d.core.pro))ok('Serato licence.',d.core.pro==='Pro hardware unlock'?d.core.name+' unlocks Serato DJ Pro while it is connected, so standard use needs no subscription.':d.core.name+' needs a paid Serato DJ Pro licence; Serato’s planned donation is meant to cover it.');
+  ok('Computer and software.','A Windows ThinkPad at every station runs Serato DJ Pro.'+' Serato is donated, so $0 (retail $11.99 a month).');
   ok('Cue audio.',`Donated Shure SRH440A into the ${hw.hp}.`);
   ok('Adapters.','Nothing to buy. The SRH440A comes with a threaded ¼-inch adapter: leave it on for a ¼-inch jack, unscrew it for a 3.5 mm jack. The Hosa lead goes straight from the deck’s RCA outputs to the mixer.');
   d.plugs<=4?ok('Power.',d.strip?`${d.plugs} of 4 surge-protector sockets used (deck, laptop${d.sway?', Sway':''}), one upstream receptacle.`:'One plug, one receptacle.'):b('Power.',`${d.plugs} plugs but only 4 sockets.`);
+  if(scratchN(S))w('Scratch stations.',`${scratchN(S)} DDJ-FLX10 stations for scratch and fast cuts (206 mm mechanical jogs, MAGVEL crossfader). Verify the FLX10 adapter, headphone jacks and laptop USB-C port count before ordering; test the XDJ-AN crossfader on one updated unit (firmware 1.13 or later) before grading fast cuts on it.`);
   if(d.sway)ok('Sway.',`Sway works with the ${d.core.name} through Serato DJ Pro on the laptop${d.sa?' (a Sway at every station)':''}. Audima will confirm; see the questions below.`);
   else w('Sway.','Not in this build. Turn it on under Step 2 to add gesture control; the laptop and Serato come with it.');
   S.pa?ok('Room sound.',`Shared PA included. The ${d.core.name} sends sound out of its ${hw.out} to the Hosa lead and the mixer.`):w('Room sound.','No PA in this build. Students hear only their headphones; a PA is needed for instruction and showcases.');
@@ -372,10 +380,10 @@ function wiring(d){
   let sk=1;
   if(d.laptop)row('Socket '+(sk++),`Original Lenovo charger ${A} laptop charging port.`);
   if(d.sway)row('Socket '+(sk++),`Confirmed USB-C PD supply ${A} Sway dedicated power port.`);
-  if(!d.sa)row('Socket '+(sk++),`9 V / 3 A USB-C PD supply ${A} FLX4 power input.`);
+  if(!d.sa)row('Socket '+(sk++),d.core.nopd?`${d.core.name} supplied AC adapter ${A} ${d.core.name} power input. Confirm the adapter is in the box.`:`9 V / 3 A USB-C PD supply ${A} FLX4 power input.`);
   else row('Socket '+(sk++),`${HW[d.core.id].pwr[0].toUpperCase()+HW[d.core.id].pwr.slice(1)} ${A} ${d.core.name} power input.`);
   if(d.strip&&sk<=4)row('Socket '+sk,'Open. Check plug fit with all supplies installed.');
-  if(!d.sa)row('USB data',`FLX4 device port ${A} laptop USB-A via the USB-A to USB-C data cable.`);
+  if(!d.sa)row('USB data',d.core.nopd?`${d.core.name} USB-C port ${A} laptop USB-C via a USB-C to USB-C data cable. Confirm the laptop has a free USB-C data port beside the Sway cable.`:`FLX4 device port ${A} laptop USB-A via the USB-A to USB-C data cable.`);
   if(d.sway)row('USB data',`Sway data ${A} laptop USB-C.`);
   if(d.sa&&d.laptop)row('USB data',d.core.id==='rx3'?`Laptop USB-A ${A} RX3 rear USB-B computer port. A USB cable is listed in the RX3 box; confirm it is there.`:`${d.core.name} ${A} laptop for Serato mode. Use the cable supplied with the deck; confirm on the bench.`);
   if(d.sa)row('Music',`Student plugs their USB drive (loaded with rekordbox) into the deck. Play from the onboard controls.`);
@@ -432,7 +440,7 @@ function topo(d){
 function bom(d,t){
   const row=i=>`<tr><td>${i.p.name} <span style="color:var(--dim)">· ${i.p.brand}</span></td><td>${i.qty}</td><td>${i.p.monthly?money(i.p.monthly)+'/mo':(i.p.price===0?'donated':money(i.p.price))}</td><td>${i.p.monthly?money(i.p.monthly*i.qty)+'/mo':money((i.p.price||0)*i.qty)}</td></tr>`;
   $('#bom').innerHTML=d.items.map(row).join('')+`<tr class="sub"><td colspan="3">Station subtotal (one-time)</td><td>${money(t.st)}</td></tr>`+
-    (S.n>1?`<tr class="sub"><td colspan="3">× ${S.n} stations</td><td>${money(t.st*S.n)}</td></tr>`:'')+
+    (S.n>1?(t.sc?`<tr class="sub"><td colspan="3">× ${S.n-t.sc} ${d.core.name} stations</td><td>${money(t.st*(S.n-t.sc))}</td></tr><tr class="sub"><td colspan="3">${t.sc} DDJ-FLX10 scratch stations at ${money(t.st2)} each (the same laptop, Sway, headphones and power, with the FLX10 in place of the ${d.core.name})</td><td>${money(t.st2*t.sc)}</td></tr>`:`<tr class="sub"><td colspan="3">× ${S.n} stations</td><td>${money(t.st*S.n)}</td></tr>`):'')+
     (S.pa?d.pa.map(row).join('')+`<tr class="sub"><td colspan="3">Shared PA, once per lab</td><td>${money(t.pa)}</td></tr>`:'')+
     d.lab.map(row).join('')+`<tr class="sub"><td colspan="3">Shared items (drives, music), once per lab (one-time)</td><td>${money(t.lo)}</td></tr>`;
   $('#bomf').innerHTML=`<tr><td colspan="3">Total one-time</td><td>${money(t.lab)}</td></tr>`+(t.mo?`<tr><td colspan="3">Streaming music, monthly</td><td>${money(t.mo)}/mo</td></tr>`:'');
@@ -460,7 +468,7 @@ function isaac(d){
 
 /* ── EVENTS ── */
 document.addEventListener('click',e=>{
-  const ad=e.target.closest('[data-adj]'); if(ad){const [k,dl]=ad.dataset.adj.split(':');const mx={students:60,spares:20,acc:6,trk:5000}[k],mn=0;S[k]=Math.max(mn,Math.min(mx,(S[k]||0)+parseInt(dl)));render();return;}
+  const ad=e.target.closest('[data-adj]'); if(ad){const [k,dl]=ad.dataset.adj.split(':');const mx={students:60,spares:20,acc:6,trk:5000,sc:15}[k],mn=0;S[k]=Math.max(mn,Math.min(mx,(S[k]||0)+parseInt(dl)));render();return;}
   const co=e.target.closest('[data-core]'); if(co){S.core=co.dataset.core;
     const sa=CORE.find(c=>c.id===S.core).standalone; S.laptop=1; render();return;}
   const tg=e.target.closest('[data-tog]'); if(tg&&!tg.disabled){const k=tg.dataset.tog;
@@ -472,7 +480,7 @@ document.addEventListener('click',e=>{
 $('#n').addEventListener('input',e=>{S.n=Math.max(1,Math.min(15,parseInt(e.target.value)||1));render();});
 $('#copyq').addEventListener('click',()=>{navigator.clipboard&&navigator.clipboard.writeText(window.__q).then(()=>{$('#copiedq').textContent='Copied';setTimeout(()=>$('#copiedq').textContent='',2500)}).catch(()=>{})});
 $('#copy').addEventListener('click',()=>{navigator.clipboard&&navigator.clipboard.writeText(location.href).then(()=>{$('#copied').textContent='Link copied';setTimeout(()=>$('#copied').textContent='',2500)}).catch(()=>{})});
-try{const h=JSON.parse(atob(location.hash.slice(1)));if(h&&CORE.find(c=>c.id===h.c))S={core:h.c,laptop:+h.l,sway:+h.s,pa:+h.p,n:h.n||1,drv:h.v===undefined?1:+h.v,students:h.st===undefined?12:+h.st,spares:h.sp===undefined?2:+h.sp,acc:h.a===undefined?2:+h.a,trk:+h.k||0};}catch(e){}
+try{const h=JSON.parse(atob(location.hash.slice(1)));if(h&&CORE.find(c=>c.id===h.c))S={core:h.c,laptop:+h.l,sway:+h.s,pa:+h.p,n:h.n||1,sc:h.x===undefined?3:+h.x,drv:h.v===undefined?1:+h.v,students:h.st===undefined?12:+h.st,spares:h.sp===undefined?2:+h.sp,acc:h.a===undefined?2:+h.a,trk:+h.k||0};}catch(e){}
 $('#n').value=S.n; render();
 </script>
 </body>
