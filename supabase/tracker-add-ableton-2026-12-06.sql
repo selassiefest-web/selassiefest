@@ -1,0 +1,11 @@
+-- Ableton (Stephen, Dec 6, 2026): add to tracker and ask for partnership. Safe to re-run.
+begin;
+insert into fs_partners (name, category, partner_types, program_parts, stage, ask, notes, source, website, next_step, next_step_due)
+select 'Ableton', 'Software', array['in_kind','marketing']::text[], array['classes']::text[], 'not_contacted',
+ 'Free Ableton Live licenses (Live Intro through Ableton for the Classroom, or Suite/Standard for 12 student stations plus 2 instructor seats) and free Push units for the Rainbow DJ Lab beat-making and recording corner, plus a named partnership: Ableton as the production-software partner of the Lab, with a youth case study, branding on our site and Showcases, and feedback from Chicago students.',
+ 'Stephen asked Dec 6, 2026 to add Ableton and ask for partnership (shop link he sent: https://www.ableton.com/en/shop/live/). Leads from search, UNVERIFIED until checked on Ableton''s own pages: Ableton for the Classroom (https://ableton.com/en/classroom) offers free Live Intro licenses to qualifying youth organizations (about 10 working days to verify status) at https://ableton.com/classroom/live-intro, and free Push 2 units at https://ableton.com/en/classroom/push (needs a letter of endorsement from a program director or funding lead; serves people mostly under 19). Individual teacher/student discount about 40%. No dedicated nonprofit-donation contact found; best route is the classroom application plus the Ableton for Education contact. Prior art: Big Gigantic and Youth on Record (Denver, 2017) got discounted Live licenses for a youth music lab. Fits the Music for Global Children model (Ableton Live in their package). Do not disclose the AlphaTheta package terms.',
+ 'Stephen, Dec 6, 2026', 'https://www.ableton.com/en/classroom/',
+ 'Verify terms on Ableton''s classroom pages, then apply for Live Intro and Push for the Rainbow DJ Lab (letter of endorsement from Stephen as program director) and draft a partnership email through the Ableton for Education contact; show draft in Outlook; send only after Stephen says send.', date '2026-12-07'
+where not exists (select 1 from fs_partners where lower(name) = 'ableton');
+select id, name, stage, next_step_due from fs_partners where lower(name)='ableton';
+commit;
