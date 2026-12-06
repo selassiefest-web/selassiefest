@@ -241,6 +241,8 @@ const P={
  stream:{brand:'Beatsource LINK · base tier',name:'Streaming music account',price:0,monthly:12.99,img:'Serato-DJ-Pro-Laptop-Mockup',sp:'For instructors to teach with legal, DJ-edit music on the laptop. Price from Beatsource’s own page; confirm before buying. Streams cannot be copied to take-home drives.',link:'https://link.beatsource.com/dsp'},
  tracks:{brand:'Purchased or licensed tracks',name:'Music for the drives',price:0,img:'SanDisk-Ultra-Dual-Drive-Go-USB-Drive-Example',sp:'Tracks the lab buys, or music donated by artists, that may be loaded onto student drives. Set your budget.',link:'#'},
  // shared PA
+ stmic:{brand:'Shure · SM58-LC',name:'Station microphone',price:89,img:'Shure-SM58-LC-Microphone',sp:'One at every station so each student practices mic care and use at their own deck. Sweetwater price. Phantom power off.',link:'https://www.sweetwater.com/store/detail/SM58LC--shure-sm58-lc-cardioid-dynamic-vocal-microphone'},
+ miccable:{brand:'Hosa · MCL-125',name:'XLR to ¼-inch TRS mic cable',price:26.95,img:'Hosa-MCL-125-XLR-Cable-Example',sp:'Station mic to the deck mic input (¼-inch TRS on the XDJ-AN; the FLX10 combo jack takes ¼-inch too). 25 ft; pick a shorter length if cheaper.',link:'https://www.sweetwater.com/store/detail/MCL125--hosa-mcl-125-xlr-female-to-1-4-inch-trs-male-balanced-microphone-cable-25-foot'},
  mic:{brand:'Shure · SM58-LC',name:'Vocal microphones',qty:2,price:0,img:'Shure-SM58-LC-Microphone',sp:'Shure donation. Instruction, announcements, showcases. Phantom power off.',link:'https://content-files.shure.com/publications/specSheet/en/sm58-spec-sheet.pdf'},
  mixer:{brand:'Yamaha · MG06',name:'Compact analog mixer',price:123.74,img:'Yamaha-MG06-Mixer',sp:'Two mic inputs and a stereo DJ feed. Sends balanced L/R to the speakers.',link:'https://www.sweetwater.com/store/detail/MG06--yamaha-mg06-6-channel-mixer'},
  spk:{brand:'Yamaha · DBR10',name:'Powered PA speakers',qty:2,price:409.99,img:'Yamaha-DBR10-Powered-Speaker',sp:'Each has its own amplifier and AC cord. Front of room, aimed at listeners.',link:'https://www.sweetwater.com/store/detail/DBR10--yamaha-dbr10-700w-10-inch-powered-speaker'},
@@ -270,7 +272,7 @@ function derive(s){
   add({...core},1);
   add(P.laptop);add(P.serato);
   if(sway){add(P.sway);add(P.swaypsu);}
-  add(P.phones);
+  add(P.phones);add(P.stmic);add(P.miccable);
   let plugs=2; if(sway)plugs++; // deck supply + laptop charger, plus the Sway supply
   const strip = plugs>1;
   if(strip)add(P.strip);
