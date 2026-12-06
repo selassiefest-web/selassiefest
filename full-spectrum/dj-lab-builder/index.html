@@ -158,13 +158,13 @@ footer.page{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 2
 <header class="main">
   <div class="lab-id"><span class="dot"></span><span>Rainbow DJ Lab</span><span class="sep">/</span><span>System Builder</span><span class="sep">/</span><span>Rev. 02</span></div>
   <h1>Build your <em>station</em></h1>
-  <p class="lede">Our plan is the XDJ-AN at every station with one shared Windows laptop. Swap in alternates to compare. Every swap pulls in the cables, power, software and checks it needs, so the system you end up with is complete.</p>
+  <p class="lede">Our plan is the XDJ-AN and one Windows laptop with Serato at every station, and one shared Sway. Swap in alternates to compare. Every swap pulls in the cables, power, software and checks it needs, so the system you end up with is complete.</p>
   <p class="lede mono" style="font-size:.7rem;color:var(--dim)">Prices: U.S. references checked November 22, 2026, from Station 01. Tax, shipping, furniture, installation excluded.</p>
 </header>
 
 <section aria-labelledby="s0">
   <div class="sec-head"><span class="idx">Step 1</span><h2 id="s0">Pick the DJ machine</h2><span class="meta">You can change anything after</span></div>
-  <p class="note">Our pick is the XDJ-AN. “Self-contained” machines have their own screen and play music from a USB drive, so the whole lab shares one laptop. The DDJ-FLX4 needs a laptop at every station. Each card shows the price per station; shared items are added once in the total.</p>
+  <p class="note">Our pick is the XDJ-AN. “Self-contained” machines have their own screen and play music from a USB drive, so students can practice with no computer, but every station also gets its own laptop because every student is trained on Serato. The DDJ-FLX4 is a controller and always needs one. Each card shows the price per station; shared items such as the one Sway are added once in the total.</p>
   <div class="opts" id="o-core"></div>
   <div class="you" id="you"></div>
   <div class="bar"><label class="stations" style="margin-left:0">How many stations are you pricing? <input id="n" type="number" min="1" max="15" value="13"> <span style="text-transform:none;letter-spacing:0">(12 student stations plus the instructor deck = 13; up to 15)</span></label>
@@ -175,7 +175,7 @@ footer.page{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 2
   <div class="sec-head"><span class="idx">Step 2</span><h2 id="s1">Swap any part you like</h2><span class="meta">“Required” parts are added for you</span></div>
 
 
-  <div class="slot"><div class="slot-h"><span class="tag">Add-ons</span><h3>Gesture control, computer, software and music drives</h3><span class="why">With a self-contained machine the lab needs one Windows laptop: it loads the USB drives and runs Serato with one Sway at the instructor deck. The DDJ-FLX4 needs a laptop at every station.</span></div><div class="togs" id="o-add"></div></div>
+  <div class="slot"><div class="slot-h"><span class="tag">Add-ons</span><h3>Gesture control, computer, software and music drives</h3><span class="why">Every station gets its own Windows laptop: all students are trained on Serato DJ Pro, and the laptop also loads each student's USB drive. The one Sway is shared and rotates from station to station.</span></div><div class="togs" id="o-add"></div></div>
 
   <div class="slot"><div class="slot-h"><span class="tag">Headphones</span><h3>Headphones</h3><span class="why">Included on every build.</span></div><div class="togs" id="o-phones"></div></div>
 
@@ -226,7 +226,7 @@ const CORE=[
  {id:'az',brand:'AlphaTheta',name:'XDJ-AZ',price:3449,img:'AlphaTheta-XDJ-AZ',sp:'Top-end four-channel, club-style machine. Plays from a USB drive.',tag:'Standalone · 4 ch',link:'https://www.sweetwater.com/store/detail/XDJAZ--alphatheta-xdj-az-4-channel-digital-dj-system',standalone:true,pro:'Pro hardware unlock'}
 ];
 const P={
- laptop:{brand:'Lenovo · 21T9CTO1WWUS3',name:'ThinkPad E14 Gen 7 Intel',price:1279,img:'Lenovo-ThinkPad-E14-Gen-7-Intel-21T9CTO1WWUS3',sp:'Windows laptop and included AC charger. At least 16 GB RAM and 512 GB SSD. Keep two USB-C data ports usable while charging.',link:'https://www.lenovo.com/us/en/p/laptops/thinkpad/thinkpade/lenovo-thinkpad-e14-gen-7-14-inch-intel/21t9cto1wwus3'},
+ laptop:{brand:'Lenovo · 21T9CTO1WWUS3',name:'ThinkPad E14 Gen 7 Intel',price:949,img:'Lenovo-ThinkPad-E14-Gen-7-Intel-21T9CTO1WWUS3',sp:'Windows laptop and included AC charger. At least 16 GB RAM and 512 GB SSD. Keep two USB-C data ports usable while charging.',link:'https://www.lenovo.com/us/en/p/laptops/thinkpad/thinkpade/lenovo-thinkpad-e14-gen-7-14-inch-intel/21t9cto1wwus3'},
  serato:{brand:'Serato · DJ Pro · retail $11.99/mo',name:'Serato DJ Pro',price:0,img:'Serato-DJ-Pro-Laptop-Mockup',sp:'Planned as a Serato donation for our classes, with our Serato account already set up. Runs on the Windows laptop and maps Sway gestures.',link:'https://serato.com/dj/pro/pricing'},
  sway:{brand:'Audima Labs · Sway',name:'Sway gesture controller',price:615,img:'Audima-Labs-Sway',sp:'Batch 5 reservation price. Place to your right with open space above the sensors. Needs the laptop and Serato.',link:'https://audima.com.au/op/sway-reserve-b5/'},
  phones:{brand:'Shure · SRH440A',name:'Wired studio headphones',price:0,img:'Shure-SRH440A-Headphones',sp:'Shure donation: twelve pairs, one for each of the 12 student stations. Instructors and the guest bring their own for stations 13 to 15.',link:'https://www.shure.com/en-US/products/headphones/srh440?variant=SRH440A'},
@@ -265,10 +265,10 @@ function derive(s){
   const sway = s.sway;
   const items=[]; const add=(p,qty=1)=>items.push({p,qty});
   add({...core},1);
-  if(!sa){add(P.laptop);add(P.serato);}
+  add(P.laptop);add(P.serato);
   if(sway&&!sa){add(P.sway);add(P.swaypsu);}
   add(P.phones);
-  let plugs=0; if(!sa){plugs++; if(sway)plugs++;} plugs++;
+  let plugs=1; plugs++; if(!sa&&sway)plugs++;
   const strip = plugs>1;
   if(strip)add(P.strip);
   if(!sa)add(P.anker);
@@ -277,11 +277,9 @@ function derive(s){
   if(!sa)add(P.usbac);
   const pa=[]; if(s.pa)PA_KEYS.forEach(k=>pa.push({p:P[k],qty:P[k].qty||1}));
   // lab-level (shared) items
-  const drv=(sa||s.drv)?1:0, drives=drv?(s.students||0)+(s.spares||0):0, prep=sa&&!sway;
+  const drv=(sa||s.drv)?1:0, drives=drv?(s.students||0)+(s.spares||0):0, prep=false;
   const lab=[];
   if(sa){
-    lab.push({p:{...P.laptop,sp:'One Windows laptop for the whole lab: loads the USB drives, and runs Serato and Sway at one station.'},qty:1});
-    lab.push({p:P.serato,qty:1});
     if(sway){lab.push({p:P.sway,qty:1},{p:P.swaypsu,qty:1},{p:P.usbcc,qty:2},{p:P.strip,qty:1});}
   }
   if(drives)lab.push({p:P.drive,qty:drives});
@@ -289,7 +287,7 @@ function derive(s){
   if(s.trk)lab.push({p:{...P.tracks,price:s.trk},qty:1});
   const d={core,sa,laptop,laptopLock,sway,items,plugs,strip,pa,drives,drv,prep,lab};
   // view = the station drawn and wired (for self-contained decks, the one laptop station when Sway is on)
-  d.view={...d,laptop:(!sa||sway)?1:0,plugs:(sa&&sway)?3:plugs,strip:(sa&&sway)?true:strip};
+  d.view={...d,laptop:1,plugs:(sa&&sway)?3:plugs,strip:true};
   return d;
 }
 function totals(d,s){
@@ -320,12 +318,12 @@ function musicCard(){const p=P.stream;return `<div class="tog" style="cursor:def
 function render(){
   const d=derive(S), t=totals(d,S);
   // presets
-  $('#you').innerHTML='<b>Your build:</b> '+d.core.name+(d.sa?' at each station + one Windows laptop with Serato for the lab'+(d.sway?' + one Sway':''):' + Windows laptop with Serato at each station'+(d.sway?' + Sway gesture device':''))+(d.drives?' + '+d.drives+' take-home USB drives':'')+(S.pa?' + shared room PA':'');
+  $('#you').innerHTML='<b>Your build:</b> '+d.core.name+(d.sa?' + Windows laptop with Serato at each station'+(d.sway?' + one shared Sway':''):' + Windows laptop with Serato at each station'+(d.sway?' + Sway gesture device':''))+(d.drives?' + '+d.drives+' take-home USB drives':'')+(S.pa?' + shared room PA':'');
   // core
   $('#o-core').innerHTML=CORE.map(c=>{const dd=derive({...S,core:c.id,laptop:c.standalone?S.laptop:1}),tt=totals(dd,S);return optCard({...c,sp:c.sp+'<br><b style="color:var(--text)">'+money(tt.st)+' per station</b> with your choices'},`data-core="${c.id}"`,{on:S.core===c.id})}).join('');
   // add-ons
   $('#o-add').innerHTML=
-    togCard(P.laptop,'laptop',{on:d.laptop,locked:d.laptopLock,lockMsg:d.sa?'One for the whole lab':'Required at every station'})+
+    togCard(P.laptop,'laptop',{on:d.laptop,locked:d.laptopLock,lockMsg:'Required at every station'})+
     togCard(P.serato,'laptop',{on:d.laptop,locked:d.laptopLock,lockMsg:'Comes with the laptop'})+
     togCard(d.sa?{...P.sway,sp:P.sway.sp+' One for the lab, at the instructor deck.'}:P.sway,'sway',{on:d.sway,locked:false})+driveCard(d)+musicCard();
   $('#o-phones').innerHTML=togCard(P.phones,'x',{on:true,locked:true,lockMsg:'Included on every build'});
@@ -337,7 +335,7 @@ function render(){
   // tally
   $('#t-station').textContent=money(t.st);$('#t-lab-l').textContent=S.n>1?'Total: '+S.n+' stations'+(S.pa?' + shared PA':''):'Total'+(S.pa?' with shared PA':'');$('#t-lab').textContent=money(t.lab);
   $('#t-mo').textContent=t.mo?money(t.mo)+' a month':'none';
-  $('#t-sock').textContent=(d.sa&&d.sway)?'1 per station; 3 at laptop station':d.plugs+(d.strip?' of 4 on strip':' (no strip)');
+  $('#t-sock').textContent=(d.sa&&d.sway)?'2 per station; 3 at the Sway station':d.plugs+(d.strip?' of 4 on strip':' (no strip)');
   // checks
   const C=checks(d,t); const bad=C.filter(c=>c.s==='bad').length, warn=C.filter(c=>c.s==='warn').length;
   $('#checks').innerHTML=C.map(c=>`<li class="${c.s}"><span class="m">${c.s==='ok'?'✓':c.s==='bad'?'✕':'!'}</span><span><b>${c.t}</b> ${c.d}</span></li>`).join('');
@@ -355,13 +353,13 @@ function checks(d,t){
   ok('Computer and software.',(d.sa?'One shared Windows ThinkPad for the lab runs Serato DJ Pro; the other stations play from USB drives.':'A Windows ThinkPad at each station runs Serato DJ Pro.')+' Serato is donated, so $0 (retail $11.99 a month).');
   ok('Cue audio.',`Donated Shure SRH440A into the ${hw.hp}.`);
   ok('Adapters.','Nothing to buy. The SRH440A comes with a threaded ¼-inch adapter: leave it on for a ¼-inch jack, unscrew it for a 3.5 mm jack. The Hosa lead goes straight from the deck’s RCA outputs to the mixer.');
-  if(d.sa&&d.sway)ok('Power.','One plug at each station. The laptop station uses 3 of 4 surge-protector sockets.'); else d.plugs<=4?ok('Power.',d.strip?`${d.plugs} of 4 surge-protector sockets used, one upstream receptacle.`:'One plug, one receptacle.'):b('Power.',`${d.plugs} plugs but only 4 sockets.`);
-  if(d.sway)ok('Sway.',`Sway works with the ${d.core.name} through Serato DJ Pro on the laptop${d.sa?' (one Sway, one station)':''}. Audima will confirm; see the questions below.`);
+  if(d.sa&&d.sway)ok('Power.','Two plugs at each station (deck and laptop). The Sway station uses 3 of 4 surge-protector sockets.'); else d.plugs<=4?ok('Power.',d.strip?`${d.plugs} of 4 surge-protector sockets used, one upstream receptacle.`:'One plug, one receptacle.'):b('Power.',`${d.plugs} plugs but only 4 sockets.`);
+  if(d.sway)ok('Sway.',`Sway works with the ${d.core.name} through Serato DJ Pro on the laptop${d.sa?' (one shared Sway, moved between stations)':''}. Audima will confirm; see the questions below.`);
   else w('Sway.','Not in this build. Turn it on under Step 2 to add gesture control; the laptop and Serato come with it.');
   S.pa?ok('Room sound.',`Shared PA included. The ${d.core.name} sends sound out of its ${hw.out} to the Hosa lead and the mixer.`):w('Room sound.','No PA in this build. Students hear only their headphones; a PA is needed for instruction and showcases.');
   if(d.drives){ok('Take-home USB drives.',`${d.drives} drives (${S.students} students plus ${S.spares} spares) at ${money(P.drive.price)}. Each student keeps theirs at graduation.`);
     if(d.sa)ok('Drive type.',d.core.id==='xdjan'?'The XDJ-AN takes USB-C drives only and has one USB slot, so the dual USB-A/USB-C drive is the right choice.':'Dual USB-A/USB-C drives fit any USB slot.');}
-  if(d.sa)ok('Drive prep.','The shared laptop loads the drives with the free rekordbox program.');
+  if(d.sa)ok('Drive prep.','Each station laptop loads that student’s drive with the free rekordbox program.');
   else ok('Drive prep.','The station laptops can load the drives, so no extra computer is needed.');
   S.trk>0?ok('Music for the drives.',`${money(S.trk)} set aside for purchased or licensed tracks.`):w('Music for the drives.','Nothing budgeted yet. Set an amount for purchased tracks, or plan on artist-donated music only.');
   if(S.acc)ok('Teaching library.',`${S.acc} streaming account${S.acc>1?'s':''} at ${money(P.stream.monthly)} a month for instructors.`);
@@ -432,14 +430,14 @@ function topo(d){
   s+=`<text x="30" y="378" font-family="JetBrains Mono" font-size="7" fill="#c9c3b6" letter-spacing="1">FIG. 02 · ${d.core.name.toUpperCase()}${d.sway?' + SWAY':''}${d.laptop?' + LAPTOP':' · NO LAPTOP'}</text>`;
   $('#topo').innerHTML=s;
   $('#topo-meta').textContent='Live · redraws with your choices';
-  $('#topo-note').innerHTML=(d.laptop?(d.sway&&d.sa?'<b>This is the instructor deck.</b> Sway needs a laptop with Serato. Every other station is the deck alone, playing from the student’s USB drive.':(!d.sa?'<b>Why the laptop is here:</b> the DDJ-FLX4 is a controller and needs a laptop to make sound. Pick a self-contained machine to remove it.':'<b>Laptop:</b> optional with this machine.')):'<b>No laptop at the station:</b> this machine plays music from the student’s USB drive. The one shared laptop loads the drives.');
+  $('#topo-note').innerHTML=(d.laptop?(d.sway&&d.sa?'<b>Every station looks like this.</b> Each student has a deck and a laptop with Serato. The one shared Sway plugs into whichever laptop is training that student.':(!d.sa?'<b>Why the laptop is here:</b> the DDJ-FLX4 is a controller and needs a laptop to make sound. Pick a self-contained machine to remove it.':'<b>Laptop:</b> required at every station for Serato training.')):'<b>Laptop at every station:</b> each student is trained on Serato. The deck can also play from the student’s USB drive on its own.');
 }
 function bom(d,t){
   const row=i=>`<tr><td>${i.p.name} <span style="color:var(--dim)">· ${i.p.brand}</span></td><td>${i.qty}</td><td>${i.p.monthly?money(i.p.monthly)+'/mo':(i.p.price===0?'donated':money(i.p.price))}</td><td>${i.p.monthly?money(i.p.monthly*i.qty)+'/mo':money((i.p.price||0)*i.qty)}</td></tr>`;
   $('#bom').innerHTML=d.items.map(row).join('')+`<tr class="sub"><td colspan="3">Station subtotal (one-time)</td><td>${money(t.st)}</td></tr>`+
     (S.n>1?`<tr class="sub"><td colspan="3">× ${S.n} stations</td><td>${money(t.st*S.n)}</td></tr>`:'')+
     (S.pa?d.pa.map(row).join('')+`<tr class="sub"><td colspan="3">Shared PA, once per lab</td><td>${money(t.pa)}</td></tr>`:'')+
-    d.lab.map(row).join('')+`<tr class="sub"><td colspan="3">Shared items (laptop, drives, music), once per lab (one-time)</td><td>${money(t.lo)}</td></tr>`;
+    d.lab.map(row).join('')+`<tr class="sub"><td colspan="3">Shared items (one Sway, drives, music), once per lab (one-time)</td><td>${money(t.lo)}</td></tr>`;
   $('#bomf').innerHTML=`<tr><td colspan="3">Total one-time</td><td>${money(t.lab)}</td></tr>`+(t.mo?`<tr><td colspan="3">Streaming music, monthly</td><td>${money(t.mo)}/mo</td></tr>`:'');
 }
 function setup(d){
@@ -467,9 +465,9 @@ function isaac(d){
 document.addEventListener('click',e=>{
   const ad=e.target.closest('[data-adj]'); if(ad){const [k,dl]=ad.dataset.adj.split(':');const mx={students:60,spares:20,acc:6,trk:5000}[k],mn=0;S[k]=Math.max(mn,Math.min(mx,(S[k]||0)+parseInt(dl)));render();return;}
   const co=e.target.closest('[data-core]'); if(co){S.core=co.dataset.core;
-    const sa=CORE.find(c=>c.id===S.core).standalone; S.laptop=(sa&&!S.sway)?0:1; render();return;}
+    const sa=CORE.find(c=>c.id===S.core).standalone; S.laptop=1; render();return;}
   const tg=e.target.closest('[data-tog]'); if(tg&&!tg.disabled){const k=tg.dataset.tog;
-    if(k==='sway'){S.sway=S.sway?0:1; if(S.sway)S.laptop=1; else if(CORE.find(c=>c.id===S.core).standalone)S.laptop=0;}
+    if(k==='sway'){S.sway=S.sway?0:1; S.laptop=1;}
     else if(k==='laptop'){S.laptop=S.laptop?0:1;}
     else if(k==='pa'){S.pa=S.pa?0:1;}
     render();}
