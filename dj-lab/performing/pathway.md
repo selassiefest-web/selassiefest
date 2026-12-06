@@ -49,7 +49,7 @@ Before your child takes **any** step beyond in-class Spotlight, a parent or guar
 
 ## Step 5: Theme Clash semifinals and Finale
 
-- The Theme Clash is the creative heart of the course: a DJ drops a cartoon or game theme into a hit song. Kids practice it in Mission 11 (Indigo: Theme Clash Lab).
+- The Theme Clash is the creative heart of the course: a DJ drops a cartoon or game theme into a hit song. Kids practice it in Mission 11 (Indigo: Theme Clash and Crowd Reading).
 - The semifinals and Finale are **proposed** stage shows and are not yet approved.
 - "Clash" here means a friendly music contest. No child is ever put down, booed or ranked in front of the crowd by Lab staff.
 

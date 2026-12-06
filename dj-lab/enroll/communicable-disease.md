@@ -30,12 +30,12 @@ This matches current CDC guidance for respiratory viruses. The CDC also suggests
 
 ## How we keep shared gear clean
 
-Kids share controllers in stations of 4, and the class uses headphones. Our cleaning commitments:
+Each child has their own deck and laptop, in pods of 4, and the class uses headphones. Our cleaning commitments:
 
 - **Hands:** everyone cleans their hands at the start of class and before Deck Time.
 - **Headphones:** ear cushions and headbands are **wiped with disinfectant wipes between users**. A child keeps the same pair for the whole class when possible. You're welcome to send your child's own wired headphones.
 - **DJ decks and the laptop:** jog wheels, buttons, knobs and keyboards are **wiped down before and after every class**, and **between users** when someone is sick or has sneezed or coughed on the gear.
-- **Microphones** (Mic, MC and Live Lab): the grille is wiped between users, and kids don't put mouths on the mic.
+- **Microphones** (Mic, MC and Live Cues): the grille is wiped between users, and kids don't put mouths on the mic.
 - **Earplugs** are free, single-use, and never shared.
 
 We use wipes labeled safe for electronics and follow the label directions.

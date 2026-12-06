@@ -17,10 +17,10 @@ Mentors award Passport stamps for skills: 3 skills per Mission, 42 in all. Six s
 
 | Color | Missions |
 |---|---|
-| Red | 1. Meet the Machine · 2. Build Your Crate |
+| Red | 1. Meet the Machine · 2. Build a Gig Crate |
 | Orange | 3. Beats, Bars and Phrases · 4. Mix on the One |
-| Yellow | 5. Tempo with the Lights On · 6. Beatmatch by Ear |
-| Green | 7. The Three Knobs · 8. Make a Third Song |
+| Yellow | 5. Tempo and Grids · 6. Beatmatch by Ear |
+| Green | 7. The Three Knobs and Clean Levels · 8. Make a Third Song |
 
 A missing stamp isn't a failure. It just shows a skill to come back to.
 

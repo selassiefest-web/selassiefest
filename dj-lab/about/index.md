@@ -7,7 +7,7 @@ description: Who runs Rainbow DJ Lab, what it is, where it will meet, and where 
 
 Rainbow DJ Lab is a free DJ class for children, teens and adults. It is the DJ-class part of **Full Spectrum at Rainbow Beach**, a proposed year-round music and culture program at Rainbow Beach Park on Chicago's South Side. The live class app calls the course "Rainbow DJ Academy."
 
-Kids work in small groups of four at one DJ controller, taking turns at four jobs. A coach shows each new skill while thinking out loud, then kids try it, fix it, and try again. There are no grades and no tests. Children rate themselves and earn Passport stamps for skills they've shown.
+Every child has their own DJ station, and kids work in pods of four, taking turns at four jobs. A coach shows each new skill while thinking out loud, then kids try it, fix it, and try again. There are no grades and no tests. Children rate themselves and earn Passport stamps for skills they've shown.
 
 ## Who runs it
 

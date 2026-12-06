@@ -47,7 +47,7 @@ No experience is needed. Kids don't need to own any music gear, and they don't n
 
 ## Class size
 
-A class has **no more than 12 children**. Kids work in stations of 4 that share one controller, and a class has at most 3 stations. There's always a ratio of **no more than 6 children per screened adult**, and **at least two screened adults** are present at all times. See [About the Lab](/dj-lab/about/index.html) and [Safety](/dj-lab/safety/index.html).
+A class has **no more than 12 children**. Each child has their own station, in pods of four, and a class has at most 3 pods. There's always a ratio of **no more than 6 children per screened adult**, and **at least two screened adults** are present at all times. See [About the Lab](/dj-lab/about/index.html) and [Safety](/dj-lab/safety/index.html).
 
 ## How enrollment works, step by step
 

@@ -29,7 +29,7 @@ A 9-year-old is in **Junior DJs**. Here's what that means for you:
 
 The rules below are policies Ras Tafari Inc. commits to. Formal board adoption is a launch requirement.
 
-- **Up to 12 children per class**, in up to 3 stations of 4.
+- **Up to 12 children per class**, each at their own station, in up to 3 pods of 4.
 - **No more than 6 children per screened adult.** A full class of 12 has at least 2 screened adults.
 - **At least two screened adults are present with children at all times.** No adult is ever alone with a child out of sight.
 - **Little DJs** also have their own grown-up in the room, which is in addition to the staff ratio.

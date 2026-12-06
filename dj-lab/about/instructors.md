@@ -16,7 +16,7 @@ Each class will have:
 - **Two resident DJ instructors, one man and one woman,** who teach every class, do the "Watch Me Think" demonstration, keep the 9 blocks on time, award Passport stamps and run listen-back reviews. Each takes six students for coaching and stamps, so there are always at least two screened adults with children.
 - **A guest woman DJ** who takes the last 30 minutes of each class (5:30 to 6:00 pm).
 
-Some classes bring in other guests. In Mission 12 (Mic, MC and Live Lab), a young drummer or keyboardist plays over a child's loop. Any guest who works with children goes through the same Park District background check as staff, and is never alone with a child.
+Some classes bring in other guests. In Mission 12 (Mic, MC and Live Cues), a young drummer or keyboardist plays over a child's loop. Any guest who works with children goes through the same Park District background check as staff, and is never alone with a child.
 
 ## What we look for
 

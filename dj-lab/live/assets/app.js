@@ -36,7 +36,7 @@ var BD = {
   deck1:{name:"Deck Time 1", c:"--r4", think:"Try, then check", deck:true,
     kid:function(s){return "Mild level for everyone: "+s.mild;},
     brain:"Where am I in the song?",
-    parent:"Hands-on time at the controllers in groups of four. Jobs rotate every 3 minutes 45 seconds, so nobody waits around.",
+    parent:"Hands-on time at each child's own station, in pods of four. Jobs rotate every 3 minutes 45 seconds, so nobody waits around.",
     ride:"What job were you on first: DJ, Co-pilot, Hype or Logger?",
     coach:function(s){return {doo:"Everyone starts at Mild: "+s.mild+" Jobs rotate on screen every 3:45.", say:"Predict, try, check. Co-pilots, ask: Did it?", watch:"When a mix crashes, the station shouts “Data!”, taps the Data button, and the DJ names one reason.", ask:"What's your next move?"};}},
   move:{name:"Move Break", c:"--r2", think:"Reset attention",

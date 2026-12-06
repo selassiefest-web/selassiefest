@@ -5,7 +5,7 @@ description: What your child learns in Mission 8 of Rainbow DJ Lab, blending two
 
 ## Mission 8 · Green · Make a Third Song
 
-**Mission:** "My blend sounds like a new song."
+**Mission:** "I can layer two parts that fit."
 
 Mission 8 is past the halfway point of the 14 Missions. Your child now matches tempo, hears when two songs drift apart, and keeps the bass from getting muddy. In this Mission they hold two songs together long enough that the blend becomes its own thing: a "third song."
 
@@ -15,9 +15,9 @@ Mission 8 is past the halfway point of the 14 Missions. Your child now matches t
 
 | Mission | Color | Title | In one line |
 |---|---|---|---|
-| 5 | Yellow | Tempo with the Lights On | Match two songs' speed using the arrow lights under the jog wheels |
+| 5 | Yellow | Tempo and Grids | Match two songs' speed, and spot when the screen needs your ears |
 | 6 | Yellow | Beatmatch by Ear | Hear the "galloping horses" when beats drift, and fix it with the jog wheel |
-| 7 | Green | The Three Knobs | EQ: low is bass, mid is voices, high is sparkle. Never two basslines at once. |
+| 7 | Green | The Three Knobs and Clean Levels | EQ: low is bass, mid is voices, high is sparkle. Never two basslines at once. |
 
 **Mission 6 was the first listen-back Mission.** Your child recorded 2 minutes of mixing and reviewed it with a mentor: one glow, one grow, one goal. That review happened where other adults could see and step in, like every one-on-one moment in the Lab.
 
@@ -33,15 +33,15 @@ Mission 8 is past the halfway point of the 14 Missions. Your child now matches t
 
 ## Passport skills in this Mission
 
-- Blend for 16 bars
-- Use key lock
-- Name a mashup
+- Choose a compatible vocal and instrumental
+- Use key lock and check the blend by ear
+- Sustain a clear 16-bar mashup
 
 By the end of Mission 8, your child has had the chance to earn 24 of 42 stamps and four color badges: red, orange, yellow and green.
 
 ## What's coming next
 
-Mission 9 switches to Serato DJ Pro, adds hot cues and loops, and starts the wordplay that leads to the Theme Clash in Mission 11.
+Mission 9 switches to Serato DJ Pro on your child's station laptop, adds hot cues and loops, and starts the wordplay. Mission 10 is the Scratch Lab, and the Theme Clash comes in Mission 11.
 
 ## What a 9-year-old might feel
 

@@ -20,7 +20,7 @@ This handbook tells you how a Rainbow DJ Lab class works for your family, from t
 | **Where** | Rainbow Beach Park, 3111 E. 77th St., Chicago, IL 60649. Indoors in the fieldhouse when space is available (fall through spring); outdoors on the park lawn in summer, as the park approves |
 | **Water** | Children do not swim during the program, and the program never takes place in the water |
 | **Schedule** | Year-round, every Tuesday 4 to 6 pm. Join any Tuesday and learn at your own pace through 14 Missions, two per rainbow color. A child graduates when all 42 skills are stamped and a final set is ready, at the next Rainbow Showcase that families attend |
-| **Class size** | Up to 12 kids, in stations of 4 kids sharing one controller |
+| **Class size** | Up to 12 kids, each at their own station, in pods of 4 |
 | **Adults** | At least two screened adults at all times; no more than 6 children per screened adult |
 | **Dates** | Opening Tuesday is planned for January 12, 2027. The calendar skips federal-holiday weeks and CPS spring break |
 | **Signing up now** | Until launch, the online form is an [interest list](/dj-lab/enroll/register.html), not enrollment. Full registration opens only when every [launch-checklist](/dj-lab/governance/index.html) item is complete |

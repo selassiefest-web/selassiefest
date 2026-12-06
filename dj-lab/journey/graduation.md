@@ -3,11 +3,11 @@ title: "Graduation: The Rainbow Showcase"
 description: What happens at the Rainbow Showcase, where your child plays their set for a crowd that includes you.
 ---
 
-## Mission 14 · Violet · Rainbow Showcase
+## Mission 14 · Violet · Rainbow Showcase Readiness
 
-**Mission:** "I play my set for a real crowd."
+**Mission:** "I can run a short gig and hand it off."
 
-The last Mission is the Rainbow Showcase. A child plays at the next Showcase after earning all 42 stamps. Showcases are planned for spring, midyear and year-end. **Families attend.** Every child gets a slot to play their set, and every performer gets glow cards.
+The last Mission is Showcase Readiness. A child shows they can run a short gig and hand it off, in a rehearsal or at a Rainbow Showcase. Showcases are planned for spring, midyear and year-end. **Families attend.** Every child who chooses to play gets a slot, and every performer gets glow cards.
 
 *The Lab is proposed and not running yet. No showcase date is set.*
 
@@ -15,11 +15,11 @@ The last Mission is the Rainbow Showcase. A child plays at the next Showcase aft
 
 | Mission | Color | Title | In one line |
 |---|---|---|---|
-| 9 | Blue | Hot Cues and Loops | Switch to Serato DJ Pro. Mark moments on pads and loop a single word. |
-| 10 | Blue | Word Flip | Make songs talk with call and response. Build a sentence from lyrics. *(Listen-back Mission.)* |
-| 11 | Indigo | Theme Clash Lab | Drop a cartoon or game theme into a hit: Tease, Swap or Stack. |
-| 12 | Indigo | Mic, MC and Live Lab | Say one MC line on the beat, read the crowd, and play with a young live musician. |
-| 13 | Violet | Build Your Set | Fill in a Set Map (Opener, Build, Theme Clash, Peak, Exit) and a Plan B card. *(Listen-back Mission.)* |
+| 9 | Blue | Serato, Hot Cues, Loops and Word Flip | Switch to Serato DJ Pro. Mark moments on pads, loop a single word, and make pads call and answer. |
+| 10 | Blue | Scratch Lab | Cue a clean sound, move it in time and land back on beat one. *(Listen-back Mission.)* |
+| 11 | Indigo | Theme Clash and Crowd Reading | Drop a cartoon or game theme into a hit, and change your next move when the room changes. |
+| 12 | Indigo | Mic, MC and Live Cues | Soundcheck the mic, confirm a cue and bring music in on signal, and choose a lane stamp. |
+| 13 | Violet | Build the Gig and Run Plan B | Turn a mock client brief into a Set Map and run of show, practice a Plan B, and choose a lane stamp. *(Listen-back Mission.)* |
 
 In Mission 13, your child plans what they'll do if a song won't load, the laptop freezes, or they blank. The coach models it: *"If my laptop freezes, Plan B: I talk on the mic and load my backup song."*
 
