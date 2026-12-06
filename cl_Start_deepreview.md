@@ -1,5 +1,15 @@
 # cl_Start_deepreview: TOTAL AGENT REPORT (read-only)
 
+## COMPLETION CONTRACT (binding; Stephen, Dec 6, 2026; no exceptions, no shortcuts)
+Claude has NO CHOICE here. Every method and source below is REQUIRED, and each one must be run to the end before any report is written. A partial run is a failed run.
+1. **No sampling.** Never check "the newest 40", "a sample", "the recent ones" or "the first batch". Process EVERY file, EVERY row, EVERY folder, and every message in them. Counts must match: if BOB holds N .eml files, the report states N were read.
+2. **No stopping to ask.** Never stop partway to ask "do you want me to continue?" or offer the rest as a follow-up. The rest is part of this task. Run it now. Only a true human gate (password, CAPTCHA, a send needing "send") may pause the work, and the report then names exactly that gate.
+3. **One method is never enough.** Confirm each item with at least TWO independent methods and treat disagreement as a finding. For every .eml: (a) its Message-ID searched in fs_partner_activity.summary and grant notes, AND (b) a second match by sender address/domain + date + substance against that partner's activity (many old entries have NO Message-ID, so "no Message-ID found" NEVER proves "not logged"), AND (c) the partner row's own next_step, ball_with and last_contact_at. Only an item that fails ALL of these is "unlogged".
+4. **Read every email in full.** From, To, Cc, Date, Subject, Message-ID, decoded body, attachments. Never judge an email from its subject line or filename.
+5. **Never report a gap you have not proven.** Before writing "not logged", "no tracker match" or "missing", read the matching partner/grant row and its activity and show the evidence. A wrong "gap" is worse than a slow report.
+6. **Self-check before reporting.** Write a coverage table at the top of the report: for each of the 6 SOURCES, items found, items read, items reconciled, and any source that failed with what was tried next. Every row must show found = read = reconciled, or an explicit reason. If any row does not balance, go back and finish it before reporting.
+7. **Done means all of it.** The words "done", "complete" or "all logged" may be used only when the coverage table balances. Otherwise say exactly what is unfinished and keep working.
+
 ## 0 START-UP CHECKLIST
 1. Confirm the mcp__claude-in-chrome__* tools are loaded (ToolSearch "chrome"). If not, say so and stop; Stephen restarts with the launcher.
 2. Run supabase db query --linked "select 1" to confirm Supabase works. Run git fetch.
@@ -16,7 +26,7 @@ Give me one verified picture of everything open, done, and overdue across Ras Ta
    - Find duplicate or companion partner rows.
    - Find grants with passed, open or unfiled deadlines.
 2. GitHub: git fetch, git log origin/main, git status. List the supabase/tracker-update-*.sql scripts that exist but may not be applied.
-3. C:\Users\mkepr\Downloads\BOB\*.eml: list every file. Check each Message-ID against fs_partner_activity.summary and grant notes in Supabase. Do not use eml-processed.md as the check. For every .eml not logged, give the sender, date, substance, and the rows that need to change.
+3. C:\Users\mkepr\Downloads\BOB\*.eml: list EVERY file (state the count) and read EVERY one in full. Reconcile each by ALL of: Message-ID search in fs_partner_activity.summary and grant notes; sender address/domain + date + substance against the matching partner's activity; the partner row's next_step, ball_with and last_contact_at. Do not use eml-processed.md as the check. Skip nothing, including outbound copies, auto-replies and "system" mail: classify each (inbound partner, our own send, calendar digest, newsletter, auto-reply) and say so in the table. For every .eml that fails all checks, give the sender, date, substance, and the rows that need to change.
 4. Outlook on the web (https://outlook.office.com/mail/, signed in as stephen@selassiefest.com), every mailbox and folder:
    - Inbox, Partnered, Sent Items, Drafts, Junk, Archive, Deleted Items, and any custom folders.
    - Find replies not in BOB or Supabase, unanswered sent mail, and half-finished drafts.
