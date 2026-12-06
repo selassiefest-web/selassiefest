@@ -77,7 +77,7 @@ Spotlight is volunteers only. Coaches never call on a child who didn't sign up. 
 
 ## Gear and music
 
-- **DJ decks and laptops:** one AlphaTheta XDJ-AN and one Windows laptop per station, so every child has their own deck and laptop. Every child is trained on Serato DJ Pro, and the laptop loads their USB drive. One Sway gesture controller is shared and moves from station to station.
+- **DJ decks and laptops:** one AlphaTheta XDJ-AN, one Windows laptop and one Sway per station, so every child has their own deck, laptop and Sway. Every child is trained on Serato DJ Pro, and the laptop loads their USB drive. Every station also has its own Sway gesture controller.
 - **Software:** Serato DJ Pro (donated by Serato) from Mission 9 on.
 - **Hearing:** headphone volume is capped at every station, and earplugs are available free. See [Hearing safety](/dj-lab/safety/hearing-safety.html).
 - **Clean lyrics only:** radio edits, checked when crates are built.

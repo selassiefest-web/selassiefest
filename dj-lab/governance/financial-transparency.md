@@ -29,19 +29,19 @@ Here is the **one-page budget for the DJ classes** (item 14 on the [launch check
 | **Total cash** | | **$75,123** | |
 | AlphaTheta XDJ-AN self-contained DJ decks | **Being sought** through grants and donations; 13 × $1,199 (12 stations + the instructor deck, which doubles as the spare) | | $15,587 |
 | 13 Windows laptops, one at every station (13 × $949) | **Being sought** through grants and donations; each runs Serato DJ Pro for student training and loads that station's USB drive; the instructor laptop runs the Sway | | $12,337 |
-| Sway gesture controller, one | **Being sought** through grants and donations; with power supply, cables and surge protector | | $777 |
+| 13 Sway gesture controllers, one at every station (13 × $777) | **Being sought** through grants and donations; each kit is $615 + power supply, cables and surge protector | | $10,101 |
 | Room sound | **Being sought** through grants and donations; speakers, stands, mixer and cables | | $1,213 |
 | Take-home USB music drives | **Being sought** through grants and donations; 14 × $15 | | $210 |
 | Headphones for the instructor deck | **Being sought** through grants and donations; 1 × about $30; Shure donated 12 pairs | | $30 |
 | Power strips, cable management | **Being sought** through grants and donations; 13 × about $17 + about $150 of cord covers and ties | | $380 |
 | Tables for the 12 stations and spare | **Being sought** through grants and donations; 7 six-foot tables × about $80, two stations to a table | | $560 |
 | 4 modern LED DJ booths for Rainbow Wednesdays | **Being sought** through grants and donations; 4 × about $1,800 (professional LED video-panel booth). A basic LED-strip facade is about $190 to $275 each; a curved indoor LED booth about $3,600 | | $7,200 |
-| 10% equipment contingency | repairs, replacements, shipping | | $3,829 |
-| **Total equipment value** | | | **$42,123** |
+| 10% equipment contingency | repairs, replacements, shipping | | $4,762 |
+| **Total equipment value** | | | **$52,380** |
 | Program coordination | Ras Tafari Inc. officers, unpaid | | not valued |
-| **Everything, first year** | | **$75,123** | **$42,123** |
+| **Everything, first year** | | **$75,123** | **$52,380** |
 
-- **About $75,100 in cash for the first year, plus about $42,100 of equipment sought through grants and donations: about $117,200 in all.** Q-Ality Sound is $1,200 for each Rainbow Wednesday. Children join any Tuesday, so there is no fixed per-child cost.
+- **About $75,100 in cash for the first year, plus about $52,400 of equipment sought through grants and donations: about $127,500 in all.** Q-Ality Sound is $1,200 for each Rainbow Wednesday. Children join any Tuesday, so there is no fixed per-child cost.
 - **The DJ gear is being sought through grants and donations and will be owned by Ras Tafari Inc.** It will be a charitable asset, inventoried and used only for Ras Tafari Inc. programs (see [equipment use](/dj-lab/governance/equipment-use-agreement-qality.html)). It's reused every Tuesday, so it doesn't need to be bought again.
 - **No stipends in classes.** Stipends for young performers are paid at Rainbow Wednesdays, which has its own budget.
 - **Funding:** arts and youth grants, sponsors and Ras Tafari Inc. The class is free to families. No class starts until its funding is in place.
