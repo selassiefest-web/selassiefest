@@ -2,7 +2,7 @@
 <#
 .SYNOPSIS
     Sorts partner mail out of the stephen@selassiefest.com Outlook Inbox into the "Partnered" folder
-    and saves each newly sorted message to C:\Users\mkepr\Downloads\BOB as an .eml file.
+    and saves each newly sorted message to C:\Users\mkepr\Documents\GitHub\selassiefest\mail-store\incoming as an .eml file.
 .DESCRIPTION
     1. Rebuilds the partner list from the live database on every run (compile-partners.py, which uses the
        signed-in supabase CLI): every partner, funder, contact and donor address, plus partner domains.
@@ -30,7 +30,7 @@ param(
     [switch]$InstallSchedule,
     [switch]$SelfTest,
     [int]$Days = 0,                                   # 0 = whole Inbox
-    [string]$Destination = 'C:\Users\mkepr\Downloads\BOB',
+    [string]$Destination = 'C:\Users\mkepr\Documents\GitHub\selassiefest\mail-store\incoming',
     [string]$RepoPath = 'C:\Users\mkepr\Documents\GitHub\selassiefest',
     [string]$PartnerFile = 'C:\Users\mkepr\Documents\GitHub\selassiefest\Claude outputs\partner-sort\partner-senders.json'
 )
@@ -387,9 +387,13 @@ try {
 
     $exportDir = [IO.Directory]::CreateDirectory($Destination).FullName
     $known = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
-    # -Recurse: also count files already filed in BOB\archive so an archived message is never exported again
-    foreach ($eml in (Get-ChildItem -LiteralPath $exportDir -File -Filter '*.eml' -Recurse)) {
-        if ($eml.Length -gt 0 -and $eml.Name -match '\[([a-f0-9]{16})\]\.eml$') { [void]$known.Add($Matches[1]) }
+    # Known = every saved key in incoming, the sibling archive (mail already processed) and the old frozen BOB folder,
+    # so a message that was processed and filed is never saved again.
+    foreach ($scanRoot in @($exportDir, (Join-Path (Split-Path $exportDir -Parent) 'archive'), 'C:\Users\mkepr\Downloads\BOB')) {
+        if (-not (Test-Path -LiteralPath $scanRoot)) { continue }
+        foreach ($eml in (Get-ChildItem -LiteralPath $scanRoot -File -Filter '*.eml' -Recurse)) {
+            if ($eml.Length -gt 0 -and $eml.Name -match '\[([a-f0-9]{16})\]\.eml$') { [void]$known.Add($Matches[1]) }
+        }
     }
 
     $movedCount = 0; $exported = 0; $skipped = 0; $failures = 0

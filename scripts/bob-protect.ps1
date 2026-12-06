@@ -11,7 +11,7 @@
       -Apply    add the protection (default is a dry run that only reports)
       -Status   count protected / unprotected files
       -Unlock   STEPHEN ONLY: remove the protection (required before any approved filing-away or removal)
-      -Roots    override the folders (used by the self-test); default is BOB and BOB-vault
+      -Roots    override the folders (used by the self-test); default is BOB, BOB-vault and the new mail-store
 
     The Claude guard hook blocks Claude from running this script, from editing it, and from using ACL tools.
 #>
@@ -19,7 +19,7 @@ param(
     [switch]$Apply,
     [switch]$Status,
     [switch]$Unlock,
-    [string[]]$Roots = @('C:\Users\mkepr\Downloads\BOB', 'C:\Users\mkepr\Documents\BOB-vault'),
+    [string[]]$Roots = @('C:\Users\mkepr\Downloads\BOB', 'C:\Users\mkepr\Documents\BOB-vault', 'C:\Users\mkepr\Documents\GitHub\selassiefest\mail-store'),
     [switch]$Quiet
 )
 $ErrorActionPreference = 'Stop'
