@@ -21,6 +21,7 @@ h2{margin-top:2rem;background:#0b5d3b;color:#fff;padding:8px 12px;border-radius:
 table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{border:1px solid #ccc;padding:4px 6px;vertical-align:top;text-align:left}
 button{font-size:1rem;padding:8px 14px;margin:6px 6px 6px 0}pre{white-space:pre-wrap;background:#f5f5f5;padding:8px;font-size:.8rem}
 #msg{padding:20px;text-align:center}
+#nextbar{position:sticky;top:0;z-index:5;background:#0b5d3b;color:#fff;border-radius:8px;padding:10px 12px;margin:8px 0}#nextbar b{display:block;font-size:1.05rem}#nextbar small{display:block;opacity:.9;margin:2px 0 6px}.go{display:inline-block;background:#fff;color:#0b5d3b;font-weight:700;text-decoration:none;padding:12px 16px;border-radius:8px;margin:6px 8px 4px 0;font-size:1rem}.go.sm{background:#0b5d3b;color:#fff;padding:10px 14px}#nextbar .go{margin-top:2px}
 @media print{button,pre{display:none}}
 </style>
 </head>
@@ -30,6 +31,7 @@ button{font-size:1rem;padding:8px 14px;margin:6px 6px 6px 0}pre{white-space:pre-
 <div id="app" hidden>
 <p>Monday Dec 7, 2026. Hand each stop the Rainbow DJ Lab flyer (QR: selassiefest.com/join). Nothing has been delivered anywhere yet. Tap what happened at each stop and add a note. Every answer saves to the tracker as you tap it, and shows on any device you sign in on. <span id="cnt"></span></p>
 <p><button id="clrBtn">Forget unsent</button><button id="refBtn">Refresh scans</button></p>
+<div id="nextbar" hidden></div>
 <p id="saveMsg" class="scan"></p>
 <div id="feed" hidden></div>
 <div id="list"></div>
@@ -91,11 +93,26 @@ button{font-size:1rem;padding:8px 14px;margin:6px 6px 6px 0}pre{white-space:pre-
     return o ? {o: o, t: m[2] || ''} : null;
   }
   var firstAddr = function(a){ return String(a || '').split(/ and /)[0].replace(/\s+$/, '') + (/Chicago/.test(String(a || '').split(/ and /)[0]) ? '' : ', Chicago, IL'); };
+  function mapsTo(r, prev, mode){
+    return 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(firstAddr(r.address)) + (prev && prev.address ? '&origin=' + encodeURIComponent(firstAddr(prev.address)) : '') + '&travelmode=' + mode;
+  }
   function dirs(r, prev){
     if (!r.address) return '';
-    var base = 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(firstAddr(r.address)) + (prev && prev.address ? '&origin=' + encodeURIComponent(firstAddr(prev.address)) : '');
-    return '<p class="scan"><a href="' + base + '&travelmode=walking" target="_blank" rel="noopener">Walking directions</a> &middot; <a href="' + base + '&travelmode=driving" target="_blank" rel="noopener">Driving</a>' + (prev ? ' (from the previous stop)' : ' (from where you are)') + '</p>';
+    // No origin in the first link: Google Maps starts from the phone's current location.
+    return '<p class="scan"><a class="go sm" href="' + mapsTo(r, null, 'walking') + '" target="_blank" rel="noopener">&#128694; Walk here from where I am</a> <a href="' + mapsTo(r, null, 'driving') + '" target="_blank" rel="noopener">Drive</a>' + (prev && prev.address ? ' &middot; <a href="' + mapsTo(r, prev, 'walking') + '" target="_blank" rel="noopener">walk from the previous stop</a>' : '') + '</p>';
   }
+  function nextBar(){
+    var bar = $('nextbar'), all = document.querySelectorAll('.stop'), nx = null;
+    for (var i = 0; i < all.length; i++){ if (!all[i].classList.contains('done')){ nx = all[i]; break; } }
+    if (!nx){ bar.innerHTML = '<b>&#10003; Every stop is logged. Walk done.</b>'; bar.hidden = false; return; }
+    var r = byId[nx.dataset.id] || {};
+    bar.innerHTML = '<small>Next stop</small><b>' + nx.querySelector('.n').textContent + '. ' + esc(r.name || nx.dataset.name) + '</b><small>' + esc(r.address || '') + '</small>' +
+      (r.address ? '<a class="go" href="' + mapsTo(r, null, 'walking') + '" target="_blank" rel="noopener">&#128694; Open Google Maps: walk there from where I am</a>' : '') +
+      '<a class="go" href="#" id="jump">Jump to this stop</a>';
+    bar.hidden = false;
+    $('jump').onclick = function(e){ e.preventDefault(); nx.scrollIntoView({behavior:'smooth', block:'start'}); };
+  }
+
   function scanLine(r){
     if (!r.pitch_key) return '';
     var v = r.scans || 0;
@@ -130,7 +147,7 @@ button{font-size:1rem;padding:8px 14px;margin:6px 6px 6px 0}pre{white-space:pre-
     });
     $('list').innerHTML = html;
     $('app').hidden = false; $('msg').hidden = true;
-    cnt = function(){ $('cnt').textContent = Object.keys(cur).filter(function(k){ return cur[k].o; }).length + ' of ' + total + ' logged. QR scans so far: ' + Object.keys(byId).reduce(function(a, k){ return a + (+byId[k].scans || 0); }, 0) + '.'; };
+    cnt = function(){ nextBar(); $('cnt').textContent = Object.keys(cur).filter(function(k){ return cur[k].o; }).length + ' of ' + total + ' logged. QR scans so far: ' + Object.keys(byId).reduce(function(a, k){ return a + (+byId[k].scans || 0); }, 0) + '.'; };
     document.querySelectorAll('.stop').forEach(function(s){
       var id = s.dataset.id, v = cur[id] || {};
       if (v.o){ var r = s.querySelector('input[value="' + v.o + '"]'); if (r) r.checked = true; s.classList.add('done'); }
