@@ -15,7 +15,7 @@ The last Mission is the Rainbow Showcase. A child plays at the next Showcase aft
 
 | Mission | Color | Title | In one line |
 |---|---|---|---|
-| 9 | Blue | Hot Cues and Loops | Switch to Serato DJ Lite. Mark moments on pads and loop a single word. |
+| 9 | Blue | Hot Cues and Loops | Switch to Serato DJ Pro. Mark moments on pads and loop a single word. |
 | 10 | Blue | Word Flip | Make songs talk with call and response. Build a sentence from lyrics. *(Listen-back Mission.)* |
 | 11 | Indigo | Theme Clash Lab | Drop a cartoon or game theme into a hit: Tease, Swap or Stack. |
 | 12 | Indigo | Mic, MC and Live Lab | Say one MC line on the beat, read the crowd, and play with a young live musician. |

@@ -41,7 +41,7 @@ By the end of Mission 8, your child has had the chance to earn 24 of 42 stamps a
 
 ## What's coming next
 
-Mission 9 switches to Serato DJ Lite, adds hot cues and loops, and starts the wordplay that leads to the Theme Clash in Mission 11.
+Mission 9 switches to Serato DJ Pro, adds hot cues and loops, and starts the wordplay that leads to the Theme Clash in Mission 11.
 
 ## What a 9-year-old might feel
 
