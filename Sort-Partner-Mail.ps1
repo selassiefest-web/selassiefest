@@ -387,7 +387,8 @@ try {
 
     $exportDir = [IO.Directory]::CreateDirectory($Destination).FullName
     $known = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
-    foreach ($eml in (Get-ChildItem -LiteralPath $exportDir -File -Filter '*.eml')) {
+    # -Recurse: also count files already filed in BOB\archive so an archived message is never exported again
+    foreach ($eml in (Get-ChildItem -LiteralPath $exportDir -File -Filter '*.eml' -Recurse)) {
         if ($eml.Length -gt 0 -and $eml.Name -match '\[([a-f0-9]{16})\]\.eml$') { [void]$known.Add($Matches[1]) }
     }
 
