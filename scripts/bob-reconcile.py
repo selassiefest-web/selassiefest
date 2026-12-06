@@ -46,7 +46,8 @@ def sql(q):
     i = out.find("{")
     if i < 0:
         raise RuntimeError("supabase query failed: " + (r.stderr or out)[:300])
-    return json.loads(out[i:])["rows"]
+    # the CLI can print an update notice after the JSON: decode only the first JSON value
+    return json.JSONDecoder().raw_decode(out[i:])[0]["rows"]
 
 
 def addrs(h):
@@ -98,7 +99,7 @@ def main():
     id_corpus = [("activity", a["id"], a["s"]) for a in acts] + [("partner", p["id"], p["txt"]) for p in parts] + [("grant", g["id"], g["txt"]) for g in grants]
 
     files = []
-    for base in (BOB, STORE):
+    for base in (STORE,):   # old Downloads\BOB folder retired Dec 6, 2026; its mail lives in the store and the vault
         for root, _, fs in os.walk(base):
             for f in fs:
                 if f.lower().endswith(".eml"):
@@ -109,7 +110,7 @@ def main():
         pl = p.lower()
         if pl.startswith(STORE.lower() + os.sep):
             return "store-archive" if os.sep + "archive" + os.sep in pl else "store-incoming"
-        return "archive" if os.sep + "archive" + os.sep in pl else "root" if os.path.dirname(p) == BOB else "subfolder"
+        return "archive" if os.sep + "archive" + os.sep in pl else "root" if os.path.dirname(p) == STORE else "subfolder"
 
     rows = []
     for p in files:

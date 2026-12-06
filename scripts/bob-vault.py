@@ -18,7 +18,7 @@ import hashlib, os, shutil, sys
 BOB = r"C:\Users\mkepr\Downloads\BOB"
 STORE = r"C:\Users\mkepr\Documents\GitHub\selassiefest\mail-store"
 VAULT = r"C:\Users\mkepr\Documents\BOB-vault"
-SOURCES = [(BOB, ""), (STORE, "mail-store")]       # (folder, prefix inside the vault)
+SOURCES = [(STORE, "mail-store")]       # (folder, prefix inside the vault); old BOB folder retired Dec 6, 2026, its vault copies stay
 QUIET = "--quiet" in sys.argv
 
 

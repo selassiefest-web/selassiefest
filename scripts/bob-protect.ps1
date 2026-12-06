@@ -19,7 +19,7 @@ param(
     [switch]$Apply,
     [switch]$Status,
     [switch]$Unlock,
-    [string[]]$Roots = @('C:\Users\mkepr\Downloads\BOB', 'C:\Users\mkepr\Documents\BOB-vault', 'C:\Users\mkepr\Documents\GitHub\selassiefest\mail-store'),
+    [string[]]$Roots = @('C:\Users\mkepr\Documents\BOB-vault', 'C:\Users\mkepr\Documents\GitHub\selassiefest\mail-store'),
     [switch]$Quiet
 )
 $ErrorActionPreference = 'Stop'
