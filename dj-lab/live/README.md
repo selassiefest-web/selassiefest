@@ -5,7 +5,7 @@ The live class app is the shared classroom screen for a Rainbow DJ Lab class (th
 ## What it does
 
 - **Session clock.** It runs the 90-minute core of the class through its 9 blocks (Drop In, Mission Card, Watch Me Think, Deck Time 1, Move Break, Deck Time 2, Wordplay Lab, Spotlight, Check Out), drawn as a rainbow waveform with one bar per minute.
-- **Station board.** It shows groups of 4 kids per controller, with jobs (DJ, Co-pilot, Hype, Logger) rotating every 3 minutes 45 seconds. There are up to 3 stations.
+- **Station board.** It shows pods of 4 kids, each child at their own station, with jobs (DJ, Co-pilot, Hype, Logger) rotating every 3 minutes 45 seconds. There are up to 3 pods.
 - **Kid check-ins.** Each kid records a prediction, a Mild/Medium/Spicy challenge level, a traffic-light self-rating, a "Next time I'll…" line, a "Data!" count and a Mix Log.
 - **Passport stamps and glow notes**, given by coaches.
 - **Coach controls:** running and moving the clock, editing the class roster, stamping Passports, writing glows, approving registrations, issuing room codes, sending family links, logging incidents, and sending optional recap emails to families who opted in.

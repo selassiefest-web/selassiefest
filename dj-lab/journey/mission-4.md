@@ -5,7 +5,7 @@ description: What your child learns in Mission 4 of Rainbow DJ Lab, timing the s
 
 ## Mission 4 · Orange · Mix on the One
 
-**Mission:** "My second song starts at the right moment."
+**Mission:** "I can choose a transition that fits the songs."
 
 By Mission 4, your child knows the controller, has built a clean crate (Mission 2), and can count beats, bars and phrases (Mission 3). Now they put it together: wait for beat 1 of a new phrase, then bring the next song in.
 
@@ -15,8 +15,8 @@ By Mission 4, your child knows the controller, has built a clean crate (Mission 
 
 | Mission | Title | What they learned |
 |---|---|---|
-| 1 | Meet the Machine | Play two songs and fade between them |
-| 2 | Build Your Crate | Build a crate of clean radio edits, read BPM on screen, find a song in under 20 seconds |
+| 1 | Meet the Machine | Load and play on two decks, cue an unheard track in headphones, and make a level-controlled fade |
+| 2 | Build a Gig Crate | Build and verify a five-track clean crate, find a requested clean version within 20 seconds, load a local backup track with the internet off |
 | 3 | Beats, Bars and Phrases | 4 beats make a bar, 8 bars make a phrase. Read the waveform: intro, verse, hook, drop, outro. |
 
 ## What your child does in this Mission
@@ -31,9 +31,9 @@ By Mission 4, your child knows the controller, has built a clean crate (Mission 
 
 ## Passport skills in this Mission
 
-- Count phrases out loud
-- Start song B on the one
-- Cut on a phrase change
+- Launch an incoming track on the one
+- Execute a clean phrase cut
+- Make a tempo or genre change with a fade, echo exit or clean stop and restart
 
 By the end of this Mission, your child has had the chance to earn **12 stamps** (3 per Mission). Six stamps complete a color badge, so this is when many kids earn their **orange badge**, after red in Mission 2.
 

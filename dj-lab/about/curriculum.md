@@ -10,7 +10,7 @@ description: The 14 Missions of the year-round Rainbow DJ Lab, the Passport skil
 - **3 Passport skills per Mission**, 42 in all. Six stamps complete a color badge.
 - **Year-round, every Tuesday, 4 to 6 pm.** Children join any Tuesday and learn at their own pace. Each Tuesday the instructors feature one Mission for the room, and every child also works on their own next skill. The featured Missions cycle 1 to 14 across the year.
 - **No grades and no tests.** Kids rate themselves and mentors award stamps.
-- **Graduation is on mastery, not a date:** all 42 skills stamped and a final set ready, then the child plays the next Rainbow Showcase, which families attend.
+- **Graduation is on mastery, not a date:** all 42 skills stamped and a final set ready. The Mission 14 stamps can be earned in a rehearsal. Playing at the Rainbow Showcase, which families attend, is a choice.
 
 This curriculum is already written and runs in the [live class app](/dj-lab/live/). See the [schedule](/dj-lab/enroll/schedule.html).
 
@@ -18,24 +18,42 @@ This curriculum is already written and runs in the [live class app](/dj-lab/live
 
 | # | Color | Title | Mission ("I can…") | Passport skills |
 |---|---|---|---|---|
-| 1 | Red | Meet the Machine | I can play a song and bring in a second one. | Load and play two songs · Fade between them · Find a song in my crate fast |
-| 2 | Red | Build Your Crate | I can find the right song fast. | Build a clean crate · Read BPM on screen · Find a song in under 20 seconds |
-| 3 | Orange | Beats, Bars and Phrases | I always know where I am in the song. | Count 8 bars while mixing · Point to the hook · Name the parts of a song |
-| 4 | Orange | Mix on the One | My second song starts at the right moment. | Count phrases out loud · Start song B on the one · Cut on a phrase change |
-| 5 | Yellow | Tempo with the Lights On | I can make two songs the same speed. | Match tempo with the lights · Explain BPM · Know when to use Sync |
-| 6 | Yellow | Beatmatch by Ear | I can hear when it drifts and fix it. | Match tempo with the guide · Hear drift with the guide off · Rescue a trainwreck |
-| 7 | Green | The Three Knobs | Two songs play at once without sounding muddy. | Swap the bass on a phrase · Blend 16 bars cleanly · Explain why two songs fit |
-| 8 | Green | Make a Third Song | My blend sounds like a new song. | Blend for 16 bars · Use key lock · Name a mashup |
-| 9 | Blue | Hot Cues and Loops | I can grab any moment in a song instantly. | Set 4 hot cues · Loop one word · Build a pad phrase |
-| 10 | Blue | Word Flip | I can make songs talk to each other. | Do call and response · Build a lyric sentence · Use a roll or slicer |
-| 11 | Indigo | Theme Clash Lab | I can drop a theme into a hit and make the crowd laugh and dance. | Play one Theme Clash · Check tempo and key · Keep the theme to 16 bars |
-| 12 | Indigo | Mic, MC and Live Lab | I can read the crowd and play with a live musician. | Deliver one MC line on the beat · Play with a live musician · Read the crowd |
-| 13 | Violet | Build Your Set | I have a 10-minute plan I can follow under pressure. | Follow my Set Map · Use my Plan B once · Record and listen back |
-| 14 | Violet | Rainbow Showcase | I play my set for a real crowd. | Play 10 minutes for a crowd · Give glows to others · Earn the full spectrum |
+| 1 | Red | Meet the Machine | I can hear the next song before the room does. | Load and play on two decks · Cue an unheard track in headphones · Make a level-controlled fade |
+| 2 | Red | Build a Gig Crate | I can find the right clean song and play it offline. | Build and verify a five-track clean crate · Find a requested clean version within 20 seconds · Load a local backup track with the internet off |
+| 3 | Orange | Beats, Bars and Phrases | I can feel where the next section starts. | Count bars and find beat one · Mark an intro, hook or outro · Predict and call a phrase change on two tracks |
+| 4 | Orange | Mix on the One | I can choose a transition that fits the songs. | Launch an incoming track on the one · Execute a clean phrase cut · Make a tempo or genre change with a fade, echo exit or clean stop and restart |
+| 5 | Yellow | Tempo and Grids | I can tell when the screen needs my ears. | Identify BPM and match with assistance · Spot a misplaced grid or a half or double BPM reading · Verify the fix by ear, or turn Sync off and cue by hand |
+| 6 | Yellow | Beatmatch by Ear | I can hear drift and fix it. | Tell which track is ahead · Correct phase with the jog and tempo with the pitch fader · Recover from a mismatch and rejoin on a phrase |
+| 7 | Green | The Three Knobs and Clean Levels | I can make a blend sound clear. | Match channel levels without clipping · Swap the bass on a phrase · Exit a blend with controlled volume and clear vocals |
+| 8 | Green | Make a Third Song | I can layer two parts that fit. | Choose a compatible vocal and instrumental · Use key lock and check the blend by ear · Sustain a clear 16-bar mashup |
+| 9 | Blue | Serato, Hot Cues, Loops and Word Flip | I can jump to the part I want on time. | Set and recall four useful hot cues · Enter and exit a loop in phrase · Build a clean call and response with pads |
+| 10 | Blue | Scratch Lab | I can move a sound rhythmically and land back on beat. | Cue a clean scratch sound in Vinyl mode · Perform a steady baby scratch and release on beat one · Coordinate a simple crossfader cut with the jog |
+| 11 | Indigo | Theme Clash and Crowd Reading | I can change my next move when the room changes. | Fit a short theme hook into a song · Name an observable crowd cue · Play a different next track and explain the choice |
+| 12 | Indigo | Mic, MC and Live Cues | I can say what matters and hit the next cue. | Soundcheck the mic and keep speech clear over music · Confirm a cue with a partner and bring music in or out on signal · Lane stamp: one of six, chosen for your pathway |
+| 13 | Violet | Build the Gig and Run Plan B | I can prepare a set and recover when something fails. | Turn a mock client brief into a run of show and Set Map · Switch to working backup playback in a simulated fault · Lane stamp: one of six, chosen for your pathway |
+| 14 | Violet | Rainbow Showcase Readiness | I can run a short gig and hand it off. | Deliver a set that fits the brief in rehearsal or at a Showcase · Respond to one unexpected request, cue or crowd change · End cleanly, hand off and debrief with one glow and one grow |
 
 **Listen-back Missions** are 6, 10 and 13. When a child works on one of them, they record 2 minutes of mixing and review it with a mentor: one glow, one grow, one goal.
 
-**Mission 14 is the Rainbow Showcase.** A child plays it at the next Rainbow Showcase after earning all 42 stamps. Families attend. Every child plays a 10-minute set, or 5 minutes with a partner if they prefer. Every performer gets glow cards.
+**Mission 14 is Rainbow Showcase Readiness.** A child shows they can run a short gig and hand it off, in a rehearsal or at the Rainbow Showcase, which families attend. A set is 10 minutes, or 5 minutes with a partner if they prefer. Playing in public is always a choice. Every performer gets glow cards.
+
+## Finding your strengths
+
+Every child learns the full DJ foundations. Along the way coaches also notice what each child is naturally good at, because the same skills lead into more than one part of the music, sound and event world. Every graduate leaves with a one-page **Strengths Map**: their top two strengths, the Passport evidence behind each, and ideas for what to try next. It is guidance for the child and family, not a ranking, a certification or a promise of work.
+
+| Pathway | What it looks like | Early signs |
+|---|---|---|
+| Performing DJ | Sets, clubs, festivals | Reading the crowd, nerve and flow in the spotlight |
+| Event and mobile DJ, host and MC | Weddings, corporate events, parties, hosting | Clear speech, handling requests politely, running a plan |
+| Live sound and audio engineering | Front of house, monitors, recording | Hearing detail, signal-flow logic, calm troubleshooting |
+| Music production and creative tech | Producing, sound design, gesture and interactive instruments | Making new sounds, loving stems, effects and the Sway |
+| Radio, podcast and media | On-air, audio storytelling | Voice, pacing, curating music |
+| Event production and the music business | Stage management, booking, promotion, crew | Run sheets, cues, scheduling, handoffs |
+
+- **Everyone does the same core.** Missions 1 to 11 are the same for every child.
+- **Choose a lane.** In Missions 12 and 13, one of the three stamps is chosen from six lane options. The other two stamps are the same for everyone, so every child still earns 42 stamps and no one is locked out of a sector.
+- **Coaches watch the jobs.** The DJ, Co-pilot, Hype and Logger jobs show who is a natural performer, listener and technician, host, or organizer. Coaches note one observation a week.
+- **Guests tell their story.** The weekly guest woman DJ, and other guests over the year, talk about how they got into the industry and what they do.
 
 ## The shape of every class: 9 blocks
 
@@ -55,7 +73,7 @@ The core of every Tuesday class is 90 minutes (4:00 to 5:30 pm) and follows the 
 
 ## How deck time works
 
-- **Groups of 4 share one controller.** Up to 3 stations makes a class of up to 12 children.
+- **Every child has their own station,** and the stations sit in pods of four. A class of up to 12 children is 3 pods.
 - **Jobs rotate every 3 minutes 45 seconds,** so nobody waits around:
   - **DJ:** hands on the decks, trying the Mission.
   - **Co-pilot:** headphones on, counts the beat out loud, asks the DJ "Did it work?"
@@ -77,7 +95,7 @@ Spotlight is volunteers only. Coaches never call on a child who didn't sign up. 
 
 ## Gear and music
 
-- **DJ decks and laptops:** one AlphaTheta XDJ-AN, one Windows laptop and one Sway per station, so every child has their own deck, laptop and Sway. Every child is trained on Serato DJ Pro, and the laptop loads their USB drive. Every station also has its own Sway gesture controller.
+- **Every station has its own deck, laptop, Sway and microphone.** The decks are AlphaTheta XDJ-AN and Pioneer DDJ-FLX10 (three FLX10 stations have the big jog wheels and fast crossfader for the Scratch Lab, and every child rotates through them). Every child is trained on Serato DJ Pro, and the laptop loads their USB drive.
 - **Software:** Serato DJ Pro (donated by Serato) from Mission 9 on.
 - **Hearing:** headphone volume is capped at every station, and earplugs are available free. See [Hearing safety](/dj-lab/safety/hearing-safety.html).
 - **Clean lyrics only:** radio edits, checked when crates are built.

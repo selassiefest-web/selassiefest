@@ -18,12 +18,12 @@ There are two Missions for each color of the rainbow. Each Tuesday the instructo
 | # | Mission | # | Mission |
 |---|---|---|---|
 | 1 | Red: Meet the Machine | 8 | Green: Make a Third Song |
-| 2 | Red: Build Your Crate | 9 | Blue: Hot Cues and Loops |
-| 3 | Orange: Beats, Bars and Phrases | 10 | Blue: Word Flip |
-| 4 | Orange: Mix on the One | 11 | Indigo: Theme Clash Lab |
-| 5 | Yellow: Tempo with the Lights On | 12 | Indigo: Mic, MC and Live Lab |
-| 6 | Yellow: Beatmatch by Ear | 13 | Violet: Build Your Set |
-| 7 | Green: The Three Knobs | 14 | Violet: Rainbow Showcase (families attend) |
+| 2 | Red: Build a Gig Crate | 9 | Blue: Serato, Hot Cues, Loops and Word Flip |
+| 3 | Orange: Beats, Bars and Phrases | 10 | Blue: Scratch Lab |
+| 4 | Orange: Mix on the One | 11 | Indigo: Theme Clash and Crowd Reading |
+| 5 | Yellow: Tempo and Grids | 12 | Indigo: Mic, MC and Live Cues |
+| 6 | Yellow: Beatmatch by Ear | 13 | Violet: Build the Gig and Run Plan B |
+| 7 | Green: The Three Knobs and Clean Levels | 14 | Violet: Rainbow Showcase Readiness (families attend the Showcase) |
 
 ## What a Tuesday looks like
 
