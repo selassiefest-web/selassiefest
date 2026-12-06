@@ -387,9 +387,9 @@ try {
 
     $exportDir = [IO.Directory]::CreateDirectory($Destination).FullName
     $known = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
-    # Known = every saved key in incoming, the sibling archive (mail already processed) and the old frozen BOB folder,
-    # so a message that was processed and filed is never saved again.
-    foreach ($scanRoot in @($exportDir, (Join-Path (Split-Path $exportDir -Parent) 'archive'), 'C:\Users\mkepr\Downloads\BOB')) {
+    # Known = every saved key in incoming and the sibling archive (mail already processed), so a message
+    # that was processed and filed is never saved again. (Old Downloads folder retired Dec 6, 2026.)
+    foreach ($scanRoot in @($exportDir, (Join-Path (Split-Path $exportDir -Parent) 'archive'))) {
         if (-not (Test-Path -LiteralPath $scanRoot)) { continue }
         foreach ($eml in (Get-ChildItem -LiteralPath $scanRoot -File -Filter '*.eml' -Recurse)) {
             if ($eml.Length -gt 0 -and $eml.Name -match '\[([a-f0-9]{16})\]\.eml$') { [void]$known.Add($Matches[1]) }

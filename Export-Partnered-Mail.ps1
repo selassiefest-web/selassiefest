@@ -90,9 +90,9 @@ function Export-PartneredMessages([string]$Directory) {
     $folder = Get-PartneredFolder
     $folderId = [uri]::EscapeDataString([string]$folder.id)
     $known = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
-    # Known = every saved key in incoming, the sibling archive (mail already processed) and the old frozen BOB folder,
-    # so a message that was processed and filed is never saved again.
-    foreach ($scanRoot in @($Directory, (Join-Path (Split-Path $Directory -Parent) 'archive'), 'C:\Users\mkepr\Downloads\BOB')) {
+    # Known = every saved key in incoming and the sibling archive (mail already processed), so a message
+    # that was processed and filed is never saved again. (Old Downloads folder retired Dec 6, 2026.)
+    foreach ($scanRoot in @($Directory, (Join-Path (Split-Path $Directory -Parent) 'archive'))) {
         if (-not (Test-Path -LiteralPath $scanRoot)) { continue }
         foreach ($eml in (Get-ChildItem -LiteralPath $scanRoot -File -Filter '*.eml' -Recurse)) {
             if ($eml.Length -gt 0 -and $eml.Name -match '\[([a-f0-9]{16})\]\.eml$') { [void]$known.Add($Matches[1]) }
