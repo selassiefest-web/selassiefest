@@ -41,4 +41,13 @@ and "SelassieFest Partnered Mail Export" at 10 AM and 10 PM. A sleeping PC just 
 Retired (kept, not deleted) in `C:\Users\mkepr\Documents\GitHub\selassiefest\Claude outputs\retired-launchers\`: `Backfill-14-Days.bat` (one-time calendar backfill; the calendar assistant was never set up), the old `cl_Start_deepreview.*` and `cl_start_claudeChrome.*` (replaced by the 1_ and 2_ files), the Dec 6 launcher backup that contains the old auto-archive code (do not restore).
 Left alone on purpose (they start a different Claude account): `start-claude-chrome.*`, `Open-Claude-Here.*`, `Auto-Sync.ps1`. `Outlook-Calendar-Assistant.*` is optional and never set up.
 
+## The mail store (since Dec 6, 2026): fresh mail, processed mail, never in git
+- **Where:** `C:\Users\mkepr\Documents\GitHub\selassiefest\mail-store\incoming` (fresh mail waiting) and `C:\Users\mkepr\Documents\GitHub\selassiefest\mail-store\archive` (mail you approved as processed). Git ignores the folder (`.gitignore` and `.git/info/exclude`); the launcher proves it with `git check-ignore` at every start and shows `[X]` if that ever fails.
+- **Flow:** the hourly sorter and the 10 AM / 10 PM export save new mail to `incoming`. Claude reads and logs it (two methods). After you approve, `C:\Users\mkepr\Documents\GitHub\selassiefest\3_File_Approved_Mail_CL.bat` (you run it, not Claude) files the approved names from `incoming` to `archive\<date>`. File names keep their 16-character key, and the sorter and exporter skip any key already in incoming, archive or the old BOB folder, so processed mail never comes back from Outlook.
+- **Approval:** the file `C:\Users\mkepr\Documents\GitHub\selassiefest\.claude\bob-move-approval.txt`, which only you create: line 1 an expiry `YYYY-MM-DD HH:MM`, then exact `.eml` names (or `ALL`). `3_File_Approved_Mail_CL.bat` is a dry run; add `-Go` to file for real. It lifts the Windows protection on the store, files, and re-applies it.
+- **Old folder:** `C:\Users\mkepr\Downloads\BOB` is a frozen, protected backup (676 emails, copied byte-for-byte into the store). Nothing new is written to it. The audit, vault and protection cover both.
+
+## What the restart prompt is
+A note file `Claude outputs\restart-prompt-*.md` that a previous session wrote to brief the next one. `2_Start_Work_CL.bat` loads the newest one as Claude's first instruction; the morning launcher ignores it. When its job is done, put `ARCHIVED-` at the front of its file name so it stops loading.
+
 

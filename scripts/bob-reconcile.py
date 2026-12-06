@@ -29,8 +29,9 @@ from collections import Counter, defaultdict
 from email import policy
 from email.utils import parsedate_to_datetime
 
-BOB = r"C:\Users\mkepr\Downloads\BOB"
+BOB = r"C:\Users\mkepr\Downloads\BOB"                                       # old folder (frozen backup)
 REPO = r"C:\Users\mkepr\Documents\GitHub\selassiefest"
+STORE = os.path.join(REPO, "mail-store")                                    # new local store: incoming\ and archive\ (gitignored)
 OUT = os.path.join(REPO, "Claude outputs", "preflight")
 QUIET = "--quiet" in sys.argv
 OWN = re.compile(r"@selassiefest\.com$|^selassiefest@gmail\.com$|^rastafari501c3@gmail\.com$", re.I)
@@ -97,11 +98,18 @@ def main():
     id_corpus = [("activity", a["id"], a["s"]) for a in acts] + [("partner", p["id"], p["txt"]) for p in parts] + [("grant", g["id"], g["txt"]) for g in grants]
 
     files = []
-    for root, _, fs in os.walk(BOB):
-        for f in fs:
-            if f.lower().endswith(".eml"):
-                files.append(os.path.join(root, f))
+    for base in (BOB, STORE):
+        for root, _, fs in os.walk(base):
+            for f in fs:
+                if f.lower().endswith(".eml"):
+                    files.append(os.path.join(root, f))
     files.sort()
+
+    def where_of(p):
+        pl = p.lower()
+        if pl.startswith(STORE.lower() + os.sep):
+            return "store-archive" if os.sep + "archive" + os.sep in pl else "store-incoming"
+        return "archive" if os.sep + "archive" + os.sep in pl else "root" if os.path.dirname(p) == BOB else "subfolder"
 
     rows = []
     for p in files:
@@ -145,7 +153,7 @@ def main():
         status = ("VERIFIED_2" if (m1 and m2) else "ID_ONLY" if m1 else "CONTENT_ONLY" if m2 else "UNLOGGED")
         amts = sorted({re.sub(r"[,\s]", "", x) for x in re.findall(r"\$\s?\d[\d,]*(?:\.\d\d)?", body) if len(re.sub(r"\D", "", x)) >= 3})
         amt_miss = [x for x in amts if x.lower() not in all_text_n]
-        rows.append(dict(path=p, where=("archive" if os.sep + "archive" + os.sep in p.lower() else "root" if os.path.dirname(p) == BOB else "subfolder"),
+        rows.append(dict(path=p, where=where_of(p),
                          sha256=sha, size=len(raw), date=str(d or ""), sender=frm.replace("\n", " "), subject=subj.replace("\n", " "),
                          message_id=mid, method1=";".join("%s:%s" % h for h in m1[:4]), method2=";".join("%s:%s(%s)" % h for h in m2[:4]),
                          status=status, amount_not_in_tracker=" ".join(amt_miss), attachments=";".join(a for a in atts if a)))
@@ -172,7 +180,8 @@ def main():
     lines = ["# BOB coverage (" + stamp + ")", "",
              "| status | files |", "|---|---|"] + ["| %s | %d |" % (k, cnt.get(k, 0)) for k in ("VERIFIED_2", "ID_ONLY", "CONTENT_ONLY", "UNLOGGED")] + \
             ["| **TOTAL** | **%d** |" % total, "",
-             "Location: root %d, archive %d, other subfolders %d." % (wh.get("root", 0), wh.get("archive", 0), wh.get("subfolder", 0)),
+             "Location: mail-store incoming %d, mail-store archive %d | old BOB root %d, old BOB archive %d, old BOB subfolders %d." % (
+                 wh.get("store-incoming", 0), wh.get("store-archive", 0), wh.get("root", 0), wh.get("archive", 0), wh.get("subfolder", 0)),
              "AMOUNT_NOT_IN_TRACKER flags: %d." % flags,
              "Balanced: %s. MISSING since last run: %d." % ("YES" if balanced else "NO", len(missing)), ""]
     if missing:
@@ -182,7 +191,8 @@ def main():
     open(os.path.join(OUT, "bob-coverage.md"), "w", encoding="utf-8").write("\n".join(lines))
 
     if QUIET:
-        print("BOB: %d .eml | VERIFIED_2 %d, ID_ONLY %d, CONTENT_ONLY %d, UNLOGGED %d | amount flags %d | MISSING %d | balanced %s | %s" % (
+        print("MAIL (store incoming %d / archive %d, old BOB %d): %d .eml | VERIFIED_2 %d, ID_ONLY %d, CONTENT_ONLY %d, UNLOGGED %d | amount flags %d | MISSING %d | balanced %s | %s" % (
+            wh.get("store-incoming", 0), wh.get("store-archive", 0), wh.get("root", 0) + wh.get("archive", 0) + wh.get("subfolder", 0),
             total, cnt.get("VERIFIED_2", 0), cnt.get("ID_ONLY", 0), cnt.get("CONTENT_ONLY", 0), cnt.get("UNLOGGED", 0), flags, len(missing),
             "yes" if balanced else "NO", os.path.join(OUT, "bob-ledger.csv")))
     else:

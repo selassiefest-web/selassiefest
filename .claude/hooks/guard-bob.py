@@ -26,7 +26,8 @@ APPROVAL = os.path.join(REPO, ".claude", "bob-move-approval.txt")
 LOCK = os.path.join(HOOKDIR, ".locked")
 SCRIPTS = os.path.join(REPO, "scripts")
 
-MAIL_RE = re.compile(r"downloads[\\/]+bob(?![\w-])|documents[\\/]+bob-vault(?![\w])|(?<![\w.\\/-])bob(?![\w.-])", re.I)
+MAIL_RE = re.compile(r"downloads[\\/]+bob(?![\w-])|documents[\\/]+bob-vault(?![\w])|(?<![\w.\\/-])bob(?![\w.-])|"
+                     r"(?<![\w-])mail-store(?=[\\/]|$|[\s\"'])", re.I)
 PROTECTED_RE = re.compile(r"\.claude[\\/]+(hooks([\\/]|$|\s|['\"])|settings(\.local)?\.json)|scripts[\\/]+(bob-[\w.-]+|test-bob-protect\.py)|"
                           r"(?<![\w/\\-])(guard-bob\.py|test-guard-bob\.py|bob-protect\.ps1|bob-reconcile\.py|bob-vault\.py)\b", re.I)
 
@@ -58,7 +59,7 @@ GIT_SAFE = {"status", "diff", "log", "show", "add", "commit", "push", "ls-files"
             "remote", "describe", "shortlog", "ls-tree", "cat-file", "rev-list", "config", "diff-tree", "show-ref", "tag", "stash list"}
 INTERP = {"py", "python", "python3", "pythonw", "node", "powershell", "pwsh", "bash", "sh", "cmd", "cscript", "wscript", "perl", "ruby"}
 SCRIPT_ALLOW = {"sort-partner-mail.ps1", "export-partnered-mail.ps1", "guard-bob.py", "test-guard-bob.py", "bob-reconcile.py",
-                "bob-vault.py", "bob-protect.ps1", "test-bob-protect.py"}
+                "bob-vault.py", "bob-protect.ps1", "test-bob-protect.py", "mail-store-seed.py"}
 QUOTED_RE = re.compile(r"[\"']([^\"'\n]+?\.(?:py|ps1|bat|cmd|js|mjs|sh))[\"']", re.I)
 SCRIPT_RE = re.compile(r"(?:^|[\s\"'])((?:[A-Za-z]:)?[^\s\"'|;&<>]+?\.(?:py|ps1|bat|cmd|js|mjs|sh))(?=$|[\s\"'|;&<>])", re.I)
 TOKEN_RE = re.compile(r"\"[^\"]*\"|'[^']*'|\S+")
