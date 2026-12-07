@@ -521,6 +521,10 @@
 .mx-amt input{ padding-left:30px; font-size:1.3rem; font-weight:500; }
 .mx-row2{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
 @media (max-width:520px){ .mx-row2{ grid-template-columns:1fr; } }
+.mx-form select{ width:100%; font:inherit; color:#fff; background:rgba(255,255,255,.07); border:1px solid var(--border-dim); border-radius:12px; padding:11px 14px; }
+.mx-form select option{ color:#111; }
+.mx-cal{ display:flex; flex-wrap:wrap; gap:8px; }
+.mx-cal .rb-btn{ padding:9px 18px; font-size:.9rem; }
 .mx-hp{ position:absolute; left:-9999px; }
 .mx-go{ width:100%; margin-top:18px; border:0; cursor:pointer; font-family:inherit; font-size:1rem; }
 .mx-go:disabled{ opacity:.6; cursor:wait; }
@@ -594,7 +598,8 @@
         </div>
         <div class="p-actions">
           <a class="rb-btn" href="#souvenir">Reserve a souvenir pass</a>
-          <a class="rb-btn ghost" href="#setlist">Setlist</a>
+          <a class="rb-btn ghost" href="#rsvp">RSVP</a>
+          <a class="rb-btn ghost" href="#rsvp-cal">Add to calendar</a>
           <button class="rb-btn ghost" type="button" id="shareBtn">Share</button>
         </div>
       </div>
@@ -616,8 +621,8 @@
         </div>
         <div class="composer-actions">
           <a href="#setlist"><i class="fas fa-list-ol" aria-hidden="true"></i> Setlist</a>
-          <a href="#lineup"><i class="fas fa-guitar" aria-hidden="true"></i> Lineup</a>
-          <a href="/tickets/"><i class="fas fa-ticket" aria-hidden="true"></i> Free tickets</a>
+          <a href="#rsvp"><i class="fas fa-hand" aria-hidden="true"></i> RSVP</a>
+          <a href="#rsvp-cal"><i class="fas fa-calendar-plus" aria-hidden="true"></i> Calendar</a>
         </div>
       </div>
 
@@ -641,7 +646,7 @@
         </article>
 
         <article class="post" data-id="mx-souvenir" id="souvenir">
-          <header class="post-head"><img class="avatar" src="/assets/images/selassielogo.png" alt=""><div><strong>The souvenir pass</strong><small>300 printed &middot; pay what you can</small></div><span class="post-badge">Reserve</span></header>
+          <header class="post-head"><img class="avatar" src="/assets/images/selassielogo.png" alt=""><div><strong>The souvenir pass</strong><small id="passCount">300 printed &middot; pay what you can</small></div><span class="post-badge">Reserve</span></header>
           <!-- TICKET SLOT: Stephen is designing the new souvenir pass. When the artwork is ready, replace this
                div with: <a class="post-img contain" href="#souvenir"><img src="/main-stage/marley/souvenir-pass.png" alt="Souvenir pass: Bob Marley, Live Forever, SelassieFest 2027" loading="lazy"></a> -->
           <div class="post-img mx-slot" role="img" aria-label="Souvenir pass artwork coming soon"><span><i class="fas fa-ticket" aria-hidden="true"></i><br>New souvenir pass artwork<br><small>goes here</small></span></div>
@@ -674,6 +679,40 @@
           </div>
           <div class="post-tags">#SouvenirPass #PayWhatYouCan #SelassieFest2027</div>
           <footer class="post-actions" data-url="/main-stage/marley/#souvenir">
+            <button type="button" class="act like" aria-pressed="false"><i class="far fa-heart" aria-hidden="true"></i><span>Like</span></button>
+            <button type="button" class="act share"><i class="far fa-paper-plane" aria-hidden="true"></i><span>Share</span></button>
+            <button type="button" class="act save" aria-pressed="false"><i class="far fa-bookmark" aria-hidden="true"></i><span>Save</span></button>
+          </footer>
+        </article>
+
+        <article class="post" data-id="mx-rsvp" id="rsvp">
+          <header class="post-head"><img class="avatar" src="/assets/images/selassielogo.png" alt=""><div><strong>RSVP</strong><small id="rsvpCount">Sunset on the Main Stage &middot; free</small></div><span class="post-badge">I&rsquo;ll be there</span></header>
+          <div class="post-body">
+            <p><strong>Saturday, July 24, 2027, at sunset.</strong> Rainbow Beach, 3111 E. 77th St., Chicago. Admission is free. Tell us you are coming and we will send you a confirmation with the date in your calendar.</p>
+            <form class="mx-form" id="rsvpForm" novalidate>
+              <div class="mx-row2">
+                <div><label for="rname">Your name</label><input id="rname" autocomplete="name"></div>
+                <div><label for="remail">Email</label><input id="remail" type="email" autocomplete="email"></div>
+              </div>
+              <div class="mx-row2">
+                <div><label for="rparty">How many are coming?</label><select id="rparty"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></div>
+                <div><label for="rnote">A note (optional)</label><input id="rnote" placeholder="Anything we should know"></div>
+              </div>
+              <input class="mx-hp" id="rweb" tabindex="-1" autocomplete="off" aria-hidden="true">
+              <button class="rb-btn mx-go" id="rgo" type="submit">I&rsquo;ll be there</button>
+              <p class="mx-msg" id="rmsg" role="status"></p>
+            </form>
+            <div id="rsvp-cal">
+              <p class="mx-sub" style="margin:14px 0 8px;color:var(--rd-gold);letter-spacing:.1em;text-transform:uppercase;font-size:.78rem;font-weight:500">Add it to your calendar</p>
+              <div class="mx-cal" id="calTpl">
+                <a class="rb-btn ghost" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Bob%20Marley%3A%20Live%20Forever%20at%20SelassieFest%202027&amp;dates=20270724%2F20270725&amp;details=Bob%20Marley%3A%20Live%20Forever%2C%20at%20sunset%20on%20the%20SelassieFest%20Main%20Stage.%20Free%20admission.%20https%3A%2F%2Fselassiefest.com%2Fmain-stage%2Fmarley%2F&amp;location=Rainbow%20Beach%2C%203111%20E.%2077th%20St.%2C%20Chicago%2C%20IL%2060649" target="_blank" rel="noopener"><i class="fab fa-google" aria-hidden="true"></i> Google</a>
+                <a class="rb-btn ghost" href="https://outlook.live.com/calendar/0/deeplink/compose?path=%2Fcalendar%2Faction%2Fcompose&amp;rru=addevent&amp;subject=Bob%20Marley%3A%20Live%20Forever%20at%20SelassieFest%202027&amp;startdt=2027-07-24&amp;enddt=2027-07-25&amp;allday=true&amp;body=Bob%20Marley%3A%20Live%20Forever%2C%20at%20sunset%20on%20the%20SelassieFest%20Main%20Stage.%20Free%20admission.%20https%3A%2F%2Fselassiefest.com%2Fmain-stage%2Fmarley%2F&amp;location=Rainbow%20Beach%2C%203111%20E.%2077th%20St.%2C%20Chicago%2C%20IL%2060649" target="_blank" rel="noopener"><i class="fas fa-calendar-day" aria-hidden="true"></i> Outlook</a>
+                <a class="rb-btn ghost" href="/main-stage/marley/marley-live-forever-2027-07-24.ics" download><i class="fab fa-apple" aria-hidden="true"></i> Apple &amp; others</a>
+              </div>
+            </div>
+          </div>
+          <div class="post-tags">#RSVP #SelassieFest2027 #BobMarley</div>
+          <footer class="post-actions" data-url="/main-stage/marley/#rsvp">
             <button type="button" class="act like" aria-pressed="false"><i class="far fa-heart" aria-hidden="true"></i><span>Like</span></button>
             <button type="button" class="act share"><i class="far fa-paper-plane" aria-hidden="true"></i><span>Share</span></button>
             <button type="button" class="act save" aria-pressed="false"><i class="far fa-bookmark" aria-hidden="true"></i><span>Save</span></button>
@@ -755,8 +794,10 @@
       <a class="ritem" href="/main-stage/"><strong>The Main Stage</strong><span>Sunset concert, Field Marshall hosting</span></a>
       <a class="ritem" href="/media/blitz/"><strong>Free DJ classes</strong><span>Tuesdays 4 to 6 PM, starting Jan 12</span></a>
     </section>
-    <section class="rcard"><h3>The souvenir pass</h3>
-      <a class="ritem" href="#souvenir"><strong>Pledge what you can</strong><span>300 passes, picked up at the festival</span></a>
+    <section class="rcard"><h3>Be there</h3>
+      <a class="ritem" href="#rsvp"><strong>RSVP</strong><span>Free, takes a minute</span></a>
+      <a class="ritem" href="#rsvp-cal"><strong>Add to your calendar</strong><span>Google, Outlook, Apple</span></a>
+      <a class="ritem" href="#souvenir"><strong>Souvenir pass</strong><span>Pledge what you can, 300 printed</span></a>
     </section>
     <section class="rcard"><h3>Get involved</h3>
       <a class="ritem" href="/tickets/"><strong>Free festival tickets</strong><span>Admission is free for everyone</span></a>
@@ -960,7 +1001,37 @@ document.getElementById('shareBtn')&&document.getElementById('shareBtn').addEven
     var out = await window.sfProtectedInsert('marley_souvenir_pledges', rec);
     if (out.error) { $('pgo').disabled = false; msg.className = 'mx-msg err'; msg.textContent = out.error.message; return; }
     var safe = rec.full_name.replace(/[<>&"]/g,'');
-    $('pledgeForm').innerHTML = '<div class="mx-done"><i class="fas fa-circle-check"></i><h3 style="margin-top:10px">Your pass is reserved</h3><p>Thank you, ' + safe + '. You pledged $' + rec.pledge_amount + '. Pick it up at SelassieFest on Saturday, July 24, 2027. We will email you where to find us.</p></div>';
+    $('pledgeForm').innerHTML = '<div class="mx-done"><i class="fas fa-circle-check"></i><h3 style="margin-top:10px">Your pass is reserved</h3><p>Thank you, ' + safe + '. You pledged $' + rec.pledge_amount + '. Pick it up at SelassieFest on Saturday, July 24, 2027. We sent a confirmation to your email, and we will tell you where to find us.</p><p style="margin:14px 0 8px"><strong>Add it to your calendar</strong></p><div class="mx-cal">' + $('calTpl').innerHTML + '</div></div>';
+    refreshCounts();
+  });
+
+  // Live counter: how many of the 300 passes are reserved, and how many people have RSVPed.
+  async function refreshCounts(){
+    try {
+      var c = await window.sfSupabaseReady; var r = await c.rpc('marley_pass_status');
+      var d = Array.isArray(r.data) ? r.data[0] : r.data; if (!d) return;
+      var left = Math.max(0, d.capacity - d.reserved);
+      $('passCount').textContent = left > 0 ? d.reserved + ' of ' + d.capacity + ' reserved · pay what you can' : 'All ' + d.capacity + ' reserved · pledge to join the waitlist';
+      if (d.rsvps > 0) $('rsvpCount').textContent = d.rsvps + ' coming · free';
+    } catch (e) {}
+  }
+  refreshCounts();
+
+  // RSVP
+  $('rsvpForm').addEventListener('submit', async function(e){
+    e.preventDefault();
+    var msg = $('rmsg'); msg.className = 'mx-msg';
+    if (!$('rname').value.trim()) { msg.className = 'mx-msg err'; msg.textContent = 'Please add your name.'; $('rname').focus(); return; }
+    var em = $('remail').value.trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { msg.className = 'mx-msg err'; msg.textContent = 'Please add an email so we can send your confirmation.'; $('remail').focus(); return; }
+    if ($('rweb').value) return;
+    $('rgo').disabled = true; msg.textContent = 'Saving…';
+    var rec = { full_name: $('rname').value.trim(), email: em, party_size: parseInt($('rparty').value, 10) || 1, note: $('rnote').value.trim() || null, source: 'main-stage/marley' };
+    var out = await window.sfProtectedInsert('marley_rsvps', rec);
+    if (out.error) { $('rgo').disabled = false; msg.className = 'mx-msg err'; msg.textContent = out.error.message; return; }
+    var safe = rec.full_name.replace(/[<>&"]/g,'');
+    $('rsvpForm').innerHTML = '<div class="mx-done"><i class="fas fa-circle-check"></i><h3 style="margin-top:10px">You are on the list</h3><p>Thank you, ' + safe + '. We have you down for ' + rec.party_size + (rec.party_size === 1 ? ' person' : ' people') + ' on Saturday, July 24, 2027. A confirmation is on its way to your email.</p></div>';
+    refreshCounts();
   });
 })();
 </script>
