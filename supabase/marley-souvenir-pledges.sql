@@ -178,6 +178,88 @@ drop trigger if exists marley_rsvps_resend on marley_rsvps;
 create trigger marley_rsvps_resend after update of resend_count on marley_rsvps
   for each row when (new.status = 'pending' and new.resend_count > old.resend_count) execute function notify_submission_webhook();
 
+-- Shipping option (Dec 6, 2026): pickup at the festival or ship (the supporter pays shipping at cost).
+alter table marley_souvenir_pledges add column if not exists fulfillment text not null default 'pickup';
+alter table marley_souvenir_pledges drop constraint if exists marley_souvenir_pledges_fulfillment_check;
+alter table marley_souvenir_pledges add constraint marley_souvenir_pledges_fulfillment_check check (fulfillment in ('pickup','ship'));
+alter table marley_souvenir_pledges add column if not exists ship_address text;
+alter table marley_souvenir_pledges add column if not exists shipped_at timestamptz;
+alter table marley_souvenir_pledges add column if not exists ship_cost numeric(10,2);
+alter table marley_souvenir_pledges add column if not exists staff_note text;
+
+-- Staff pickup-day tracker (page: /main-stage/marley/staff/). A staff key is checked against a stored SHA-256
+-- hash; the key itself is never committed. Create one with:
+--   insert into marley_staff_keys(label, key_hash) values ('pickup day', encode(sha256(convert_to('<KEY>','utf8')),'hex'));
+create table if not exists marley_staff_keys (
+  id uuid primary key default gen_random_uuid(),
+  label text not null,
+  key_hash text not null unique,
+  revoked boolean not null default false,
+  created_at timestamptz not null default now()
+);
+alter table marley_staff_keys enable row level security;
+
+create or replace function marley_staff_ok(p_key text) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from marley_staff_keys
+                  where not revoked and p_key is not null and length(p_key) >= 20
+                    and key_hash = encode(sha256(convert_to(p_key,'utf8')),'hex'));
+$$;
+revoke all on function marley_staff_ok(text) from public, anon, authenticated;
+
+create or replace function marley_staff_list(p_key text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+begin
+  if not marley_staff_ok(p_key) then raise exception 'not allowed' using errcode = '42501'; end if;
+  return coalesce((select jsonb_agg(to_jsonb(t) order by t.confirmed_at nulls last, t.created_at) from (
+    select id, full_name, email, phone, note, pledge_amount, status, pass_no, amount_paid, paid_method, picked_up_at,
+           confirmed_at, created_at, fulfillment, ship_address, shipped_at, ship_cost, staff_note
+      from marley_souvenir_pledges where status <> 'pending') t), '[]'::jsonb);
+end;
+$$;
+grant execute on function marley_staff_list(text) to anon, authenticated;
+
+-- p: {action: assign|pickup|shipped|noshow|release|reopen|note, pass_no?, amount?, method?, ship_cost?, note?}
+create or replace function marley_staff_update(p_key text, p_id uuid, p jsonb) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare r marley_souvenir_pledges; act text := p->>'action'; n int;
+begin
+  if not marley_staff_ok(p_key) then raise exception 'not allowed' using errcode = '42501'; end if;
+  select * into r from marley_souvenir_pledges where id = p_id and status <> 'pending' for update;
+  if not found then raise exception 'not found'; end if;
+  if act = 'assign' then
+    n := nullif(p->>'pass_no','')::int;
+    if n is null then
+      select min(g) into n from generate_series(1,300) g where g not in (select pass_no from marley_souvenir_pledges where pass_no is not null);
+      if n is null then raise exception 'all 300 pass numbers are assigned'; end if;
+    end if;
+    update marley_souvenir_pledges set pass_no = n where id = p_id;
+  elsif act = 'pickup' then
+    update marley_souvenir_pledges set status = 'picked_up', picked_up_at = now(),
+      amount_paid = coalesce(nullif(p->>'amount','')::numeric, r.pledge_amount),
+      paid_method = nullif(p->>'method','') where id = p_id;
+  elsif act = 'shipped' then
+    update marley_souvenir_pledges set shipped_at = now(), status = 'picked_up',
+      ship_cost = nullif(p->>'ship_cost','')::numeric,
+      amount_paid = coalesce(nullif(p->>'amount','')::numeric, amount_paid),
+      paid_method = coalesce(nullif(p->>'method',''), paid_method) where id = p_id;
+  elsif act = 'noshow' then
+    update marley_souvenir_pledges set status = 'no_show' where id = p_id;
+  elsif act = 'release' then
+    update marley_souvenir_pledges set status = 'released', pass_no = null where id = p_id;
+  elsif act = 'reopen' then
+    update marley_souvenir_pledges set status = 'pledged', picked_up_at = null, shipped_at = null, amount_paid = null, paid_method = null where id = p_id;
+  elsif act = 'note' then
+    update marley_souvenir_pledges set staff_note = nullif(p->>'note','') where id = p_id;
+  else
+    raise exception 'unknown action';
+  end if;
+  return (select to_jsonb(t) from (select id, status, pass_no, amount_paid, paid_method, picked_up_at, shipped_at, ship_cost, staff_note
+          from marley_souvenir_pledges where id = p_id) t);
+end;
+$$;
+grant execute on function marley_staff_update(text, uuid, jsonb) to anon, authenticated;
+
 -- Verify
 select (select count(*) from marley_souvenir_pledges) as pledges,
        (select count(*) from marley_rsvps) as rsvps,

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Marley souvenir passes: staff tracker</title>
+<style>
+  :root{ --bg:#0b0d10; --card:#14181d; --line:#2a313a; --txt:#f2efe6; --dim:#9fb3c8; --gold:#EDBB2E; --red:#D2292D; --blue:#2F6AC0; --ok:#7fc8a0; }
+  *{ box-sizing:border-box }
+  body{ margin:0; background:var(--bg); color:var(--txt); font:15px/1.4 system-ui,Segoe UI,Roboto,sans-serif; padding:16px; }
+  h1{ font-size:1.25rem; margin:0 0 4px } .sub{ color:var(--dim); margin:0 0 14px }
+  .stats{ display:flex; flex-wrap:wrap; gap:10px; margin:0 0 14px }
+  .stat{ background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px 14px; min-width:120px }
+  .stat b{ display:block; font-size:1.4rem; color:var(--gold) } .stat span{ color:var(--dim); font-size:.78rem; text-transform:uppercase; letter-spacing:.08em }
+  .bar{ display:flex; flex-wrap:wrap; gap:8px; margin:0 0 12px }
+  input,select,textarea,button{ font:inherit; color:var(--txt); background:#1b2128; border:1px solid var(--line); border-radius:10px; padding:9px 12px }
+  input[type=search]{ flex:1; min-width:200px }
+  button{ cursor:pointer } button.pri{ background:var(--gold); color:#111; border-color:var(--gold); font-weight:600 }
+  button.warn{ border-color:var(--red); color:#ff9a9a }
+  table{ width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden }
+  th,td{ text-align:left; padding:9px 10px; border-bottom:1px solid var(--line); vertical-align:top }
+  th{ font-size:.74rem; text-transform:uppercase; letter-spacing:.08em; color:var(--dim); background:#10141a; position:sticky; top:0 }
+  tr.picked td{ opacity:.6 } tr.released td{ opacity:.4 }
+  .tag{ display:inline-block; padding:2px 9px; border-radius:999px; font-size:.75rem; border:1px solid var(--line) }
+  .tag.pledged{ border-color:var(--gold); color:var(--gold) } .tag.picked_up{ border-color:var(--ok); color:var(--ok) }
+  .tag.no_show,.tag.released{ border-color:var(--red); color:#ff9a9a } .tag.ship{ border-color:var(--blue); color:#8fb4ee }
+  .num{ font-weight:700; font-size:1.05rem } .addr{ white-space:pre-line; color:var(--dim); font-size:.85rem }
+  .acts{ display:flex; flex-wrap:wrap; gap:6px } .acts button{ padding:6px 10px; font-size:.85rem }
+  #msg{ min-height:1.3em; color:var(--dim) } #msg.err{ color:#ff9a9a }
+  .wrap{ overflow-x:auto }
+  dialog{ background:var(--card); color:var(--txt); border:1px solid var(--line); border-radius:14px; max-width:420px; width:92% }
+  dialog label{ display:block; margin:10px 0 4px; color:var(--gold); font-size:.78rem; text-transform:uppercase; letter-spacing:.08em }
+  dialog input,dialog select,dialog textarea{ width:100% }
+  dialog::backdrop{ background:rgba(0,0,0,.6) }
+</style>
+</head>
+<body>
+<h1>Bob Marley: Live Forever, souvenir passes</h1>
+<p class="sub">Staff only. Confirmed supporters, in the order they confirmed. 300 passes.</p>
+<p id="msg" role="status">Loading&hellip;</p>
+<div class="stats" id="stats"></div>
+<div class="bar">
+  <input type="search" id="q" placeholder="Search name, email, phone, pass number" aria-label="Search">
+  <select id="f" aria-label="Filter"><option value="">All</option><option value="waiting">Waiting (not picked up)</option><option value="pickup">Pickup</option><option value="ship">Ship</option><option value="picked_up">Picked up or shipped</option><option value="no_show">No show</option><option value="released">Released</option><option value="nonum">No pass number yet</option></select>
+  <button id="assignAll" title="Give every confirmed supporter without a number the next free number, in the order they confirmed">Number all in order</button>
+  <button id="csv">Export CSV</button>
+  <button id="reload">Reload</button>
+</div>
+<div class="wrap"><table>
+  <thead><tr><th>Pass</th><th>Name</th><th>Level</th><th>How</th><th>Status</th><th>Contact</th><th></th></tr></thead>
+  <tbody id="rows"></tbody>
+</table></div>
+
+<dialog id="dlg"><form method="dialog" id="dform">
+  <h2 id="dtitle" style="margin:0 0 6px;font-size:1.1rem"></h2>
+  <label for="damt" id="damtl">Amount received ($)</label><input id="damt" inputmode="decimal">
+  <label for="dmeth">Method</label><select id="dmeth"><option>cash</option><option>card</option><option>Venmo</option><option>Cash App</option><option>Zelle</option><option>check</option><option>other</option></select>
+  <div id="dshipw"><label for="dship">Shipping cost charged ($)</label><input id="dship" inputmode="decimal"></div>
+  <label for="dnote">Staff note</label><textarea id="dnote" rows="2"></textarea>
+  <div style="display:flex;gap:8px;margin-top:14px"><button class="pri" value="ok">Save</button><button value="cancel" formnovalidate>Cancel</button></div>
+</form></dialog>
+
+<script src="/assets/js/supabase-client.js"></script>
+<script>
+(function(){
+  var KEY = new URLSearchParams(location.search).get('k') || sessionStorage.getItem('mxk') || '';
+  if (KEY) { sessionStorage.setItem('mxk', KEY); if (location.search) history.replaceState(null,'',location.pathname); }
+  var $ = function(id){ return document.getElementById(id); };
+  var rows = [], client;
+  function msg(t, err){ var m = $('msg'); m.textContent = t || ''; m.className = err ? 'err' : ''; }
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function money(v){ return v == null ? '' : '$' + (Number(v) % 1 ? Number(v).toFixed(2) : Number(v)); }
+  function pn(n){ return n ? String(n).padStart(3,'0') + '/300' : ''; }
+  async function rpc(name, args){
+    var r = await client.rpc(name, args);
+    if (r.error) throw new Error(r.error.code === '42501' ? 'This staff link is not valid. Ask Stephen for the current link.' : r.error.message);
+    return r.data;
+  }
+  async function load(){
+    if (!KEY) { msg('Open this page from the private staff link.', true); return; }
+    try { client = await window.sfSupabaseReady; rows = await rpc('marley_staff_list', { p_key: KEY }); msg(''); render(); }
+    catch(e){ msg(e.message, true); }
+  }
+  function waiting(r){ return r.status === 'pledged' || r.status === 'no_show'; }
+  function render(){
+    var q = $('q').value.trim().toLowerCase(), f = $('f').value;
+    var active = rows.filter(function(r){ return r.status !== 'released'; });
+    var picked = rows.filter(function(r){ return r.status === 'picked_up'; });
+    var given = picked.reduce(function(a,r){ return a + Number(r.amount_paid || 0); }, 0);
+    var pledgedTotal = active.reduce(function(a,r){ return a + Number(r.pledge_amount || 0); }, 0);
+    $('stats').innerHTML = [['Confirmed', active.length + ' / 300'], ['Picked up or shipped', picked.length], ['Still waiting', rows.filter(function(r){ return r.status === 'pledged'; }).length], ['Levels chosen', money(pledgedTotal)], ['Received', money(given)], ['Numbered', rows.filter(function(r){ return r.pass_no; }).length], ['To ship', rows.filter(function(r){ return r.fulfillment === 'ship' && r.status !== 'released'; }).length]]
+      .map(function(s){ return '<div class="stat"><b>' + s[1] + '</b><span>' + s[0] + '</span></div>'; }).join('');
+    var list = rows.filter(function(r){
+      if (f === 'waiting' && r.status !== 'pledged') return false;
+      if (f === 'pickup' && r.fulfillment !== 'pickup') return false;
+      if (f === 'ship' && r.fulfillment !== 'ship') return false;
+      if (f === 'picked_up' && r.status !== 'picked_up') return false;
+      if (f === 'no_show' && r.status !== 'no_show') return false;
+      if (f === 'released' && r.status !== 'released') return false;
+      if (f === 'nonum' && (r.pass_no || r.status === 'released')) return false;
+      if (!q) return true;
+      return [r.full_name, r.email, r.phone, r.pass_no, pn(r.pass_no)].join(' ').toLowerCase().indexOf(q) >= 0;
+    });
+    $('rows').innerHTML = list.map(function(r){
+      var acts = '';
+      if (!r.pass_no && r.status !== 'released') acts += '<button data-a="assign" data-id="' + r.id + '">Assign #</button>';
+      if (r.status === 'pledged' || r.status === 'no_show') {
+        acts += r.fulfillment === 'ship' ? '<button class="pri" data-a="shipped" data-id="' + r.id + '">Mark shipped</button>' : '<button class="pri" data-a="pickup" data-id="' + r.id + '">Picked up</button>';
+        acts += '<button data-a="noshow" data-id="' + r.id + '">No show</button>';
+      }
+      if (r.status !== 'released') acts += '<button class="warn" data-a="release" data-id="' + r.id + '">Release pass</button>';
+      if (r.status === 'picked_up' || r.status === 'released' || r.status === 'no_show') acts += '<button data-a="reopen" data-id="' + r.id + '">Reopen</button>';
+      acts += '<button data-a="note" data-id="' + r.id + '">Note</button>';
+      var how = r.fulfillment === 'ship' ? '<span class="tag ship">Ship</span><div class="addr">' + esc(r.ship_address) + '</div>' + (r.shipped_at ? '<div class="addr">Shipped ' + new Date(r.shipped_at).toLocaleDateString() + (r.ship_cost != null ? ', shipping ' + money(r.ship_cost) : '') + '</div>' : '') : 'Pickup';
+      var st = '<span class="tag ' + r.status + '">' + ({pledged:'waiting',picked_up:'done',no_show:'no show',released:'released'}[r.status] || r.status) + '</span>' + (r.status === 'picked_up' ? '<div class="addr">' + money(r.amount_paid) + (r.paid_method ? ' ' + esc(r.paid_method) : '') + '</div>' : '');
+      return '<tr class="' + (r.status === 'picked_up' ? 'picked' : r.status === 'released' ? 'released' : '') + '"><td class="num">' + (r.pass_no ? pn(r.pass_no) : '&ndash;') + '</td><td><strong>' + esc(r.full_name) + '</strong>' + (r.note ? '<div class="addr">' + esc(r.note) + '</div>' : '') + (r.staff_note ? '<div class="addr">Staff: ' + esc(r.staff_note) + '</div>' : '') + '</td><td>' + money(r.pledge_amount) + '</td><td>' + how + '</td><td>' + st + '</td><td>' + esc(r.email) + '<div class="addr">' + esc(r.phone || '') + '</div></td><td><div class="acts">' + acts + '</div></td></tr>';
+    }).join('') || '<tr><td colspan="7" style="color:var(--dim)">Nobody here yet.</td></tr>';
+  }
+  function ask(title, o){
+    return new Promise(function(res){
+      var d = $('dlg'); $('dtitle').textContent = title;
+      $('damt').parentNode; $('damt').style.display = $('damtl').style.display = o.amount ? '' : 'none';
+      $('dmeth').previousElementSibling.style.display = $('dmeth').style.display = o.amount ? '' : 'none';
+      $('dshipw').style.display = o.ship ? '' : 'none';
+      $('damt').value = o.amt || ''; $('dship').value = ''; $('dnote').value = o.note || '';
+      $('dnote').parentNode; $('dnote').previousElementSibling.style.display = $('dnote').style.display = o.noteBox ? '' : 'none';
+      d.onclose = function(){ res(d.returnValue === 'ok' ? { amount: $('damt').value, method: $('dmeth').value, ship_cost: $('dship').value, note: $('dnote').value } : null); };
+      d.showModal();
+    });
+  }
+  $('rows').addEventListener('click', async function(e){
+    var b = e.target.closest('button[data-a]'); if (!b) return;
+    var r = rows.filter(function(x){ return x.id === b.dataset.id; })[0], a = b.dataset.a, p = { action: a };
+    try {
+      if (a === 'pickup') { var o = await ask('Picked up: ' + r.full_name, { amount: true, amt: r.pledge_amount }); if (!o) return; p.amount = o.amount; p.method = o.method; }
+      if (a === 'shipped') { var s = await ask('Shipped: ' + r.full_name, { amount: true, amt: r.pledge_amount, ship: true }); if (!s) return; p.amount = s.amount; p.method = s.method; p.ship_cost = s.ship_cost; }
+      if (a === 'note') { var n = await ask('Note: ' + r.full_name, { noteBox: true, note: r.staff_note }); if (!n) return; p.note = n.note; }
+      if (a === 'release' && !confirm('Release this pass back to the pool? Their pass number is cleared.')) return;
+      await rpc('marley_staff_update', { p_key: KEY, p_id: r.id, p: p });
+      await load();
+    } catch(err){ msg(err.message, true); }
+  });
+  $('assignAll').addEventListener('click', async function(){
+    var todo = rows.filter(function(r){ return !r.pass_no && r.status !== 'released'; });
+    if (!todo.length) { msg('Everyone confirmed already has a number.'); return; }
+    if (!confirm('Number ' + todo.length + ' supporters in the order they confirmed, using the next free numbers?')) return;
+    try { for (var i = 0; i < todo.length; i++) await rpc('marley_staff_update', { p_key: KEY, p_id: todo[i].id, p: { action: 'assign' } }); await load(); msg('Numbered ' + todo.length + '.'); }
+    catch(err){ msg(err.message, true); }
+  });
+  $('csv').addEventListener('click', function(){
+    var cols = ['pass_no','full_name','email','phone','pledge_amount','fulfillment','ship_address','status','amount_paid','paid_method','picked_up_at','shipped_at','ship_cost','confirmed_at','note','staff_note'];
+    var q = function(v){ v = v == null ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g,'""') + '"' : v; };
+    var csv = cols.join(',') + '\n' + rows.map(function(r){ return cols.map(function(c){ return q(r[c]); }).join(','); }).join('\n');
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'marley-souvenir-passes.csv'; a.click();
+  });
+  $('q').addEventListener('input', render); $('f').addEventListener('change', render); $('reload').addEventListener('click', load);
+  load();
+})();
+</script>
+</body>
+</html>

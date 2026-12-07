@@ -64,7 +64,7 @@ const FORMS: Record<string, FormConfig> = {
   fs_guest_dj_responses: { columns: ["invite_key", "decision", "missions", "sounds", "months", "frequency", "age_group", "contact_name", "email", "phone", "message"] },
   lr_venue_responses: { columns: ["pitch_key", "venue_name", "decision", "preferred_night", "cadence", "deal_pref", "contact_name", "contact_title", "phone", "email", "city", "message"] },
   lr_show_responses: { columns: ["show", "pitch_key", "venue_name", "decision", "date_wish", "deal_pref", "contact_name", "contact_title", "phone", "email", "city", "message"] },
-  marley_souvenir_pledges: { columns: ["pledge_amount", "full_name", "email", "phone", "note", "source"] },
+  marley_souvenir_pledges: { columns: ["pledge_amount", "full_name", "email", "phone", "note", "source", "fulfillment", "ship_address"] },
   marley_rsvps: { columns: ["full_name", "email", "party_size", "note", "source"] },
   fs_inkind_offers: { columns: ["items", "description", "condition", "delivery", "donor_name", "donor_email", "donor_phone", "introduced_by", "value_estimate"] },
   noitp_agenda_answers: { columns: ["agenda_key", "respondent_name", "respondent_contact", "part_label", "answers", "extra", "source_page"] },
