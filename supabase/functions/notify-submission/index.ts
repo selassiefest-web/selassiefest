@@ -825,12 +825,12 @@ function formatLrShowResponse(record: Record<string, any>) {
 const MARLEY_EVENT = {
   title: 'Bob Marley: Live Forever at SelassieFest 2027',
   place: 'Rainbow Beach, 3111 E. 77th St., Chicago, IL 60649',
-  details: 'Bob Marley: Live Forever, at sunset on the SelassieFest Main Stage. Free admission. https://selassiefest.com/main-stage/marley/',
+  details: 'Bob Marley: Live Forever, at 7:30 PM on the SelassieFest Main Stage. Free admission. https://selassiefest.com/main-stage/marley/',
 };
 function marleyCalendarLinks(): string {
   const q = encodeURIComponent;
-  const google = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${q(MARLEY_EVENT.title)}&dates=20270724/20270725&details=${q(MARLEY_EVENT.details)}&location=${q(MARLEY_EVENT.place)}`;
-  const outlook = `https://outlook.live.com/calendar/0/deeplink/compose?path=%2Fcalendar%2Faction%2Fcompose&rru=addevent&subject=${q(MARLEY_EVENT.title)}&startdt=2027-07-24&enddt=2027-07-25&allday=true&body=${q(MARLEY_EVENT.details)}&location=${q(MARLEY_EVENT.place)}`;
+  const google = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${q(MARLEY_EVENT.title)}&dates=20270725T003000Z/20270725T020000Z&details=${q(MARLEY_EVENT.details)}&location=${q(MARLEY_EVENT.place)}`;
+  const outlook = `https://outlook.live.com/calendar/0/deeplink/compose?path=%2Fcalendar%2Faction%2Fcompose&rru=addevent&subject=${q(MARLEY_EVENT.title)}&startdt=2027-07-25T00%3A30%3A00Z&enddt=2027-07-25T02%3A00%3A00Z&body=${q(MARLEY_EVENT.details)}&location=${q(MARLEY_EVENT.place)}`;
   const ics = 'https://selassiefest.com/main-stage/marley/marley-live-forever-2027-07-24.ics';
   return `<p style="margin:18px 0;">Add it to your calendar: <a href="${google}">Google</a> &middot; <a href="${outlook}">Outlook</a> &middot; <a href="${ics}">Apple and other calendars</a></p>`;
 }
@@ -860,8 +860,8 @@ function formatMarleyPledgeConfirm(record: Record<string, any>) {
     html: `
       <p>Greetings${name ? ' ' + escapeHtml(name) : ''},</p>
       <p>Your souvenir pass is reserved. You pledged <strong>${escapeHtml(marleyMoney(record.pledge_amount))}</strong>. Nothing was charged online: you pick up your pass at SelassieFest and pay what you pledged.</p>
-      <p><strong>Saturday, July 24, 2027</strong><br>Rainbow Beach, 3111 E. 77th St., Chicago. Admission to the festival is free.</p>
-      <p>Bob Marley: Live Forever plays on the Main Stage at sunset. We will email you where to find the pickup table before the festival.</p>
+      <p><strong>Saturday, July 24, 2027, 7:30 PM</strong><br>Rainbow Beach, 3111 E. 77th St., Chicago. Admission to the festival is free.</p>
+      <p>Bob Marley: Live Forever starts at 7:30 PM on the Main Stage. We will email you where to find the pickup table before the festival.</p>
       ${marleyCalendarLinks()}
       <p>See the <a href="https://selassiefest.com/main-stage/marley/">Bob Marley: Live Forever page</a> for the full setlist and lineup.</p>
       ${MARLEY_SIGN}
@@ -886,7 +886,7 @@ function formatMarleyRsvpConfirm(record: Record<string, any>) {
     html: `
       <p>Greetings${name ? ' ' + escapeHtml(name) : ''},</p>
       <p>We have you down for <strong>${n} ${n === 1 ? 'person' : 'people'}</strong> at Bob Marley: Live Forever, on the Main Stage at sunset.</p>
-      <p><strong>Saturday, July 24, 2027</strong><br>Rainbow Beach, 3111 E. 77th St., Chicago. Free for everyone.</p>
+      <p><strong>Saturday, July 24, 2027, 7:30 PM</strong><br>Rainbow Beach, 3111 E. 77th St., Chicago. Free for everyone.</p>
       ${marleyCalendarLinks()}
       <p>Come in denim on denim for Bob, or the I Threes look: prints and head wraps. More on the <a href="https://selassiefest.com/main-stage/marley/">Bob Marley: Live Forever page</a>.</p>
       ${MARLEY_SIGN}
