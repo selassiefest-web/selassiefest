@@ -498,6 +498,11 @@
 </style>
 <style>
 /* Marley page extras. Layout, profile, feed, posts, rail and buttons all come from /assets/css/facelift.css. */
+.social-main .feed-scroll .post-img.mx-pass{ aspect-ratio:auto; background:#0b0d10; padding:18px; }
+.mx-pass img{ width:100%; max-width:420px; height:auto; margin:0 auto; display:block; border-radius:10px; box-shadow:0 14px 34px rgba(0,0,0,.55); }
+.mx-banner{ max-width:640px; margin:0 auto 22px; padding:18px 20px; border-radius:var(--radius); border:1px solid var(--rd-gold); background:rgba(237,187,46,.08); }
+.mx-banner h3{ font-weight:500; margin:0 0 6px; }
+.mx-banner.bad{ border-color:#ff8c8c; background:rgba(255,140,140,.08); }
 .mx-slot{ display:grid; place-items:center; text-align:center; aspect-ratio:2/3; max-height:520px; margin:0 auto; width:100%;
   border:2px dashed var(--rd-gold); border-radius:14px; background:rgba(237,187,46,.06); color:var(--rd-gold); font-weight:500; letter-spacing:.06em; }
 .mx-slot i{ font-size:2.2rem; margin-bottom:10px; }
@@ -614,6 +619,8 @@
         <a class="story" href="#dress"><span class="ring"><img src="/live-reggae/jayrebl/img/jayrebl-polo.jpg" alt="" loading="lazy"></span><span class="lbl">Dress</span></a>
       </div>
 
+      <div id="confirmBanner" hidden></div>
+
       <div class="composer" aria-label="Reserve a souvenir pass">
         <div class="composer-top">
           <img class="avatar" src="/assets/images/selassielogo.png" alt="">
@@ -647,12 +654,10 @@
 
         <article class="post" data-id="mx-souvenir" id="souvenir">
           <header class="post-head"><img class="avatar" src="/assets/images/selassielogo.png" alt=""><div><strong>The souvenir pass</strong><small id="passCount">300 printed &middot; pay what you can</small></div><span class="post-badge">Reserve</span></header>
-          <!-- TICKET SLOT: Stephen is designing the new souvenir pass. When the artwork is ready, replace this
-               div with: <a class="post-img contain" href="#souvenir"><img src="/main-stage/marley/souvenir-pass.png" alt="Souvenir pass: Bob Marley, Live Forever, SelassieFest 2027" loading="lazy"></a> -->
-          <div class="post-img mx-slot" role="img" aria-label="Souvenir pass artwork coming soon"><span><i class="fas fa-ticket" aria-hidden="true"></i><br>New souvenir pass artwork<br><small>goes here</small></span></div>
+          <a class="post-img mx-pass" href="#souvenir"><img src="/main-stage/marley/souvenir-pass.jpg" alt="The original backstage pass from Bob Marley's final concert at the Stanley Theatre, Pittsburgh, September 23, 1980" width="1046" height="1504" loading="lazy"></a>
           <div class="post-body">
             <p><strong>Tell us what you would pay for the souvenir.</strong> It can be $5. It can be $100. Whatever you can afford is the right amount.</p>
-            <p>Nothing is charged online. Your pledge reserves a pass. Pick it up at the festival on Saturday, July 24, 2027 and pay what you pledged. We will email you where to find us.</p>
+            <p>Nothing is charged online. We email you a link to confirm, and your confirmed pledge reserves a pass. Pick it up at the festival on Saturday, July 24, 2027 and pay what you pledged. We will email you where to find us.</p>
             <form class="mx-form" id="pledgeForm" novalidate>
               <div class="mx-chips" role="group" aria-label="Pledge amount">
                 <button type="button" class="mx-chip" data-a="5">$5</button>
@@ -674,7 +679,7 @@
               <input class="mx-hp" id="pweb" tabindex="-1" autocomplete="off" aria-hidden="true">
               <button class="rb-btn mx-go" id="pgo" type="submit">Reserve my pass</button>
               <p class="mx-msg" id="pmsg" role="status"></p>
-              <p class="mx-fine">A pledge, not a payment. One pass per person while the 300 last. Admission to SelassieFest is free; the pass is a keepsake. Ras Tafari Inc. is a 501(c)(3). Questions: <a href="mailto:stephen@selassiefest.com">stephen@selassiefest.com</a> or (872) 255-9333.</p>
+              <p class="mx-fine">A pledge, not a payment. One pass per email address. Confirm from the email we send within 48 hours to hold your pass. Admission to SelassieFest is free; the pass is a keepsake. Ras Tafari Inc. is a 501(c)(3). Questions: <a href="mailto:stephen@selassiefest.com">stephen@selassiefest.com</a> or (872) 255-9333.</p>
             </form>
           </div>
           <div class="post-tags">#SouvenirPass #PayWhatYouCan #SelassieFest2027</div>
@@ -688,7 +693,7 @@
         <article class="post" data-id="mx-rsvp" id="rsvp">
           <header class="post-head"><img class="avatar" src="/assets/images/selassielogo.png" alt=""><div><strong>RSVP</strong><small id="rsvpCount">7:30 PM on the Main Stage &middot; free</small></div><span class="post-badge">I&rsquo;ll be there</span></header>
           <div class="post-body">
-            <p><strong>Saturday, July 24, 2027, 7:30 PM.</strong> Rainbow Beach, 3111 E. 77th St., Chicago. Admission is free. Tell us you are coming and we will send you a confirmation with the date in your calendar.</p>
+            <p><strong>Saturday, July 24, 2027, 7:30 PM.</strong> Rainbow Beach, 3111 E. 77th St., Chicago. Admission is free. The set runs about 90 minutes, the length of the original night. Tell us you are coming, confirm from the email we send, and we will put the date in your calendar.</p>
             <form class="mx-form" id="rsvpForm" novalidate>
               <div class="mx-row2">
                 <div><label for="rname">Your name</label><input id="rname" autocomplete="name"></div>
@@ -999,10 +1004,13 @@ document.getElementById('shareBtn')&&document.getElementById('shareBtn').addEven
     var rec = { pledge_amount: Math.round(n * 100) / 100, full_name: $('pname').value.trim(), email: em,
                 phone: $('pphone').value.trim() || null, note: $('pnote').value.trim() || null, source: 'main-stage/marley' };
     var out = await window.sfProtectedInsert('marley_souvenir_pledges', rec);
-    if (out.error) { $('pgo').disabled = false; msg.className = 'mx-msg err'; msg.textContent = out.error.message; return; }
+    if (out.error) {
+      $('pgo').disabled = false; msg.className = 'mx-msg err';
+      msg.textContent = out.error.code === '23505' ? 'That email already has a pledge. Check your inbox (and spam) for the confirmation link, or email stephen@selassiefest.com.' : out.error.message;
+      return;
+    }
     var safe = rec.full_name.replace(/[<>&"]/g,'');
-    $('pledgeForm').innerHTML = '<div class="mx-done"><i class="fas fa-circle-check"></i><h3 style="margin-top:10px">Your pass is reserved</h3><p>Thank you, ' + safe + '. You pledged $' + rec.pledge_amount + '. Pick it up at SelassieFest on Saturday, July 24, 2027. We sent a confirmation to your email, and we will tell you where to find us.</p><p style="margin:14px 0 8px"><strong>Add it to your calendar</strong></p><div class="mx-cal">' + $('calTpl').innerHTML + '</div></div>';
-    refreshCounts();
+    $('pledgeForm').innerHTML = '<div class="mx-done"><i class="fas fa-envelope-circle-check"></i><h3 style="margin-top:10px">One more step</h3><p>Thank you, ' + safe + '. We sent a link to ' + em.replace(/[<>&"]/g,'') + '. Open it to confirm your $' + rec.pledge_amount + ' pledge and hold your pass. The link works for 48 hours. Nothing is charged online.</p><p class="mx-fine">Not there in a few minutes? Check spam, or email stephen@selassiefest.com.</p></div>';
   });
 
   // Live counter: how many of the 300 passes are reserved, and how many people have RSVPed.
@@ -1028,11 +1036,43 @@ document.getElementById('shareBtn')&&document.getElementById('shareBtn').addEven
     $('rgo').disabled = true; msg.textContent = 'Saving…';
     var rec = { full_name: $('rname').value.trim(), email: em, party_size: parseInt($('rparty').value, 10) || 1, note: $('rnote').value.trim() || null, source: 'main-stage/marley' };
     var out = await window.sfProtectedInsert('marley_rsvps', rec);
-    if (out.error) { $('rgo').disabled = false; msg.className = 'mx-msg err'; msg.textContent = out.error.message; return; }
+    if (out.error) {
+      $('rgo').disabled = false; msg.className = 'mx-msg err';
+      msg.textContent = out.error.code === '23505' ? 'That email already has an RSVP. Check your inbox (and spam) for the confirmation link, or email stephen@selassiefest.com.' : out.error.message;
+      return;
+    }
     var safe = rec.full_name.replace(/[<>&"]/g,'');
-    $('rsvpForm').innerHTML = '<div class="mx-done"><i class="fas fa-circle-check"></i><h3 style="margin-top:10px">You are on the list</h3><p>Thank you, ' + safe + '. We have you down for ' + rec.party_size + (rec.party_size === 1 ? ' person' : ' people') + ' on Saturday, July 24, 2027. A confirmation is on its way to your email.</p></div>';
-    refreshCounts();
+    $('rsvpForm').innerHTML = '<div class="mx-done"><i class="fas fa-envelope-circle-check"></i><h3 style="margin-top:10px">One more step</h3><p>Thank you, ' + safe + '. We sent a link to ' + em.replace(/[<>&"]/g,'') + '. Open it to confirm your RSVP for ' + rec.party_size + (rec.party_size === 1 ? ' person' : ' people') + '. The link works for 48 hours.</p><p class="mx-fine">Not there in a few minutes? Check spam, or email stephen@selassiefest.com.</p></div>';
   });
+
+  // Landing from the confirm link in the person's own inbox: ?confirm=<token>
+  (async function(){
+    var tok = new URLSearchParams(location.search).get('confirm');
+    if (!tok) return;
+    var b = $('confirmBanner'); b.hidden = false; b.className = 'mx-banner'; b.innerHTML = '<p>Confirming…</p>';
+    b.scrollIntoView({ block: 'center' });
+    try {
+      var c = await window.sfSupabaseReady; var r = await c.rpc('marley_confirm', { p_token: tok });
+      var d = Array.isArray(r.data) ? r.data[0] : r.data;
+      if (r.error || !d) throw new Error('rpc');
+      var nm = String(d.full_name || '').replace(/[<>&"]/g,'');
+      var cal = '<p style="margin:12px 0 8px"><strong>Add it to your calendar</strong></p><div class="mx-cal">' + $('calTpl').innerHTML + '</div>';
+      if (d.state === 'confirmed' || d.state === 'already') {
+        var what = d.kind === 'pledge'
+          ? (d.waitlist ? 'You are on the waitlist for a souvenir pass. All 300 are reserved, and we will write to you if one opens up.' : 'Your souvenir pass is reserved. You pledged $' + d.pledge_amount + '. Pick it up at the festival and pay what you pledged.')
+          : 'You are on the list for ' + d.party_size + (d.party_size === 1 ? ' person.' : ' people.');
+        b.innerHTML = '<h3>' + (d.state === 'already' ? 'Already confirmed' : 'Confirmed') + (nm ? ', ' + nm : '') + '</h3><p>' + what + ' Saturday, July 24, 2027, 7:30 PM, Rainbow Beach.</p>' + cal;
+      } else if (d.state === 'expired') {
+        b.className = 'mx-banner bad'; b.innerHTML = '<h3>That link has expired</h3><p>Links work for 48 hours. Please ' + (d.kind === 'rsvp' ? 'RSVP' : 'pledge') + ' again below.</p>';
+      } else {
+        b.className = 'mx-banner bad'; b.innerHTML = '<h3>We did not recognize that link</h3><p>Please check that you opened the whole link from the email, or email stephen@selassiefest.com.</p>';
+      }
+      history.replaceState(null, '', location.pathname + location.hash);
+      refreshCounts();
+    } catch (e) {
+      b.className = 'mx-banner bad'; b.innerHTML = '<h3>We could not confirm that just now</h3><p>Please try the link again in a minute, or email stephen@selassiefest.com.</p>';
+    }
+  })();
 })();
 </script>
 
