@@ -853,8 +853,26 @@ function formatMarleyPledgeStaff(record: Record<string, any>) {
     `,
   };
 }
+function marleyConfirmUrl(record: Record<string, any>) {
+  return `https://selassiefest.com/main-stage/marley/?confirm=${encodeURIComponent(record.confirm_token)}`;
+}
+// Sent on insert (status 'pending'): the only email a typed-in address gets until its owner clicks the link.
+// Sent on confirm (status 'pledged'): the reservation with calendar links.
 function formatMarleyPledgeConfirm(record: Record<string, any>) {
   const name = marleyFirst(record);
+  if (record.status === 'pending') {
+    return {
+      subject: 'Confirm your Bob Marley: Live Forever souvenir pledge',
+      html: `
+      <p>Greetings${name ? ' ' + escapeHtml(name) : ''},</p>
+      <p>You asked to pledge <strong>${escapeHtml(marleyMoney(record.pledge_amount))}</strong> for a Bob Marley: Live Forever souvenir pass at SelassieFest 2027.</p>
+      <p style="margin:20px 0;"><a href="${marleyConfirmUrl(record)}" style="background:#EDBB2E;color:#111;padding:12px 22px;border-radius:8px;text-decoration:none;display:inline-block;font-weight:600;">Confirm my pledge</a></p>
+      <p>Your pass is held once you confirm, and the link works for 48 hours. Nothing is charged online: you pay what you pledged when you pick up the pass at the festival.</p>
+      <p style="color:#888;font-size:0.85rem;">If you did not ask for this, ignore this email and nothing happens.</p>
+      ${MARLEY_SIGN}
+    `,
+    };
+  }
   return {
     subject: 'Your Bob Marley: Live Forever souvenir pass is reserved',
     html: `
@@ -881,6 +899,19 @@ function formatMarleyRsvpStaff(record: Record<string, any>) {
 function formatMarleyRsvpConfirm(record: Record<string, any>) {
   const name = marleyFirst(record);
   const n = Number(record.party_size) || 1;
+  if (record.status === 'pending') {
+    return {
+      subject: 'Confirm your RSVP: Bob Marley: Live Forever at SelassieFest',
+      html: `
+      <p>Greetings${name ? ' ' + escapeHtml(name) : ''},</p>
+      <p>You asked to RSVP for <strong>${n} ${n === 1 ? 'person' : 'people'}</strong> at Bob Marley: Live Forever, Saturday, July 24, 2027, 7:30 PM, Rainbow Beach.</p>
+      <p style="margin:20px 0;"><a href="${marleyConfirmUrl(record)}" style="background:#EDBB2E;color:#111;padding:12px 22px;border-radius:8px;text-decoration:none;display:inline-block;font-weight:600;">Confirm my RSVP</a></p>
+      <p>The link works for 48 hours.</p>
+      <p style="color:#888;font-size:0.85rem;">If you did not ask for this, ignore this email and nothing happens.</p>
+      ${MARLEY_SIGN}
+    `,
+    };
+  }
   return {
     subject: "You're on the list: Bob Marley: Live Forever at SelassieFest",
     html: `
@@ -1083,6 +1114,9 @@ type TableConfig = {
 const STAFF_INBOXES = new Set([NOTIFY_TO, BBPAC_NOTIFY_TO, CLRWF_NOTIFY_TO, 'stephen@selassiefest.com'].map((e) => e.toLowerCase()));
 const SELF_EMAIL_PER_ADDRESS_PER_DAY = 2;
 const SELF_EMAIL_PER_TABLE_PER_HOUR = 10;
+// Double opt-in forms (one row per address, link in the person's own inbox, unconfirmed rows expire) can
+// take a real sign-up rush after a post, so they get a higher hourly ceiling than the default.
+const SELF_EMAIL_PER_TABLE_PER_HOUR_OVERRIDE: Record<string, number> = { marley_souvenir_pledges: 60, marley_rsvps: 60 };
 
 async function countRows(table: string, filter: string): Promise<number | null> {
   const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?select=*&${filter}`, {
@@ -1112,7 +1146,8 @@ async function selfAddressedAllowed(table: string, record: Record<string, any>, 
       countRows(table, `created_at=gte.${encodeURIComponent(hourAgo)}`),
       column ? countRows(table, `${column}=ilike.${encodeURIComponent(to)}&created_at=gte.${encodeURIComponent(dayAgo)}`) : null,
     ]);
-    if (perTable !== null && perTable > SELF_EMAIL_PER_TABLE_PER_HOUR) return { ok: false, reason: `over ${SELF_EMAIL_PER_TABLE_PER_HOUR} per hour` };
+    const hourlyCap = SELF_EMAIL_PER_TABLE_PER_HOUR_OVERRIDE[table] ?? SELF_EMAIL_PER_TABLE_PER_HOUR;
+    if (perTable !== null && perTable > hourlyCap) return { ok: false, reason: `over ${hourlyCap} per hour` };
     if (perAddress !== null && perAddress > SELF_EMAIL_PER_ADDRESS_PER_DAY) return { ok: false, reason: `over ${SELF_EMAIL_PER_ADDRESS_PER_DAY} per address per day` };
   } catch (e) {
     console.error('notify-submission: abuse guard count failed', e);
@@ -1209,15 +1244,16 @@ const TABLE_CONFIG: Record<string, TableConfig> = {
   },
   lr_venue_responses: { notifications: [{ to: () => 'stephen@selassiefest.com', format: formatLrVenueResponse }] },
   lr_show_responses: { notifications: [{ to: () => 'stephen@selassiefest.com', format: formatLrShowResponse }] },
+  // Staff hear about a pledge or RSVP only once it is confirmed; the person gets the confirm link first.
   marley_souvenir_pledges: {
     notifications: [
-      { to: () => 'stephen@selassiefest.com', format: formatMarleyPledgeStaff },
+      { to: (record) => (record.status === 'pledged' ? 'stephen@selassiefest.com' : null), format: formatMarleyPledgeStaff },
       { to: (record) => record.email, format: formatMarleyPledgeConfirm },
     ],
   },
   marley_rsvps: {
     notifications: [
-      { to: () => 'stephen@selassiefest.com', format: formatMarleyRsvpStaff },
+      { to: (record) => (record.status === 'confirmed' ? 'stephen@selassiefest.com' : null), format: formatMarleyRsvpStaff },
       { to: (record) => record.email, format: formatMarleyRsvpConfirm },
     ],
   },
