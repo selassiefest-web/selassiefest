@@ -505,7 +505,15 @@
 /* Marley page extras. Layout, profile, feed, posts, rail and buttons all come from /assets/css/facelift.css. */
 .social-main .feed-scroll .post-img.mx-pass{ aspect-ratio:auto; background:#0b0d10; padding:18px; }
 .mx-pass img{ width:100%; max-width:420px; height:auto; margin:0 auto; display:block; border-radius:10px; box-shadow:0 14px 34px rgba(0,0,0,.55); }
-.mx-pair{ display:grid; grid-template-columns:1fr 1fr; gap:14px; align-items:start; }
+.mx-pair{ display:flex; justify-content:center; gap:18px; align-items:flex-start; }
+.mx-pair figure{ flex:0 1 150px; min-width:0; text-align:center; }
+.mx-pair img[data-big]{ cursor:zoom-in; max-width:150px; }
+.mx-enl{ margin-top:8px; padding:5px 14px; font-size:.78rem; cursor:pointer; font-family:inherit; }
+.mx-lb{ background:#0b0d10; color:#e6e2d6; border:1px solid var(--border-dim); border-radius:14px; padding:14px; max-width:min(94vw,560px); max-height:94vh; text-align:center; }
+.mx-lb::backdrop{ background:rgba(0,0,0,.82); }
+.mx-lb img{ max-width:100%; max-height:78vh; width:auto; height:auto; border-radius:10px; display:block; margin:10px auto 0; }
+.mx-lb p{ margin:8px 0 0; font-size:.85rem; }
+.mx-lb-x{ cursor:pointer; border:0; font-family:inherit; }
 .mx-pair figure{ margin:0; }
 .mx-pair img{ max-width:100%; }
 .mx-pair figcaption{ margin-top:8px; font-size:.78rem; text-align:center; color:#c9c3b3; line-height:1.3; }
@@ -675,9 +683,10 @@
         <article class="post" data-id="mx-souvenir" id="souvenir">
           <header class="post-head"><img class="avatar" src="/assets/images/selassielogo.png" alt=""><div><strong role="heading" aria-level="2">The souvenir pass</strong><small id="passCount">300 printed &middot; from $20</small></div><span class="post-badge">Reserve</span></header>
           <div class="post-img mx-pass mx-pair">
-            <figure><a href="#souvenir"><img src="/main-stage/marley/souvenir-pass.jpg" alt="The original backstage pass from Bob Marley's final concert at the Stanley Theatre, Pittsburgh, September 23, 1980" width="1046" height="1504" loading="lazy"></a><figcaption>The original, Pittsburgh 1980</figcaption></figure>
-            <figure><a href="#souvenir"><img src="/main-stage/marley/souvenir-pass-selassiefest.jpg" alt="The SelassieFest souvenir pass: SF monogram, Rainbow Beach, SelassieFest VIP, After Show, stamped JUL 24 27" width="1046" height="1504" loading="lazy"></a><figcaption>Your SelassieFest souvenir, Rainbow Beach 2027</figcaption></figure>
+            <figure><img src="/main-stage/marley/souvenir-pass.jpg" alt="The original backstage pass from Bob Marley's final concert at the Stanley Theatre, Pittsburgh, September 23, 1980" width="1046" height="1504" loading="lazy" data-big><figcaption>The original, Pittsburgh 1980</figcaption><button type="button" class="rb-btn ghost mx-enl" data-big-btn>Enlarge</button></figure>
+            <figure><img src="/main-stage/marley/souvenir-pass-selassiefest.jpg" alt="The SelassieFest souvenir pass: SF monogram, Rainbow Beach, SelassieFest VIP, After Show, stamped JUL 24 27" width="1046" height="1504" loading="lazy" data-big><figcaption>Your SelassieFest souvenir, Rainbow Beach 2027</figcaption><button type="button" class="rb-btn ghost mx-enl" data-big-btn>Enlarge</button></figure>
           </div>
+          <dialog class="mx-lb" id="mxLb" aria-label="Enlarged pass"><button type="button" class="rb-btn mx-lb-x" id="mxLbX">Close</button><img id="mxLbImg" alt=""><p id="mxLbCap"></p></dialog>
           <div class="post-body">
             <p><strong>Choose the level that fits your budget.</strong> Every supporter gets the same souvenir pass, printed on woven cloth like a classic backstage pass (about 70 mm &times; 100 mm, 2.75 &times; 3.9 in). Your level is a contribution to Ras Tafari Inc., the nonprofit behind SelassieFest, and it starts at $20. Give what you can afford.</p>
             <p>Nothing is charged online. We email you a link to confirm, and a confirmed level reserves your pass. Pick it up at the pickup table at the Main Stage on Saturday, July 24, 2027 and give the level you chose, or ask us to ship it and cover the shipping. Passes go to the first confirmed supporters, in order.</p>
@@ -1161,6 +1170,21 @@ document.getElementById('shareBtn')&&document.getElementById('shareBtn').addEven
       b.className = 'mx-banner bad'; b.innerHTML = '<h3>We could not confirm that just now</h3><p>Please try the link again in a minute, or email stephen@selassiefest.com.</p>';
     }
   })();
+})();
+(function(){
+  var lb = document.getElementById('mxLb'); if (!lb || !lb.showModal) return;
+  function open(fig){
+    var im = fig.querySelector('img'), cap = fig.querySelector('figcaption');
+    document.getElementById('mxLbImg').src = im.src; document.getElementById('mxLbImg').alt = im.alt;
+    document.getElementById('mxLbCap').textContent = cap ? cap.textContent : '';
+    lb.showModal();
+  }
+  document.querySelectorAll('.mx-pair figure').forEach(function(f){
+    f.querySelector('[data-big]').addEventListener('click', function(){ open(f); });
+    f.querySelector('[data-big-btn]').addEventListener('click', function(){ open(f); });
+  });
+  document.getElementById('mxLbX').addEventListener('click', function(){ lb.close(); });
+  lb.addEventListener('click', function(e){ if (e.target === lb) lb.close(); });
 })();
 </script>
 
