@@ -385,39 +385,45 @@
       <div class="num">Poem 1 of 7</div>
       <h3>&ldquo;Until&rdquo;: The Unfinished Sentence</h3>
       <p class="note">After the 1963 address</p>
-      <div class="text">Nineteen sixty-three. An emperor takes the floor.
-He doesn't say never. He doesn't say more.
-He builds a whole speech on one word, and it's there:
-Until. A door held open. A dare.
+            <div class="sw-player" data-audio="/main-stage/audio/spoken-word/until.mp3">
+        <button type="button" class="sw-play" aria-label="Play poem 1 with the voice">&#9654;</button>
+        <div class="sw-track"><div class="sw-bar" role="progressbar" aria-label="Playback position"><span></span></div>
+          <div class="sw-meta"><span class="sw-time">0:00</span><span>AI-narrated voice &middot; tap a line to jump</span></div></div>
+      </div>
+      <p class="note" style="font-size:.78rem;color:#999;font-style:italic;margin:-6px 0 14px">The voice was recorded before two corrections: it says &ldquo;king&rdquo; and &ldquo;sixty-four years.&rdquo; The text below is the corrected version (&ldquo;emperor,&rdquo; &ldquo;sixty-three&rdquo;). A new recording is coming.</p>
+      <div class="text" data-follow><span class="ln" data-t="0.00">Nineteen sixty-three. An emperor takes the floor.</span>
+<span class="ln" data-t="3.42">He doesn't say never. He doesn't say more.</span>
+<span class="ln" data-t="6.94">He builds a whole speech on one word, and it's there:</span>
+<span class="ln" data-t="11.80">Until. A door held open. A dare.</span>
 
-Sixty-three years. Have you counted? I have.
-The word's still waiting, still holding the half
-of a promise the whole world signed with a smile
-and then left on the table for a long, long while.
+<span class="ln" data-t="14.81">Sixty-three years. Have you counted? I have.</span>
+<span class="ln" data-t="19.13">The word's still waiting, still holding the half</span>
+<span class="ln" data-t="22.07">of a promise the whole world signed with a smile</span>
+<span class="ln" data-t="24.29">and then left on the table for a long, long while.</span>
 
-Until the schoolhouse and the jailhouse part ways.
-Until a zip code stops deciding our days.
-Until the color of a hand stops setting the cost
-of every door we knock on, every thing we lost.
+<span class="ln" data-t="26.85">Until the schoolhouse and the jailhouse part ways.</span>
+<span class="ln" data-t="30.33">Until a zip code stops deciding our days.</span>
+<span class="ln" data-t="33.80">Until the color of a hand stops setting the cost</span>
+<span class="ln" data-t="36.97">of every door we knock on, every thing we lost.</span>
 
-Until someday gets an address and a date.
-Until the ones who held the line don't have to wait.
-Until fair isn't a favor you beg for in tears,
-but the ground we stand on after all these years.
+<span class="ln" data-t="40.42">Until someday gets an address and a date.</span>
+<span class="ln" data-t="43.97">Until the ones who held the line don't have to wait.</span>
+<span class="ln" data-t="47.08">Until fair isn't a favor you beg for in tears,</span>
+<span class="ln" data-t="50.53">but the ground we stand on after all these years.</span>
 
-So don't clap for the word. Clap for the work.
-Don't hang the speech on a wall like a shirt.
-The sentence is open. Nobody's closed it.
-Nobody's won it. Nobody's owned it.
+<span class="ln" data-t="52.84">So don't clap for the word. Clap for the work.</span>
+<span class="ln" data-t="56.43">Don't hang the speech on a wall like a shirt.</span>
+<span class="ln" data-t="59.62">The sentence is open. Nobody's closed it.</span>
+<span class="ln" data-t="64.05">Nobody's won it. Nobody's owned it.</span>
 
-I'm not here to end it. I'm here to hand it
-to every soul on this sand. Now stand, and
-finish it with a seat, with a key in the door,
-with a school, with a job, with a hand that stays, and more
-than a day, than a week, than a hashtag, than a year.
+<span class="ln" data-t="65.74">I'm not here to end it. I'm here to hand it</span>
+<span class="ln" data-t="69.82">to every soul on this sand. Now stand, and</span>
+<span class="ln" data-t="71.40">finish it with a seat, with a key in the door,</span>
+<span class="ln" data-t="75.03">with a school, with a job, with a hand that stays, and more</span>
+<span class="ln" data-t="80.46">than a day, than a week, than a hashtag, than a year.</span>
 
-Until. Say it with me. Loud, so they hear.
-Until.</div>
+<span class="ln" data-t="85.52">Until. Say it with me. Loud, so they hear.</span>
+<span class="ln" data-t="89.28">Until.</span></div>
       <div class="by">Written for SelassieFest 2027. Performers may adapt the personal details to their own life.</div>
     </article>
     <article class="sw-poem" id="poem-water">
@@ -647,6 +653,48 @@ let them play it again.</div>
     </article>
 </div>
 
+<style>
+.sw-player{display:flex;align-items:center;gap:14px;margin:6px 0 18px;max-width:640px}
+.sw-play{width:52px;height:52px;border-radius:50%;border:2px solid var(--gold-accent);background:transparent;color:var(--gold-accent);font-size:1.1rem;cursor:pointer;flex-shrink:0;transition:.2s}
+.sw-play:hover,.sw-play.on{background:var(--gold-accent);color:var(--bg-black)}
+.sw-track{flex:1}
+.sw-bar{height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden;cursor:pointer}
+.sw-bar span{display:block;height:100%;width:0;background:var(--gold-accent)}
+.sw-meta{display:flex;justify-content:space-between;font-size:.75rem;color:#999;margin-top:6px;gap:10px}
+.sw-poem .text .ln{cursor:pointer;transition:color .25s}
+.sw-poem .text .ln.past{color:#a8a8a8}
+.sw-poem .text .ln.active{color:var(--gold-accent);font-weight:500}
+</style>
+<script>
+(function(){
+  document.querySelectorAll('.sw-player').forEach(function(box){
+    var art=box.closest('.sw-poem'),a=new Audio(box.dataset.audio),btn=box.querySelector('.sw-play'),
+        bar=box.querySelector('.sw-bar'),fill=bar.firstElementChild,time=box.querySelector('.sw-time'),
+        lines=[].slice.call(art.querySelectorAll('.ln'));
+    a.preload='none';
+    function fmt(x){x=Math.floor(x||0);return Math.floor(x/60)+':'+('0'+x%60).slice(-2)}
+    function mark(){
+      var t=a.currentTime,cur=-1;
+      lines.forEach(function(l,i){if(parseFloat(l.dataset.t)<=t+0.05)cur=i});
+      lines.forEach(function(l,i){l.classList.toggle('active',i===cur&&!a.paused);l.classList.toggle('past',i<cur)});
+      if(a.duration){fill.style.width=(t/a.duration*100)+'%'}
+      time.textContent=fmt(t)+' / '+fmt(a.duration);
+    }
+    function set(on){btn.classList.toggle('on',on);btn.innerHTML=on?'&#10074;&#10074;':'&#9654;';btn.setAttribute('aria-label',on?'Pause':'Play poem 1 with the voice')}
+    btn.addEventListener('click',function(){
+      document.querySelectorAll('audio').forEach(function(x){x.pause()});
+      if(a.paused){a.play();}else{a.pause();}
+    });
+    a.addEventListener('play',function(){set(true)});
+    a.addEventListener('pause',function(){set(false);mark()});
+    a.addEventListener('ended',function(){set(false);lines.forEach(function(l){l.classList.remove('active','past')});fill.style.width='0';a.currentTime=0});
+    a.addEventListener('timeupdate',mark);
+    a.addEventListener('loadedmetadata',mark);
+    bar.addEventListener('click',function(e){var r=bar.getBoundingClientRect();if(a.duration){a.currentTime=(e.clientX-r.left)/r.width*a.duration;mark()}});
+    lines.forEach(function(l){l.addEventListener('click',function(){a.currentTime=parseFloat(l.dataset.t);a.play()})});
+  });
+})();
+</script>
 <div class="sw-band"><img class="sw-img " src="/main-stage/images/spoken-word/words-art.jpg" alt="Gold ink calligraphy flowing like sound waves on a black background" loading="lazy" onerror="this.onerror=null;this.src='/main-stage/images/spoken-word.png'"></div>
 
 <section class="sw-cta">
