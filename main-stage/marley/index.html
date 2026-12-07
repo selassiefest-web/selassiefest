@@ -505,6 +505,11 @@
 /* Marley page extras. Layout, profile, feed, posts, rail and buttons all come from /assets/css/facelift.css. */
 .social-main .feed-scroll .post-img.mx-pass{ aspect-ratio:auto; background:#0b0d10; padding:18px; }
 .mx-pass img{ width:100%; max-width:420px; height:auto; margin:0 auto; display:block; border-radius:10px; box-shadow:0 14px 34px rgba(0,0,0,.55); }
+.mx-pay{ margin:14px 0 6px; padding:14px 16px; border:1px solid var(--border-dim); border-radius:14px; background:rgba(237,187,46,.05); }
+.mx-pay-row{ display:flex; flex-wrap:wrap; gap:16px; align-items:center; }
+.mx-pay .rb-btn{ white-space:nowrap; }
+.mx-zelle{ display:flex; gap:12px; align-items:center; font-size:.9rem; }
+.mx-zelle img{ background:#fff; padding:5px; border-radius:8px; width:84px; height:84px; }
 .mx-credit{ margin:0; padding:8px 18px 0; font-size:.75rem; color:#8aa0b8; }
 .mx-credit a{ color:var(--rd-gold); }
 .social-main .feed-scroll .post-img.mx-pass.mx-pair{ display:flex !important; flex-direction:row !important; flex-wrap:nowrap !important; justify-content:center; gap:18px; align-items:flex-start; }
@@ -692,7 +697,15 @@
           <dialog class="mx-lb" id="mxLb" aria-label="Enlarged pass"><button type="button" class="rb-btn mx-lb-x" id="mxLbX">Close</button><img id="mxLbImg" alt=""><p id="mxLbCap"></p></dialog>
           <div class="post-body">
             <p><strong>Choose the level that fits your budget.</strong> Every supporter gets the same souvenir pass, printed on woven cloth like a classic backstage pass (about 70 mm &times; 100 mm, 2.75 &times; 3.9 in). Your level is a contribution to Ras Tafari Inc., the nonprofit behind SelassieFest, and it starts at $20. Give what you can afford.</p>
-            <p>Nothing is charged online. We email you a link to confirm, and a confirmed level reserves your pass. Pick it up at the pickup table at the Main Stage on Saturday, July 24, 2027 and give the level you chose, or ask us to ship it and cover the shipping. Passes go to the first confirmed supporters, in order.</p>
+            <p>Nothing is charged on this page. We email you a link to confirm, and a confirmed level reserves your pass. Pick it up at the pickup table at the Main Stage on Saturday, July 24, 2027 and give the level you chose, or ask us to ship it and cover the shipping. Passes go to the first confirmed supporters, in order.</p>
+            <div class="mx-pay" id="giveNow">
+              <strong>Give now or at pickup, whichever suits you.</strong>
+              <p class="mx-fine" style="margin:4px 0 10px">Your level is a contribution to Ras Tafari Inc. You can give it ahead of time and put &ldquo;Marley pass&rdquo; and your name in the note, so we can match it to your pass. Reserving a pass here does not require giving first.</p>
+              <div class="mx-pay-row">
+                <a class="rb-btn" href="https://www.paypal.com/ncp/payment/QQVTBY2HLGKZW" target="_blank" rel="noopener noreferrer"><i class="fab fa-paypal" aria-hidden="true"></i> Give with PayPal</a>
+                <div class="mx-zelle"><img src="/assets/images/zelle-qr.png" alt="Zelle QR code for Ras Tafari Inc." width="84" height="84" loading="lazy"><div><strong>Zelle</strong><br>send to <strong>selassiefest@gmail.com</strong><br><span class="mx-fine" style="margin:0">Scan in your bank app</span></div></div>
+              </div>
+            </div>
             <form class="mx-form" id="pledgeForm" novalidate>
               <div class="mx-chips" role="group" aria-label="Support level">
                 <button type="button" class="mx-chip" data-a="20">$20</button>
@@ -724,7 +737,7 @@
               <input class="mx-hp" id="pweb" tabindex="-1" autocomplete="off" aria-hidden="true">
               <button class="rb-btn mx-go" id="pgo" type="submit">Reserve my pass</button>
               <p class="mx-msg" id="pmsg" role="status"></p>
-              <p class="mx-fine">Nothing is charged online: your level is given at pickup, and shipping, if you choose it, is paid at cost after we email you the amount. One pass per email address. Confirm from the email we send within 48 hours to hold your pass; passes go to the first confirmed supporters. Admission to SelassieFest is free and the pass is a keepsake. Contributions support Ras Tafari Inc., a 501(c)(3). We use your details only for this show and send you pickup details and one reminder; see our <a href="/legal/privacy.html">privacy policy</a>. Questions: <a href="mailto:stephen@selassiefest.com">stephen@selassiefest.com</a> or (872) 255-9333.</p>
+              <p class="mx-fine">Nothing is charged on this page: your level is given at pickup or ahead of time by PayPal or Zelle, and shipping, if you choose it, is paid at cost after we email you the amount. One pass per email address. Confirm from the email we send within 48 hours to hold your pass; passes go to the first confirmed supporters. Admission to SelassieFest is free and the pass is a keepsake. Contributions support Ras Tafari Inc., a 501(c)(3). We use your details only for this show and send you pickup details and one reminder; see our <a href="/legal/privacy.html">privacy policy</a>. Questions: <a href="mailto:stephen@selassiefest.com">stephen@selassiefest.com</a> or (872) 255-9333.</p>
             </form>
             <details class="mx-resend">
               <summary>Didn&rsquo;t get your confirmation link?</summary>

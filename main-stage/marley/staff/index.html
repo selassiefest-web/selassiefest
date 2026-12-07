@@ -55,7 +55,7 @@
 <dialog id="dlg"><form method="dialog" id="dform">
   <h2 id="dtitle" style="margin:0 0 6px;font-size:1.1rem"></h2>
   <label for="damt" id="damtl">Amount received ($)</label><input id="damt" inputmode="decimal">
-  <label for="dmeth">Method</label><select id="dmeth"><option>cash</option><option>card</option><option>Venmo</option><option>Cash App</option><option>Zelle</option><option>check</option><option>other</option></select>
+  <label for="dmeth">Method</label><select id="dmeth"><option>cash</option><option>PayPal</option><option>Zelle</option><option>Cash App</option><option>Venmo</option><option>card</option><option>check</option><option>other</option></select>
   <div id="dshipw"><label for="dship">Shipping cost charged ($)</label><input id="dship" inputmode="decimal"></div>
   <label for="dnote">Staff note</label><textarea id="dnote" rows="2"></textarea>
   <div style="display:flex;gap:8px;margin-top:14px"><button class="pri" value="ok">Save</button><button value="cancel" formnovalidate>Cancel</button></div>
@@ -105,6 +105,7 @@
     $('rows').innerHTML = list.map(function(r){
       var acts = '';
       if (!r.pass_no && r.status !== 'released') acts += '<button data-a="assign" data-id="' + r.id + '">Assign #</button>';
+      if (r.status === 'pledged' && r.amount_paid == null) acts += '<button data-a="paid" data-id="' + r.id + '">Paid ahead</button>';
       if (r.status === 'pledged' || r.status === 'no_show') {
         acts += r.fulfillment === 'ship' ? '<button class="pri" data-a="shipped" data-id="' + r.id + '">Mark shipped</button>' : '<button class="pri" data-a="pickup" data-id="' + r.id + '">Picked up</button>';
         acts += '<button data-a="noshow" data-id="' + r.id + '">No show</button>';
@@ -113,7 +114,7 @@
       if (r.status === 'picked_up' || r.status === 'released' || r.status === 'no_show') acts += '<button data-a="reopen" data-id="' + r.id + '">Reopen</button>';
       acts += '<button data-a="note" data-id="' + r.id + '">Note</button>';
       var how = r.fulfillment === 'ship' ? '<span class="tag ship">Ship</span><div class="addr">' + esc(r.ship_address) + '</div>' + (r.shipped_at ? '<div class="addr">Shipped ' + new Date(r.shipped_at).toLocaleDateString() + (r.ship_cost != null ? ', shipping ' + money(r.ship_cost) : '') + '</div>' : '') : 'Pickup';
-      var st = '<span class="tag ' + r.status + '">' + ({pledged:'waiting',picked_up:'done',no_show:'no show',released:'released'}[r.status] || r.status) + '</span>' + (r.status === 'picked_up' ? '<div class="addr">' + money(r.amount_paid) + (r.paid_method ? ' ' + esc(r.paid_method) : '') + '</div>' : '');
+      var st = '<span class="tag ' + r.status + '">' + ({pledged:'waiting',picked_up:'done',no_show:'no show',released:'released'}[r.status] || r.status) + '</span>' + (r.amount_paid != null ? '<div class="addr">' + (r.status === 'picked_up' ? '' : 'Paid ahead ') + money(r.amount_paid) + (r.paid_method ? ' ' + esc(r.paid_method) : '') + '</div>' : '');
       return '<tr class="' + (r.status === 'picked_up' ? 'picked' : r.status === 'released' ? 'released' : '') + '"><td class="num">' + (r.pass_no ? pn(r.pass_no) : '&ndash;') + '</td><td><strong>' + esc(r.full_name) + '</strong>' + (r.note ? '<div class="addr">' + esc(r.note) + '</div>' : '') + (r.staff_note ? '<div class="addr">Staff: ' + esc(r.staff_note) + '</div>' : '') + '</td><td>' + money(r.pledge_amount) + '</td><td>' + how + '</td><td>' + st + '</td><td>' + esc(r.email) + '<div class="addr">' + esc(r.phone || '') + '</div></td><td><div class="acts">' + acts + '</div></td></tr>';
     }).join('') || '<tr><td colspan="7" style="color:var(--dim)">Nobody here yet.</td></tr>';
   }
@@ -133,7 +134,8 @@
     var b = e.target.closest('button[data-a]'); if (!b) return;
     var r = rows.filter(function(x){ return x.id === b.dataset.id; })[0], a = b.dataset.a, p = { action: a };
     try {
-      if (a === 'pickup') { var o = await ask('Picked up: ' + r.full_name, { amount: true, amt: r.pledge_amount }); if (!o) return; p.amount = o.amount; p.method = o.method; }
+      if (a === 'paid') { var g = await ask('Paid ahead: ' + r.full_name, { amount: true, amt: r.pledge_amount }); if (!g) return; p.amount = g.amount; p.method = g.method; }
+      if (a === 'pickup') { var o = await ask('Picked up: ' + r.full_name, { amount: true, amt: r.amount_paid != null ? r.amount_paid : r.pledge_amount }); if (!o) return; p.amount = o.amount; p.method = o.method; }
       if (a === 'shipped') { var s = await ask('Shipped: ' + r.full_name, { amount: true, amt: r.pledge_amount, ship: true }); if (!s) return; p.amount = s.amount; p.method = s.method; p.ship_cost = s.ship_cost; }
       if (a === 'note') { var n = await ask('Note: ' + r.full_name, { noteBox: true, note: r.staff_note }); if (!n) return; p.note = n.note; }
       if (a === 'release' && !confirm('Release this pass back to the pool? Their pass number is cleared.')) return;
