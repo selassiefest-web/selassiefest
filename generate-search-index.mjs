@@ -12,14 +12,14 @@ const ROOT = process.cwd();
 
 const IN_SCOPE_DIRS = [
   'about', 'festival', 'sound-system-yard', 'main-stage', 'higher-learning-roots',
-  'ital-marketplace', 'reasoning-circle', 'healing-grove', 'heritage-village',
+  'empress-empowerment-village', 'heritage-village',
   'marketplace', 'tickets', 'contact', 'calendar', 'silent-auction', 'donate', 'legal',
-  'media', 'sponsors', 'youth-village', 'scholarship', 'pickney-time', 'founding-partners',
+  'media', 'sponsors', 'pickney-time', 'founding-partners',
 ];
 
 const SECTION_LABELS = {
   about: 'About', festival: 'Festival', 'sound-system-yard': 'Sound System Yard',
-  'main-stage': 'Main Stage', 'higher-learning-roots': 'Higher Learning Roots',
+  'main-stage': 'Main Stage', 'empress-empowerment-village': 'Empress Empowerment Village', 'higher-learning-roots': 'Higher Learning Roots',
   'ital-marketplace': 'Ital Marketplace', 'reasoning-circle': 'Reasoning Circle',
   'healing-grove': 'Healing Grove', 'heritage-village': 'Heritage Village',
   marketplace: 'Marketplace', tickets: 'Tickets', contact: 'Contact',
