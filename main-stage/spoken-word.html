@@ -693,6 +693,7 @@ let them play it again.</div>
         bar=box.querySelector('.sw-bar'),fill=bar.firstElementChild,time=box.querySelector('.sw-time'),
         lines=[].slice.call(art.querySelectorAll('.ln'));
     a.preload='none';
+    (window.swAudios=window.swAudios||[]).push(a);
     function fmt(x){x=Math.floor(x||0);return Math.floor(x/60)+':'+('0'+x%60).slice(-2)}
     function mark(){
       var t=a.currentTime,cur=-1;
@@ -703,10 +704,9 @@ let them play it again.</div>
     }
     function set(on){btn.classList.toggle('on',on);btn.innerHTML=on?'&#10074;&#10074;':'&#9654;';btn.setAttribute('aria-label',on?'Pause':'Play with the voice')}
     btn.addEventListener('click',function(){
-      document.querySelectorAll('audio').forEach(function(x){x.pause()});
       if(a.paused){a.play();}else{a.pause();}
     });
-    a.addEventListener('play',function(){set(true)});
+    a.addEventListener('play',function(){set(true);window.swAudios.forEach(function(o){if(o!==a&&!o.paused)o.pause()})});
     a.addEventListener('pause',function(){set(false);mark()});
     a.addEventListener('ended',function(){set(false);lines.forEach(function(l){l.classList.remove('active','past')});fill.style.width='0';a.currentTime=0});
     a.addEventListener('timeupdate',mark);
