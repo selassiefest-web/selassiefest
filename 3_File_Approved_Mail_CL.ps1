@@ -6,8 +6,8 @@
 #   line 1: expiry  YYYY-MM-DD HH:MM  (local time, must be in the future)
 #   other lines: exact .eml file names to file away, or the single word ALL (every .eml in incoming)
 # Default is a DRY RUN (lists what would happen). Add -Go to do it. Windows PowerShell 5.1 compatible.
-#   3_File_Approved_Mail_CL.bat            dry run
-#   3_File_Approved_Mail_CL.bat -Go        file them: lifts the Windows protection on the store, files, then re-applies it
+#   Double-click 3_File_Approved_Mail_CL.bat: it shows the dry run, then asks you to type FILE to file them for real
+#   (lifts the Windows protection on the store, files, then re-applies it). "3_File_Approved_Mail_CL.bat -Go" skips the question.
 param(
     [Parameter(Mandatory = $true)][string]$StoreRoot,
     [string]$Repo = $PSScriptRoot,
