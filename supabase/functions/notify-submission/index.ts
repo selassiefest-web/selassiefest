@@ -879,7 +879,7 @@ function formatMarleyPledgeConfirm(record: Record<string, any>) {
       <p>Greetings${name ? ' ' + escapeHtml(name) : ''},</p>
       <p>Your souvenir pass is reserved at the <strong>${escapeHtml(marleyMoney(record.pledge_amount))}</strong> support level. Nothing was charged online: ${record.fulfillment === 'ship' ? 'we will email you the shipping cost and timing, and you give the level you chose.' : 'you pick up your pass at SelassieFest and give the level you chose.'}</p>
       <p><strong>Saturday, July 24, 2027, 7:30 PM</strong><br>Rainbow Beach, 3111 E. 77th St., Chicago. Admission to the festival is free.</p>
-      <p>Bob Marley: Live Forever starts at 7:30 PM on the Main Stage. We will email you where to find the pickup table before the festival.</p>
+      <p>Bob Marley: Live Forever starts at 7:30 PM on the Main Stage. Pick up your pass at the pickup table at the Main Stage.</p>
       ${marleyCalendarLinks()}
       <p>See the <a href="https://selassiefest.com/main-stage/marley/">Bob Marley: Live Forever page</a> for the full setlist and lineup.</p>
       ${MARLEY_SIGN}
