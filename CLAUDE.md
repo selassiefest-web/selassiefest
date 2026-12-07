@@ -110,6 +110,14 @@ The only authorities for "what is done, open or logged" are (1) **live Supabase*
 
 Every task ends with a clean-up, without being asked, so nobody rehashes old work and no agent reads stale information. Before reporting done: (1) check `C:\Users\mkepr\Downloads\BOB` (fed hourly by the partner mail sorter) for new .eml files and log them; (2) bring the Supabase rows and calendar events up to the second; (3) archive or delete superseded notes, handoffs, drafts and send scripts, and fix `CURRENT-STATUS.md` in place (open and standing items only, no session logs); (4) close browser tabs. Applies to the main session and every agent.
 
+## Instructions for Stephen must be a double-click, never a typed command line (Stephen, Dec 6, 2026; standing rule)
+
+Never tell Stephen to open PowerShell, `cd`, or type switches such as `-Go`. Every step he has to do by hand is a `.bat` he double-clicks that does the whole job (dry run, plain-English prompt, action, pause). `C:\Users\mkepr\Documents\GitHub\selassiefest\3_File_Approved_Mail_CL.bat` now works this way: it shows the dry run, then he types FILE to file. If a process needs a command typed, that is a defect: build the script first, then tell him which file to double-click.
+
+## Never ask "Want me to start the next batch?": it is the job (Stephen, Dec 6, 2026; standing rule)
+
+Keeping the tracker, mail review, calendar and notes up to the second is Claude's standing job. When a batch finishes, the next batch of that work (next mail slice, next row to reconcile, next gap fix) is launched in the same turn and the report states what is running. Never end a report with "Want me to...?", "Shall I...?" or "Should I start...?" for work that is already the job. Stop only at a true human gate (Stephen's approval file, "send", a password, a CAPTCHA, a date or status only Stephen can choose), and state the gate as a plain fact, not a question.
+
 ## Who does what: agent ownership (Stephen, Nov 18, 2026; the main session must not do an agent's job)
 
 Project agents live in `C:\Users\mkepr\Documents\GitHub\selassiefest\.claude\agents\` (all Sonnet). Stephen has authorized the main session to delegate to them as standing practice; this overrides the "no subagents" default in CLAUDE.local.md for these agents only. Agents analyze and draft (read-only); the main session applies approved writes. Route by scope:
