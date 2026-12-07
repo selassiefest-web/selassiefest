@@ -238,6 +238,9 @@ begin
     update marley_souvenir_pledges set status = 'picked_up', picked_up_at = now(),
       amount_paid = coalesce(nullif(p->>'amount','')::numeric, r.pledge_amount),
       paid_method = nullif(p->>'method','') where id = p_id;
+  elsif act = 'paid' then
+    -- given ahead of time (PayPal, Zelle, Cash App ...): record it without changing the pickup status
+    update marley_souvenir_pledges set amount_paid = nullif(p->>'amount','')::numeric, paid_method = nullif(p->>'method','') where id = p_id;
   elsif act = 'shipped' then
     update marley_souvenir_pledges set shipped_at = now(), status = 'picked_up',
       ship_cost = nullif(p->>'ship_cost','')::numeric,
