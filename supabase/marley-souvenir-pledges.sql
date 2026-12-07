@@ -143,6 +143,11 @@ drop trigger if exists marley_rsvps_confirmed on marley_rsvps;
 create trigger marley_rsvps_confirmed after update of status on marley_rsvps
   for each row when (old.status = 'pending' and new.status = 'confirmed') execute function notify_submission_webhook();
 
+-- Lowest support level is $20 (Stephen, Dec 6, 2026). Every level gets the same pass.
+alter table marley_souvenir_pledges drop constraint if exists marley_souvenir_pledges_pledge_amount_check;
+alter table marley_souvenir_pledges add constraint marley_souvenir_pledges_pledge_amount_check
+  check (pledge_amount >= 20 and pledge_amount <= 10000);
+
 -- Resend my link (Dec 6, 2026). Sends the confirm email again, only to the address on the pending row, at most
 -- 3 times and 10 minutes apart, only while the row is unconfirmed and under 48 hours old. Always answers the same
 -- way, so nobody can use it to learn whether an address has a pledge or RSVP.

@@ -845,11 +845,11 @@ function marleyMoney(n: unknown) {
 function formatMarleyPledgeStaff(record: Record<string, any>) {
   const row = (k: string, v: unknown) => (v ? `<tr><td style="padding:4px 12px 4px 0;color:#666;">${k}</td><td style="padding:4px 0;">${escapeHtml(v)}</td></tr>` : '');
   return {
-    subject: `Souvenir pledge ${marleyMoney(record.pledge_amount)} from ${record.full_name || 'a visitor'}`,
+    subject: `Souvenir level ${marleyMoney(record.pledge_amount)} confirmed by ${record.full_name || 'a visitor'}`,
     html: `
-      <h2>New Marley souvenir pass pledge: ${escapeHtml(marleyMoney(record.pledge_amount))}</h2>
+      <h2>Confirmed Marley souvenir pass level: ${escapeHtml(marleyMoney(record.pledge_amount))}</h2>
       <table style="border-collapse:collapse;">${row('Name', record.full_name)}${row('Email', record.email)}${row('Phone', record.phone)}${row('Note', record.note)}</table>
-      <p style="margin-top:18px;">Pay-what-you-can, nothing charged online. Pickup at the festival, Saturday, July 24, 2027.</p>
+      <p style="margin-top:18px;">Support level from $20, nothing charged online. Pickup at the festival, Saturday, July 24, 2027.</p>
     `,
   };
 }
@@ -865,9 +865,9 @@ function formatMarleyPledgeConfirm(record: Record<string, any>) {
       subject: 'Confirm your Bob Marley: Live Forever souvenir pledge',
       html: `
       <p>Greetings${name ? ' ' + escapeHtml(name) : ''},</p>
-      <p>You asked to pledge <strong>${escapeHtml(marleyMoney(record.pledge_amount))}</strong> for a Bob Marley: Live Forever souvenir pass at SelassieFest 2027.</p>
+      <p>You chose the <strong>${escapeHtml(marleyMoney(record.pledge_amount))}</strong> support level for a Bob Marley: Live Forever souvenir pass at SelassieFest 2027. Every level gets the same pass, and your level is a contribution to Ras Tafari Inc.</p>
       <p style="margin:20px 0;"><a href="${marleyConfirmUrl(record)}" style="background:#EDBB2E;color:#111;padding:12px 22px;border-radius:8px;text-decoration:none;display:inline-block;font-weight:600;">Confirm my pledge</a></p>
-      <p>Your pass is held once you confirm, and the link works for 48 hours. Nothing is charged online: you pay what you pledged when you pick up the pass at the festival.</p>
+      <p>Your pass is held once you confirm, and the link works for 48 hours. Nothing is charged online: you give your chosen level when you pick up the pass at the festival.</p>
       <p style="color:#888;font-size:0.85rem;">If you did not ask for this, ignore this email and nothing happens.</p>
       ${MARLEY_SIGN}
     `,
@@ -877,7 +877,7 @@ function formatMarleyPledgeConfirm(record: Record<string, any>) {
     subject: 'Your Bob Marley: Live Forever souvenir pass is reserved',
     html: `
       <p>Greetings${name ? ' ' + escapeHtml(name) : ''},</p>
-      <p>Your souvenir pass is reserved. You pledged <strong>${escapeHtml(marleyMoney(record.pledge_amount))}</strong>. Nothing was charged online: you pick up your pass at SelassieFest and pay what you pledged.</p>
+      <p>Your souvenir pass is reserved at the <strong>${escapeHtml(marleyMoney(record.pledge_amount))}</strong> support level. Nothing was charged online: you pick up your pass at SelassieFest and give the level you chose.</p>
       <p><strong>Saturday, July 24, 2027, 7:30 PM</strong><br>Rainbow Beach, 3111 E. 77th St., Chicago. Admission to the festival is free.</p>
       <p>Bob Marley: Live Forever starts at 7:30 PM on the Main Stage. We will email you where to find the pickup table before the festival.</p>
       ${marleyCalendarLinks()}
