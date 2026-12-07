@@ -550,6 +550,13 @@
 .mx-msg.err{ color:#ff8c8c; }
 .mx-fine{ font-size:.8rem; color:#8aa0b8; margin-top:10px; }
 .mx-done{ text-align:center; padding:16px 6px; } .mx-done i{ font-size:2.4rem; color:#7fc8a0; }
+
+.mx-ful{ border:0; padding:0; margin:14px 0 0; }
+.mx-ful legend{ font-size:.76rem; letter-spacing:.1em; text-transform:uppercase; color:var(--rd-gold); font-weight:500; padding:0; margin-bottom:6px; }
+.mx-form .mx-opt{ display:flex; gap:10px; align-items:center; text-transform:none; letter-spacing:0; font-size:.95rem; color:#fff; font-weight:400; margin:6px 0; }
+.mx-form .mx-opt input{ width:auto; }
+.mx-form textarea{ width:100%; font:inherit; color:#fff; background:rgba(255,255,255,.07); border:1px solid var(--border-dim); border-radius:12px; padding:11px 14px; }
+.mx-form textarea:focus{ outline:2px solid var(--rd-gold); outline-offset:1px; }
 </style>
 <link rel="stylesheet" href="/assets/css/facelift.css" />
 </head>
@@ -672,8 +679,8 @@
             <figure><a href="#souvenir"><img src="/main-stage/marley/souvenir-pass-selassiefest.jpg" alt="The SelassieFest souvenir pass: SF monogram, Rainbow Beach, SelassieFest VIP, After Show, stamped JUL 24 27" width="1046" height="1504" loading="lazy"></a><figcaption>Your SelassieFest souvenir, Rainbow Beach 2027</figcaption></figure>
           </div>
           <div class="post-body">
-            <p><strong>Choose the level that fits your budget.</strong> Every supporter gets the same souvenir pass. Your level is a contribution to Ras Tafari Inc., the nonprofit behind SelassieFest, and it starts at $20. Give what you can afford.</p>
-            <p>Nothing is charged online. We email you a link to confirm, and a confirmed level reserves your pass. Pick it up at the festival on Saturday, July 24, 2027 and give the level you chose. Passes go to the first confirmed supporters, in order. We will email you where to find us.</p>
+            <p><strong>Choose the level that fits your budget.</strong> Every supporter gets the same souvenir pass, printed on woven cloth like a classic backstage pass (about 70 mm &times; 100 mm, 2.75 &times; 3.9 in). Your level is a contribution to Ras Tafari Inc., the nonprofit behind SelassieFest, and it starts at $20. Give what you can afford.</p>
+            <p>Nothing is charged online. We email you a link to confirm, and a confirmed level reserves your pass. Pick it up at the festival on Saturday, July 24, 2027 and give the level you chose, or ask us to ship it and cover the shipping. Passes go to the first confirmed supporters, in order. We will email you where to find us.</p>
             <form class="mx-form" id="pledgeForm" novalidate>
               <div class="mx-chips" role="group" aria-label="Support level">
                 <button type="button" class="mx-chip" data-a="20">$20</button>
@@ -693,10 +700,19 @@
                 <div><label for="pphone">Phone (optional)</label><input id="pphone" type="tel" autocomplete="tel"></div>
                 <div><label for="pnote">A note (optional)</label><input id="pnote" placeholder="Why Bob matters to you"></div>
               </div>
+              <fieldset class="mx-ful"><legend>How would you like your pass?</legend>
+                <label class="mx-opt"><input type="radio" name="pful" value="pickup" checked> Pick it up at the festival</label>
+                <label class="mx-opt"><input type="radio" name="pful" value="ship"> Ship it to me (I pay the shipping)</label>
+              </fieldset>
+              <div id="shipBox" hidden>
+                <label for="pship">Shipping address</label>
+                <textarea id="pship" rows="3" autocomplete="street-address" placeholder="Street, city, state, ZIP"></textarea>
+                <p class="mx-fine" style="margin:6px 0 0">We email you the shipping cost and timing before anything ships. Your address is used only to ship your pass.</p>
+              </div>
               <input class="mx-hp" id="pweb" tabindex="-1" autocomplete="off" aria-hidden="true">
               <button class="rb-btn mx-go" id="pgo" type="submit">Reserve my pass</button>
               <p class="mx-msg" id="pmsg" role="status"></p>
-              <p class="mx-fine">A pledge, not a payment: nothing is charged online. One pass per email address. Confirm from the email we send within 48 hours to hold your pass; passes go to the first confirmed supporters. Admission to SelassieFest is free and the pass is a keepsake. Contributions support Ras Tafari Inc., a 501(c)(3). We use your details only for this show and send you pickup details and one reminder; see our <a href="/legal/privacy.html">privacy policy</a>. Questions: <a href="mailto:stephen@selassiefest.com">stephen@selassiefest.com</a> or (872) 255-9333.</p>
+              <p class="mx-fine">Nothing is charged online: your level is given at pickup, and shipping, if you choose it, is paid at cost after we email you the amount. One pass per email address. Confirm from the email we send within 48 hours to hold your pass; passes go to the first confirmed supporters. Admission to SelassieFest is free and the pass is a keepsake. Contributions support Ras Tafari Inc., a 501(c)(3). We use your details only for this show and send you pickup details and one reminder; see our <a href="/legal/privacy.html">privacy policy</a>. Questions: <a href="mailto:stephen@selassiefest.com">stephen@selassiefest.com</a> or (872) 255-9333.</p>
             </form>
             <details class="mx-resend">
               <summary>Didn&rsquo;t get your confirmation link?</summary>
@@ -1024,6 +1040,9 @@ document.getElementById('shareBtn')&&document.getElementById('shareBtn').addEven
   chips.forEach(function(c){ c.addEventListener('click', function(){ amt.value = c.getAttribute('data-a'); mark(); }); });
   amt.addEventListener('input', function(){ amt.value = clean(amt.value); mark(); });
 
+  document.querySelectorAll('input[name="pful"]').forEach(function(r){ r.addEventListener('change', function(){
+    $('shipBox').hidden = (document.querySelector('input[name="pful"]:checked').value !== 'ship');
+  }); });
   $('pledgeForm').addEventListener('submit', async function(e){
     e.preventDefault();
     var msg = $('pmsg'); msg.className = 'mx-msg';
@@ -1033,10 +1052,14 @@ document.getElementById('shareBtn')&&document.getElementById('shareBtn').addEven
     if (!$('pname').value.trim()) { msg.className = 'mx-msg err'; msg.textContent = 'Please add your name.'; $('pname').focus(); return; }
     var em = $('pemail').value.trim();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { msg.className = 'mx-msg err'; msg.textContent = 'Please add an email so we can tell you where to pick up your pass.'; $('pemail').focus(); return; }
+    var ful = (document.querySelector('input[name="pful"]:checked') || {}).value || 'pickup';
+    var ship = $('pship').value.trim();
+    if (ful === 'ship' && ship.length < 10) { msg.className = 'mx-msg err'; msg.textContent = 'Please add your full shipping address, or choose pickup at the festival.'; $('pship').focus(); return; }
     if ($('pweb').value) return;
     $('pgo').disabled = true; msg.textContent = 'Reserving…';
     var rec = { pledge_amount: Math.round(n * 100) / 100, full_name: $('pname').value.trim(), email: em,
-                phone: $('pphone').value.trim() || null, note: $('pnote').value.trim() || null, source: 'main-stage/marley' };
+                phone: $('pphone').value.trim() || null, note: $('pnote').value.trim() || null, source: 'main-stage/marley',
+                fulfillment: ful, ship_address: ful === 'ship' ? ship : null };
     var out = await window.sfProtectedInsert('marley_souvenir_pledges', rec);
     if (out.error) {
       $('pgo').disabled = false; msg.className = 'mx-msg err';
@@ -1124,7 +1147,7 @@ document.getElementById('shareBtn')&&document.getElementById('shareBtn').addEven
       var cal = '<p style="margin:12px 0 8px"><strong>Add it to your calendar</strong></p><div class="mx-cal">' + $('calTpl').innerHTML + '</div>';
       if (d.state === 'confirmed' || d.state === 'already') {
         var what = d.kind === 'pledge'
-          ? (d.waitlist ? 'You are on the waitlist for a souvenir pass. All 300 are reserved, and we will write to you if one opens up.' : 'Your souvenir pass is reserved. Your level is $' + d.pledge_amount + '. Pick it up at the festival and give the level you chose.')
+          ? (d.waitlist ? 'You are on the waitlist for a souvenir pass. All 300 are reserved, and we will write to you if one opens up.' : 'Your souvenir pass is reserved. Your level is $' + d.pledge_amount + '. Pick it up at the festival (or we will email you the shipping details) and give the level you chose.')
           : 'You are on the list for ' + d.party_size + (d.party_size === 1 ? ' person.' : ' people.');
         b.innerHTML = '<h3>' + (d.state === 'already' ? 'Already confirmed' : 'Confirmed') + (nm ? ', ' + nm : '') + '</h3><p>' + what + ' Saturday, July 24, 2027, 7:30 PM, Rainbow Beach.</p>' + cal;
       } else if (d.state === 'expired') {
