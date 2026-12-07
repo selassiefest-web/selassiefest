@@ -821,6 +821,79 @@ function formatLrShowResponse(record: Record<string, any>) {
   };
 }
 
+// Marley souvenir pass pledges and RSVPs (/main-stage/marley/) -- see supabase/marley-souvenir-pledges.sql.
+const MARLEY_EVENT = {
+  title: 'Bob Marley: Live Forever at SelassieFest 2027',
+  place: 'Rainbow Beach, 3111 E. 77th St., Chicago, IL 60649',
+  details: 'Bob Marley: Live Forever, at sunset on the SelassieFest Main Stage. Free admission. https://selassiefest.com/main-stage/marley/',
+};
+function marleyCalendarLinks(): string {
+  const q = encodeURIComponent;
+  const google = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${q(MARLEY_EVENT.title)}&dates=20270724/20270725&details=${q(MARLEY_EVENT.details)}&location=${q(MARLEY_EVENT.place)}`;
+  const outlook = `https://outlook.live.com/calendar/0/deeplink/compose?path=%2Fcalendar%2Faction%2Fcompose&rru=addevent&subject=${q(MARLEY_EVENT.title)}&startdt=2027-07-24&enddt=2027-07-25&allday=true&body=${q(MARLEY_EVENT.details)}&location=${q(MARLEY_EVENT.place)}`;
+  const ics = 'https://selassiefest.com/main-stage/marley/marley-live-forever-2027-07-24.ics';
+  return `<p style="margin:18px 0;">Add it to your calendar: <a href="${google}">Google</a> &middot; <a href="${outlook}">Outlook</a> &middot; <a href="${ics}">Apple and other calendars</a></p>`;
+}
+const MARLEY_SIGN = `<p style="margin-top:22px;">Thank you,<br>Stephen Henry<br>President, Ras Tafari Inc.<br>(872) 255-9333 | stephen@selassiefest.com</p><p style="color:#888;font-size:0.85rem;">Ras Tafari Inc. | 501(c)(3) | EIN 42-3036705</p>`;
+function marleyFirst(record: Record<string, any>) {
+  return String(record.full_name || '').trim().split(/\s+/)[0] || '';
+}
+function marleyMoney(n: unknown) {
+  const v = Number(n);
+  return `$${Number.isInteger(v) ? v : v.toFixed(2)}`;
+}
+function formatMarleyPledgeStaff(record: Record<string, any>) {
+  const row = (k: string, v: unknown) => (v ? `<tr><td style="padding:4px 12px 4px 0;color:#666;">${k}</td><td style="padding:4px 0;">${escapeHtml(v)}</td></tr>` : '');
+  return {
+    subject: `Souvenir pledge ${marleyMoney(record.pledge_amount)} from ${record.full_name || 'a visitor'}`,
+    html: `
+      <h2>New Marley souvenir pass pledge: ${escapeHtml(marleyMoney(record.pledge_amount))}</h2>
+      <table style="border-collapse:collapse;">${row('Name', record.full_name)}${row('Email', record.email)}${row('Phone', record.phone)}${row('Note', record.note)}</table>
+      <p style="margin-top:18px;">Pay-what-you-can, nothing charged online. Pickup at the festival, Saturday, July 24, 2027.</p>
+    `,
+  };
+}
+function formatMarleyPledgeConfirm(record: Record<string, any>) {
+  const name = marleyFirst(record);
+  return {
+    subject: 'Your Bob Marley: Live Forever souvenir pass is reserved',
+    html: `
+      <p>Greetings${name ? ' ' + escapeHtml(name) : ''},</p>
+      <p>Your souvenir pass is reserved. You pledged <strong>${escapeHtml(marleyMoney(record.pledge_amount))}</strong>. Nothing was charged online: you pick up your pass at SelassieFest and pay what you pledged.</p>
+      <p><strong>Saturday, July 24, 2027</strong><br>Rainbow Beach, 3111 E. 77th St., Chicago. Admission to the festival is free.</p>
+      <p>Bob Marley: Live Forever plays on the Main Stage at sunset. We will email you where to find the pickup table before the festival.</p>
+      ${marleyCalendarLinks()}
+      <p>See the <a href="https://selassiefest.com/main-stage/marley/">Bob Marley: Live Forever page</a> for the full setlist and lineup.</p>
+      ${MARLEY_SIGN}
+    `,
+  };
+}
+function formatMarleyRsvpStaff(record: Record<string, any>) {
+  const row = (k: string, v: unknown) => (v ? `<tr><td style="padding:4px 12px 4px 0;color:#666;">${k}</td><td style="padding:4px 0;">${escapeHtml(v)}</td></tr>` : '');
+  return {
+    subject: `Marley RSVP: ${record.full_name || 'a visitor'} (${record.party_size || 1})`,
+    html: `
+      <h2>New RSVP for Bob Marley: Live Forever</h2>
+      <table style="border-collapse:collapse;">${row('Name', record.full_name)}${row('Email', record.email)}${row('People', record.party_size)}${row('Note', record.note)}</table>
+    `,
+  };
+}
+function formatMarleyRsvpConfirm(record: Record<string, any>) {
+  const name = marleyFirst(record);
+  const n = Number(record.party_size) || 1;
+  return {
+    subject: "You're on the list: Bob Marley: Live Forever at SelassieFest",
+    html: `
+      <p>Greetings${name ? ' ' + escapeHtml(name) : ''},</p>
+      <p>We have you down for <strong>${n} ${n === 1 ? 'person' : 'people'}</strong> at Bob Marley: Live Forever, on the Main Stage at sunset.</p>
+      <p><strong>Saturday, July 24, 2027</strong><br>Rainbow Beach, 3111 E. 77th St., Chicago. Free for everyone.</p>
+      ${marleyCalendarLinks()}
+      <p>Come in denim on denim for Bob, or the I Threes look: prints and head wraps. More on the <a href="https://selassiefest.com/main-stage/marley/">Bob Marley: Live Forever page</a>.</p>
+      ${MARLEY_SIGN}
+    `,
+  };
+}
+
 // In-kind offers from /full-spectrum/founding-circle/#items -- see supabase/fs-gifts.sql.
 function formatFsInkindOffer(record: Record<string, any>) {
   const row = (k: string, v: unknown) => (v ? `<tr><td style="padding:4px 12px 4px 0;color:#666;">${k}</td><td style="padding:4px 0;">${escapeHtml(v)}</td></tr>` : '');
@@ -1136,6 +1209,18 @@ const TABLE_CONFIG: Record<string, TableConfig> = {
   },
   lr_venue_responses: { notifications: [{ to: () => 'stephen@selassiefest.com', format: formatLrVenueResponse }] },
   lr_show_responses: { notifications: [{ to: () => 'stephen@selassiefest.com', format: formatLrShowResponse }] },
+  marley_souvenir_pledges: {
+    notifications: [
+      { to: () => 'stephen@selassiefest.com', format: formatMarleyPledgeStaff },
+      { to: (record) => record.email, format: formatMarleyPledgeConfirm },
+    ],
+  },
+  marley_rsvps: {
+    notifications: [
+      { to: () => 'stephen@selassiefest.com', format: formatMarleyRsvpStaff },
+      { to: (record) => record.email, format: formatMarleyRsvpConfirm },
+    ],
+  },
   fs_inkind_offers: { notifications: [{ to: () => 'stephen@selassiefest.com', format: formatFsInkindOffer }] },
   noitp_agenda_answers: { notifications: [{ to: () => 'stephen@selassiefest.com', format: formatNoitpAgendaAnswers }] },
   djlab_coach_login_links: {
