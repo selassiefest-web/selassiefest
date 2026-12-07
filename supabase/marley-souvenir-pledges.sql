@@ -143,6 +143,36 @@ drop trigger if exists marley_rsvps_confirmed on marley_rsvps;
 create trigger marley_rsvps_confirmed after update of status on marley_rsvps
   for each row when (old.status = 'pending' and new.status = 'confirmed') execute function notify_submission_webhook();
 
+-- Resend my link (Dec 6, 2026). Sends the confirm email again, only to the address on the pending row, at most
+-- 3 times and 10 minutes apart, only while the row is unconfirmed and under 48 hours old. Always answers the same
+-- way, so nobody can use it to learn whether an address has a pledge or RSVP.
+alter table marley_souvenir_pledges add column if not exists resend_count int not null default 0;
+alter table marley_souvenir_pledges add column if not exists last_resent_at timestamptz;
+alter table marley_rsvps add column if not exists resend_count int not null default 0;
+alter table marley_rsvps add column if not exists last_resent_at timestamptz;
+
+create or replace function marley_resend(p_email text) returns boolean
+language plpgsql security definer set search_path = public as $$
+begin
+  if p_email is null or length(p_email) > 254 then return true; end if;
+  update marley_souvenir_pledges set resend_count = resend_count + 1, last_resent_at = now()
+   where lower(email) = lower(trim(p_email)) and status = 'pending' and created_at > now() - interval '48 hours'
+     and resend_count < 3 and (last_resent_at is null or last_resent_at < now() - interval '10 minutes');
+  update marley_rsvps set resend_count = resend_count + 1, last_resent_at = now()
+   where lower(email) = lower(trim(p_email)) and status = 'pending' and created_at > now() - interval '48 hours'
+     and resend_count < 3 and (last_resent_at is null or last_resent_at < now() - interval '10 minutes');
+  return true;
+end;
+$$;
+grant execute on function marley_resend(text) to anon, authenticated;
+
+drop trigger if exists marley_souvenir_pledges_resend on marley_souvenir_pledges;
+create trigger marley_souvenir_pledges_resend after update of resend_count on marley_souvenir_pledges
+  for each row when (new.status = 'pending' and new.resend_count > old.resend_count) execute function notify_submission_webhook();
+drop trigger if exists marley_rsvps_resend on marley_rsvps;
+create trigger marley_rsvps_resend after update of resend_count on marley_rsvps
+  for each row when (new.status = 'pending' and new.resend_count > old.resend_count) execute function notify_submission_webhook();
+
 -- Verify
 select (select count(*) from marley_souvenir_pledges) as pledges,
        (select count(*) from marley_rsvps) as rsvps,

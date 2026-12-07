@@ -530,6 +530,10 @@
 .mx-form select option{ color:#111; }
 .mx-cal{ display:flex; flex-wrap:wrap; gap:8px; }
 .mx-cal .rb-btn{ padding:9px 18px; font-size:.9rem; }
+.mx-resend{ margin-top:14px; border-top:1px solid var(--border-dim); padding-top:10px; }
+.mx-resend summary{ cursor:pointer; color:var(--rd-gold); font-weight:500; }
+.mx-resend .mx-row2{ margin-top:10px; align-items:center; }
+.mx-resend .rb-btn{ padding:10px 18px; font-size:.9rem; }
 .mx-hp{ position:absolute; left:-9999px; }
 .mx-go{ width:100%; margin-top:18px; border:0; cursor:pointer; font-family:inherit; font-size:1rem; }
 .mx-go:disabled{ opacity:.6; cursor:wait; }
@@ -681,6 +685,14 @@
               <p class="mx-msg" id="pmsg" role="status"></p>
               <p class="mx-fine">A pledge, not a payment. One pass per email address. Confirm from the email we send within 48 hours to hold your pass. Admission to SelassieFest is free; the pass is a keepsake. Ras Tafari Inc. is a 501(c)(3). Questions: <a href="mailto:stephen@selassiefest.com">stephen@selassiefest.com</a> or (872) 255-9333.</p>
             </form>
+            <details class="mx-resend">
+              <summary>Didn&rsquo;t get your confirmation link?</summary>
+              <div class="mx-row2">
+                <input type="email" class="mx-resend-email" placeholder="The email you used" autocomplete="email" aria-label="The email you used">
+                <button type="button" class="rb-btn ghost mx-resend-go">Resend my link</button>
+              </div>
+              <p class="mx-msg mx-resend-msg" role="status"></p>
+            </details>
           </div>
           <div class="post-tags">#SouvenirPass #PayWhatYouCan #SelassieFest2027</div>
           <footer class="post-actions" data-url="/main-stage/marley/#souvenir">
@@ -707,6 +719,14 @@
               <button class="rb-btn mx-go" id="rgo" type="submit">I&rsquo;ll be there</button>
               <p class="mx-msg" id="rmsg" role="status"></p>
             </form>
+            <details class="mx-resend">
+              <summary>Didn&rsquo;t get your confirmation link?</summary>
+              <div class="mx-row2">
+                <input type="email" class="mx-resend-email" placeholder="The email you used" autocomplete="email" aria-label="The email you used">
+                <button type="button" class="rb-btn ghost mx-resend-go">Resend my link</button>
+              </div>
+              <p class="mx-msg mx-resend-msg" role="status"></p>
+            </details>
             <div id="rsvp-cal">
               <p class="mx-sub" style="margin:14px 0 8px;color:var(--rd-gold);letter-spacing:.1em;text-transform:uppercase;font-size:.78rem;font-weight:500">Add it to your calendar</p>
               <div class="mx-cal" id="calTpl">
@@ -1010,7 +1030,7 @@ document.getElementById('shareBtn')&&document.getElementById('shareBtn').addEven
       return;
     }
     var safe = rec.full_name.replace(/[<>&"]/g,'');
-    $('pledgeForm').innerHTML = '<div class="mx-done"><i class="fas fa-envelope-circle-check"></i><h3 style="margin-top:10px">One more step</h3><p>Thank you, ' + safe + '. We sent a link to ' + em.replace(/[<>&"]/g,'') + '. Open it to confirm your $' + rec.pledge_amount + ' pledge and hold your pass. The link works for 48 hours. Nothing is charged online.</p><p class="mx-fine">Not there in a few minutes? Check spam, or email stephen@selassiefest.com.</p></div>';
+    $('pledgeForm').innerHTML = '<div class="mx-done"><i class="fas fa-envelope-circle-check"></i><h3 style="margin-top:10px">One more step</h3><p>Thank you, ' + safe + '. We sent a link to ' + em.replace(/[<>&"]/g,'') + '. Open it to confirm your $' + rec.pledge_amount + ' pledge and hold your pass. The link works for 48 hours. Nothing is charged online.</p><p class="mx-fine">Not there in a few minutes? Check spam, then <button type="button" class="rb-btn ghost mx-resend-now" style="padding:6px 14px;font-size:.8rem" data-email="' + em.replace(/[<>&"]/g,'') + '">resend my link</button></p><p class="mx-msg mx-resend-msg" role="status"></p></div>';
   });
 
   // Live counter: how many of the 300 passes are reserved, and how many people have RSVPed.
@@ -1042,7 +1062,29 @@ document.getElementById('shareBtn')&&document.getElementById('shareBtn').addEven
       return;
     }
     var safe = rec.full_name.replace(/[<>&"]/g,'');
-    $('rsvpForm').innerHTML = '<div class="mx-done"><i class="fas fa-envelope-circle-check"></i><h3 style="margin-top:10px">One more step</h3><p>Thank you, ' + safe + '. We sent a link to ' + em.replace(/[<>&"]/g,'') + '. Open it to confirm your RSVP for ' + rec.party_size + (rec.party_size === 1 ? ' person' : ' people') + '. The link works for 48 hours.</p><p class="mx-fine">Not there in a few minutes? Check spam, or email stephen@selassiefest.com.</p></div>';
+    $('rsvpForm').innerHTML = '<div class="mx-done"><i class="fas fa-envelope-circle-check"></i><h3 style="margin-top:10px">One more step</h3><p>Thank you, ' + safe + '. We sent a link to ' + em.replace(/[<>&"]/g,'') + '. Open it to confirm your RSVP for ' + rec.party_size + (rec.party_size === 1 ? ' person' : ' people') + '. The link works for 48 hours.</p><p class="mx-fine">Not there in a few minutes? Check spam, then <button type="button" class="rb-btn ghost mx-resend-now" style="padding:6px 14px;font-size:.8rem" data-email="' + em.replace(/[<>&"]/g,'') + '">resend my link</button></p><p class="mx-msg mx-resend-msg" role="status"></p></div>';
+  });
+
+  // Resend my link: the server only ever sends to the address on a pending row (max 3, 10 minutes apart)
+  // and always answers the same way, so this never reveals whether an address has a pledge or RSVP.
+  async function resendLink(email, msgEl){
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { msgEl.className = 'mx-msg mx-resend-msg err'; msgEl.textContent = 'Please type the email you used.'; return; }
+    msgEl.className = 'mx-msg mx-resend-msg'; msgEl.textContent = 'Sending…';
+    try {
+      var c = await window.sfSupabaseReady; var r = await c.rpc('marley_resend', { p_email: email });
+      if (r.error) throw r.error;
+      msgEl.textContent = 'If that address has a link waiting, we just sent it again. Check spam too. You can resend up to 3 times, 10 minutes apart.';
+    } catch (e) { msgEl.className = 'mx-msg mx-resend-msg err'; msgEl.textContent = 'We could not send that just now. Please try again in a minute, or email stephen@selassiefest.com.'; }
+  }
+  document.querySelectorAll('.mx-resend').forEach(function(box){
+    box.querySelector('.mx-resend-go').addEventListener('click', function(){
+      resendLink(box.querySelector('.mx-resend-email').value.trim(), box.querySelector('.mx-resend-msg'));
+    });
+  });
+  // The "One more step" message has its own button that reuses the address just typed.
+  document.addEventListener('click', function(e){
+    var b = e.target.closest && e.target.closest('.mx-resend-now'); if (!b) return;
+    var m = b.closest('.mx-done').querySelector('.mx-resend-msg'); resendLink(b.getAttribute('data-email'), m);
   });
 
   // Landing from the confirm link in the person's own inbox: ?confirm=<token>
