@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>DCASE Consult Brief</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: single readable column briefing sheet, a red-gold-blue rule on top, tables for the record. */
+:root{
+  --bg:#fbfaf7; --surface:#ffffff; --ink:#1d2330; --muted:#5a6272; --line:#e1ddd2;
+  --red:#D2292D; --gold:#EDBB2E; --blue:#2F6AC0; --note-bg:#f3f6fc;
+  --display:'Fraunces',Georgia,serif; --body:'Source Sans 3',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#14171f; --surface:#1c212c; --ink:#e9ebf1; --muted:#a2a9b8; --line:#2f3646;
+    --note-bg:#1a2438; color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--body)}
+.bar{height:8px;background:linear-gradient(90deg,var(--red) 0 33.3%,var(--gold) 33.3% 66.6%,var(--blue) 66.6%)}
+main{max-width:820px;margin:0 auto;padding:28px 16px 64px}
+header h1{font:700 clamp(28px,5vw,40px)/1.15 var(--display);margin:0 0 6px;text-wrap:balance}
+.when{display:flex;flex-wrap:wrap;gap:8px 18px;margin:18px 0 6px;font-weight:600}
+.when span{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 12px}
+h2{font:700 24px/1.2 var(--display);margin:40px 0 12px;text-wrap:balance}
+p{margin:0 0 12px}
+a{color:var(--blue)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.note{background:var(--note-bg);border-left:6px solid var(--blue);border-radius:6px;padding:12px 16px;margin:14px 0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 18px;margin:12px 0}
+ul,ol{margin:0 0 12px;padding-left:22px}
+li{margin:0 0 8px}
+.tablewrap{overflow-x:auto;margin:12px 0}
+table{border-collapse:collapse;width:100%;min-width:560px;background:var(--surface);border:1px solid var(--line)}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{font-size:14px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;background:var(--bg)}
+.q{counter-reset:q;list-style:none;padding:0}
+.q li{counter-increment:q;position:relative;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px 12px 52px}
+.q li::before{content:counter(q);position:absolute;left:12px;top:10px;width:28px;height:28px;border-radius:50%;background:var(--blue);color:#fff;font-weight:700;text-align:center;line-height:28px}
+.q li.opt::before{background:var(--muted)}
+.unv{color:var(--muted);font-size:15px}
+.printbtn{display:inline-block;margin:14px 0 0;padding:10px 18px;font:700 16px var(--body);color:#fff;background:var(--blue);border:0;border-radius:6px;cursor:pointer}
+footer{margin-top:44px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:15px}
+@page{margin:0.6in}
+@media print{
+  :root{--bg:#fff;--surface:#fff;--ink:#000;--muted:#000;--line:#999;--note-bg:#fff}
+  html,body{background:#fff !important;color:#000 !important}
+  body{font-size:11pt;line-height:1.4}
+  .bar,.printbtn{display:none !important}
+  main{max-width:none;padding:0}
+  h2{margin:16px 0 6px;font-size:14pt;break-after:avoid}
+  .when span,.card,.note,.q li,table{background:#fff;border:1px solid #999;box-shadow:none}
+  .q li::before{background:#fff;color:#000;border:1px solid #000}
+  th{background:#fff;color:#000;border-bottom:2px solid #000}
+  a{color:#000;text-decoration:underline}
+  li,tr,.card,.note{break-inside:avoid}
+  footer{margin-top:14px;font-size:9pt}
+  .tablewrap{overflow:visible}
+  table{min-width:0}
+}
+</style>
+</head>
+<body>
+<div class="bar"></div>
+<main>
+<header>
+  <h1>Consult DCASE brief</h1>
+  <div class="when">
+    <span>Wed, Dec 9, 2026</span>
+    <span>11:30 am to 1:00 pm CT</span>
+    <span>Chicago Cultural Center, 78 E. Washington St.</span>
+  </div>
+  <button class="printbtn" id="printBtn" type="button" onclick="window.print()">Print this brief (ink-saving)</button>
+</header>
+
+<h2>1. Logistics</h2>
+<ul>
+  <li><strong>Where:</strong> the Learning Lab, 1st Floor South (per the Dec 8 DCASE newsletter), Chicago Cultural Center, 78 E. Washington St. <a href="https://www.google.com/maps/dir/?api=1&amp;destination=Chicago+Cultural+Center%2C+78+E+Washington+St%2C+Chicago%2C+IL+60602">Get Google directions</a>. Free. Order #16161304553.</li>
+  <li><strong>Tickets:</strong> three tickets, all in <strong>Albert Harris's name</strong>, for three tables: Cultural Resources, Exhibitions, Cultural Grants. Bring the confirmation.</li>
+  <li><strong>DCASE contacts:</strong> Laura Trejo Lozano, Program Director, Cultural Resources, (312) 744-8938. Julie Partynski, Cultural Grants.</li>
+  <li><strong>They may not expect us.</strong> On Dec 7 Julie forwarded our email to Laura asking, "Did this person set up a DCASE Consult with you?" Introduce yourself by name and say you are on the Dec 9 list.</li>
+  <li><strong>Lady Sol Garcia</strong> says she is "the DCASE poster child this week." She may be a useful connection. Assume nothing more until the call.</li>
+</ul>
+
+<h2>2. What DCASE has told us in writing</h2>
+<div class="tablewrap">
+<table>
+  <thead><tr><th>Date</th><th>From</th><th>Said</th></tr></thead>
+  <tbody>
+    <tr><td>Nov 2</td><td>Julie Partynski</td><td>They are closing out 2026 programs and will announce 2027 programs soon. Sign up for the newsletter to hear when they open. "We will provide training." She did not answer the 12-month rule, pre-incorporation work, the same-neighborhood test or a 2027 festival grant.</td></tr>
+    <tr><td>Dec 5</td><td>Julie Partynski</td><td>Out of office until Mon Dec 7.</td></tr>
+    <tr><td>Dec 7</td><td>Laura Trejo Lozano (cc Julie)</td><td>
+      <ul>
+        <li><strong>Individual Artist Program:</strong> individuals only, not a fit.</li>
+        <li><strong>Neighborhood Access Program (NAP):</strong> for cultural event programmers hosting events in their own neighborhood. Must be an individual, nonprofit or L3C.</li>
+        <li><strong>CityArts:</strong> arts-mission nonprofits. General operating support, not project support.</li>
+        <li><strong>Training:</strong> announced as each program goes public. None scheduled yet.</li>
+        <li><strong>Dec 9:</strong> no 1:1 time with the grants team because several people registered. Bring top-level questions.</li>
+        <li><strong>Programming:</strong> use the annual Performing Arts, Music, Dance, and Theater Programming Submissions form. It is a demographic-style form about your practice. The team reaches out if it sees a slot. Booking is not guaranteed.</li>
+      </ul>
+    </td></tr>
+  </tbody>
+</table>
+</div>
+<div class="note"><strong>Still unanswered after four exchanges:</strong>
+  <ol>
+    <li>Does incorporation on June 8, 2026 meet the CityArts 12-month rule for the 2027 cycle?</li>
+    <li>Does NAP's one-year history count work our lead producer did before incorporation?</li>
+    <li>Does our office at 1401 E. 71st St. count as the same neighborhood as Rainbow Beach Park (3111 E. 77th St.)?</li>
+    <li>When do the 2027 NAP and CityArts calls open?</li>
+  </ol>
+</div>
+
+<h2>3. Questions to bring, in priority order</h2>
+<p>Top-level only. Each of us gets a short turn at the table.</p>
+<ol class="q">
+  <li><strong>When does the 2027 NAP idea window open?</strong> NAP is our realistic route. <span class="unv">Unverified 2027 pattern from 2026: idea due July 1, finalists Sept 15, full proposals Oct 9, awards Dec 18, grant period Oct 1, 2026 to Dec 31, 2027, awards $5,000 to $50,000.</span></li>
+  <li><strong>Is a nonprofit incorporated June 8, 2026 eligible for NAP?</strong> Does the one-year history rule count producer-led work before incorporation? Raise SelassieFest 2026 here only because the rule asks about history. Do not lead with it.</li>
+  <li><strong>How does DCASE decide "own neighborhood"?</strong> Our office is at 1401 E. 71st St. and the project site is Rainbow Beach Park in South Shore. <span class="unv">Confirm the community area of 1401 E. 71st St. on the City map before saying South Shore.</span></li>
+  <li><strong>CityArts:</strong> does the 2027 cycle require incorporation 12 months before the deadline? <span class="unv">The 2026 rule was incorporated by April 2025 for a June 3, 2026 deadline.</span> We plan for 2028. Ask them to confirm so we stop spending time on it.</li>
+  <li><strong>Programming Submissions form:</strong> when is the window, who reviews it, and does a free youth DJ program with free lakefront nights fit what that team slots? Ask for the right person on the programming team and the best way to follow up.</li>
+  <li><strong>Who handles the Festival Permit?</strong> SelassieFest is Saturday, July 24, 2027 at Rainbow Beach Park, and we anticipate about 300 people. Who at DCASE owns the Festival Permit, and can we have that person's name and contact? Neither the Cultural Grants table nor Cultural Resources may be the right desk.</li>
+  <li><strong>Is the filing window still Jan 25, 2027?</strong> <span class="unv">Our research says the window opens Jan 25, 2027, the processing fee is $100 when filed 60 or more days out, and a decision takes up to 35 business days.</span> We plan to file the first day. Ask whether the Park District partnership (#8134, approved Dec 3) changes anything on the DCASE filing, and what a first-year 501(c)(3) should expect.</li>
+  <li class="opt"><strong>If time allows: Night Out in the Parks.</strong> The 2027 call for artists closes tonight, Dec 8, 11:59 pm. Our application is already in (Submittable 55665702). Ask whether the same team reads our Rainbow Wednesdays application.</li>
+</ol>
+
+<h2>4. The 60-second pitch</h2>
+<div class="card">
+<p>Ras Tafari Inc. runs the free <strong>Rainbow DJ Lab</strong>: every Tuesday, 4 to 6 pm, at Rainbow Beach Park in South Shore, opening <strong>Tuesday, January 12, 2027</strong>. Twelve young people each get their own DJ station and a trained adult beside them. They work at their own pace through 14 Missions and 42 skills to a final set.</p>
+<p>In summer the students play <strong>14 free Rainbow Wednesdays</strong> on the beach, June 2 to September 1, 2027. The goal is 300 people a night.</p>
+<p><strong>The Chicago Park District approved us in writing on December 3, 2026</strong> for Rainbow Beach Park in 2027: $0 cash and $10,296 in-kind. Do not describe the $10,296 as money received.</p>
+<p>SelassieFest is Saturday, July 24, 2027, a free community festival at Rainbow Beach Park. We anticipate about 300 people. Plan details: <a href="https://selassiefest.com/full-spectrum/dj-lab-2027.html">Rainbow DJ Lab 2027 plan</a>.</p>
+</div>
+
+<h2>5. Facts to have on hand</h2>
+<ul>
+  <li><strong>Organization:</strong> Illinois nonprofit incorporated June 8, 2026 (File #7559-872-6). 501(c)(3) effective June 9, 2026. EIN 42-3036705. Fiscal year Jan 1 to Dec 31. No employees, 10 volunteers.</li>
+  <li><strong>Contact:</strong> (872) 255-9333 and stephen@selassiefest.com.</li>
+  <li><strong>Address:</strong> our office is 1401 E. 71st St., the address DCASE already has. If the DCASE grants portal matches against IRS records, check which address it wants before registering.</li>
+  <li><strong>Already told DCASE:</strong> the Park District approval, in our Dec 4 email to Julie.</li>
+  <li><strong>Leave out:</strong> Taste of Chicago (tabled on our side). Skip the 2026 attendance figure unless they ask for history.</li>
+</ul>
+
+<h2>6. After the session</h2>
+<ul>
+  <li><strong>Same day:</strong> log what we learn on the Cultural Grants, CityArts and Laura and Julie tracker rows.</li>
+  <li><strong>By Fri, Dec 11:</strong> file the annual Programming Submissions form. The link is in Laura's Dec 7 email. A draft is prepared and Stephen submits it.</li>
+  <li><strong>Mon, Jan 25, 2027:</strong> file the DCASE Festival Permit the day the window opens, at the $100 tier, if the Dec 9 answers confirm the date. The Park District Special Event Permit follows its own deadlines.</li>
+  <li><strong>Thank-you reply to Laura:</strong> drafted in Outlook after the session, with Julie copied, and sent only when Stephen says "send." It adds one ask that matches what DCASE says on Dec 9.</li>
+  <li><strong>Optional:</strong> the DCASE December newsletter lists Teen Night at the Chicago Cultural Center, Fri Dec 11, 4 to 8 pm, with activations made by and for Chicago's teens. A chance to meet DCASE staff. Not a commitment.</li>
+</ul>
+
+<footer>
+  Sources: Laura Trejo Lozano's Dec 7 reply, Julie Partynski's Nov 2 reply and auto-reply, our Dec 4 email, the Oct 31 DCASE research notes, the Dec 8 DCASE newsletter and the live tracker. Not checked: the live DCASE opportunities page. The session time and place come from our Nov 20 registration and the Dec 8 newsletter. Re-verify any 2026 program figure on chicago.gov before relying on it.
+</footer>
+</main>
+</body>
+</html>
