@@ -9,7 +9,8 @@ const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY") ?? "";
 const ADMIN_SECRET = Deno.env.get("RTI_SIGN_ADMIN_SECRET") ?? "";
 // From a real, monitored mailbox (stephen@) rather than hello@: better trust with Gmail and Outlook filters.
 const FROM_EMAIL = "Stephen Henry, Ras Tafari Inc. <stephen@selassiefest.com>";
-const isEmail = (s: string) => /^[^\s@<>()",;:]+@[^\s@<>()",;:]+\.[^\s@<>()",;:]+$/.test(s);
+const NOTIFY_TO = "stephen@selassiefest.com"; // the only recipient the "notify" action can ever use
+const isEmail =(s: string) => /^[^\s@<>()",;:]+@[^\s@<>()",;:]+\.[^\s@<>()",;:]+$/.test(s);
 
 Deno.serve(async (req) => {
   const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -43,6 +44,18 @@ Deno.serve(async (req) => {
       return reply({ ok: true, last24h: last24, utcToday, oldestSeen: oldest, pages, sample: (j.data ?? []).map((e: any) => e.created_at), has_more: j.has_more });
     }
     return reply({ ok: true, last24h: last24, utcToday, oldestSeen: oldest });
+  }
+  // { secret, action: "notify", subject, html, text? }: run-report email for the launcher. The recipient is FIXED to Stephen: any "to", "cc",
+  // attachments or threading in the request is ignored, so this action can never send anywhere else.
+  if (b.action === "notify") {
+    if (!b.subject || !b.html) return reply({ ok: false, error: "subject and html are required." }, 400);
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${RESEND_API_KEY}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ from: FROM_EMAIL, to: [NOTIFY_TO], reply_to: NOTIFY_TO, subject: String(b.subject).slice(0, 200), html: String(b.html), text: b.text ? String(b.text) : undefined }),
+    });
+    const out = await res.json().catch(() => ({}));
+    return reply({ ok: res.ok, id: out.id, to: NOTIFY_TO, error: res.ok ? undefined : (out.message || res.status) }, res.ok ? 200 : 502);
   }
   const to = (Array.isArray(b.to) ? b.to : []).map(String).filter(isEmail);
   const cc = (Array.isArray(b.cc) ? b.cc : []).map(String).filter(isEmail);

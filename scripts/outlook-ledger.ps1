@@ -4,13 +4,15 @@
 #              live Supabase by its Message-ID. Writes Claude outputs\preflight\outlook-ledger.json  (this is the DENOMINATOR: nothing can be skipped).
 #   -Status    compare the ledger with the decisions file; prints COMPLETE or the exact list of UNDECIDED messages. Read-only.
 #   -Read <Message-ID>  [-SaveTo <folder>]  print one message in full (headers, text body, attachment list); saves attachments to the folder. Read-only, does NOT mark read.
+#   -CreateDrafts <file.json>  put reply/new-mail DRAFTS into the Outlook Drafts folder (never sends). File: [ {"to":["a@b.com"],"cc":["stephen@selassiefest.com"],"subject":"...","html":"<p>Greetings X,</p>...","replyTo":"<Message-ID of the mail being answered, optional: threads the reply>"} ]
+#              Duplicates (same recipients + subject) are skipped. Created drafts are remembered in outlook-created-drafts.json and left out of the ledger.
 #   -MarkRead  mark READ only messages that are proven logged (Message-ID found in Supabase) or decided logged/noise with a valid reason or evidence id.
 #              Held and undecided messages stay UNREAD. Never moves, deletes, flags, replies. Advances the watermark only when COMPLETE.
 #
 # Decisions file (written by Claude, validated here): Claude outputs\preflight\outlook-decisions.json
 #   [ { "mid": "<Message-ID without <>>", "decision": "logged" | "noise" | "held", "reason": "text", "evidence_id": "uuid of the activity/partner/grant row (required for logged)" } ]
 # Signs in ONLY as stephen@selassiefest.com (aborts before reading anything if Graph connects as another account).
-param([switch]$Ledger, [switch]$Status, [switch]$MarkRead, [string]$Read = '', [string]$SaveTo = '', [int]$DefaultDays = 14)
+param([switch]$Ledger, [switch]$Status, [switch]$MarkRead, [string]$Read = '', [string]$SaveTo = '', [string]$CreateDrafts = '', [int]$DefaultDays = 14)
 $ErrorActionPreference = 'Stop'
 $Mailbox = 'stephen@selassiefest.com'
 $Repo = Split-Path -Parent $PSScriptRoot
@@ -18,9 +20,16 @@ $Pre = Join-Path $Repo 'Claude outputs\preflight'
 $LedgerFile = Join-Path $Pre 'outlook-ledger.json'
 $DecFile = Join-Path $Pre 'outlook-decisions.json'
 $WmFile = Join-Path $Pre 'outlook-watermark.txt'
+$MadeFile = Join-Path $Pre 'outlook-created-drafts.json'
 $env:AI_AGENT = 'claude-code'   # Supabase CLI prints JSON
 New-Item -ItemType Directory -Force -Path $Pre | Out-Null
 
+function Read-JsonList([string]$Path) {
+    if (-not (Test-Path -LiteralPath $Path)) { return @() }
+    $raw = Get-Content -Raw -LiteralPath $Path -Encoding UTF8
+    if (-not $raw -or -not $raw.Trim()) { return @() }
+    @($raw | ConvertFrom-Json | ForEach-Object { $_ })   # ForEach-Object unrolls the list into its items
+}
 function Invoke-Sb([string]$Sql) {
     foreach ($try in 1..3) {
         Push-Location $Repo
@@ -65,6 +74,8 @@ if ($Ledger) {
     $sinceIso = $since.ToString("yyyy-MM-ddTHH:mm:ssZ")
     $genAt = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
     $folders = Get-AllFolders
+    $madeIds = @{}
+    foreach ($d in (Read-JsonList $MadeFile)) { if ($d.id) { $madeIds[[string]$d.id] = $true } }
     $sel = 'id,internetMessageId,subject,from,receivedDateTime,isRead,hasAttachments'
     $msgs = @{}
     $perFolder = @()
@@ -73,7 +84,7 @@ if ($Ledger) {
         $u = Get-Pages ($base + "`$filter=" + [uri]::EscapeDataString("isRead eq false"))
         $n = Get-Pages ($base + "`$filter=" + [uri]::EscapeDataString("receivedDateTime ge $sinceIso"))
         $cnt = 0
-        foreach ($m in @($u) + @($n)) { if (-not $msgs.ContainsKey($m.id)) { $msgs[$m.id] = [pscustomobject]@{ folder = $f.Name; gid = $m.id; mid = (Get-Key $m); subject = [string]$m.subject; from = [string]$m.from.emailAddress.address; received = [string]$m.receivedDateTime; isRead = [bool]$m.isRead; attach = [bool]$m.hasAttachments }; $cnt++ } }
+        foreach ($m in @($u) + @($n)) { if ((-not $msgs.ContainsKey($m.id)) -and (-not $madeIds.ContainsKey([string]$m.id))) { $msgs[$m.id] = [pscustomobject]@{ folder = $f.Name; gid = $m.id; mid = (Get-Key $m); subject = [string]$m.subject; from = [string]$m.from.emailAddress.address; received = [string]$m.receivedDateTime; isRead = [bool]$m.isRead; attach = [bool]$m.hasAttachments }; $cnt++ } }
         $perFolder += [pscustomobject]@{ folder = $f.Name; found = $cnt }
     }
     $list = @($msgs.Values)
@@ -93,6 +104,48 @@ if ($Ledger) {
     Write-Output ("LEDGER: {0} messages in scope (unread, or received since {1}) across {2} folders; {3} proven logged in Supabase by Message-ID; {4} need a decision. File: {5}" -f $list.Count, $sinceIso, $folders.Count, $prov, ($list.Count - $prov), $LedgerFile)
     foreach ($pf in $perFolder) { Write-Output ("   {0}: {1}" -f $pf.folder, $pf.found) }
     exit 0
+}
+
+if ($CreateDrafts) {
+    if (-not (Test-Path -LiteralPath $CreateDrafts)) { Write-Output "NO FILE: $CreateDrafts"; exit 3 }
+    $items = Read-JsonList $CreateDrafts
+    if ($items.Count -eq 0) { Write-Output 'DRAFTS: the file holds no drafts'; exit 3 }
+    Connect-Outlook
+    $made = @(Read-JsonList $MadeFile)
+    $created = 0; $skipped = 0; $failed = 0
+    foreach ($it in $items) {
+        $to = @($it.to | Where-Object { $_ }); $cc = @($it.cc | Where-Object { $_ })
+        $key = (($to -join ',').ToLower() + '|' + [string]$it.subject)
+        if (@($made | Where-Object { $_.key -eq $key }).Count -gt 0) { $skipped++; Write-Output ("SKIPPED (already drafted): " + $it.subject); continue }
+        try {
+            $toR = @($to | ForEach-Object { @{ emailAddress = @{ address = $_ } } }); $ccR = @($cc | ForEach-Object { @{ emailAddress = @{ address = $_ } } })
+            $draft = $null
+            if ($it.replyTo) {
+                $rid = ([string]$it.replyTo).Trim()
+                if ($rid -notmatch '^<') { $rid = '<' + $rid.Trim('<', '>') + '>' }
+                $flt = [uri]::EscapeDataString("internetMessageId eq '" + $rid.Replace("'", "''") + "'")
+                $hit = @((Invoke-MgGraphRequest -Method GET -Uri ("https://graph.microsoft.com/v1.0/me/messages?`$filter=$flt&`$select=id&`$top=1") -OutputType Hashtable).value)
+                if ($hit.Count -gt 0) {
+                    $draft = Invoke-MgGraphRequest -Method POST -Uri ("https://graph.microsoft.com/v1.0/me/messages/" + [uri]::EscapeDataString($hit[0].id) + "/createReply") -Body '{}' -ContentType 'application/json' -OutputType Hashtable
+                    $quoted = ''
+                    $cur = Invoke-MgGraphRequest -Method GET -Uri ("https://graph.microsoft.com/v1.0/me/messages/" + [uri]::EscapeDataString($draft.id) + '?$select=body') -OutputType Hashtable
+                    if ($cur.body.content) { $quoted = [string]$cur.body.content }
+                    $patch = @{ subject = [string]$it.subject; body = @{ contentType = 'HTML'; content = ([string]$it.html + '<br>' + $quoted) } }
+                    if ($toR.Count) { $patch.toRecipients = $toR }; if ($ccR.Count) { $patch.ccRecipients = $ccR }
+                    Invoke-MgGraphRequest -Method PATCH -Uri ("https://graph.microsoft.com/v1.0/me/messages/" + [uri]::EscapeDataString($draft.id)) -Body ($patch | ConvertTo-Json -Depth 6) -ContentType 'application/json' | Out-Null
+                }
+            }
+            if (-not $draft) {
+                $body = @{ subject = [string]$it.subject; body = @{ contentType = 'HTML'; content = [string]$it.html }; toRecipients = $toR; ccRecipients = $ccR }
+                $draft = Invoke-MgGraphRequest -Method POST -Uri 'https://graph.microsoft.com/v1.0/me/messages' -Body ($body | ConvertTo-Json -Depth 6) -ContentType 'application/json' -OutputType Hashtable
+            }
+            $made += [pscustomobject]@{ id = [string]$draft.id; key = $key; subject = [string]$it.subject; created = (Get-Date).ToUniversalTime().ToString('o') }
+            ('[' + (($made | ForEach-Object { $_ | ConvertTo-Json -Depth 4 -Compress }) -join ',') + ']') | Set-Content -LiteralPath $MadeFile -Encoding UTF8
+            $created++; Write-Output ("DRAFTED in Outlook Drafts: " + $it.subject + $(if ($it.replyTo) { '  (threaded reply)' } else { '' }))
+        } catch { $failed++; Write-Output ("FAILED: " + $it.subject + " :: " + $_.Exception.Message) }
+    }
+    Write-Output ("DRAFTS: {0} created, {1} skipped (already drafted), {2} failed. They are in the Outlook Drafts folder, unsent." -f $created, $skipped, $failed)
+    exit $(if ($failed -eq 0) { 0 } else { 5 })
 }
 
 if ($Read) {
@@ -127,7 +180,7 @@ if ($Status -or $MarkRead) {
     if (-not (Test-Path $LedgerFile)) { Write-Output "STATUS: NO LEDGER (run -Ledger first)"; exit 3 }
     $doc = Get-Content -Raw -LiteralPath $LedgerFile -Encoding UTF8 | ConvertFrom-Json
     $dec = @{}
-    if (Test-Path $DecFile) { foreach ($d in @((Get-Content -Raw -LiteralPath $DecFile -Encoding UTF8 | ConvertFrom-Json) | ForEach-Object { $_ })) { if ($d.mid) { $dec[[string]$d.mid] = $d } } }
+    foreach ($d in (Read-JsonList $DecFile)) { if ($d.mid) { $dec[[string]$d.mid] = $d } }
     # validate evidence ids of 'logged' decisions against live Supabase
     $needEv = @($dec.Values | Where-Object { $_.decision -eq 'logged' -and $_.evidence_id } | ForEach-Object { [string]$_.evidence_id } | Where-Object { $_ -match '^[0-9a-fA-F-]{36}$' } | Select-Object -Unique)
     $validEv = @{}
