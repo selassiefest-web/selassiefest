@@ -28,7 +28,11 @@
   <div id="files" hidden>
     <img id="preview" alt="Bob Marley singing on stage at the Stanley Theatre in 1980">
     <div id="buttons"></div>
-    <p class="small">This link was made for you. Please do not forward it.</p>
+    <figure id="artist" hidden style="margin:32px 0 0">
+      <img id="artistImg" alt="Our artist painting a large banner on the grass" style="max-width:480px">
+      <figcaption>Our artist at work.</figcaption>
+    </figure>
+    <p class="small">This link was made for you.</p>
   </div>
   <p class="small">Ras Tafari Inc. | 501(c)(3) | EIN 42-3036705 | stephen@selassiefest.com | (872) 255-9333</p>
 </main>
@@ -37,20 +41,41 @@
   var id = location.hash.slice(1);
   if(!/^[0-9a-f]{32}$/.test(id)){ document.getElementById('missing').hidden = false; return; }
   var base = 'https://xdjbgcqaynnzykrglgnf.supabase.co/storage/v1/object/public/link-deliveries/' + id + '/';
-  var files = [
-    ['Stanley-Theatre-1980-restored.jpg', 'Download the photo (JPG, 9000 x 6284)'],
-    ['Marley-Stanley-Theatre.tif', 'Download the print master (TIF)'],
-    ['Marley-Stanley-Theatre.pdf', 'Download the PDF']
-  ];
-  document.getElementById('preview').src = base + files[0][0];
+  document.getElementById('preview').src = base + 'Stanley-Theatre-1980-restored.jpg';
   document.getElementById('files').hidden = false;
+  var art = document.getElementById('artistImg');
+  art.onload = function(){ document.getElementById('artist').hidden = false; };
+  art.src = base + 'our-artist.jpg';
   var box = document.getElementById('buttons');
+  // Large files are stored in pieces and rejoined here into the original file.
+  var files = [
+    {name:'Marley-Stanley-Theatre.tif', type:'image/tiff', label:'Download the TIF (69 MB)', parts:2},
+    {name:'Marley-Stanley-Theatre.pdf', type:'application/pdf', label:'Download the PDF (37 MB)', parts:0}
+  ];
   files.forEach(function(f){
+    var names = [];
+    if(f.parts){ for(var i=1;i<=f.parts;i++) names.push(f.name + '.part' + i); } else names.push(f.name);
     var a = document.createElement('a');
-    a.className = 'btn'; a.hidden = true; a.textContent = f[1];
-    a.href = base + f[0] + '?download=' + encodeURIComponent(f[0]);
+    a.className = 'btn'; a.hidden = true; a.textContent = f.label;
+    a.href = f.parts ? '#' + id : base + f.name + '?download=' + encodeURIComponent(f.name);
     box.appendChild(a);
-    fetch(base + f[0], {method:'HEAD'}).then(function(r){ if(r.ok) a.hidden = false; }).catch(function(){});
+    Promise.all(names.map(function(n){ return fetch(base + n, {method:'HEAD'}); }))
+      .then(function(rs){ if(rs.every(function(r){ return r.ok; })) a.hidden = false; }).catch(function(){});
+    if(!f.parts) return;
+    var busy = false;
+    a.addEventListener('click', function(e){
+      e.preventDefault();
+      if(busy) return;
+      busy = true; a.textContent = 'Preparing your download, please wait...';
+      Promise.all(names.map(function(n){
+        return fetch(base + n).then(function(r){ if(!r.ok) throw new Error(); return r.blob(); });
+      })).then(function(blobs){
+        var s = document.createElement('a');
+        s.href = URL.createObjectURL(new Blob(blobs, {type:f.type}));
+        s.download = f.name; document.body.appendChild(s); s.click(); s.remove();
+        a.textContent = f.label; busy = false;
+      }).catch(function(){ a.textContent = 'Download failed. Click to try again.'; busy = false; });
+    });
   });
 })();
 </script>
