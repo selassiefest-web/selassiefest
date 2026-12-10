@@ -7,8 +7,8 @@
 #   3 incoming    every saved email that was waiting when Claude started is on the filing list or in held-mail.txt (none ignored)
 #   4 facts       every email on the filing list passes the no-skimming check (scripts\email-facts-run.ps1)
 #   5 tracker     live Supabase has 0 past-due partner or grant rows (Chicago date) and 0 rows still starting "ROLLED"
-#   6 sql         every new/changed supabase\tracker-update-*.sql that names Message-IDs: those IDs are in live Supabase (proof it was applied)
-# COMMIT: only the scripts that passed check 6 are committed (that path only, never anything else) and pushed to main.
+#   6 sql         every new/changed Claude outputs\tracker-updates\*.sql that names Message-IDs: those IDs are in live Supabase (proof it was applied)
+# COMMIT: nothing. The repository is public, so tracker scripts are never committed (CLAUDE.md, Dec 10, 2026).
 # Output: Claude outputs\preflight\verify-result.json, verify-report.md, and the verdict is added to run-state.json.
 # Verdict: DONE | DONE EXCEPT (Claude's TODAY.md says so and everything else passed) | INCOMPLETE (at least one [GAP]).  Exit 0 = DONE or DONE EXCEPT, 1 = INCOMPLETE.
 param([datetime]$ClaudeStart = [datetime]::MinValue, [string]$IncomingSnapshot = '', [string]$RunId = '', [switch]$LedgerOk, [switch]$DryRun, [switch]$NoCommit)
@@ -111,9 +111,10 @@ else {
 $commitInfo = [ordered]@{ committed = @(); skipped = @(); pushed = $false; note = '' }
 $git = Get-Command git -ErrorAction SilentlyContinue
 $changed = @()
-if ($git) {
-    $gs = Invoke-Child $git.Source @('status', '--porcelain', '--', 'supabase/tracker-update-*.sql') 60
-    $changed = @($gs.Out -split "`n" | Where-Object { $_ -match '^\s*(\?\?|M|A|AM)\s+(.+\.sql)\s*$' } | ForEach-Object { ($_ -replace '^\s*\S+\s+', '').Trim('"') })
+$sqlDir = Join-Path $Repo 'Claude outputs\tracker-updates'
+$since = if ($ClaudeStart -gt [datetime]::MinValue) { $ClaudeStart } else { (Get-Date).AddHours(-24) }
+if (Test-Path -LiteralPath $sqlDir) {
+    $changed = @(Get-ChildItem -LiteralPath $sqlDir -Filter '*.sql' -File | Where-Object { $_.LastWriteTime -ge $since } | ForEach-Object { 'Claude outputs\tracker-updates\' + $_.Name })
 }
 $provenOk = @(); $notApplied = @(); $noIds = @()
 if ($changed.Count -eq 0) { Add-Check 'sql' 'ok' 'no new or changed tracker-update scripts to prove' }
@@ -144,23 +145,10 @@ else {
     }
     if ($notApplied.Count) { Add-Check 'sql' 'gap' ("these saved scripts name Message-IDs that are NOT in live Supabase, so they were not applied: " + ($notApplied -join '; ') + '. Fix: apply each with supabase db query --linked -f and re-query.') }
     elseif ($checks | Where-Object { $_.Name -eq 'sql' }) { }
-    else { Add-Check 'sql' 'ok' ("$($provenOk.Count) script(s) proven applied by Message-ID in live Supabase" + $(if ($noIds.Count) { "; $($noIds.Count) have no Message-ID to prove (committed anyway, listed in the report)" } else { '' })) }
+    else { Add-Check 'sql' 'ok' ("$($provenOk.Count) script(s) proven applied by Message-ID in live Supabase" + $(if ($noIds.Count) { "; $($noIds.Count) have no Message-ID to prove" } else { '' })) }
 }
-# commit exactly the proven scripts (and the ones with nothing to prove), that path only
-$toCommit = @($provenOk) + @($noIds)
-if ($toCommit.Count -eq 0) { $commitInfo.note = 'nothing to commit' }
-elseif ($DryRun -or $NoCommit -or -not $git) { $commitInfo.note = 'WOULD commit and push: ' + ($toCommit -join '; ') ; $commitInfo.skipped = $toCommit }
-else {
-    $msg = "Tracker: autopilot run $RunId ($($toCommit.Count) saved script(s), proven applied by Message-ID)"
-    $a = Invoke-Child $git.Source (@('add', '--') + $toCommit) 60
-    $c = Invoke-Child $git.Source (@('commit', '-m', $msg, '--') + $toCommit) 120
-    if ($c.Code -ne 0) { Add-Check 'commit' 'gap' ('git commit failed: ' + (Short $c.Out 200)) }
-    else {
-        $p = Invoke-Child $git.Source @('push', 'origin', 'main') 180
-        if ($p.Code -eq 0) { $commitInfo.committed = $toCommit; $commitInfo.pushed = $true; Add-Check 'commit' 'ok' ("committed and pushed $($toCommit.Count) script(s) to origin/main") }
-        else { $commitInfo.committed = $toCommit; Add-Check 'commit' 'gap' ('committed but the push failed: ' + (Short $p.Out 200) + ' Fix: run git pull --rebase then git push in the repo folder.') }
-    }
-}
+# Nothing is committed: the repository is public and these scripts hold records (CLAUDE.md, Dec 10, 2026).
+$commitInfo.note = 'none by design: tracker scripts stay on this PC'
 
 # ---------------------------------------------------------------- verdict
 $gaps = @($checks | Where-Object { $_.Status -eq 'gap' })
