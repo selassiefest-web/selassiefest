@@ -2,12 +2,12 @@
 #
 # Auto mode (default, CL_Go.bat): the unattended daily job.
 #   0 one session at a time (lock)   1 required files   2 checks with timeouts (account, git, Supabase, Chrome, store ignored)
-#   3 EMERGENCY gate BEFORE anything is touched   4 CL_Mail.ps1 (sort, export, audit, vault, protection, gated filing; result read from mail-run.json)
+#   3 EMERGENCY gate BEFORE anything is touched   4 CL_Mail_R.ps1 (sort, export, audit, vault, protection, gated filing; result read from mail-run-r.json)
 #   5 Outlook by code: mark last run's proven mail read, then a fresh ledger. A failed build deletes the stale ledger and says so to Claude.
 #   6 last result (TODAY.md + progress file, with freshness)   7 Claude on CL_Autopilot.md   8 after Claude exits: did the run really finish?
 # Continue mode (press C in CL_Go.bat): fast. Claude reads TODAY.md and the open handoffs, summarizes, asks how to proceed. Touches no mail.
 # Every stage is written as  RAN / SKIPPED / FAILED + the reason  to Claude outputs\preflight\launcher-lines.txt (dry run: launcher-lines.dryrun.txt).
-# Switches: -DryRun (mail engine in PLAN mode, no Outlook, no lock, no Claude, nothing changed)  -NoMail  -NoOutlook  -NoClaude  -Force (ignore a stuck lock)
+# Switches: -DryRun (mail engine in PLAN mode: nothing is changed, but Sort and Export still sign in to Outlook read-only; no lock, no Claude)  -NoMail  -NoOutlook  -NoClaude  -Force (ignore a stuck lock)
 param(
     [ValidateSet('Auto', 'Continue')][string]$Mode = 'Auto',
     [switch]$DryRun, [switch]$NoMail, [switch]$NoOutlook, [switch]$NoClaude, [switch]$Force,
@@ -128,7 +128,7 @@ try {
 Head '1. Required files'
 $need = @('CL_Continue.md')
 if ($Mode -eq 'Auto') {
-    $need = @('CL_Autopilot.md', 'CL_Mail.ps1', 'scripts\run-verify.ps1', 'scripts\email-facts-check.py', 'scripts\email-facts-fetch.py', 'scripts\email-facts-run.ps1', 'scripts\outlook-ledger.ps1', 'scripts\autopilot-verify.py', 'scripts\bob-reconcile.py', 'scripts\bob-vault.py', 'scripts\bob-protect.ps1', '.claude\hooks\guard-bob.py', '.claude\settings.json')
+    $need = @('CL_Autopilot.md', 'CL_Mail_R.ps1', 'scripts\run-verify.ps1', 'scripts\email-facts-check.py', 'scripts\email-facts-fetch.py', 'scripts\email-facts-run.ps1', 'scripts\outlook-ledger.ps1', 'scripts\autopilot-verify.py', 'scripts\bob-reconcile.py', 'scripts\bob-vault.py', 'scripts\bob-protect.ps1', '.claude\hooks\guard-bob.py', '.claude\settings.json')
 }
 $missing = @($need | Where-Object { -not (Test-Path -LiteralPath (Join-Path $Project $_)) })
 if ($missing.Count) { Row 'Required files' 'stop' ('missing: ' + ($missing -join '; ')); Stop-Run 'A required file is missing. Nothing was started and nothing was touched.' }
@@ -136,7 +136,7 @@ Row 'Required files' 'ok' "$($need.Count) present"
 $claudeCmd = Get-Command claude -ErrorAction SilentlyContinue
 if ($claudeCmd) { Row 'Claude Code' 'ok' ((claude --version 2>&1) -join ' ') } else { Row 'Claude Code' 'stop' "'claude' is not on PATH"; Stop-Run 'Claude Code was not found.' }
 $pwshCmd = Get-Command pwsh -ErrorAction SilentlyContinue
-if ($Mode -eq 'Auto' -and -not $NoMail) { if ($pwshCmd) { Row 'PowerShell 7' 'ok' $pwshCmd.Source } else { Row 'PowerShell 7' 'stop' 'pwsh (7.4+) not found: the mail engine needs it'; Stop-Run 'Install PowerShell 7 (double-click Export-Partnered-Mail.bat installs it), then start again.' } }
+if ($Mode -eq 'Auto' -and -not $NoMail) { if ($pwshCmd) { Row 'PowerShell 7' 'ok' $pwshCmd.Source } else { Row 'PowerShell 7' 'stop' 'pwsh (7.4+) not found: the mail engine needs it'; Stop-Run 'Install PowerShell 7 (double-click CL_Mail_R.bat installs it), then start again.' } }
 
 # ======================================================================================
 # 2. CHECKS (background, each with a timeout)
@@ -207,15 +207,15 @@ if ($Mode -eq 'Auto') {
 Head '4. Mail engine (sort, export, audit, vault, protection, gated filing)'
 if ($NoMail) { Row 'Mail engine' 'skip' 'switch -NoMail'; $mailNote = 'The mail engine was skipped this start (-NoMail).' }
 else {
-    $resultJson = Join-Path $Pre 'mail-run.json'
+    $resultJson = Join-Path $Pre $(if ($DryRun) { 'mail-run-r-preview.json' } else { 'mail-run-r.json' })      # a preview writes its own report
     if (Test-Path -LiteralPath $resultJson) { [IO.File]::Delete($resultJson) }
-    $engArgs = @('-NoLogo', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $Project 'CL_Mail.ps1'))
-    if (-not $DryRun) { $engArgs += '-Go' }
+    $engArgs = @('-NoLogo', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $Project 'CL_Mail_R.ps1'))
+    if (-not $DryRun) { $engArgs += @('-Go', '-ApproveFiling', '-DirectApproval') }      # the double-click on CL_Go.bat is the filing approval (Stephen, Dec 8, 2026)
     if ($NoOutlook) { $engArgs += @('-Skip', 'MarkRead,Ledger') }
     $er = Invoke-Visible $pwshCmd.Source $engArgs ($EngineTimeoutMinutes * 60)
     $res = $null
     if (Test-Path -LiteralPath $resultJson) { try { $res = Get-Content -Raw -LiteralPath $resultJson -Encoding UTF8 | ConvertFrom-Json } catch { } }
-    if ($er.TimedOut) { Row 'Mail engine' 'fail' "no answer within $EngineTimeoutMinutes minutes: stopped (a Microsoft sign-in window may be waiting: run CL_Mail.bat)"; $mailOk = $false }
+    if ($er.TimedOut) { Row 'Mail engine' 'fail' "no answer within $EngineTimeoutMinutes minutes: stopped (a Microsoft sign-in window may be waiting: run CL_Mail_R.bat)"; $mailOk = $false }
     elseif (-not $res) { Row 'Mail engine' 'fail' "ended with exit code $($er.Code) and wrote no result file ($resultJson)"; $mailOk = $false }
     else {
         foreach ($st in @($res.stages)) {
@@ -225,14 +225,14 @@ else {
         if (-not $res.ok) { $mailOk = $false }
         if ($res.emergency) { Stop-Run 'EMERGENCY from the mail audit: a saved email is missing or the audit does not balance. Read Claude outputs\preflight\bob-coverage.md; copy any missing mail back from C:\Users\mkepr\Documents\BOB-vault. Claude was not started and no mailbox change was made after this point.' }
     }
-    Set-Phase 'mail' $(if ($mailOk) { 'ok' } else { 'fail' }) $(if ($res) { "mail-run.json: ok=$($res.ok)" } else { 'no result file' })
-    if (-not $mailOk) { $mailNote = " The mail engine did NOT fully succeed (see $Log and Claude outputs\preflight\mail-run.json): treat sorting, saving and filing as unfinished and say so in TODAY.md." }
+    Set-Phase 'mail' $(if ($mailOk) { 'ok' } else { 'fail' }) $(if ($res) { "mail-run-r.json: ok=$($res.ok)" } else { 'no result file' })
+    if (-not $mailOk) { $mailNote = " The mail engine did NOT fully succeed (see $Log and Claude outputs\preflight\mail-run-r.json): treat sorting, saving and filing as unfinished and say so in TODAY.md." }
 }
 
 # ======================================================================================
 # 5. OUTLOOK BY CODE
 # ======================================================================================
-Head '5. Outlook ledger (built by CL_Mail.ps1 above; Go only reads the result)'
+Head '5. Outlook ledger (built by CL_Mail_R.ps1 above; Go only reads the result)'
 $ledgerFile = Join-Path $Pre 'outlook-ledger.json'
 $ledgerStage = if ($res) { @($res.stages | Where-Object { $_.name -eq 'Ledger' })[0] } else { $null }
 if ($DryRun -or $NoOutlook -or $NoMail) {
@@ -268,7 +268,7 @@ $handoff = Get-ChildItem -LiteralPath (Join-Path $Project 'Claude outputs') -Fil
 $hf = if ($handoff) { "Newest open handoff: '$($handoff.FullName)'." } else { 'There is no open handoff file.' }
 if ($Mode -eq 'Auto') {
     $auto = Join-Path $Project 'CL_Autopilot.md'
-    $prompt = "Read the file '$auto' completely and do the whole job it describes now, by yourself, in this session. Do not ask me anything and do not wait for me: I clicked once and left. $hf The launcher already ran every start-up check and the mail engine; every stage with its RAN/SKIPPED/FAILED result is in '$Log' and '$(Join-Path $Pre 'mail-run.json')' (do not re-run them).$mailNote " + $(if ($ledgerOk) { "Outlook ledger built by code just now: '$ledgerFile'." } else { '' }) + "$ledgerNote Gmail: use ONLY the Chrome already attached to you (open no new browsers or profiles; switch Google accounts inside it); if the Chrome tools are missing, say so as a true outside block. When finished reply with three lines: what you did, what needs me, and the path of TODAY.md.$resumeNote"
+    $prompt = "Read the file '$auto' completely and do the whole job it describes now, by yourself, in this session. Do not ask me anything and do not wait for me: I clicked once and left. $hf The launcher already ran every start-up check and the mail engine; every stage with its RAN/SKIPPED/FAILED result is in '$Log' and '$(Join-Path $Pre 'mail-run-r.json')' (do not re-run them).$mailNote " + $(if ($ledgerOk) { "Outlook ledger built by code just now: '$ledgerFile'." } else { '' }) + "$ledgerNote Gmail: use ONLY the Chrome already attached to you (open no new browsers or profiles; switch Google accounts inside it); if the Chrome tools are missing, say so as a true outside block. When finished reply with three lines: what you did, what needs me, and the path of TODAY.md.$resumeNote"
 } else {
     $prompt = "Read the file '$(Join-Path $Project 'CL_Continue.md')' completely and do exactly what it says: read the latest report and the open handoffs, summarize briefly, then ask me how to proceed. $hf Launcher results are in '$Log'."
 }
@@ -281,8 +281,8 @@ if ($Mode -eq 'Auto') {
             'mcp__claude-in-chrome__browser_batch', 'mcp__claude-in-chrome__file_upload', 'mcp__claude-in-chrome__upload_image',
             'mcp__claude-in-chrome__switch_browser', 'mcp__claude-in-chrome__select_browser')
 }
-$a += '--add-dir'
-foreach ($d in @($Documents, $Downloads)) { if (Test-Path $d) { $a += $d } }
+# NO --add-dir (Dec 9, 2026): adding Documents and Downloads made Claude stop at a "trust this folder?" prompt, which defeats an unattended run.
+# The job only needs the repo folder. The vault and the audit are used by code (CL_Mail_R.ps1), not by Claude.
 $secs = [int]$sw.Elapsed.TotalSeconds
 Write-Host ''
 if ($script:bad -gt 0 -or $script:warn -gt 0) { Write-Host "Start-up done in $secs s: $($script:bad) failed, $($script:warn) warnings (above)." -ForegroundColor Yellow } else { Write-Host "All clean in $secs s." -ForegroundColor Green }
@@ -309,8 +309,8 @@ if ($Mode -eq 'Auto') {
     # Claude has just written outlook-drafts.json: CODE validates each draft and creates it in Outlook Drafts now (never sends)
     if ($pwshCmd -and -not $NoMail -and -not $NoOutlook) {
         Write-Host ''; Write-Host 'Creating the reply drafts in Outlook (validated by code, never sent)...' -ForegroundColor Cyan
-        $dd = Invoke-Visible $pwshCmd.Source @('-NoLogo', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $Project 'CL_Mail.ps1'), '-Go', '-Stage', 'Drafts') 600
-        if ($dd.TimedOut -or $dd.Code -ne 0) { Write-Host "The draft stage did not finish cleanly (exit $($dd.Code)). Run CL_Mail.bat to retry; nothing was sent." -ForegroundColor Yellow }
+        $dd = Invoke-Visible $pwshCmd.Source @('-NoLogo', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $Project 'CL_Mail_R.ps1'), '-Go', '-Stage', 'Drafts') 600
+        if ($dd.TimedOut -or $dd.Code -ne 0) { Write-Host "The draft stage did not finish cleanly (exit $($dd.Code)). Run CL_Mail_R.bat to retry; nothing was sent." -ForegroundColor Yellow }
     }
     # VERIFY + COMMIT: code decides whether the run is DONE (scripts\run-verify.ps1); Claude's own "DONE" is only a claim
     Head '8. Verify and commit (judged by code, not by Claude)'

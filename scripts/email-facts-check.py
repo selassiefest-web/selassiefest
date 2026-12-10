@@ -20,7 +20,7 @@ Run it through scripts\\email-facts-run.ps1 (list the Message-IDs -> scripts\\em
 fetched text; it holds no code that can change a file other than its own report and output list.
 Exit 0 = ran (some emails may be HELD), 2 = the logged text from Supabase is missing (nothing should be filed).
 """
-import datetime, email, email.policy, html as htmllib, io, json, os, re, sys, zipfile
+import datetime, email, email.policy, email.utils, html as htmllib, io, json, os, re, sys, zipfile
 
 try:
     sys.stdout.reconfigure(encoding='utf-8', errors='replace')
@@ -277,7 +277,7 @@ def main():
                 msg = email.message_from_binary_file(fh, policy=email.policy.default)
             mid = str(msg.get('Message-ID') or '').strip().strip('<>').strip()
             body = body_text(msg)
-            parsed[n] = dict(mid=mid, subject=str(msg.get('Subject') or ''), sender=str(msg.get('From') or ''), body=body, new=split_new(body), atts=attachment_info(msg))
+            parsed[n] = dict(mid=mid, subject=str(msg.get('Subject') or ''), sender=str(msg.get('From') or ''), date=str(msg.get('Date') or ''), body=body, new=split_new(body), atts=attachment_info(msg))
             if mid:
                 mids.append(mid)
         except Exception as e:
@@ -339,6 +339,31 @@ def main():
         if len(e.get('waivers') or []) > 3:
             reasons.append('more than 3 waivers: a review is needed, not a waiver')
         automated = bool(e.get('automated'))
+        # ---- second proof (Stephen's two-method rule, Dec 9, 2026): the log must show WHO wrote and WHEN, not only what was said
+        low_corpus = corpus.lower()
+        from_raw = P['sender']
+        addr = (re.search(r'<([^<>]+)>', from_raw).group(1) if '<' in from_raw and re.search(r'<([^<>]+)>', from_raw) else from_raw).strip().lower()
+        domain = addr.split('@')[-1] if '@' in addr else ''
+        disp = re.sub(r'<[^>]*>', '', from_raw).strip().strip('"').strip().lower()
+        sender_ok = bool(addr) and (addr in low_corpus or bool(domain and domain in low_corpus) or (len(disp) >= 5 and disp in low_corpus))
+        if not sender_ok:
+            if 'sender' in waivers:
+                notes.append('WAIVED sender %s: %s' % (addr or from_raw, waivers['sender']))
+            else:
+                reasons.append('the sender "%s" is not in what was logged (activity entry or the partner contacts/email): log who wrote it, or waive "sender" with a reason' % (addr or from_raw or 'unknown'))
+        date_ok = False
+        try:
+            dt = email.utils.parsedate_to_datetime(P['date'])
+            days = {dt.date(), dt.astimezone(datetime.timezone.utc).date()}
+            days |= {d0 + datetime.timedelta(days=k) for d0 in list(days) for k in (-1, 1)}
+            date_ok = any(corpus_has(corpus, 'date', (d1.month, d1.day, d1.year)) for d1 in days)
+        except Exception:
+            date_ok = False
+        if not date_ok:
+            if 'send date' in waivers:
+                notes.append('WAIVED send date: ' + waivers['send date'])
+            else:
+                reasons.append('the day this email was sent (%s) is not in what was logged: the activity entry must state the real send date (or waive "send date" with a reason)' % (P['date'][:40] or 'no Date header'))
         # ---- facts in the new text, the subject and every readable attachment
         sources = [('the email', P['subject'] + '\n' + P['new'])]
         att_missing = []
