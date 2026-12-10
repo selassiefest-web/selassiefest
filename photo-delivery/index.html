@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Your photo download | SelassieFest 2027</title>
+<style>
+  :root{--rd-red:#D2292D;--rd-gold:#EDBB2E;--rd-blue:#2F6AC0}
+  *{box-sizing:border-box}
+  body{margin:0;background:#0d0b0a;color:#f4efe6;font-family:Jost,Segoe UI,Arial,sans-serif;line-height:1.55}
+  .stripe{height:12px;background:linear-gradient(to bottom,var(--rd-red) 0 33.33%,var(--rd-gold) 33.33% 66.66%,var(--rd-blue) 66.66% 100%)}
+  main{max-width:900px;margin:0 auto;padding:32px 16px 56px}
+  h1{margin:0 0 8px;font-size:1.9rem;color:var(--rd-gold)}
+  img{display:block;width:100%;height:auto;margin:20px 0;border:1px solid #3a332c}
+  .btn{display:inline-block;margin:0 12px 12px 0;padding:14px 22px;background:var(--rd-gold);color:#15110d;font-weight:700;text-decoration:none;border-radius:6px}
+  .small{color:#b9b0a3;font-size:.92rem}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="stripe"></div>
+<main>
+  <h1>Your photo download</h1>
+  <p>Bob Marley at the Stanley Theatre, 1980. Photograph by David Meerman Scott, enhanced copy prepared by Ras Tafari Inc. for SelassieFest, Saturday, July 24, 2027.</p>
+  <p id="missing" hidden>This page needs the full link from our email. Please open it from there.</p>
+  <div id="files" hidden>
+    <img id="preview" alt="Bob Marley singing on stage at the Stanley Theatre in 1980">
+    <div id="buttons"></div>
+    <p class="small">This link was made for you. Please do not forward it.</p>
+  </div>
+  <p class="small">Ras Tafari Inc. | 501(c)(3) | EIN 42-3036705 | stephen@selassiefest.com | (872) 255-9333</p>
+</main>
+<script>
+(function(){
+  var id = location.hash.slice(1);
+  if(!/^[0-9a-f]{32}$/.test(id)){ document.getElementById('missing').hidden = false; return; }
+  var base = 'https://xdjbgcqaynnzykrglgnf.supabase.co/storage/v1/object/public/link-deliveries/' + id + '/';
+  var files = [
+    ['Stanley-Theatre-1980-restored.jpg', 'Download the photo (JPG, 9000 x 6284)'],
+    ['Marley-Stanley-Theatre.tif', 'Download the print master (TIF)'],
+    ['Marley-Stanley-Theatre.pdf', 'Download the PDF']
+  ];
+  document.getElementById('preview').src = base + files[0][0];
+  document.getElementById('files').hidden = false;
+  var box = document.getElementById('buttons');
+  files.forEach(function(f){
+    var a = document.createElement('a');
+    a.className = 'btn'; a.hidden = true; a.textContent = f[1];
+    a.href = base + f[0] + '?download=' + encodeURIComponent(f[0]);
+    box.appendChild(a);
+    fetch(base + f[0], {method:'HEAD'}).then(function(r){ if(r.ok) a.hidden = false; }).catch(function(){});
+  });
+})();
+</script>
+</body>
+</html>
