@@ -32,6 +32,10 @@ jobs:
           cp bbpac-gate/index.html bbpac/index.html
           cp bbpac-gate/index.html bbpac/beach-map.html
           rm -rf bbpac-gate
+      - name: Keep the database scripts off the website
+        # supabase/ holds schema, tracker updates and function source. No page loads from it,
+        # and it must never be served. (The repository itself is public; see CLAUDE.md.)
+        run: rm -rf supabase
       - name: Leave videos out of the deployed site (they are served from Supabase Storage)
         # Videos are hosted in the public "site-videos" Supabase Storage bucket and the pages point at
         # it, so they are not uploaded with the site. The files stay in the repo as the originals.
