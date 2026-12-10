@@ -25,7 +25,7 @@ function Say($m, $c = 'Gray') { Write-Host $m -ForegroundColor $c }
 
 if (-not (Test-Path -LiteralPath $incoming)) { Say "No incoming folder at $incoming" Red; exit 1 }
 if (-not (Test-Path -LiteralPath $ApprovalFile)) { Say "No approval file at $ApprovalFile . Create it by hand first (see the top of this script)." Red; exit 1 }
-$lines = @(Get-Content -LiteralPath $ApprovalFile | ForEach-Object { $_.Trim() } | Where-Object { $_ -ne '' })
+$lines = @(Get-Content -LiteralPath $ApprovalFile -Encoding UTF8 | ForEach-Object { $_.Trim() } | Where-Object { $_ -ne '' })
 if ($lines.Count -lt 2) { Say 'Approval file needs an expiry line and at least one file name (or ALL).' Red; exit 1 }
 $expiry = [datetime]::MinValue
 if (-not [datetime]::TryParseExact($lines[0], 'yyyy-MM-dd HH:mm', $null, [Globalization.DateTimeStyles]::None, [ref]$expiry)) { Say "First line must be an expiry like 2026-12-07 18:00 (found: $($lines[0]))" Red; exit 1 }

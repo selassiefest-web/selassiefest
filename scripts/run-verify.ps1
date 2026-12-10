@@ -66,7 +66,7 @@ else {
 }
 # ---------------------------------------------------------------- 2 outlook ledger
 if ($DryRun) { Add-Check 'ledger' 'note' 'dry run: Outlook is not read' }
-elseif (-not $LedgerOk) { Add-Check 'ledger' 'gap' 'The Outlook ledger was not built this run (Microsoft sign-in?). Fix: double-click CL_Mail.bat once, sign in as stephen@selassiefest.com, then CL_Go.bat again.' }
+elseif (-not $LedgerOk) { Add-Check 'ledger' 'gap' 'The Outlook ledger was not built this run (Microsoft sign-in?). Fix: double-click CL_Mail_R.bat once, sign in as stephen@selassiefest.com, then CL_Go.bat again.' }
 else {
     $st = Invoke-Child $psExe @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $Repo 'scripts\outlook-ledger.ps1'), '-Status') 240
     if ($st.Out -match 'STATUS:\s*COMPLETE') { Add-Check 'ledger' 'ok' (Short (($st.Out -split "`n" | Where-Object { $_ -match '^STATUS' } | Select-Object -First 1)) 200) }

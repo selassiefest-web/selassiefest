@@ -1,6 +1,7 @@
 @echo off
-rem CL_Go.bat = THE GO SCRIPT (one of only two files you run; the other is CL_Mail.bat).
-rem Does everything that is not mailbox work: checks, runs CL_Mail.ps1, starts Claude on the daily job (CL_Autopilot.md), checks the result.
+rem CL_Go.bat = THE GO SCRIPT (one of only two files you run; the other is CL_Mail_R.bat).
+rem Does everything that is not mailbox work: checks, runs CL_Mail_R.ps1 (the mail engine), starts Claude on the daily job (CL_Autopilot.md), checks the result.
+rem NOTE: the full job (A, also the 10-second default) runs the mail engine with -Go -ApproveFiling -DirectApproval: your double-click is the filing approval, with no preview.
 rem Menu (no typing): A = the full daily job (default after 10 seconds), C = Continue: Claude reads the last report and handoffs, summarizes, asks what to do. C touches no mail.
 echo.
 echo   CL GO

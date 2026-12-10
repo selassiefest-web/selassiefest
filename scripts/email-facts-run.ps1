@@ -2,9 +2,9 @@
 #   1. email-facts-check.py --list-mids   which Message-IDs are on the list
 #   2. email-facts-fetch.py               what Supabase has logged for them
 #   3. email-facts-check.py               the check itself; writes the report and, with -Out, the list of emails that PASS
-# Used by CL_Mail.ps1 before it files mail, and by Claude to self-check before finishing (see CL_Autopilot.md step G).
+# Used by CL_Mail_R.ps1 before it files mail, and by Claude to self-check before finishing (see CL_Autopilot.md step G).
 # Usage: powershell -NoProfile -File scripts\email-facts-run.ps1 -In <list of .eml names> [-Out <passing list>] [-Report <report.md>]
-param([string]$In = '', [string]$Out = '', [string]$Report = '', [string]$Facts = '')
+param([string]$In = '', [string]$Out = '', [string]$Report = '', [string]$Facts = '', [string]$Work = '')      # -Work: folder for the scratch files (Message-ID list and fetched log text); CL_Mail_R.ps1 gives each run its own
 $ErrorActionPreference = 'Stop'
 $Repo = Split-Path -Parent $PSScriptRoot
 $Pre = Join-Path $Repo 'Claude outputs\preflight'
@@ -13,8 +13,9 @@ if (-not $Report) { $Report = Join-Path $Pre 'email-facts-report.md' }
 if (-not $Facts) { $Facts = Join-Path $Pre 'email-facts.json' }
 $py = Join-Path $env:LOCALAPPDATA 'Python\bin\python.exe'
 if (-not (Test-Path -LiteralPath $py)) { $py = (Get-Command python -ErrorAction Stop).Source }
-$mids = Join-Path $Pre 'email-facts-mids.json'
-$corpus = Join-Path $Pre 'email-facts-corpus.json'
+if (-not $Work) { $Work = $Pre }
+$mids = Join-Path $Work 'email-facts-mids.json'
+$corpus = Join-Path $Work 'email-facts-corpus.json'
 $check = Join-Path $PSScriptRoot 'email-facts-check.py'
 $fetch = Join-Path $PSScriptRoot 'email-facts-fetch.py'
 

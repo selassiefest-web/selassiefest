@@ -45,8 +45,12 @@ cases.append(('g.eml', 'm-stale', {}, {'activity': GOOD_LOG['activity'], 'partne
 cases.append(('h.eml', 'm-quoted', {'body': "Greetings Stephen,\n\nWe can offer $250 per session starting Dec 10, 2026. Please send the signed form to jane@acme.org by Friday.\nCall (312) 555-0142, FOIA 6903.\n\nOn Mon, Dec 1, 2026, Stephen wrote:\n> We budgeted $99,999 for Aug 29, 2027."}, GOOD_LOG, 'ok', 'PASS', 'an amount that appears only in the quoted history is not required'))
 cases.append(('i.eml', 'm-att', {'attach': 'quote.pdf'}, GOOD_LOG, 'ok', 'HOLD', 'an attachment code cannot read has no summary'))
 cases.append(('j.eml', 'm-att2', {'attach': 'quote.pdf'}, GOOD_LOG, 'att', 'PASS', 'attachment described in 40+ characters'))
-cases.append(('k.eml', 'm-waive', {}, {'activity': [{'summary': 'Jane emailed Dec 10, 2026; signed form; (312) 555-0142; jane@acme.org Message-ID: m-waive'}], 'partners': [dict(GOOD_LOG['partners'][0], commitment='')], 'grants': []}, 'waive', 'PASS', 'one fact waived with a real reason'))
+cases.append(('k.eml', 'm-waive', {}, {'activity': [{'summary': 'Jane emailed Dec 8 about Dec 10, 2026; signed form; (312) 555-0142; jane@acme.org Message-ID: m-waive'}], 'partners': [dict(GOOD_LOG['partners'][0], commitment='')], 'grants': []}, 'waive', 'PASS', 'one fact waived with a real reason'))
 cases.append(('l.eml', 'm-nolog', {}, {'activity': [], 'partners': [], 'grants': []}, 'ok', 'HOLD', 'nothing in Supabase carries the Message-ID'))
+# second proof (Dec 9, 2026): the log must show WHO wrote and WHEN
+cases.append(('m.eml', 'm-sender', {}, {'activity': [{'summary': 'Someone emailed Dec 8: $250 per session from Dec 10, 2026; signed form; call (312) 555-0142; FOIA 6903. Message-ID: m-sender'}], 'partners': [{'name': 'Acme', 'ball_with': 'us', 'next_step_due': '2026-12-12'}], 'grants': []}, 'auto', 'HOLD', 'the sender is not in the log (second proof)'))
+cases.append(('n.eml', 'm-nodate', {}, {'activity': [{'summary': 'Jane (acme.org) emailed: $250 per session from Dec 10, 2026; signed form; call (312) 555-0142; FOIA 6903; jane@acme.org. Message-ID: m-nodate'}], 'partners': [dict(GOOD_LOG['partners'][0])], 'grants': []}, 'ok', 'HOLD', 'the day the email was sent is not in the log (second proof)'))
+cases.append(('o.eml', 'm-nodate2', {}, {'activity': [{'summary': 'Jane (acme.org) emailed: $250 per session from Dec 10, 2026; signed form; call (312) 555-0142; FOIA 6903; jane@acme.org. Message-ID: m-nodate2'}], 'partners': [dict(GOOD_LOG['partners'][0])], 'grants': []}, 'waivedate', 'PASS', 'send date waived with a real reason'))
 
 facts, corpus, names = [], {}, []
 for f, mid, kw, log, ent, exp, why in cases:
@@ -60,6 +64,8 @@ for f, mid, kw, log, ent, exp, why in cases:
     if ent == 'them': e['owes_next'] = 'them'
     if ent == 'att': e['attachments'] = [{'name': 'quote.pdf', 'summary': 'Scanned one-page quote from the vendor listing three line items and a total.'}]
     if ent == 'waive': e['waivers'] = [{'fact': '$250', 'reason': 'rate is logged on the partner commitment line under a different form'}]
+    if ent == 'auto': e['automated'] = True
+    if ent == 'waivedate': e['waivers'] = [{'fact': 'send date', 'reason': 'the log states the week but not the day, checked by hand'}]
     facts.append(e)
 
 json.dump(corpus, open(os.path.join(scratch, 'corpus.json'), 'w'))

@@ -12,7 +12,7 @@
 # Decisions file (written by Claude, validated here): Claude outputs\preflight\outlook-decisions.json
 #   [ { "mid": "<Message-ID without <>>", "decision": "logged" | "noise" | "held", "reason": "text", "evidence_id": "uuid of the activity/partner/grant row (required for logged)" } ]
 # Signs in ONLY as stephen@selassiefest.com (aborts before reading anything if Graph connects as another account).
-param([switch]$Ledger, [switch]$Status, [switch]$MarkRead, [string]$Read = '', [string]$SaveTo = '', [string]$CreateDrafts = '', [int]$DefaultDays = 14)
+param([switch]$Ledger, [switch]$Status, [switch]$MarkRead, [switch]$NoDecisions, [string]$Read = '', [string]$SaveTo = '', [string]$CreateDrafts = '', [int]$DefaultDays = 14)
 $ErrorActionPreference = 'Stop'
 $Mailbox = 'stephen@selassiefest.com'
 $Repo = Split-Path -Parent $PSScriptRoot
@@ -94,7 +94,13 @@ if ($Ledger) {
         $chunk = $list[$i..([Math]::Min($i + 39, $list.Count - 1))] | Where-Object { $_.mid -notlike 'graph:*' -and $_.mid -match '^[A-Za-z0-9._@+=$%\-]+$' }
         if (-not $chunk) { continue }
         $vals = (($chunk | ForEach-Object { "('" + $_.mid.Replace("'", "''") + "')" }) -join ',')
-        $sql = "select v.mid, (select a.id::text from fs_partner_activity a where strpos(lower(a.summary), lower(v.mid))>0 limit 1) as aid, (select g.id::text from fs_grant_deadlines g where strpos(lower(coalesce(g.notes,'')), lower(v.mid))>0 limit 1) as gid, (select p.id::text from fs_partners p where strpos(lower(coalesce(p.notes,'')), lower(v.mid))>0 limit 1) as pid from (values $vals) v(mid)"
+        # PROOF RULE (Dec 9, 2026): a Message-ID found in a note, a stage row or a reply's in_reply_to / references line is NOT proof that the mail itself was logged.
+        # Activity proves only when it is a row of kind 'email'; grant and partner notes still count; any hit that merely quotes the ID after 'in reply to' or 'references' is ignored.
+        $exT = @'
+lower({COL}) !~ ('(in[ _-]?reply[ _-]?to|references)[^a-z0-9<]{0,8}<?' || regexp_replace(lower(v.mid), '([.^$*+?()\[\]{}|\\])', '\\\1', 'g'))
+'@
+        $exA = $exT.Replace('{COL}', 'a.summary'); $exG = $exT.Replace('{COL}', "coalesce(g.notes,'')"); $exP = $exT.Replace('{COL}', "coalesce(p.notes,'')")
+        $sql = "select v.mid, (select a.id::text from fs_partner_activity a where a.kind='email' and strpos(lower(a.summary), lower(v.mid))>0 and $exA limit 1) as aid, (select g.id::text from fs_grant_deadlines g where strpos(lower(coalesce(g.notes,'')), lower(v.mid))>0 and $exG limit 1) as gid, (select p.id::text from fs_partners p where strpos(lower(coalesce(p.notes,'')), lower(v.mid))>0 and $exP limit 1) as pid from (values $vals) v(mid)"
         foreach ($r in (Invoke-Sb $sql)) { $e = @($r.aid, $r.gid, $r.pid | Where-Object { $_ })[0]; if ($e) { $evid[[string]$r.mid] = [string]$e } }
     }
     foreach ($m in $list) { $m | Add-Member -NotePropertyName proven -NotePropertyValue ($evid.ContainsKey($m.mid)) -Force; $m | Add-Member -NotePropertyName evidence -NotePropertyValue $(if ($evid.ContainsKey($m.mid)) { $evid[$m.mid] } else { '' }) -Force }
@@ -115,8 +121,26 @@ if ($CreateDrafts) {
     $created = 0; $skipped = 0; $failed = 0
     foreach ($it in $items) {
         $to = @($it.to | Where-Object { $_ }); $cc = @($it.cc | Where-Object { $_ })
-        $key = (($to -join ',').ToLower() + '|' + [string]$it.subject)
-        if (@($made | Where-Object { $_.key -eq $key }).Count -gt 0) { $skipped++; Write-Output ("SKIPPED (already drafted): " + $it.subject); continue }
+        $oldKey = (($to -join ',').ToLower() + '|' + [string]$it.subject)      # the record key used before replies were told apart: still matched, so nothing already drafted is drafted again
+        $key = $oldKey + '|' + ([string]$it.replyTo).Trim().Trim('<', '>').ToLower()      # a second reply in the same thread answers a different message, so it is a different draft
+        $bodyHash = ([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes([string]$it.html))) -replace '-', '')
+        $prev = @($made | Where-Object { $_.key -eq $key -or ($_.key -eq $oldKey -and (-not $it.replyTo -or $_.bodyHash)) })      # a record from before body hashes existed cannot tell two replies in one thread apart: it never blocks a reply that names its own replyTo
+        if ($prev.Count -gt 0) {
+            $last = $prev[-1]      # the newest record for this draft
+            # the same content, or a record written before body hashes existed: never drafted again (even after you sent or deleted it, so a file that is processed twice cannot re-create a mail you already sent)
+            if (-not $last.bodyHash -or [string]$last.bodyHash -eq $bodyHash) { $skipped++; Write-Output ("SKIPPED (already drafted): " + $it.subject); continue }
+            # the body CHANGED. If the earlier draft is still in Drafts, a second near-identical draft could be sent by mistake: stop and say so. If it was sent or deleted, this is a new message in the thread.
+            $stillDraft = $false
+            try {
+                $g = Invoke-MgGraphRequest -Method GET -Uri ("https://graph.microsoft.com/v1.0/me/messages/" + [uri]::EscapeDataString([string]$last.id) + '?$select=id,isDraft,parentFolderId') -OutputType Hashtable
+                $df = Invoke-MgGraphRequest -Method GET -Uri 'https://graph.microsoft.com/v1.0/me/mailFolders/drafts?$select=id' -OutputType Hashtable
+                $stillDraft = ([bool]$g.isDraft -and [string]$g.parentFolderId -eq [string]$df.id)
+            } catch {
+                if ($_.Exception.Message -match 'NotFound|ErrorItemNotFound|404') { $stillDraft = $false }      # the id no longer exists: it was sent (it moved to Sent Items) or removed
+                else { $stillDraft = $true; Write-Output ("COULD NOT CHECK whether the earlier draft is still in Drafts (" + $_.Exception.Message + "); treated as still there, to be safe") }
+            }
+            if ($stillDraft) { $failed++; Write-Output ("CHANGED, NOT CREATED (an older version of this draft is still in Outlook Drafts: delete or send it there, then run again): " + $it.subject); continue }
+        }
         try {
             $toR = @($to | ForEach-Object { @{ emailAddress = @{ address = $_ } } }); $ccR = @($cc | ForEach-Object { @{ emailAddress = @{ address = $_ } } })
             $draft = $null
@@ -133,13 +157,15 @@ if ($CreateDrafts) {
                     $patch = @{ subject = [string]$it.subject; body = @{ contentType = 'HTML'; content = ([string]$it.html + '<br>' + $quoted) } }
                     if ($toR.Count) { $patch.toRecipients = $toR }; if ($ccR.Count) { $patch.ccRecipients = $ccR }
                     Invoke-MgGraphRequest -Method PATCH -Uri ("https://graph.microsoft.com/v1.0/me/messages/" + [uri]::EscapeDataString($draft.id)) -Body ($patch | ConvertTo-Json -Depth 6) -ContentType 'application/json' | Out-Null
+                } else {
+                    throw ("the mail this reply answers (Message-ID " + $rid + ") is not in the mailbox, so a threaded reply cannot be made. NOT drafted: an unthreaded copy would break the thread.")
                 }
             }
             if (-not $draft) {
                 $body = @{ subject = [string]$it.subject; body = @{ contentType = 'HTML'; content = [string]$it.html }; toRecipients = $toR; ccRecipients = $ccR }
                 $draft = Invoke-MgGraphRequest -Method POST -Uri 'https://graph.microsoft.com/v1.0/me/messages' -Body ($body | ConvertTo-Json -Depth 6) -ContentType 'application/json' -OutputType Hashtable
             }
-            $made += [pscustomobject]@{ id = [string]$draft.id; key = $key; subject = [string]$it.subject; created = (Get-Date).ToUniversalTime().ToString('o') }
+            $made += [pscustomobject]@{ id = [string]$draft.id; key = $key; subject = [string]$it.subject; bodyHash = $bodyHash; created = (Get-Date).ToUniversalTime().ToString('o') }
             ('[' + (($made | ForEach-Object { $_ | ConvertTo-Json -Depth 4 -Compress }) -join ',') + ']') | Set-Content -LiteralPath $MadeFile -Encoding UTF8
             $created++; Write-Output ("DRAFTED in Outlook Drafts: " + $it.subject + $(if ($it.replyTo) { '  (threaded reply)' } else { '' }))
         } catch { $failed++; Write-Output ("FAILED: " + $it.subject + " :: " + $_.Exception.Message) }
@@ -180,7 +206,7 @@ if ($Status -or $MarkRead) {
     if (-not (Test-Path $LedgerFile)) { Write-Output "STATUS: NO LEDGER (run -Ledger first)"; exit 3 }
     $doc = Get-Content -Raw -LiteralPath $LedgerFile -Encoding UTF8 | ConvertFrom-Json
     $dec = @{}
-    foreach ($d in (Read-JsonList $DecFile)) { if ($d.mid) { $dec[[string]$d.mid] = $d } }
+    if (-not $NoDecisions) { foreach ($d in (Read-JsonList $DecFile)) { if ($d.mid) { $dec[[string]$d.mid] = $d } } }      # -NoDecisions: only messages proven logged in Supabase are marked; no decision (stale or missing) is used
     # validate evidence ids of 'logged' decisions against live Supabase
     $needEv = @($dec.Values | Where-Object { $_.decision -eq 'logged' -and $_.evidence_id } | ForEach-Object { [string]$_.evidence_id } | Where-Object { $_ -match '^[0-9a-fA-F-]{36}$' } | Select-Object -Unique)
     $validEv = @{}
