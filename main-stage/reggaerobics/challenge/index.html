@@ -71,7 +71,7 @@
 
     <section data-panel="moves" hidden>
       <div class="toolbar">
-        <input id="search" type="search" placeholder="Search moves" aria-label="Search moves">
+        <input id="search" type="search" placeholder="Search or say a move" aria-label="Search moves">
         <select id="sort" aria-label="Sort"><option value="number">By number</option><option value="name">A to Z</option><option value="love">Most loved</option></select>
         <button id="random">Surprise me</button>
       </div>
@@ -97,6 +97,11 @@
   <button class="close" data-close aria-label="Close">✕</button>
   <h2 id="formTitle">Take the Challenge</h2>
   <form class="rg" id="form" novalidate>
+    <div class="talk" id="talkBox" hidden>
+      <button type="button" class="primary big" id="talk">🎤 Just talk. No typing.</button>
+      <p class="q" id="talkQ" role="status"></p>
+      <p class="hint" id="talkHeard">I ask one question at a time. Stay quiet or say "skip" to pass.</p>
+    </div>
     <div id="pickBox">
       <p>Pick 3 moves. One take. Tag a friend.</p>
       <div class="toolbar"><select data-pick aria-label="Move 1"></select><select data-pick aria-label="Move 2"></select><select data-pick aria-label="Move 3"></select><button type="button" id="roll">Pick 3 for me</button></div>
@@ -111,8 +116,12 @@
     <label>Your name or dancer name<input name="dancer_name" maxlength="60" required></label>
     <label>Country<input name="country" maxlength="60" autocomplete="country-name"></label>
     <label>Email (private, only so we can reach you)<input name="email" type="email" maxlength="160" autocomplete="email"></label>
-    <label>Video link (YouTube, TikTok or Instagram)<input name="video_url" type="url" maxlength="500" placeholder="https://"></label>
-    <label>Or record or upload a video (up to 50 MB)<input id="file" type="file" accept="video/*"></label>
+    <div class="video-pick">
+      <label><input id="fileCam" type="file" accept="video/*" capture="user"><span class="btn primary" tabindex="0">🎥 Record my dance</span></label>
+      <label><input id="file" type="file" accept="video/*"><span class="btn" tabindex="0">📁 Choose a video</span></label>
+    </div>
+    <p class="hint" id="fileName">Up to 50 MB.</p>
+    <label>Or paste a video link (YouTube, TikTok or Instagram)<input name="video_url" type="url" maxlength="500" placeholder="https://"></label>
     <label>Anything else<textarea name="note" maxlength="600"></textarea></label>
     <label class="tick"><input type="checkbox" name="age_ok">I am 18 or older, or I am the parent or guardian of the dancer and I am sending this.</label>
     <label class="tick"><input type="checkbox" name="permission">Ras Tafari Inc. / SelassieFest may show this video on its website and social pages with my dancer name. Everyone in it agreed.</label>
@@ -120,10 +129,12 @@
     <button class="primary" type="submit">Send it</button>
     <p class="msg" id="formMsg" role="status"></p>
   </form>
+  <div class="closerow"><button type="button" data-close aria-label="Close">✕</button></div>
 </dialog>
 
 <script src="/assets/js/supabase-client.js"></script>
 <script src="/main-stage/reggaerobics/challenge/logo.js"></script>
+<script src="/main-stage/reggaerobics/challenge/voice.js"></script>
 <script src="/main-stage/reggaerobics/challenge/app.js"></script>
 </body>
 </html>
