@@ -29,6 +29,10 @@ Public promotion of Ras Tafari Inc. events on third-party calendars and discover
 
 8. **Use what Stephen tells you.** His word in chat overrides any website, permit brief or older note. Put his answer on the fact sheet first, then list any page that disagrees as a follow-up fix. A disagreement is never a reason to stop or to ask him again.
 
+9. **Use given information immediately; correct later.** When Stephen gives a fact, put it on the fact sheet, apply it to every listing and page you own, and move on. Do not ask permission to propagate it.
+10. **Never ask what you can look up.** Before any question to Stephen, search the repo (fact sheets, `dj-lab\`, `main-stage\`, `organization\`, the permit brief), the channel's own page and the live site. Ask only when nothing turns up, and say what you searched.
+11. **Never use Nextdoor** (Stephen, Dec 11, 2026).
+
 ## Form-filling lessons (Eventbrite, Dec 10, 2026)
 
 - Custom React fields (dates, times, venue, state) ignore `form_input`: it reports success and the value reverts. Click the field, select its text (triple-click), type, press Tab or Enter, then screenshot to confirm. Native `<select>` elements (country, state) take `form_input` or the keyboard.
