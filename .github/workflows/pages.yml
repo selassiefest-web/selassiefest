@@ -42,6 +42,9 @@ jobs:
           rm -f ./*.ps1 ./*.bat ./*.md p.json rc.json g2.json
           find . -name CLAUDE.md -not -path './.git/*' -delete
           rm -f BIOS102/*.md BIOS102/ARRIVED-email.txt
+      - name: Keep pages on hold off the website (relaunch-hold)
+        # Pages taken down on purpose but kept in the repo to be relaunched. See CLAUDE.md, "Relaunch hold".
+        run: rm -rf relaunch-hold
       - name: Leave videos out of the deployed site (they are served from Supabase Storage)
         # Videos are hosted in the public "site-videos" Supabase Storage bucket and the pages point at
         # it, so they are not uploaded with the site. The files stay in the repo as the originals.
