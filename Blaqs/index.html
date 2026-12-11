@@ -71,7 +71,8 @@ h1,h2,h3,p,figure,ul,ol{margin:0}
 .intro{padding-top:clamp(1rem,2vw,1.5rem)}
 .intro h1{margin-top:.2rem}
 .intro-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(2rem,5vw,4rem);align-items:start}
-.intro-grid .flyer{margin:0}
+.intro-grid .flyer{margin:0;justify-self:center}
+.intro-grid .flyer img{width:auto;max-width:100%;max-height:calc(100vh - 5.5rem)}
 .intro-grid h1{font-size:clamp(2.6rem,7vw,6rem)}
 .flyer-grid.flyer-solo{grid-template-columns:minmax(0,1fr)}
 .sound{position:fixed;z-index:70;top:4.7rem;right:max(4%,1rem);display:inline-flex;align-items:center;gap:.5rem;padding:.6rem 1rem;border-radius:999px;border:1px solid #fff6;background:color-mix(in srgb,var(--bg) 75%,transparent);backdrop-filter:blur(12px);color:var(--ink);font:700 .9rem/1 'Jost',system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;box-shadow:0 8px 24px #0008;transition:transform .2s,border-color .2s}
@@ -108,7 +109,7 @@ h1 .l2{display:block;color:var(--accent);text-shadow:0 0 38px var(--glow);font-s
 @keyframes mq{to{transform:translateX(-50%)}}
 
 /* sections */
-.band{padding-block:clamp(3.5rem,8vw,6.5rem);position:relative}
+.band{padding-block:clamp(2rem,4.5vw,3.5rem);position:relative}
 h2{font-family:var(--display);font-weight:900;text-transform:var(--title-tt);letter-spacing:var(--title-ls);line-height:1;font-size:clamp(2rem,5.4vw,4rem);text-wrap:balance}
 .caps{font-size:.8rem;letter-spacing:.28em;text-transform:uppercase;font-weight:700;color:var(--accent);margin-bottom:.8rem}
 .lede{max-width:56ch;color:var(--muted);font-size:1.15rem;margin-top:1rem}
@@ -187,13 +188,6 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:.6rem 2rem;justify-content:space-be
 </nav></header>
 
 <main id="top">
-<section class="hero" aria-labelledby="title">
-  <div class="poster" id="poster" role="img" aria-label="Neon listening bar where guests dance, a woman DJ plays the decks, and a cocktail and jerk chicken leg dinner sit on the bar."></div>
-  <video id="heroVideo" playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
-  
-  <button class="sound" id="sound" type="button" aria-pressed="false" hidden></button>
-</section>
-
 <section class="band intro">
   <div class="wrap intro-grid">
   <div class="intro-text">
@@ -212,6 +206,13 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:.6rem 2rem;justify-content:space-be
   </div>
   <div class="flyer rv" id="flyerBox"><img id="flyerImg" width="1122" height="1402" alt="Reggae Wednesdays flyer: $5 happy hour cocktails 4 PM to 6 PM, weekly guest DJs, jerk chicken leg dinner. Blaqs Lounge, 7628 S. Cottage Grove Ave, Chicago, IL 60619. 872-255-9333. blaqslounge.com."></div>
   </div>
+</section>
+
+<section class="hero" aria-labelledby="title">
+  <div class="poster" id="poster" role="img" aria-label="Neon listening bar where guests dance, a woman DJ plays the decks, and a cocktail and jerk chicken leg dinner sit on the bar."></div>
+  <video id="heroVideo" playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
+  
+  <button class="sound" id="sound" type="button" aria-pressed="false" hidden></button>
 </section>
 
 <div class="marquee" aria-hidden="true"><div class="track" id="track"></div></div>

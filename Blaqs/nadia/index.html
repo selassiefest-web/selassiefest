@@ -53,8 +53,13 @@ h1,h2,h3,p,figure,ul,ol{margin:0}
 .hero video,.hero .poster{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:-3}
 .hero .poster{background-size:cover;background-position:center}
 .hero::before{content:"";position:absolute;inset:0 0 auto 0;height:6rem;z-index:-2;background:linear-gradient(180deg,#0008,#0000)}
-.intro{padding-top:clamp(2.5rem,6vw,4.5rem)}
+.intro{padding-top:clamp(1rem,2vw,1.5rem)}
 .intro h1{margin-top:.2rem}
+.intro-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(2rem,5vw,4rem);align-items:start}
+.intro-grid .flyer{margin:0;justify-self:center}
+.intro-grid .flyer img{width:auto;max-width:100%;max-height:calc(100vh - 5.5rem)}
+.intro-grid h1{font-size:clamp(2.6rem,7vw,6rem)}
+.flyer-grid.flyer-solo{grid-template-columns:minmax(0,1fr)}
 .sound{position:fixed;z-index:70;top:4.7rem;right:max(4%,1rem);display:inline-flex;align-items:center;gap:.5rem;padding:.6rem 1rem;border-radius:999px;border:1px solid #fff6;background:color-mix(in srgb,var(--bg) 75%,transparent);backdrop-filter:blur(12px);color:var(--ink);font:700 .9rem/1 'Jost',system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;box-shadow:0 8px 24px #0008;transition:transform .2s,border-color .2s}
 .sound:hover{transform:scale(1.05);border-color:var(--accent)}
 .sound[hidden]{display:none}
@@ -89,7 +94,7 @@ h1 .l2{display:block;color:var(--accent);text-shadow:0 0 38px var(--glow);font-s
 @keyframes mq{to{transform:translateX(-50%)}}
 
 /* sections */
-.band{padding-block:clamp(3.5rem,8vw,6.5rem);position:relative}
+.band{padding-block:clamp(2rem,4.5vw,3.5rem);position:relative}
 h2{font-family:var(--display);font-weight:900;text-transform:var(--title-tt);letter-spacing:var(--title-ls);line-height:1;font-size:clamp(2rem,5.4vw,4rem);text-wrap:balance}
 .caps{font-size:.8rem;letter-spacing:.28em;text-transform:uppercase;font-weight:700;color:var(--accent);margin-bottom:.8rem}
 .lede{max-width:56ch;color:var(--muted);font-size:1.15rem;margin-top:1rem}
@@ -145,7 +150,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:.6rem 2rem;justify-content:space-be
 .rv.d1{transition-delay:.1s}.rv.d2{transition-delay:.2s}.rv.d3{transition-delay:.3s}
 
 @media(max-width:820px){
-  .flyer-grid,.split,.visit{grid-template-columns:1fr}
+  .flyer-grid,.split,.visit,.intro-grid{grid-template-columns:1fr}
   .flyer{max-width:30rem;margin-inline:auto}
   .bar ul{display:none}
   .timeline li{grid-template-columns:1fr}
@@ -168,15 +173,9 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:.6rem 2rem;justify-content:space-be
 </nav></header>
 
 <main id="top">
-<section class="hero" aria-labelledby="title">
-  <div class="poster" id="poster" role="img" aria-label="Nadia welcomes guests at Blaqs Lounge, with a blue drink, a Jamaican dinner, a woman DJ and dancers."></div>
-  <video id="heroVideo" playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
-  
-  <button class="sound" id="sound" type="button" aria-pressed="false" hidden></button>
-</section>
-
 <section class="band intro">
-  <div class="wrap">
+  <div class="wrap intro-grid">
+  <div class="intro-text">
     <p class="presents">Nadia invites you to</p>
     <h1 id="title"><span class="l1">Reggae</span><span class="l2">Wednesdays</span></h1>
     <ul class="chips" aria-label="Highlights">
@@ -190,12 +189,20 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:.6rem 2rem;justify-content:space-be
       <a class="btn ghost" href="#schedule">See the night</a>
     </div>
   </div>
+  <div class="flyer rv" id="flyerBox"><img id="flyerImg" width="1122" height="1402" alt="Nadia invites you to Reggae Wednesdays, Reggae Happy Hours. Free admission, $5 shot 4 PM to 6 PM, Jamaican dinners, weekly guest DJs. Blaqs Lounge, 7628 S. Cottage Grove Ave, Chicago, IL 60619. 872-255-9333. blaqslounge.com."></div>
+  </div>
+</section>
+
+<section class="hero" aria-labelledby="title">
+  <div class="poster" id="poster" role="img" aria-label="Nadia welcomes guests at Blaqs Lounge, with a blue drink, a Jamaican dinner, a woman DJ and dancers."></div>
+  <video id="heroVideo" playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
+  
+  <button class="sound" id="sound" type="button" aria-pressed="false" hidden></button>
 </section>
 
 <div class="marquee" aria-hidden="true"><div class="track" id="track"></div></div>
 
-<section class="band" id="flyer" aria-labelledby="night-title"><div class="wrap flyer-grid">
-  <div class="flyer rv" id="flyerBox"><img id="flyerImg" width="1122" height="1402" alt="Nadia invites you to Reggae Wednesdays, Reggae Happy Hours. Free admission, $5 shot 4 PM to 6 PM, Jamaican dinners, weekly guest DJs. Blaqs Lounge, 7628 S. Cottage Grove Ave, Chicago, IL 60619. 872-255-9333. blaqslounge.com."></div>
+<section class="band" id="flyer" aria-labelledby="night-title"><div class="wrap flyer-grid flyer-solo">
   <div>
     <p class="caps rv">Clock out. Come in.</p>
     <h2 id="night-title" class="rv d1">Your Wednesday just got a soundtrack</h2>
