@@ -6,7 +6,7 @@
   const FN = SUPABASE_URL + '/functions/v1/rg-community';
   const PAGE = location.origin + '/main-stage/spoken-word.html';
   // Poems with their own link-preview page in /main-stage/poems/<id>/.
-  const PREVIEWS = ['poem-until', 'poem-water', 'poem-elders', 'poem-kingston', 'poem-empress', 'poem-ital', 'poem-live-forever'];
+  const PREVIEWS = ['poem-rock-where-she-stood', 'poem-until', 'poem-water', 'poem-elders', 'poem-kingston', 'poem-empress', 'poem-ital', 'poem-live-forever'];
   // Recordings that no longer match the printed words: no clips until re-recorded.
   const STALE_AUDIO = ['/main-stage/audio/spoken-word/water.mp3'];
   const KINDS = [['fav', '❤️', 'Favorite'], ['fire', '🔥', 'Fire']];
@@ -34,7 +34,8 @@
       timed: [...a.querySelectorAll('.ln')].map((l) => ({ t: parseFloat(l.dataset.t), text: l.textContent.trim() })),
       audio: player && !STALE_AUDIO.includes(player.dataset.audio) ? player.dataset.audio : null,
       voiceLabel: player ? (player.querySelector('.sw-meta span:last-child')?.textContent.split('·')[0].trim() || 'AI-narrated voice') : '',
-      image: img ? img.getAttribute('src') : null,
+      image: img ? img.getAttribute('src') : a.dataset.image || null,
+      video: a.querySelector('.sw-fig video')?.getAttribute('src') || null,
     };
   });
 
@@ -231,6 +232,19 @@
       return b;
     };
 
+    const whole = el('button', { type: 'button', class: 'primary' }, '🎬 Post the video');
+    whole.addEventListener('click', async () => {
+      whole.disabled = true;
+      msg.textContent = 'Getting the video…';
+      try {
+        const blob = await (await fetch(poem.video)).blob();
+        msg.textContent = '';
+        shareFile(poem, new File([blob], poem.id + '.mp4', { type: 'video/mp4' }));
+      } catch (e) { msg.textContent = 'The video did not load. Try again.'; }
+      whole.disabled = false;
+    });
+    if (poem.video) picture.className = '';
+
     clipDialog.replaceChildren(...[
       closer(clipDialog, true),
       el('h2', {}, 'Post “' + poem.title.replace(/[“”]/g, '') + '”'),
@@ -240,6 +254,7 @@
       el('div', { class: 'swx-bar' },
         poem.audio ? clipButton('🎬 30-second video clip', 30) : null,
         poem.audio ? clipButton('🎬 Whole poem', 0) : null,
+        poem.video ? whole : null,
         picture),
       msg,
       closer(clipDialog)].filter(Boolean));
@@ -429,10 +444,16 @@
   poems.forEach((p) => {
     p.node.appendChild(el('div', { class: 'swx swx-bar' },
       ...reactButtons('sw:' + p.id),
-      el('button', { type: 'button', class: 'primary', onclick: () => makeClip(p) }, p.audio ? '🎬 Make a clip' : '🖼️ Make a post'),
+      el('button', { type: 'button', class: 'primary', onclick: () => makeClip(p) }, p.audio || p.video ? '🎬 Make a clip' : '🖼️ Make a post'),
       el('button', { type: 'button', onclick: () => openForm('reading', p) }, '🎤 Read it yourself'),
       el('button', { type: 'button', onclick: () => openComments(p) }, '💬 Comments'),
       el('button', { type: 'button', onclick: () => window.sfKit.share({ dialog: shareDialog, title: p.title, url: urlOf(p), image: p.image || '/main-stage/images/spoken-word/mic.jpg', fileName: p.id + '.jpg', text: p.title + ' #ShorelineVerses #SelassieFest' }) }, '↗ Share')));
+  });
+
+  // A poem video and the audio players never talk over each other.
+  document.querySelectorAll('.sw-fig video').forEach((v) => {
+    v.addEventListener('play', () => (window.swAudios || []).forEach((a) => a.pause()));
+    (window.swAudios || []).forEach((a) => a.addEventListener('play', () => v.pause()));
   });
 
   const feed = document.getElementById('swxFeed');
