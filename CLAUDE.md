@@ -144,6 +144,7 @@ Project agents live in `C:\Users\mkepr\Documents\GitHub\selassiefest\.claude\age
 | Preparing one application/inquiry (packet vs funder's current pages, answers, steps, Chrome fill up to Submit) | `application-preparer` | Stephen presses Submit |
 | Meetings, calls, reminders, alarms (calendar sentinel) | `calendar-keeper` finds them | main session runs `add-event.js --apply` |
 | Every FOIA request, email, extension, deadline and reply draft (reply ALWAYS from the address in the FOIA .eml) | `foia-steward` | reviewer, then main session applies; Stephen or the volunteer sends from that address |
+| Listing events (SelassieFest, Rainbow DJ Lab, Reggae Wednesdays) on Chicago calendars and discovery sites; fact sheets; re-checks when a fact changes (private system in `Claude outputs\event-distribution\`, runbook in its `README.md`) | `event-distribution-steward` | Stephen presses every Submit; main session never posts |
 | Board results and dashboards | `board-reporting-steward` | main session |
 | Board task ownership, reminders, escalation | `board-accountability-steward` | main session |
 
