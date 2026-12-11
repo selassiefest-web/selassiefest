@@ -225,6 +225,10 @@ Never raise, flag, warn about, recommend removing, or comment on the newspaper f
 
 `C:\Users\mkepr\Documents\GitHub\selassiefest\main-stage\marley\index.html` deliberately has no "JOIN BBPAC" header badge (the page marks it with a `NAV-EXCEPTION` comment). Any sitewide nav/header/footer sweep or repair script must skip `/main-stage/marley/` and must not re-add the badge; grep for `NAV-EXCEPTION` before a bulk edit. The footer tagline on that page is "One Day. One Love. One Community." (Stephen's choice: Community over Society).
 
+## Reggaerobics dance logos: always use the signature logo prompt (Stephen, Dec 11, 2026; standing rule)
+
+Every new Reggaerobics dance-name logo, from any session or agent, follows `C:\Users\mkepr\Documents\GitHub\selassiefest\Claude outputs\reggaerobics\signature-logo-prompt.txt` (local file). In short: lowercase heavy italic like DejaVu Sans Bold Oblique, warm white `#FCFCFA`, electric lime `#C9FF00` as the only accent, one chamfered slanted frame around the chosen word or letters, small lime cuts on the first and last letters, one line, transparent 1920 x 460 PNG, nothing but the dance name.
+
 ## Shoreline Verses and every poem, script or caption: FACT-CHECK BEFORE POSTING (Stephen, Dec 7, 2026; standing rule for every session and agent)
 
 No poem, narration, caption, post or page text goes live (site, Instagram, email) until its facts are checked and the result is written down. The check is part of the job, not a favor.
