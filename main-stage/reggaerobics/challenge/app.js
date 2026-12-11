@@ -107,48 +107,9 @@
     $('progressBar').style.width = (moves.length ? (100 * done) / moves.length : 0) + '%';
   }
 
-  // ---- our own share menu (the computer's share box has no Instagram) ----
-  async function copy(text) {
-    try { await navigator.clipboard.writeText(text); return true; } catch (e) { return false; }
-  }
+  // ---- share menu (see /assets/js/community-kit.js) ----
   function share(title, text, url, stem) {
-    const d = $('shareDialog');
-    const image = BASE + 'img/card/' + (stem || '001-air-force-one') + '.jpg';
-    const fileName = (stem || 'reggaerobics') + '.jpg';
-    const caption = text + ' ' + url;
-    // Fetched now so the phone share sheet can open straight from the tap.
-    let file = null;
-    fetch(image).then((r) => r.blob()).then((blob) => { file = new File([blob], fileName, { type: 'image/jpeg' }); }).catch(() => {});
-    const msg = el('p', { class: 'msg', role: 'status' });
-    const link = (label, href) => el('a', { class: 'btn', href, target: '_blank', rel: 'noopener noreferrer' }, label);
-    const toApp = async (appName, home) => {
-      const phone = matchMedia('(pointer: coarse)').matches;
-      if (phone && file && navigator.canShare?.({ files: [file] })) {
-        copy(caption);
-        msg.textContent = 'Choose ' + appName + '. Your caption is copied: paste it in.';
-        try { await navigator.share({ files: [file], text: caption }); } catch (e) { if (e.name !== 'AbortError') msg.textContent = 'Use "Save picture", then post it in ' + appName + '.'; }
-        return;
-      }
-      el('a', { href: image, download: fileName }).click();
-      const copied = await copy(caption);
-      msg.replaceChildren('Picture saved' + (copied ? ' and caption copied' : '') + '. ', el('a', { href: home, target: '_blank', rel: 'noopener noreferrer' }, 'Open ' + appName), ', add the picture and paste.');
-    };
-    const enc = encodeURIComponent;
-    d.replaceChildren(...[
-      el('button', { class: 'close', type: 'button', 'aria-label': 'Close', onclick: () => d.close() }, '✕'),
-      el('h2', {}, 'Share ' + title),
-      el('div', { class: 'sharegrid' },
-        el('button', { type: 'button', onclick: () => toApp('Instagram', 'https://www.instagram.com/') }, '📸 Instagram'),
-        el('button', { type: 'button', onclick: () => toApp('TikTok', 'https://www.tiktok.com/upload') }, '🎵 TikTok'),
-        link('📘 Facebook', 'https://www.facebook.com/sharer/sharer.php?u=' + enc(url)),
-        link('💬 WhatsApp', 'https://wa.me/?text=' + enc(caption)),
-        link('✖️ X', 'https://twitter.com/intent/tweet?text=' + enc(text) + '&url=' + enc(url)),
-        el('button', { type: 'button', onclick: async () => { msg.textContent = (await copy(url)) ? 'Link copied.' : url; } }, '🔗 Copy link'),
-        el('a', { class: 'btn', href: image, download: fileName }, '⬇️ Save picture'),
-        navigator.share ? el('button', { type: 'button', onclick: () => navigator.share({ title, text, url }).catch(() => {}) }, '… More apps') : null),
-      msg,
-      el('div', { class: 'closerow' }, el('button', { type: 'button', 'aria-label': 'Close', onclick: () => d.close() }, '✕'))].filter(Boolean));
-    d.showModal();
+    window.sfKit.share({ dialog: $('shareDialog'), title, text, url, image: BASE + 'img/card/' + (stem || '001-air-force-one') + '.jpg', fileName: (stem || 'reggaerobics') + '.jpg' });
   }
   const moveUrl = (m) => location.origin + BASE + (m.stem ? 'm/' + m.slug + '/' : '?move=' + encodeURIComponent(m.slug));
   const shareMove = (m) => share(m.name, 'Can you do the ' + m.name + '? #ReggaerobicsChallenge', moveUrl(m), m.stem);
@@ -339,7 +300,7 @@
     msg.textContent = 'Sending…';
     button.disabled = true;
     try {
-      const token = await sfTurnstileToken();
+      const token = await window.sfKit.token(form);
       const out = await call({ action: 'submit', token, website, record, file: file ? { type: file.type, size: file.size } : null });
       if (out.upload && file) {
         msg.textContent = 'Uploading your video. Keep this page open…';
@@ -517,7 +478,7 @@
     const db = await window.sfSupabaseReady;
     const [m, p, c] = await Promise.all([
       db.from('rg_moves_public').select('*').eq('source', 'community').order('number'),
-      db.from('rg_posts_public').select('*').order('created_at', { ascending: false }).limit(200),
+      db.from('rg_posts_public').select('*').eq('board', 'rg').order('created_at', { ascending: false }).limit(200),
       db.from('rg_reaction_counts').select('*').limit(1000),
     ]);
     (m.data || []).forEach((r) => moves.push({

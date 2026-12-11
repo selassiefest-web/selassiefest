@@ -1,4 +1,5 @@
-// Reggaerobics Challenge public gate. Deploy with --no-verify-jwt.
+// Public gate for the Reggaerobics Challenge (board rg) and Spoken Word (board sw).
+// Deploy with --no-verify-jwt.
 // actions:
 //   react        add/remove a favorite, fire or "I can do it" (throttled per IP)
 //   submit       new move, challenge take or comment. Turnstile + honeypot +
@@ -19,7 +20,9 @@ const BUCKET = "rg-videos";
 const MAX_VIDEO = 50 * 1024 * 1024;
 const TYPES: Record<string, string> = {
   "video/mp4": "mp4", "video/quicktime": "mov", "video/webm": "webm", "video/3gpp": "3gp", "video/x-m4v": "m4v",
+  "audio/mpeg": "mp3", "audio/mp4": "m4a", "audio/x-m4a": "m4a", "audio/webm": "weba", "audio/ogg": "ogg", "audio/wav": "wav",
 };
+const PIECE = /^poem-[a-z0-9-]{1,60}$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const cors = (req: Request) => {
@@ -56,15 +59,15 @@ async function throttled(db: ReturnType<typeof createClient>, ip: string, purpos
 
 async function notify(post: Record<string, unknown>) {
   if (!RESEND_API_KEY) return;
-  const rows = ["kind", "move_name", "move_slug", "dancer_name", "country", "video_url", "note"]
+  const rows = ["kind", "title", "piece", "body", "move_name", "move_slug", "dancer_name", "country", "video_url", "note"]
     .filter((k) => post[k]).map((k) => `<li><b>${esc(k.replace("_", " "))}:</b> ${esc(post[k])}</li>`).join("");
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${RESEND_API_KEY}`, "Content-Type": "application/json" },
     body: JSON.stringify({
-      from: "Reggaerobics <hello@selassiefest.com>",
+      from: "SelassieFest Community <hello@selassiefest.com>",
       to: "stephen@selassiefest.com",
-      subject: `Reggaerobics: new ${post.kind} to review`,
+      subject: `${post.board === "sw" ? "Spoken Word" : "Reggaerobics"}: new ${post.kind} to review`,
       html: `<p>Greetings Stephen,</p><ul>${rows}</ul><p><a href="https://selassiefest.com/main-stage/reggaerobics/challenge/review/">Open the review queue</a></p>`,
     }),
   });
@@ -93,6 +96,8 @@ Deno.serve(async (req) => {
       if (isPost && !UUID.test(target.slice(2))) return reply({ error: "Bad request." }, 400);
       const { data: found } = isPost
         ? await db.from("rg_posts").select("id").eq("id", target.slice(2)).eq("status", "approved").maybeSingle()
+        : target.startsWith("sw:")
+        ? { data: PIECE.test(target.slice(3)) }
         : await db.from("rg_moves").select("slug").eq("slug", target).eq("active", true).maybeSingle();
       if (!found) return reply({ error: "Not found." }, 404);
       if (await throttled(db, ip, "rg:react", 400)) return reply({ error: "Slow down a little and try again." }, 429);
@@ -128,11 +133,19 @@ Deno.serve(async (req) => {
 
     const r = body.record || {};
     const kind = String(r.kind || "");
-    if (!["move", "challenge", "comment"].includes(kind)) return reply({ error: "Bad request." }, 400);
+    const board = r.board === "sw" ? "sw" : "rg";
+    const kinds = board === "sw" ? ["poem", "reading", "comment"] : ["move", "challenge", "comment"];
+    if (!kinds.includes(kind)) return reply({ error: "Bad request." }, 400);
+    const piece = text(r.piece, 70);
+    if (piece && !PIECE.test(piece)) return reply({ error: "Bad request." }, 400);
     const videoUrl = text(r.video_url, 500);
     if (videoUrl && !/^https:\/\/[^\s]+$/i.test(videoUrl)) return reply({ error: "Video links must start with https://" }, 400);
     const post: Record<string, unknown> = {
       kind,
+      board,
+      piece,
+      title: text(r.title, 120),
+      body: text(r.body, 5000),
       move_slug: text(r.move_slug, 120),
       move_name: text(r.move_name, 80),
       aliases: text(r.aliases, 200),
@@ -154,12 +167,15 @@ Deno.serve(async (req) => {
       if (!post.note) return reply({ error: "Write a comment first." }, 400);
     } else {
       if (!post.age_ok || !post.permission) return reply({ error: "Please tick both boxes." }, 400);
-      if (!videoUrl && !file) return reply({ error: "Add a video link or a video file." }, 400);
+      if (kind === "poem") {
+        if (!post.title) return reply({ error: "Give your poem a title." }, 400);
+        if (!post.body && !videoUrl && !file) return reply({ error: "Say or type your poem, or send a recording." }, 400);
+      } else if (!videoUrl && !file) return reply({ error: "Add a video link or a video file." }, 400);
       if (kind === "move" && !post.move_name) return reply({ error: "Name the move." }, 400);
     }
     if (file && kind !== "comment") {
       const ext = TYPES[String(file.type || "")];
-      if (!ext) return reply({ error: "Please send an MP4, MOV, WEBM or 3GP video." }, 400);
+      if (!ext) return reply({ error: "Please send an MP4, MOV, WEBM or 3GP video, or an MP3, M4A, OGG or WAV recording." }, 400);
       if (!(Number(file.size) > 0 && Number(file.size) <= MAX_VIDEO)) return reply({ error: "Videos can be up to 50 MB. Send a link for longer ones." }, 400);
       post.video_path = `${new Date().toISOString().slice(0, 10)}/${crypto.randomUUID()}.${ext}`;
     }
