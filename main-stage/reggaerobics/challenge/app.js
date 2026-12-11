@@ -285,7 +285,11 @@
         m.stem ? el('a', { class: 'btn', href: BASE + 'img/logo-png/' + m.stem + '.png', download: m.stem + '.png' }, 'Save logo') : null),
       el('h3', {}, 'Clips and comments'),
       ...(related.length ? related.map(postCard) : [el('p', { class: 'empty' }, 'Nothing here yet.')]),
-      form].filter(Boolean));
+      form,
+      el('div', { class: 'closerow' }, el('button', { type: 'button', 'aria-label': 'Close', onclick: () => d.close() }, '✕'))].filter(Boolean));
+    window.rgVoice.attach(form.elements.dancer_name, 'name', toast);
+    window.rgVoice.attach(form.elements.note, 'plain', toast);
+    form.elements.dancer_name.value = store.get('rgWho', {}).dancer_name || '';
     d.showModal();
     d.scrollTop = 0;
   }
@@ -321,7 +325,62 @@
     $('moveBox').hidden = kind !== 'move';
     $('formMsg').textContent = '';
     if (preset) document.querySelector('[data-pick]').value = preset;
+    const who = store.get('rgWho', {});
+    ['dancer_name', 'country', 'email'].forEach((k) => { const box = $('form').elements[k]; if (!box.value && who[k]) box.value = who[k]; });
+    $('talkQ').textContent = '';
     $('formDialog').showModal();
+  }
+
+  // ---- talk instead of type ----
+  let chosen = null, talking = 0;
+  function setFile(file) {
+    chosen = file || null;
+    $('fileName').textContent = chosen ? '✅ Video ready: ' + chosen.name : 'Up to 50 MB.';
+  }
+  function stopTalking() {
+    talking++;
+    window.rgVoice.stop();
+    $('talk').classList.remove('on');
+    $('talk').textContent = '🎤 Just talk. No typing.';
+  }
+  function setPicks(found) {
+    const slots = [...document.querySelectorAll('[data-pick]')];
+    const list = [...new Set([...found.map((m) => m.slug), ...picks()])].slice(0, 3);
+    slots.forEach((s, i) => { s.value = list[i] || ''; });
+  }
+  async function guidedTalk() {
+    if ($('talk').classList.contains('on')) { stopTalking(); $('talkQ').textContent = ''; return; }
+    const run = ++talking;
+    const box = (k) => $('form').elements[k];
+    const field = (key, question, how) => ({ question, filled: () => box(key).value.trim(), take: (t) => { box(key).value = window.rgVoice.tidy[how](t); return box(key).value; } });
+    const steps = [];
+    if (formKind === 'challenge') {
+      steps.push({ question: 'Which 3 moves did you do?', filled: () => picks().length === 3, take: (t) => { setPicks(window.rgVoice.findMoves(t, moves)); return picks().map(nameOf).join(', '); }, until: () => picks().length === 3 });
+    } else {
+      steps.push(field('move_name', 'What is the move called?', 'name'), field('creator_credit', 'Who created it? Say skip if you do not know.', 'name'), field('song', 'Which song or riddim goes with it?', 'plain'));
+    }
+    steps.push(field('dancer_name', 'What is your name or dancer name?', 'name'), field('country', 'Which country are you dancing from?', 'place'));
+    $('talk').classList.add('on');
+    $('talk').textContent = '⏹ Stop';
+    try {
+      for (const step of steps) {
+        if (step.filled()) continue;
+        for (let attempt = 0; attempt < (step.until ? 3 : 2); attempt++) {
+          $('talkQ').textContent = step.question;
+          const heard = await window.rgVoice.listen((t) => { $('talkHeard').textContent = '“' + t + '”'; });
+          if (run !== talking) return;
+          if (/^(skip|next|pass)\.?$/i.test(heard)) break;
+          if (!heard) continue;
+          $('talkHeard').textContent = 'Got: ' + (step.take(heard) || 'I did not catch a move name. Say it again.');
+          if (!step.until || step.until()) break;
+        }
+      }
+      stopTalking();
+      $('talkQ').textContent = chosen || box('video_url').value ? 'Now tick the two boxes and tap Send it.' : 'Now tap 🎥 Record my dance.';
+    } catch (e) {
+      stopTalking();
+      $('talkQ').textContent = e.message;
+    }
   }
   const picks = () => [...document.querySelectorAll('[data-pick]')].map((s) => s.value).filter(Boolean);
   function roll() {
@@ -376,6 +435,21 @@
     $('topKind').addEventListener('change', renderTop);
     $('random').addEventListener('click', () => openDetail(moves[Math.floor(Math.random() * moves.length)]));
     $('roll').addEventListener('click', roll);
+    ['file', 'fileCam'].forEach((id) => {
+      $(id).addEventListener('change', () => setFile($(id).files[0]));
+      $(id).nextElementSibling.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $(id).click(); } });
+    });
+    $('talkBox').hidden = !window.rgVoice.supported;
+    $('talk').addEventListener('click', guidedTalk);
+    $('formDialog').addEventListener('close', stopTalking);
+    $('detail').addEventListener('close', () => window.rgVoice.stop());
+    const complain = (t) => { $('formMsg').className = 'msg err'; $('formMsg').textContent = t; };
+    [['move_name', 'name'], ['aliases', 'plain'], ['creator_credit', 'name'], ['crew', 'name'], ['song', 'plain'], ['dancer_name', 'name'], ['country', 'place'], ['email', 'email'], ['note', 'plain']]
+      .forEach(([k, how]) => window.rgVoice.attach($('form').elements[k], how, complain));
+    window.rgVoice.attach($('search'), 'plain', toast, () => {
+      const hit = window.rgVoice.findMoves($('search').value, moves)[0];
+      if (hit) $('search').value = hit.name;
+    });
     $('sharePage').addEventListener('click', () => share('The Reggaerobics Challenge', 'How many dancehall moves can you do? Pick 3. One take. #ReggaerobicsChallenge', location.origin + BASE));
     $('form').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -384,7 +458,8 @@
       const fail = (t) => { msg.className = 'msg err'; msg.textContent = t; };
       const record = { kind: formKind, age_ok: data.has('age_ok'), permission: data.has('permission') };
       ['move_name', 'aliases', 'creator_credit', 'crew', 'song', 'dancer_name', 'country', 'email', 'video_url', 'note'].forEach((k) => { record[k] = String(data.get(k) || '').trim(); });
-      const file = $('file').files[0] || null;
+      const file = chosen;
+      store.set('rgWho', { dancer_name: record.dancer_name, country: record.country, email: record.email });
       if (formKind === 'challenge') {
         record.picks = picks();
         record.move_name = '';
@@ -394,7 +469,9 @@
       if (!record.video_url && !file) return fail('Add a video link or a video file.');
       if (file && file.size > 50 * 1024 * 1024) return fail('That video is over 50 MB. Trim it or send a link.');
       if (!record.age_ok || !record.permission) return fail('Please tick both boxes.');
+      stopTalking();
       await send(record, file, data.get('website'), msg, e.target, 'Got it! It shows in the feed after review. Now tag a friend.');
+      if (msg.textContent.startsWith('Got it')) setFile(null);
     });
   }
 
