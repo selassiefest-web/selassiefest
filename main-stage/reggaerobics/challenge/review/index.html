@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Reggaerobics review queue</title>
+<title>Community review queue</title>
 <link rel="stylesheet" href="/main-stage/reggaerobics/challenge/style.css">
 <style>canvas{max-width:100%;background:#11150f;border:1px dashed var(--line);border-radius:10px}.post{margin-bottom:14px}</style>
 </head>
@@ -79,12 +79,14 @@
 
   function card(r) {
     const box = el('article', { class: 'post' },
-      el('header', {}, el('b', {}, r.kind.toUpperCase() + ' · ' + r.dancer_name), el('span', {}, new Date(r.created_at).toLocaleString())));
-    const facts = [['Move', r.move_name || r.move_slug], ['Picks', r.picks && r.picks.join(', ')], ['Other names', r.aliases], ['Country', r.country], ['Creator', r.creator_credit], ['Crew', r.crew], ['Song', r.song], ['Note', r.note], ['Email', r.email]];
+      el('header', {}, el('b', {}, (r.board === 'sw' ? 'SPOKEN WORD · ' : 'REGGAEROBICS · ') + r.kind.toUpperCase() + ' · ' + r.dancer_name), el('span', {}, new Date(r.created_at).toLocaleString())));
+    const facts = [['Title', r.title], ['Poem', r.piece], ['Move', r.move_name || r.move_slug], ['Picks', r.picks && r.picks.join(', ')], ['Other names', r.aliases], ['Country', r.country], ['Creator', r.creator_credit], ['Crew', r.crew], ['Song', r.song], ['Note', r.note], ['Email', r.email]];
     facts.filter((f) => f[1]).forEach((f) => box.appendChild(el('p', {}, el('b', {}, f[0] + ': '), String(f[1]))));
+    if (r.body) box.appendChild(el('p', { style: 'white-space:pre-wrap;border-left:3px solid #ceff29;padding-left:12px' }, r.body));
+    if (r.kind === 'poem') box.appendChild(el('p', {}, 'Before approving a poem: check its facts, names and places.'));
     if (r.video_url && /^https:\/\//i.test(r.video_url)) box.appendChild(el('p', {}, el('a', { href: r.video_url, target: '_blank', rel: 'noopener noreferrer' }, 'Open the video link')));
     if (r.video_path) {
-      const play = el('button', { type: 'button' }, '▶ Play uploaded video');
+      const play = el('button', { type: 'button' }, '▶ Play the upload');
       play.addEventListener('click', async () => {
         const res = await fetch(SUPABASE_URL + '/functions/v1/rg-community', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'review_media', id: r.id, session: session.sessionToken }) });
         const out = await res.json().catch(() => ({}));

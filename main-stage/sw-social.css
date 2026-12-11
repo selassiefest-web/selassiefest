@@ -1,0 +1,46 @@
+/* Social layer for Spoken Word. Everything is scoped to .swx so the page is unchanged. */
+.swx [hidden],.swx[hidden]{display:none!important}
+.swx-bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;position:relative;z-index:2}
+.swx button,.swx .btn,.swx input,.swx textarea{font:inherit;border:1px solid #4a4436;border-radius:10px;background:#17140f;color:#f7f2e6;padding:9px 13px;min-height:44px;box-sizing:border-box}
+.swx button,.swx .btn{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.swx button:hover,.swx .btn:hover{border-color:#e5a93c}
+.swx button:disabled{opacity:.55;cursor:default}
+.swx button[aria-pressed="true"]{border-color:#e5a93c;background:#3a2c10;color:#ffd27a;font-weight:700}
+.swx .primary{background:#e5a93c;border-color:#e5a93c;color:#17120a;font-weight:800}
+.swx-community{max-width:1100px;margin:0 auto;padding:28px 20px;color:#f7f2e6}
+.swx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-top:16px}
+.swx-post{min-width:0;border:1px solid #4a4436;border-radius:14px;background:#100e0a;color:#f7f2e6;padding:16px}
+.swx-post .who{color:#c9bfa8;font-size:.85rem}
+.swx-post h3{margin:4px 0 8px}
+.swx-post .words{white-space:pre-wrap;line-height:1.55;max-height:320px;overflow:auto}
+.swx-post video,.swx-post iframe{width:100%;aspect-ratio:9/12;border:0;border-radius:10px;background:#000;margin-top:10px}
+.swx-post audio{width:100%;margin-top:10px}
+dialog.swx{position:fixed;inset:0;margin:auto;height:fit-content;width:min(680px,94vw);max-height:92vh;overflow:auto;background:#100e0a;color:#f7f2e6;border:1px solid #e5a93c;border-radius:16px;padding:20px;font-family:'Jost',system-ui,sans-serif}
+dialog.swx::backdrop{background:#000c}
+dialog.swx h2{margin:6px 0 14px}
+.swx .close{float:right;min-width:48px;font-size:18px}
+.swx .closerow{display:flex;justify-content:flex-end;margin-top:14px;clear:both}
+.swx .closerow button{min-width:48px;font-size:18px}
+.swx form{display:grid;gap:11px;clear:both}
+.swx form label{display:grid;gap:5px;font-size:.9rem;color:#c9bfa8}
+.swx form label.tick{display:flex;gap:10px;align-items:flex-start;color:#f7f2e6}
+.swx form label.tick input{min-height:0;margin-top:4px}
+.swx textarea{width:100%}
+.swx .hp{position:absolute;left:-9999px}
+.swx .msg{min-height:1.4em;color:#ffd27a}
+.swx .msg.err{color:#ff9a9a}
+.swx .hint{color:#c9bfa8;font-size:.85rem}
+.swx .microw{display:flex;gap:8px;align-items:stretch}
+.swx .microw>input,.swx .microw>textarea{flex:1;min-width:0}
+.swx .mic{min-width:52px;font-size:20px}
+.swx .mic.on,.swx .speak.on{background:#bb313d;border-color:#bb313d;color:#fff}
+.swx .speak{min-height:60px;font-size:1.1rem}
+.swx .pick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.swx .pick .btn{min-height:60px;font-weight:800;text-align:center}
+.swx .pick input{position:absolute;width:1px;height:1px;opacity:0;min-height:0;padding:0}
+.swx .pick label{display:contents}
+.swx .sharegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;clear:both}
+.swx .sharegrid>*{min-height:56px;font-weight:700}
+.swx video.preview{display:block;max-height:40vh;max-width:100%;margin:0 auto 12px}
+.swx canvas.stage{display:block;max-height:52vh;max-width:100%;margin:0 auto 12px;border-radius:12px}
+.swx-toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#e5a93c;color:#17120a;font-weight:700;padding:11px 18px;border-radius:30px;z-index:9999;max-width:90vw}
