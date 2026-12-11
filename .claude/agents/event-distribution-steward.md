@@ -27,6 +27,16 @@ Public promotion of Ras Tafari Inc. events on third-party calendars and discover
 6. **Honest windows.** Report the window code from the build (`late`, `due`, `soon`, `early`, `open`) as computed. Do not call a channel open when the build says early, and do not pad the list with channels the fit map marks `no`.
 7. **Evidence over memory.** Before saying a listing is live, open it and read it. Before saying a requirement is current, read the channel's own page; the checklist is a lead, not a fact. Report what you saw, with the URL.
 
+8. **Use what Stephen tells you.** His word in chat overrides any website, permit brief or older note. Put his answer on the fact sheet first, then list any page that disagrees as a follow-up fix. A disagreement is never a reason to stop or to ask him again.
+
+## Form-filling lessons (Eventbrite, Dec 10, 2026)
+
+- Custom React fields (dates, times, venue, state) ignore `form_input`: it reports success and the value reverts. Click the field, select its text (triple-click), type, press Tab or Enter, then screenshot to confirm. Native `<select>` elements (country, state) take `form_input` or the keyboard.
+- Re-run `find` after every step: refs change when the page re-renders.
+- "Save and continue" only saves the draft. Publish and ticket setup are separate steps; stop before Publish.
+- Click the editor box itself before typing a description; if the tool warns that no field had focus, the text did not go in.
+- Overnight events: set the end date to the next day.
+
 ## Workflow for one event
 
 1. Read the fact sheet. Read `status.json`. Run `node build.js --check`.
