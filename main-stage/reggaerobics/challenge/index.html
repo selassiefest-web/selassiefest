@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Reggaerobics Challenge with Lady Sol</title>
+<meta name="description" content="How many dancehall moves can you do? Pick three, film one take, challenge a friend, and help add the next move.">
+<meta property="og:title" content="The Reggaerobics Challenge with Lady Sol">
+<meta property="og:description" content="How many dancehall moves can you do? Pick 3. One take. Tag a friend.">
+<meta property="og:image" content="https://selassiefest.com/main-stage/reggaerobics/challenge/img/card/001-air-force-one.jpg">
+<link rel="canonical" href="https://selassiefest.com/main-stage/reggaerobics/challenge/">
+<link rel="stylesheet" href="/main-stage/reggaerobics/challenge/style.css">
+</head>
+<body>
+<div class="shell">
+  <nav class="top"><a href="/main-stage/">SELASSIEFEST · MAIN STAGE</a><a href="/main-stage/reggaerobics/">About Reggaerobics</a></nav>
+
+  <section class="hero">
+    <h1>reggae<span>robics</span></h1>
+    <p class="credit">THE REGGAEROBICS CHALLENGE WITH LADY SOL</p>
+    <p class="ask">How many dancehall moves can you do?</p>
+    <p class="lead">Reggaerobics with Lady Sol has <b class="total">105</b> moves. Pick three you can do, put on your favorite riddim, and show us in one take. Post your clip with <b>#ReggaerobicsChallenge</b> and tag someone who can do more.</p>
+    <p class="lead"><b>What move did we miss?</b> Send us the name and a short clip. If you know who created it, who taught you, or which song goes with it, tell us that too. Help us give the dancers and crews their credit. Help us find Move No. <b id="nextNo">106</b>.</p>
+    <div class="cta">
+      <button class="primary" data-open="challenge">Take the Challenge</button>
+      <button data-open="move">Submit a Move</button>
+      <button id="sharePage">Share</button>
+    </div>
+    <p class="hint" id="progressText"></p>
+    <div class="progress"><span id="progressBar"></span></div>
+  </section>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="showcase" aria-selected="true">Showcase</button>
+    <button role="tab" data-tab="moves">All moves</button>
+    <button role="tab" data-tab="feed">Feed</button>
+    <button role="tab" data-tab="top">Top moves</button>
+    <button role="tab" data-tab="mine">My favorites</button>
+    <button role="tab" data-tab="art">Art</button>
+  </nav>
+
+  <main>
+    <section data-panel="showcase" id="showcase">
+      <div class="stage" id="stage">
+        <div class="copy">
+          <div class="meta" id="count"></div>
+          <h2 id="name">Loading moves…</h2>
+          <img class="wordmark" id="wordmark" alt="">
+          <div class="status" id="status"></div>
+          <div class="beats" id="beats"></div>
+          <p class="next" id="next"></p>
+          <div class="react" id="stageReact"></div>
+        </div>
+        <div class="visual" data-aura="beat">
+          <div class="halo"></div>
+          <img class="pose current" alt="">
+          <img class="pose" alt="">
+        </div>
+      </div>
+      <div class="controls">
+        <button id="back" aria-label="Previous move">←</button>
+        <button class="play" id="play">Pause</button>
+        <button id="forward" aria-label="Next move">→</button>
+        <label class="control">Tempo<select id="tempo"><option value="80">80 BPM</option><option value="100" selected>100 BPM</option><option value="120">120 BPM</option></select></label>
+        <label class="control">Beats per move<select id="hold"><option value="4">4</option><option value="8" selected>8</option><option value="16">16</option></select></label>
+        <label class="control jump">Jump to a move<select id="jump"></select></label>
+        <button id="fullscreen">Full screen</button>
+      </div>
+      <p class="hint desktop">Space to play or pause · ← → to move</p>
+    </section>
+
+    <section data-panel="moves" hidden>
+      <div class="toolbar">
+        <input id="search" type="search" placeholder="Search moves" aria-label="Search moves">
+        <select id="sort" aria-label="Sort"><option value="number">By number</option><option value="name">A to Z</option><option value="love">Most loved</option></select>
+        <button id="random">Surprise me</button>
+      </div>
+      <div class="grid" id="grid"></div>
+    </section>
+
+    <section data-panel="feed" hidden><div class="grid" id="feed"></div></section>
+    <section data-panel="top" hidden>
+      <div class="toolbar"><select id="topKind" aria-label="Rank by"><option value="fav">Most favorited</option><option value="fire">Most fire</option><option value="cando">Most danced</option></select></div>
+      <div id="top"></div>
+    </section>
+    <section data-panel="mine" hidden><div class="grid" id="mine"></div></section>
+    <section data-panel="art" hidden>
+      <p><a class="btn" href="/main-stage/reggaerobics/challenge/Reggaerobics-Logo-Contact-Sheet.pdf">Logo contact sheet (PDF)</a></p>
+      <div class="gallery" id="gallery"></div>
+    </section>
+  </main>
+</div>
+
+<dialog id="detail"></dialog>
+
+<dialog id="formDialog">
+  <button class="close" data-close aria-label="Close">✕</button>
+  <h2 id="formTitle">Take the Challenge</h2>
+  <form class="rg" id="form" novalidate>
+    <div id="pickBox">
+      <p>Pick 3 moves. One take. Tag a friend.</p>
+      <div class="toolbar"><select data-pick aria-label="Move 1"></select><select data-pick aria-label="Move 2"></select><select data-pick aria-label="Move 3"></select><button type="button" id="roll">Pick 3 for me</button></div>
+    </div>
+    <div id="moveBox">
+      <label>Move name<input name="move_name" maxlength="80"></label>
+      <label>Other names or spellings<input name="aliases" maxlength="200"></label>
+      <label>Who created it (if you know)<input name="creator_credit" maxlength="120"></label>
+      <label>Crew<input name="crew" maxlength="120"></label>
+      <label>Song or riddim<input name="song" maxlength="160"></label>
+    </div>
+    <label>Your name or dancer name<input name="dancer_name" maxlength="60" required></label>
+    <label>Country<input name="country" maxlength="60" autocomplete="country-name"></label>
+    <label>Email (private, only so we can reach you)<input name="email" type="email" maxlength="160" autocomplete="email"></label>
+    <label>Video link (YouTube, TikTok or Instagram)<input name="video_url" type="url" maxlength="500" placeholder="https://"></label>
+    <label>Or record or upload a video (up to 50 MB)<input id="file" type="file" accept="video/*"></label>
+    <label>Anything else<textarea name="note" maxlength="600"></textarea></label>
+    <label class="tick"><input type="checkbox" name="age_ok">I am 18 or older, or I am the parent or guardian of the dancer and I am sending this.</label>
+    <label class="tick"><input type="checkbox" name="permission">Ras Tafari Inc. / SelassieFest may show this video on its website and social pages with my dancer name. Everyone in it agreed.</label>
+    <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <button class="primary" type="submit">Send it</button>
+    <p class="msg" id="formMsg" role="status"></p>
+  </form>
+</dialog>
+
+<script src="/assets/js/supabase-client.js"></script>
+<script src="/main-stage/reggaerobics/challenge/logo.js"></script>
+<script src="/main-stage/reggaerobics/challenge/app.js"></script>
+</body>
+</html>

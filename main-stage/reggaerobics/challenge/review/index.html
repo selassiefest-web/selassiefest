@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Reggaerobics review queue</title>
+<link rel="stylesheet" href="/main-stage/reggaerobics/challenge/style.css">
+<style>canvas{max-width:100%;background:#11150f;border:1px dashed var(--line);border-radius:10px}.post{margin-bottom:14px}</style>
+</head>
+<body>
+<div class="shell">
+  <nav class="top"><a href="/main-stage/reggaerobics/challenge/">← The Challenge</a></nav>
+  <h1>review<span>queue</span></h1>
+  <p class="msg" id="msg" role="status"></p>
+
+  <section class="post">
+    <h2>Logo maker</h2>
+    <div class="toolbar"><input id="lName" placeholder="Dance name" aria-label="Dance name"><input id="lFrame" placeholder="Letters or word to frame" aria-label="Letters to frame"><button id="lSave">Download PNG</button></div>
+    <canvas id="lCanvas"></canvas>
+  </section>
+
+  <div class="toolbar" id="bar" hidden>
+    <select id="filter" aria-label="Show"><option value="pending">Waiting</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select>
+    <button id="reload">Refresh</button>
+  </div>
+  <div id="list"></div>
+</div>
+<script src="/assets/js/supabase-client.js"></script>
+<script src="/main-stage/reggaerobics/challenge/logo.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, props, ...kids) => {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(props || {})) {
+      if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else if (v !== false && v != null) n.setAttribute(k, v === true ? '' : v);
+    }
+    n.append(...kids.filter(Boolean));
+    return n;
+  };
+  let session = null, rows = [];
+  try { session = JSON.parse(localStorage.getItem('fsPartnerSession') || 'null'); } catch (e) { /* none */ }
+
+  const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'logo';
+  function download(canvas, name) {
+    canvas.toBlob((blob) => { const a = el('a', { href: URL.createObjectURL(blob), download: slug(name) + '.png' }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }, 'image/png');
+  }
+  const drawMaker = () => window.rgLogo.draw($('lCanvas'), $('lName').value || 'bruk it dung', $('lFrame').value);
+  $('lName').addEventListener('input', drawMaker);
+  $('lFrame').addEventListener('input', drawMaker);
+  $('lSave').addEventListener('click', () => download($('lCanvas'), $('lName').value || 'bruk it dung'));
+  drawMaker();
+
+  function say(text, bad) { $('msg').className = bad ? 'msg err' : 'msg'; $('msg').textContent = text; }
+  function signIn() {
+    $('bar').hidden = true;
+    $('list').replaceChildren(el('p', {}, 'Sign in with your tracker email first, then come back to this page: ', el('a', { href: '/full-spectrum/partners.html' }, 'partner tracker sign-in'), '.'));
+  }
+
+  async function load() {
+    if (!session) return signIn();
+    const db = await window.sfSupabaseReady;
+    const { data, error } = await db.rpc('rg_review_load', { p_session: session.sessionToken });
+    if (error) { say(error.message, true); return signIn(); }
+    rows = data || [];
+    $('bar').hidden = false;
+    render();
+  }
+
+  async function decide(row, status, name, frame, add) {
+    const db = await window.sfSupabaseReady;
+    const { error } = await db.rpc('rg_review_set', { p_session: session.sessionToken, p_id: row.id, p_status: status, p_move_name: name, p_frame: frame, p_add_move: add });
+    if (error) return say(error.message, true);
+    say('Saved: ' + status + '.');
+    load();
+  }
+
+  function card(r) {
+    const box = el('article', { class: 'post' },
+      el('header', {}, el('b', {}, r.kind.toUpperCase() + ' · ' + r.dancer_name), el('span', {}, new Date(r.created_at).toLocaleString())));
+    const facts = [['Move', r.move_name || r.move_slug], ['Picks', r.picks && r.picks.join(', ')], ['Other names', r.aliases], ['Country', r.country], ['Creator', r.creator_credit], ['Crew', r.crew], ['Song', r.song], ['Note', r.note], ['Email', r.email]];
+    facts.filter((f) => f[1]).forEach((f) => box.appendChild(el('p', {}, el('b', {}, f[0] + ': '), String(f[1]))));
+    if (r.video_url && /^https:\/\//i.test(r.video_url)) box.appendChild(el('p', {}, el('a', { href: r.video_url, target: '_blank', rel: 'noopener noreferrer' }, 'Open the video link')));
+    if (r.video_path) {
+      const play = el('button', { type: 'button' }, '▶ Play uploaded video');
+      play.addEventListener('click', async () => {
+        const res = await fetch(SUPABASE_URL + '/functions/v1/rg-community', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'review_media', id: r.id, session: session.sessionToken }) });
+        const out = await res.json().catch(() => ({}));
+        if (!out.ok) return say(out.error || 'Could not open the video.', true);
+        play.replaceWith(el('video', { src: out.url, controls: true, playsinline: true }));
+      });
+      box.appendChild(play);
+    }
+    let name = null, frame = null, add = null;
+    if (r.kind === 'move') {
+      name = el('input', { value: r.move_name || '', 'aria-label': 'Move name' });
+      frame = el('input', { placeholder: 'Letters to frame', 'aria-label': 'Letters to frame' });
+      add = el('input', { type: 'checkbox', checked: true });
+      const canvas = el('canvas', {});
+      const draw = () => window.rgLogo.draw(canvas, name.value, frame.value);
+      name.addEventListener('input', draw);
+      frame.addEventListener('input', draw);
+      draw();
+      box.append(el('div', { class: 'toolbar' }, name, frame, el('button', { type: 'button', onclick: () => download(canvas, name.value) }, 'Download logo')), canvas,
+        el('p', {}, el('label', {}, add, ' Add to the move list when approving')));
+    }
+    const act = (status) => decide(r, status, name && name.value, frame && frame.value, !!(add && add.checked));
+    box.appendChild(el('div', { class: 'cta' },
+      r.status !== 'approved' ? el('button', { type: 'button', class: 'primary', onclick: () => act('approved') }, 'Approve') : null,
+      r.status !== 'rejected' ? el('button', { type: 'button', onclick: () => act('rejected') }, r.status === 'approved' ? 'Take down' : 'Reject') : null));
+    return box;
+  }
+
+  function render() {
+    const list = rows.filter((r) => r.status === $('filter').value);
+    $('list').replaceChildren(...(list.length ? list.map(card) : [el('p', { class: 'empty' }, 'Nothing here.')]));
+  }
+  $('filter').addEventListener('change', render);
+  $('reload').addEventListener('click', load);
+  load();
+})();
+</script>
+</body>
+</html>
