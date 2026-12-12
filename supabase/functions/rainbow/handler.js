@@ -80,7 +80,7 @@ export async function handle(req){
  check(env('RESEND_API_KEY')&&env('RB_FROM'),'Email not configured.',503)
  let state=o.roster[d]||'Available'
  let text=['Rainbow Beach Community Ambassadors','Summer 2027 · Rainbow Beach Park, Chicago','Season application: '+o.status,'Interest: '+o.role,'Wednesday '+d+' · '+(o.shift||'4–8 pm')+' Chicago time','Date status: '+state,'Only Assigned confirms a scheduled role. Dates remain subject to event approval. Call 312-296-9816 for changes or to withdraw.','Ras Tafari Inc.'].join('\n')
- let mail=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+env('RESEND_API_KEY'),'Content-Type':'application/json','Idempotency-Key':'rb27-'+r.id+'-'+d+'-'+o.status+'-'+state.replaceAll(' ','-')},body:JSON.stringify({from:env('RB_FROM'),to:[o.email],subject:'Rainbow Wednesdays · '+d+' update',text})})
+ let mail=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+env('RESEND_API_KEY'),'Content-Type':'application/json','Idempotency-Key':'rb27-'+r.id+'-'+d+'-'+o.status+'-'+state.replaceAll(' ','-')},body:JSON.stringify({from:env('RB_FROM'),to:[o.email],subject:'Rainbow Wednesday Social · '+d+' update',text})})
  check(mail.ok,'Resend did not confirm acceptance.',502)
  o.sent=d+' · '+o.status+' · '+state+' · '+new Date().toISOString();o.mailId=(await mail.json()).id
  await save(query,o)
