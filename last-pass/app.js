@@ -1,4 +1,7 @@
 const $=s=>document.querySelector(s), ed=['Stanley Theatre · 1980','Rainbow Beach · 2027','Both passes · 1980 + 2027'],modal=$('#modal'),body=$('#body'),cat=$('#category'),search=$('#search')
+const cdesc={'The pass collection':'The pass itself, made as a keepsake you can hold.','Pocket collectibles':'Small enough to carry every day.','Festival wear':'Wear the pass to the show and after.','Jerseys and jackets':'Heavier wear with the pass artwork stitched or printed on.','Hemp goods':'Made from hemp, with the pass artwork on it.','At home':'For the kitchen, couch and bedroom.','Wall and desk':'To hang on a wall or keep on a desk.','Record room':'For the record collector and the DJ.','Collector editions':'A fuller keepsake set for serious collectors.','Desktop workshop':'Small display pieces for a desk or shelf.','Display pieces':'Statement pieces to put the pass on show.','Auto':'For the car.'}
+const edesc=['A replica of the Stanley Theatre backstage pass from September 23, 1980.','Our Rainbow Beach VIP pass for SelassieFest, July 24, 2027.','Both passes together on one piece: Stanley Theatre 1980 and Rainbow Beach 2027.']
+const about=(g,e)=>'<p class="about">'+(cdesc[g]||'A keepsake made around the pass.')+' '+edesc[e]+'</p>'
 let edition=0,limit=12,favorites=[]
 try{favorites=JSON.parse(localStorage.getItem('passLikes')||'[]').filter(k=>/^([0-9]{1,2})-[012]$/.test(k))}catch{}
 const key=(i,e)=>i+'-'+e
@@ -37,13 +40,13 @@ const info=(title,copy)=>show('<div class="content"><h3>'+title+'</h3>'+copy+'</
 $('#how').onclick=()=>info('How it works','<p>Choose an edition, explore the designs and tap the heart to save favorites on this device.</p><p>Open a design and suggest what you would pay for one item in US dollars. Private offers help us decide what to make.</p><p>No prices are shown and nothing is charged. A paired design counts as one item.</p>')
 function offer(i,e){
  const [group,name,paths]=items[i]
- show(`<div class="detail"><img id="drawing" src="${paths[e]}" alt="${name}"><form class="content"><small>PRIVATE OFFER · NO PAYMENT</small><h3>${name}</h3>
+ show(`<div class="detail"><img id="drawing" src="${paths[e]}" alt="${name}"><form class="content"><small>PRIVATE OFFER · NO PAYMENT</small><h3>${name}</h3><div id="about">${about(group,e)}</div>
  <label>Edition<select id="version">${ed.map((v,j)=>'<option '+(j===e?'selected':'')+'>'+v+'</option>').join('')}</select></label>
  <label>What would you pay for one? (USD)<input type="number" name="amount" required min="0.01" step="0.01" inputmode="decimal"></label>
  <label>Email for follow-up<input type="email" name="email" autocomplete="email" required maxlength="254"></label>
- <p class="note">Private. No payment.</p>
+ <p class="note">Private. Nothing is charged. Tell us what it is worth to you.</p>
  <button class="cta">${endpoint?'Submit private offer':'Prepare email offer'} →</button><p role="status"></p></form></div>`)
- $('#version').onchange=ev=>{e=ev.target.selectedIndex;$('#drawing').src=paths[e]}
+ $('#version').onchange=ev=>{e=ev.target.selectedIndex;$('#drawing').src=paths[e];$('#about').innerHTML=about(group,e)}
  const form=$('form')
  form.onsubmit=async ev=>{
  ev.preventDefault()
