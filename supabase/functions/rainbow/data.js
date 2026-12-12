@@ -1,0 +1,7 @@
+export {dates,roles,council,shift,areas,states,statusList}
+const dates=Array.from({length:14},(_,i)=>new Date(Date.UTC(2027,5,2+7*i)).toISOString().slice(0,10)),day=d=>new Date(d+'T12:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'})
+const roles=['Welcome ambassadors','Parents & grandparents','Youth mentors','Dance & recreation','DJ & music mentors','Food & hospitality','Organization representatives','Youth outreach professionals','Wellness professionals','Volunteer coordinators','Accessibility & guest assistance','Youth development coordinators'],goals=[8,10,8,6,4,6,6,4,2,2,2,2]
+const council=['Teen president','Music','Dance','Fashion','Social media','Hospitality','Recreation','Food','Inclusion','Experience & feedback']
+const areas=['Main stage','Open decks','Dance circle','Social lawn','Opt-in content studio','Sneaker & fashion showcase','Gaming pavilion','Sports & recreation','Free food pavilion','Creative corner','Quiet lounge','Opportunity pavilion','Community table','Wellness lounge']
+const shift=['4–8 pm','4–6 pm','6–8 pm'],views={home:'Overview',summer:'Wednesdays',adult:'Volunteer',youth:'Teen council',partner:'Adopt a date',feedback:'Feedback',care:'Help',staff:'Staff'}
+const statusList=['Pending','Approved','Waitlisted','Declined','Withdrawn'],states=['Available','Assigned','Checked in','Completed','Absent','Cancelled'],counts=['Teen attendance','Other guests','Physical altercations','Substance incidents','Property damage','Open complaints','Serious preventable injuries'],targets=[100,100,95,95,90,0,25]
