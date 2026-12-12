@@ -32,7 +32,7 @@ function feedback(){return title('Thursday review','How was your Wednesday?','No
 function table(head,rows){return '<div class=scroll><table><thead><tr>'+head.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'}
 const statusList=['Pending','Approved','Waitlisted','Declined','Withdrawn'],states=['Available','Assigned','Checked in','Completed','Absent','Cancelled'],counts=['Teen attendance','Other guests','Physical altercations','Substance incidents','Property damage','Open complaints','Serious preventable injuries'],targets=[100,100,95,95,90,0,25]
 function staff(){
-if(!logged)return title('Private workspace','Coordinator access',demo?'Sample workspace. Changes last until reload. No messages are sent.':'Authorized staff only.')+form('login',demo?'':field('email','Email','email')+field('password','Password','password'),demo?'Open sample dashboard':'Sign in')
+if(!logged)return title('Private workspace','Coordinator access',demo?'Sample workspace. Changes last until reload. No messages are sent.':'Authorized staff only. Enter your staff email and we will send a one-time sign-in link.')+form('login',demo?'':field('email','Staff email','email'),demo?'Open sample dashboard':'Email me a sign-in link')
 let ops=db.find(x=>x.kind==='review'&&x.date===week)||{},apps=db.filter(x=>x.dates?.includes(week)),responses=db.filter(x=>x.kind==='feedback'&&x.date===week),teens=responses.filter(x=>x.group==='Teen')
 let assigned=apps.filter(x=>x.kind==='adult'&&x.status==='Approved'&&states.slice(1,4).includes(x.roster?.[week]))
 function cover(a,i){return new Set(a.filter(x=>[shift[0],shift[i]].includes(x.shift)).map(x=>x.email.toLowerCase())).size}
@@ -57,7 +57,7 @@ document.addEventListener('submit',async e=>{
 e.preventDefault();let f=e.target,k=f.dataset.kind,b=f.querySelector('button:not([type=button])'),p=Object.fromEntries(new FormData(f));b.disabled=true
 try{
 if(k==='login'){
-if(!demo){let res=await fetch(URL_BASE+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:PUBLIC_KEY,'Content-Type':'application/json'},body:JSON.stringify(p)});token=(await res.json()).access_token;if(!token)throw Error('Sign-in failed.');db=await api('list')}
+if(!demo){await fetch(URL_BASE+'/auth/v1/otp?redirect_to='+encodeURIComponent(location.origin+location.pathname+'#staff'),{method:'POST',headers:{apikey:PUBLIC_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:p.email,create_user:false})});say('If that email is on the staff list, a sign-in link is on its way. It works once and expires soon.');return}
 logged=true;render();return}
 if(k==='update'){let x=db.find(r=>r.id===p.id);p.date=week;p.rev=x.rev;for(let n of ['screen','train','guardian'])p[n]=!!p[n]
 if(p.status==='Approved'&&((x.kind==='adult'&&!(p.screen&&p.train))||(x.kind==='youth'&&!p.guardian)))throw Error('Complete the required verification before approval.')
@@ -72,5 +72,7 @@ await refresh();say(demo?'Preview updated.':'Saved.')
 }catch(err){say(err.message)}finally{b.disabled=false}})
 if(demo){db.push({id:'example',name:'Sample Host',email:'host@example.org',kind:'adult',role:roles[0],shift:shift[0],dates,status:'Approved',screen:true,train:true,roster:{[week]:'Assigned'}})}
 $('#banner').textContent=demo?'INTERACTIVE PREVIEW · Use sample data only · Nothing is sent · Reload to reset':'SUMMER 2027 · Proposed dates · Applications subject to review'
-onhashchange=()=>{render();scrollTo(0,0)};render()
+onhashchange=()=>{render();scrollTo(0,0)}
+let m=/[#&]access_token=([^&]+)/.exec(location.hash)
+if(!demo&&m){token=decodeURIComponent(m[1]);history.replaceState(null,'',location.pathname+'#staff');api('list').then(r=>{db=r;logged=true;render()}).catch(e=>{token='';render();say(e.message)})}else render()
 </script></html>
