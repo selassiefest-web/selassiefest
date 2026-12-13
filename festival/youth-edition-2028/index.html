@@ -128,6 +128,11 @@
   @media (max-width:819px){ .card-logo{max-height:120px;} }
   .partner-logo{display:block; align-self:center; width:min(100%,380px); max-height:42vh; object-fit:contain; background:#000; border-radius:14px; padding:18px;}
   @media (max-width:819px){ .partner-logo{max-height:130px; padding:10px;} }
+  .partner-row{display:flex; gap:12px; align-items:stretch; width:100%; max-width:460px; align-self:center;}
+  .partner-row > *{flex:1 1 0; min-width:0;}
+  .partner-row .partner-logo{max-height:20vh; padding:10px; width:auto;}
+  .rti-mark{display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; background:#000; border-top:5px solid var(--rd-gold); border-radius:14px; padding:10px; color:#fff; font-family:"Montserrat",sans-serif; font-weight:900; font-size:clamp(1rem,2.2vw,1.6rem); line-height:1.1; text-transform:uppercase;}
+  .rti-mark small{font-size:0.7rem; letter-spacing:0.18em; color:#F2C85B; margin-top:6px;}
 </style>
 </head>
 <body>
@@ -233,10 +238,10 @@ const FRAMES = [
     bullets:['Event production, marketing, budgeting and stage management, learned by doing','A <b>portfolio</b>: plans, designs, schedules and results with their names on them','A written <b>reference</b> for the work they completed','The experience of having been trusted'],
     voice:['Young people leave with real work they can show.','Plans, designs, schedules and results with their names on them, a reference for what they did, and the experience of being trusted.'] },
 
-  { partner:'/festival/youth-edition-2028/img/lost-boyz-logo.png', card:NAVY, kicker:'Proposed partnership', lines:[], foot:'Proposed. Not yet agreed.',
-    label:'Proposed partner', headline:'Lost Boyz Inc. and the Youth Edition',
-    bullets:['A South Side organization we would love to build this with','<b>Youth leadership:</b> young people from Lost Boyz on the founding youth committee','<b>Rainbow DJ Lab:</b> their network invited to the free Tuesday classes','<b>South Shore:</b> guidance in connecting with neighborhood organizations','Anything else they see'],
-    voice:['We are proposing a partnership with Lost Boyz Incorporated.','Young people from Lost Boyz on the founding youth committee, their network invited to the free D J Lab, and their guidance in connecting across South Shore.','And anything else they see.'] },
+  { logo:true, rti:true, partner:'/festival/youth-edition-2028/img/lost-boyz-logo.png', card:NAVY, kicker:'Proposed partnership', lines:[], foot:'Proposed. Not yet agreed.',
+    label:'The partnership', headline:'What Ras Tafari Inc. brings to Lost Boyz Inc.',
+    bullets:['<b>Music event planners</b> with experience putting shows together','<b>Marketing and promotions</b> team to brand it and fill the lawn','<b>Execution team</b> to run show day alongside the youth','<b>With Lost Boyz we propose:</b> youth leaders on the founding committee, their network invited to the free Rainbow DJ Lab, and guidance in connecting across South Shore','Anything else they see'],
+    voice:['Ras Tafari Incorporated brings experienced music event planners, a marketing and promotions team, and an execution team.','We propose a partnership with Lost Boyz Incorporated: their young people on the founding committee, their network in the free D J Lab, and their guidance across South Shore.','And anything else they see.'] },
 
   { logo:true, card:GREEN, kicker:'SelassieFest · July 21, 2028', lines:['Who takes','*the first seat?'], foot:'One love. One society. One generation.',
     label:'Join', headline:'Help the youth take the lead', cta:true,
@@ -282,7 +287,7 @@ function renderFrames(){
     el.style.setProperty('--c', 'var(' + ['--rd-red','--rd-gold','--rd-blue'][i % 3] + ')');
     const counter = `<span class="frame-counter">${String(i + 1).padStart(2,'0')} / ${FRAMES.length}</span>`;
     const visual = f.board ? '' : f.card
-      ? `<div class="frame-visual card" style="--card:${f.card}">${counter}${f.logo ? '<img class="card-logo" src="/festival/youth-edition-2028/img/youth-edition-2028-logo.png" alt="SelassieFest Youth Edition 2028">' : ''}<span class="card-kicker">${f.kicker}</span><div>${f.partner ? `<img class="partner-logo" src="${f.partner}" alt="Lost Boyz Inc. logo">` : ''}${f.lines.map(l => `<div class="card-line${l[0] === '*' ? ' gold' : ''}">${l.replace('*','')}</div>`).join('')}</div><div class="card-foot">${f.foot}</div></div>`
+      ? `<div class="frame-visual card" style="--card:${f.card}">${counter}${f.logo ? '<img class="card-logo" src="/festival/youth-edition-2028/img/youth-edition-2028-logo.png" alt="SelassieFest Youth Edition 2028">' : ''}<span class="card-kicker">${f.kicker}</span><div>${f.partner ? `<div class="partner-row">${f.rti ? '<div class="rti-mark">Ras Tafari Inc.<small>501(c)(3)</small></div>' : ''}<img class="partner-logo" src="${f.partner}" alt="Lost Boyz Inc. logo"></div>` : ''}${f.lines.map(l => `<div class="card-line${l[0] === '*' ? ' gold' : ''}">${l.replace('*','')}</div>`).join('')}</div><div class="card-foot">${f.foot}</div></div>`
       : `<div class="frame-visual photo" role="img" aria-label="Illustration: ${f.label}" style="background-image:url('${f.image}')">${counter}<span class="illus">AI-generated illustration</span></div>`;
     const cta = f.cta ? `<div class="cta-buttons"><a class="cta-btn primary" href="mailto:${EMAIL}?subject=SelassieFest%20Youth%20Edition%202028"><i class="fa-solid fa-envelope"></i> Email us</a><a class="cta-btn" href="tel:8722559333"><i class="fa-solid fa-phone"></i> ${PHONE}</a><a class="cta-btn" href="/">SelassieFest</a></div>` : '';
     if (f.board) {
