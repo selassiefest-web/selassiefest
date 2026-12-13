@@ -114,6 +114,14 @@
   .seek-row{justify-content:flex-end;}
   @media (max-width:420px){ .btn-row{gap:6px; flex-wrap:nowrap;} .controls button{width:38px; height:38px; flex-shrink:0;} .controls button.pill{padding:0 9px;} #nav-next,#nav-prev{width:42px; height:42px;} #nav-play{width:50px; height:50px;} }
   @media (max-width:819px){ .frame-visual.card{flex-basis:auto; min-height:210px;} }
+  .frame.board{display:block; overflow-y:auto;}
+  .board-wrap{position:relative; max-width:1180px; margin:0 auto; padding:18px 20px;}
+  .board-grid{display:grid; grid-template-columns:1fr; gap:12px; margin-bottom:12px;}
+  .board-col{background:var(--surface); border:1px solid var(--line); border-top:4px solid var(--rd-red); border-radius:12px; padding:14px 16px 6px;}
+  .board-col:nth-child(2){border-top-color:var(--rd-gold);} .board-col:nth-child(3){border-top-color:var(--rd-blue);}
+  .board-col h2{font-size:1.1rem; margin-bottom:10px;}
+  .board-col .bullet-list li{font-size:0.9rem; margin-bottom:6px;}
+  @media (min-width:820px){ .board-grid{grid-template-columns:repeat(3,1fr);} .board .headline{margin-bottom:12px;} }
 </style>
 </head>
 <body>
@@ -173,9 +181,14 @@ const FRAMES = [
     bullets:['SelassieFest is a living tribute to <b>Emperor Haile Selassie I</b>, Pan-African solidarity in Chicago and Rastafari culture','Roots reggae, drumming, food, learning and elders are the inheritance','Youth learn it from the people who carry it, then decide how it sounds, looks and feels in 2028'],
     voice:['SelassieFest honors an inheritance: Emperor Haile Selassie the First, Pan-African Chicago, and Rastafari culture.','Young people will learn it from the people who carry it.','Then they decide how it sounds, looks and feels in their own time.'] },
 
-  { image:'/assets/images/ambassadors/teens.jpg', label:'Youth authority', headline:'What young people decide',
-    bullets:['The <b>theme</b>, the <b>artwork</b> and how the story is told','The <b>lineup</b> and the run of show, from first sound check to last song','The <b>layout</b>, the activities and the vendor mix','How to <b>spend the approved budget</b>, and what to cut when it is tight'],
-    voice:['So what do young people decide?','The theme, the art and the story.','The lineup and the run of the day. The layout and the vendors.','And how the approved budget is spent, including the hard choices.'] },
+  { board:true, label:'Youth authority', headline:'What young people decide',
+    groups:[
+      { title:'Main Stage', icon:'fa-microphone-lines', items:['<b>Headline set</b> and how the night closes','<b>Youth band</b>: who plays, what songs, rehearsals','<b>Singers</b>: soloists, harmonies and youth choir','<b>Spoken word</b>: poets, open mic and two-voice duets','<b>Dance</b>: crews, dancehall and cultural dance','<b>Youth DJs</b>, including Empress Decks','<b>Drumming</b> alongside elders','<b>Comedy</b>, hosts and MCs','Auditions, run order and changeovers'] },
+      { title:'Career Stage (new)', icon:'fa-briefcase', items:['<b>Trades</b>: electricians, carpenters, plumbers, chefs, barbers and stylists','<b>Professionals</b>: health, law, engineering, technology and finance','<b>Creative careers</b>: sound engineers, producers, designers','<b>Business owners</b> and how they started','<b>Public service</b>: elected officials, firefighters, park staff','Short talks, youth-led Q&amp;A and try-it tables','Who is invited, and what they are asked'] },
+      { title:'The whole festival', icon:'fa-map', items:['<b>Theme</b>, artwork and how the story is told','<b>Villages</b>: layout and activities','<b>Vendors</b>: who sells and where','<b>Marketing</b>: posters, social media and press','<b>Volunteers</b>: recruiting and shifts','<b>Budget</b>: how the approved money is spent, and what to cut'] }
+    ],
+    note:'Public officials come to talk about their jobs, not to campaign, and no side is favored.',
+    voice:['So what do young people decide? Nearly everything you will see and hear.','On the Main Stage: the headline set, a youth band, singers, spoken word, dance, youth D J\'s, drummers, comedy and hosts.','A new Career Stage, where they meet tradespeople, professionals, business owners and public officials, and ask their own questions about career paths.','And the whole festival: theme, villages, vendors, marketing, volunteers and budget.'] },
 
   { image:'/assets/images/ambassadors/welcome.jpg', label:'Youth leadership', headline:'A youth executive, chosen by the youth',
     bullets:['<b>Youth Chair</b> and <b>Vice Chair</b>: lead the organizing committee','<b>Youth Secretary</b>: decisions, minutes and the calendar','<b>Youth Treasurer</b>: tracks the budget with an adult co-signer','<b>Six team leads</b>: one for each team, each with a deputy in training'],
@@ -188,13 +201,8 @@ const FRAMES = [
 
   { image:IMG+'07-d-festival.jpg', label:'The villages', headline:'The youth build the villages',
     bullets:['<b>Main Stage</b>: live performance, reggae, spoken word, dance and comedy','<b>Sound System Yard</b>: bass culture, sound clashes and selectors','<b>Heritage Village</b>: history, reasoning and dialogue, healing and spirit','<b>Marketplace</b>: Jamaican and Ital kitchens, goods and artisans','<b>Empress Empowerment Village</b>: careers and girls&rsquo; leadership','<b>Pickney Time</b>: children&rsquo;s games and play'],
-    note:'Each village gets a youth lead and crew who design it, set it up and run it.',
+    note:'Each village gets a youth lead and crew who design it, set it up and run it. The new Career Stage is youth-built too.',
     voice:['SelassieFest is a festival of villages, and the youth build them.','The Main Stage, the Sound System Yard, the Heritage Village, the Marketplace, the Empress Empowerment Village and Pickney Time.','Each one gets a youth lead and a crew who design it, set it up and run it.'] },
-
-  { image:'/main-stage/images/spoken-word/two-young-voices.jpg', label:'Spoken word', headline:'Young voices tell the story in their own words',
-    bullets:['<b>Youth poets</b> write and perform for the Main Stage','<b>Shoreline Verses</b>, our spoken word collection about this shoreline, is a place to start','Poets learn the history, check their facts, then say what it means to them','Open mic, solo pieces and two-voice duets, with a youth host'],
-    note:'Writing circles are proposed to start in 2027.',
-    voice:['Spoken word belongs on this stage.','Young poets write and perform it. Shoreline Verses, our collection about this shoreline, is a place to start.','They learn the history, check their facts, and then say what it means to them.'] },
 
   { image:IMG+'13-approve-once.jpg', label:'Safeguards', headline:'Youth make the calls. Adults carry the legal weight.',
     bullets:['<b>Youth:</b> creative and operating decisions','<b>Ras Tafari Inc.:</b> safeguarding, guardian consent and background checks for adults','<b>Ras Tafari Inc.:</b> permits, insurance, contracts, money signatures and emergencies','An adult may overrule only for <b>safety, law or money</b>, and says why in writing'],
@@ -257,10 +265,18 @@ function renderFrames(){
     el.className = 'frame';
     el.style.setProperty('--c', 'var(' + ['--rd-red','--rd-gold','--rd-blue'][i % 3] + ')');
     const counter = `<span class="frame-counter">${String(i + 1).padStart(2,'0')} / ${FRAMES.length}</span>`;
-    const visual = f.card
+    const visual = f.board ? '' : f.card
       ? `<div class="frame-visual card" style="--card:${f.card}">${counter}<span class="card-kicker">${f.kicker}</span><div>${f.lines.map(l => `<div class="card-line${l[0] === '*' ? ' gold' : ''}">${l.replace('*','')}</div>`).join('')}</div><div class="card-foot">${f.foot}</div></div>`
       : `<div class="frame-visual photo" role="img" aria-label="Illustration: ${f.label}" style="background-image:url('${f.image}')">${counter}<span class="illus">AI-generated illustration</span></div>`;
     const cta = f.cta ? `<div class="cta-buttons"><a class="cta-btn primary" href="mailto:${EMAIL}?subject=SelassieFest%20Youth%20Edition%202028"><i class="fa-solid fa-envelope"></i> Email us</a><a class="cta-btn" href="tel:8722559333"><i class="fa-solid fa-phone"></i> ${PHONE}</a><a class="cta-btn" href="/">SelassieFest</a></div>` : '';
+    if (f.board) {
+      el.classList.add('board');
+      el.innerHTML = `<div class="board-wrap">${counter}<span class="batch-label">${f.label}</span><h1 class="headline">${f.headline}</h1>
+        <div class="board-grid">${f.groups.map(g => `<section class="board-col"><h2><i class="fa-solid ${g.icon}" aria-hidden="true"></i> ${g.title}</h2><ul class="bullet-list">${g.items.map(b => `<li>${b}</li>`).join('')}</ul></section>`).join('')}</div>
+        <p class="slide-note">${f.note}</p></div>`;
+      viewer.appendChild(el);
+      return;
+    }
     el.innerHTML = `${visual}<div class="frame-content"><div class="frame-content-inner">
       <span class="batch-label">${f.label}</span>
       ${f.personalize && name ? `<div class="personalize-tag">Prepared for ${name}</div>` : ''}
