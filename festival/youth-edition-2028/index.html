@@ -131,8 +131,8 @@
   .partner-row{display:flex; gap:12px; align-items:stretch; width:100%; max-width:460px; align-self:center;}
   .partner-row > *{flex:1 1 0; min-width:0;}
   .partner-row .partner-logo{max-height:20vh; padding:10px; width:auto;}
-  .rti-mark{display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; background:#000; border-top:5px solid var(--rd-gold); border-radius:14px; padding:10px; color:#fff; font-family:"Montserrat",sans-serif; font-weight:900; font-size:clamp(1rem,2.2vw,1.6rem); line-height:1.1; text-transform:uppercase;}
-  .rti-mark small{font-size:0.7rem; letter-spacing:0.18em; color:#F2C85B; margin-top:6px;}
+  .partner-row .rti-emblem{max-height:26vh; object-fit:contain;}
+  @media (max-width:819px){ .partner-row .rti-emblem{max-height:130px;} }
 </style>
 </head>
 <body>
@@ -287,7 +287,7 @@ function renderFrames(){
     el.style.setProperty('--c', 'var(' + ['--rd-red','--rd-gold','--rd-blue'][i % 3] + ')');
     const counter = `<span class="frame-counter">${String(i + 1).padStart(2,'0')} / ${FRAMES.length}</span>`;
     const visual = f.board ? '' : f.card
-      ? `<div class="frame-visual card" style="--card:${f.card}">${counter}${f.logo ? '<img class="card-logo" src="/festival/youth-edition-2028/img/youth-edition-2028-logo.png" alt="SelassieFest Youth Edition 2028">' : ''}<span class="card-kicker">${f.kicker}</span><div>${f.partner ? `<div class="partner-row">${f.rti ? '<div class="rti-mark">Ras Tafari Inc.<small>501(c)(3)</small></div>' : ''}<img class="partner-logo" src="${f.partner}" alt="Lost Boyz Inc. logo"></div>` : ''}${f.lines.map(l => `<div class="card-line${l[0] === '*' ? ' gold' : ''}">${l.replace('*','')}</div>`).join('')}</div><div class="card-foot">${f.foot}</div></div>`
+      ? `<div class="frame-visual card" style="--card:${f.card}">${counter}${f.logo ? '<img class="card-logo" src="/festival/youth-edition-2028/img/youth-edition-2028-logo.png" alt="SelassieFest Youth Edition 2028">' : ''}<span class="card-kicker">${f.kicker}</span><div>${f.partner ? `<div class="partner-row">${f.rti ? '<img class="rti-emblem" src="/festival/youth-edition-2028/img/ras-tafari-inc-emblem.png" alt="Ras Tafari Inc. emblem">' : ''}<img class="partner-logo" src="${f.partner}" alt="Lost Boyz Inc. logo"></div>` : ''}${f.lines.map(l => `<div class="card-line${l[0] === '*' ? ' gold' : ''}">${l.replace('*','')}</div>`).join('')}</div><div class="card-foot">${f.foot}</div></div>`
       : `<div class="frame-visual photo" role="img" aria-label="Illustration: ${f.label}" style="background-image:url('${f.image}')">${counter}<span class="illus">AI-generated illustration</span></div>`;
     const cta = f.cta ? `<div class="cta-buttons"><a class="cta-btn primary" href="mailto:${EMAIL}?subject=SelassieFest%20Youth%20Edition%202028"><i class="fa-solid fa-envelope"></i> Email us</a><a class="cta-btn" href="tel:8722559333"><i class="fa-solid fa-phone"></i> ${PHONE}</a><a class="cta-btn" href="/">SelassieFest</a></div>` : '';
     if (f.board) {
