@@ -40,6 +40,13 @@
   .frame.active{opacity:1; visibility:visible; transform:none;}
   .visual{position:relative; flex:0 0 30%; min-height:140px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:20px; overflow:hidden; text-align:center; background:radial-gradient(circle at 30% 30%, color-mix(in srgb,var(--c) 70%,transparent), transparent 62%), radial-gradient(circle at 75% 78%, color-mix(in srgb,var(--c2) 55%,transparent), transparent 62%), #0c1610;}
   .visual img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover;}
+  .visual.art{background:#050a07;}
+  .visual.art{gap:2px; padding:8px 8px 10px;}
+  .visual.art img{object-fit:contain; height:calc(100% - 62px);}
+  .visual .credit{position:relative; font-size:0.65rem; color:var(--ink-faint);}
+  .start-art{display:block; width:100%; border-radius:12px; margin-bottom:6px;}
+  .start-credit{font-size:0.65rem; color:var(--ink-faint); margin-bottom:18px;}
+  @media (min-width:820px){ .frame .visual.art{flex-basis:54%;} }
   .visual .shade{position:absolute; inset:0; background:linear-gradient(to top, rgba(5,10,7,0.8), rgba(5,10,7,0) 50%);}
   .visual i{font-size:clamp(2.6rem,9vw,6rem); filter:drop-shadow(0 6px 24px rgba(0,0,0,0.45));}
   .visual .tag{position:relative; font-family:"Montserrat",sans-serif; font-weight:900; font-size:clamp(0.95rem,2.4vw,1.5rem); letter-spacing:0.12em; text-transform:uppercase; text-shadow:0 2px 10px rgba(0,0,0,0.6);}
@@ -79,6 +86,8 @@
 <div id="start-screen">
   <div class="start-card">
     <div class="stripe" style="border-radius:3px; margin:0 auto 22px; max-width:220px;"></div>
+    <img class="start-art" src="live-forever-images/band-poster.jpg" alt="Illustration of a children's reggae band on stage, with three young singers">
+    <div class="start-credit">Illustration (AI-generated)</div>
     <div class="kicker">A three-year youth legacy &amp; musical succession initiative</div>
     <div class="start-title">Bob Marley<br>Live Forever</div>
     <div class="start-sub">A living musical legacy. A new generation every three years.<br>An invitation from Bob Stark to Richard Engler and Pat DiCesare.</div>
@@ -105,7 +114,7 @@
 
 <script>
 /* Recorded audio: live-forever-audio/slide-01.mp3 ... slide-16.mp3 (next to this file).
-   Art: live-forever-images/slide-01.png ... slide-16.png. Missing audio falls back to the browser voice;
+   Art: live-forever-images/*.jpg, assigned in ART. Missing audio falls back to the browser voice;
    missing art falls back to the colour panel. */
 const G='var(--green)', R='var(--rd-red)', Y='var(--rd-gold)', B='var(--rd-blue)', W='var(--wood)';
 const ul = a => '<ul>' + a.map(x => `<li>${x}</li>`).join('') + '</ul>';
@@ -183,6 +192,9 @@ const SLIDES = [
    voice:"Richard. Pat. Remember September twenty-third, nineteen eighty. You helped bring Bob Marley and the Wailers to the Stanley Theatre, for what became his last performance. Now we are asking you to help bring that music into the future. Take Bob Marley Live Forever on as your own. Be its founders. Shape the curriculum. Set the artistic standard. Build the succession. Protect the legacy, and help build its future. Next July, the first children step onto the stage, just beginning. You helped bring him to the stage for the last time. Imagine helping bring his music to the stage for generations to come. Let's make this your legacy, too. The children change. The music continues. Forever." }
 ];
 
+/* One illustration per slide, in slide order. */
+const ART = ['band-front','theatre','guitarist','instruments','rehearsal','band-full','mentor','archive','lakeside','drums-bass','band-joy','band-side','band-stage','gear','band-smile','archival'];
+
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
 const audio = new Audio();
@@ -197,8 +209,8 @@ function build(){
     $('viewer').appendChild(el);
     const img = new Image();
     img.alt = '';
-    img.onload = () => { const v = el.querySelector('.visual'); v.querySelector('i').remove(); v.style.justifyContent = 'flex-end'; const shade = document.createElement('div'); shade.className = 'shade'; v.prepend(img, shade); };
-    img.src = `live-forever-images/slide-${pad(i + 1)}.png`;
+    img.onload = () => { const v = el.querySelector('.visual'); v.querySelector('i').remove(); v.classList.add('art'); v.style.justifyContent = 'flex-end'; v.prepend(img); const c = document.createElement('span'); c.className = 'credit'; c.textContent = ART[i] === 'archival' ? 'Archival photo' : 'Illustration (AI-generated)'; v.append(c); };
+    img.src = `live-forever-images/${ART[i]}.jpg`;
     const d = document.createElement('button');
     d.className = 'dot'; d.setAttribute('aria-label', 'Go to slide ' + (i + 1));
     d.onclick = () => go(i);
