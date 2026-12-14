@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Bob Marley Live Forever Pitch Deck</title>
+<meta name="description" content="Bob Marley Live Forever: a three-year youth music legacy initiative, a 16-slide narrated deck.">
+<link rel="icon" href="/assets/images/selassielogo.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+  :root{
+    --bg:#0A120D; --surface:#132018; --ink:#F1F0E8; --ink-soft:#BFC6BA; --ink-faint:#8B968A; --line:#27382D;
+    --rd-red:#D2292D; --rd-gold:#EDBB2E; --rd-blue:#2F6AC0; --green:#2F6B45; --wood:#6B4423; --sun:#EDBB2E;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{height:100%;}
+  body{background:var(--bg); color:var(--ink); font-family:"Inter","Segoe UI",sans-serif; overflow:hidden;}
+  button{font:inherit; color:inherit; background:none; cursor:pointer;}
+  h1,h2{font-family:"Montserrat",sans-serif; font-weight:800; letter-spacing:-0.015em;}
+  .stripe{height:6px; flex-shrink:0; background:linear-gradient(90deg,var(--rd-red) 0 33.34%,var(--rd-gold) 33.34% 66.67%,var(--rd-blue) 66.67% 100%);}
+
+  #start-screen{position:fixed; inset:0; display:flex; padding:24px 16px; overflow-y:auto; background:radial-gradient(circle at 20% 20%, rgba(47,107,69,0.45), transparent 55%), radial-gradient(circle at 80% 85%, rgba(210,41,45,0.25), transparent 55%), var(--bg);}
+  #start-screen[hidden], #deck[hidden]{display:none;}
+  .start-card{max-width:640px; text-align:center; margin:auto;}
+  .kicker{font-size:0.74rem; font-weight:700; letter-spacing:0.18em; text-transform:uppercase; color:var(--sun); margin-bottom:14px;}
+  .start-title{font-family:"Montserrat",sans-serif; font-weight:900; font-size:clamp(2.2rem,8vw,3.8rem); line-height:1.02; margin-bottom:16px; text-transform:uppercase;}
+  .start-sub{color:var(--ink-soft); line-height:1.6; margin-bottom:24px;}
+  .begin{display:inline-flex; align-items:center; gap:10px; padding:15px 32px; border-radius:999px; border:0; background:var(--sun); color:#1a1200; font-weight:800;}
+  .quiet{display:block; margin:14px auto 0; border:0; font-size:0.85rem; color:var(--ink-soft); text-decoration:underline;}
+  .note{margin-top:18px; font-size:0.75rem; color:var(--ink-faint); line-height:1.6;}
+
+  #deck{position:fixed; inset:0; display:flex; flex-direction:column;}
+  #dots{display:flex; gap:5px; padding:14px 16px 10px; overflow-x:auto; flex-shrink:0;}
+  .dot{flex-shrink:0; width:14px; height:4px; border:0; border-radius:2px; background:rgba(255,255,255,0.15);}
+  .dot.active{background:var(--sun); width:26px;}
+  #viewer{position:relative; flex:1; overflow:hidden;}
+  .frame{position:absolute; inset:0; display:flex; flex-direction:column; opacity:0; visibility:hidden; transform:translateX(24px); transition:opacity .4s, transform .4s, visibility .4s;}
+  .frame.active{opacity:1; visibility:visible; transform:none;}
+  .visual{position:relative; flex:0 0 30%; min-height:140px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:20px; overflow:hidden; text-align:center; background:radial-gradient(circle at 30% 30%, color-mix(in srgb,var(--c) 70%,transparent), transparent 62%), radial-gradient(circle at 75% 78%, color-mix(in srgb,var(--c2) 55%,transparent), transparent 62%), #0c1610;}
+  .visual img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover;}
+  .visual .shade{position:absolute; inset:0; background:linear-gradient(to top, rgba(5,10,7,0.8), rgba(5,10,7,0) 50%);}
+  .visual i{font-size:clamp(2.6rem,9vw,6rem); filter:drop-shadow(0 6px 24px rgba(0,0,0,0.45));}
+  .visual .tag{position:relative; font-family:"Montserrat",sans-serif; font-weight:900; font-size:clamp(0.95rem,2.4vw,1.5rem); letter-spacing:0.12em; text-transform:uppercase; text-shadow:0 2px 10px rgba(0,0,0,0.6);}
+  .content{flex:1; min-height:0; overflow-y:auto; padding:20px; display:flex;}
+  .inner{max-width:700px; margin:auto 0; width:100%;}
+  .label{font-size:0.7rem; font-weight:700; letter-spacing:0.22em; text-transform:uppercase; color:var(--sun); margin-bottom:10px;}
+  .inner h1{font-size:1.45rem; line-height:1.18; margin-bottom:14px;}
+  .inner p{color:var(--ink-soft); line-height:1.6; margin-bottom:12px; font-size:0.97rem;}
+  .inner ul, .inner ol{margin:0 0 14px; padding-left:20px;}
+  .inner li{color:var(--ink-soft); line-height:1.5; margin-bottom:7px; font-size:0.95rem;}
+  .inner li::marker{color:var(--sun);}
+  .inner b{color:var(--ink);}
+  .songs{columns:2; column-gap:36px;}
+  .songs li{break-inside:avoid; margin-bottom:4px;}
+  .pull{border-left:4px solid var(--sun); padding:6px 0 6px 16px; font-family:"Montserrat",sans-serif; font-weight:700; color:var(--ink) !important; font-size:1.05rem !important;}
+  .fine{font-size:0.75rem !important; color:var(--ink-faint) !important;}
+  .inner a{color:var(--sun);}
+
+  .controls{flex-shrink:0; display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap; padding:10px 16px calc(10px + env(safe-area-inset-bottom)); border-top:1px solid var(--line); background:rgba(5,10,7,0.94);}
+  .controls button{min-width:44px; height:44px; padding:0 12px; border-radius:999px; border:1px solid var(--line); font-size:0.9rem;}
+  .controls button:hover, .controls button.on{border-color:var(--sun); color:var(--sun);}
+  .controls button:disabled{opacity:0.3; cursor:default;}
+  #play{min-width:58px; height:58px; background:var(--sun); border-color:var(--sun); color:#1a1200; font-size:1.3rem;}
+  #count{min-width:58px; font-size:0.75rem; color:var(--ink-faint); text-align:center;}
+
+  @media (min-width:820px){
+    .frame{flex-direction:row;}
+    .visual{flex:0 0 42%;}
+    .content{padding:36px 48px;}
+    .inner h1{font-size:2rem;}
+  }
+  @media (prefers-reduced-motion: reduce){ .frame{transition:none;} }
+</style>
+</head>
+<body>
+
+<div id="start-screen">
+  <div class="start-card">
+    <div class="stripe" style="border-radius:3px; margin:0 auto 22px; max-width:220px;"></div>
+    <div class="kicker">A three-year youth legacy &amp; musical succession initiative</div>
+    <div class="start-title">Bob Marley<br>Live Forever</div>
+    <div class="start-sub">A living musical legacy. A new generation every three years.<br>An invitation from Bob Stark to Richard Engler and Pat DiCesare.</div>
+    <button class="begin" id="begin"><i class="fa-solid fa-play"></i> Begin with narration</button>
+    <button class="quiet" id="begin-quiet">or click through without sound</button>
+    <div class="note">16 slides with AI-narrated voice. Space plays or pauses; arrow keys or swipe change slides.<br><a href="/main-stage/marley/" style="color:inherit">Back to the Bob Marley page</a></div>
+  </div>
+</div>
+
+<div id="deck" hidden>
+  <div class="stripe"></div>
+  <div id="dots"></div>
+  <div id="viewer"></div>
+  <div class="controls">
+    <button id="replay" title="Restart this slide" aria-label="Restart this slide"><i class="fa-solid fa-rotate-left"></i></button>
+    <button id="prev" title="Previous slide" aria-label="Previous slide"><i class="fa-solid fa-backward-step"></i></button>
+    <button id="play" title="Play or pause (space)" aria-label="Play or pause narration"><i class="fa-solid fa-play"></i></button>
+    <button id="next" title="Next slide" aria-label="Next slide"><i class="fa-solid fa-forward-step"></i></button>
+    <button id="auto" class="on" aria-pressed="true" title="Go to the next slide when narration ends">Auto</button>
+    <span id="count"></span>
+    <button id="exit" title="Back to the Bob Marley page" aria-label="Back to the Bob Marley page" onclick="location.href='/main-stage/marley/'"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+</div>
+
+<script>
+/* Recorded audio: live-forever-audio/slide-01.mp3 ... slide-16.mp3 (next to this file).
+   Art: live-forever-images/slide-01.png ... slide-16.png. Missing audio falls back to the browser voice;
+   missing art falls back to the colour panel. */
+const G='var(--green)', R='var(--rd-red)', Y='var(--rd-gold)', B='var(--rd-blue)', W='var(--wood)';
+const ul = a => '<ul>' + a.map(x => `<li>${x}</li>`).join('') + '</ul>';
+const p = t => `<p>${t}</p>`;
+const pull = t => `<p class="pull">${t}</p>`;
+
+const SLIDES = [
+ { c:G, c2:Y, icon:'fa-music', tag:'Live Forever', label:'The vision', h:'What if Bob Marley never stopped performing?',
+   body: p('Not through another recording or tribute act, but through generations of young people who learn his music, understand its meaning, perform it with integrity, and pass it on.') + pull('A permanent youth music education and cultural-preservation initiative built around the music of Bob Marley &amp; The Wailers.'),
+   voice:'What if Bob Marley never stopped performing? Not through another recording, or a tribute act. Through generations of young people who learn his music, understand what it means, perform it with integrity, and pass it on. This is Bob Marley Live Forever: a permanent youth music education and cultural preservation initiative, built around the music of Bob Marley and the Wailers.' },
+
+ { c:R, c2:W, icon:'fa-ticket', tag:'September 23, 1980', label:'The opportunity', h:'A historic final concert becomes a living curriculum',
+   body: p("On September 23, 1980, Bob Marley &amp; The Wailers performed at Pittsburgh's Stanley Theatre. It became Bob Marley's final live performance.") + ul(['A <b>complete body of work</b> young people can study, learn, perform and preserve','The goal is bigger than recreating one concert','Put the music into the hands, voices and understanding of the next generation']),
+   voice:"On September twenty-third, nineteen eighty, Bob Marley and the Wailers played the Stanley Theatre in Pittsburgh. It became his final live performance. That concert gives us a defined foundation: a complete body of work young people can study, learn, perform, and preserve. And the goal is bigger than recreating one night. It is to keep the music alive in the next generation's hands and voices." },
+
+ { c:G, c2:R, icon:'fa-book-open', tag:'Roots and meaning', label:'Why this music matters', h:'Learn the music. Understand the message.',
+   body: p('Young people meet these songs across generations, but hearing them is not the same as understanding them.') + ul(["<b>Jamaica's musical lineage:</b> ska, rocksteady and reggae",'<b>Reggae rhythm</b>, including the one-drop foundation',"Bob Marley's life, creative work and historical context",'The meaning and themes within the songs','The musicianship, collaboration and discipline behind the performance']),
+   voice:'Young people still hear these songs. Hearing is not the same as understanding. So the program connects the music to its roots: ska, rocksteady, and reggae. The one drop rhythm. Bob Marley\'s life and times. What the songs are saying. And the discipline it takes to play them together. The aim is musical ability, informed by cultural understanding.' },
+
+ { c:Y, c2:G, icon:'fa-list-ol', tag:'The repertoire', label:'Stanley Theatre, 1980', h:'Nineteen musical segments. One shared body of work.',
+   body: '<ol class="songs">' + ['Natural Mystic','Positive Vibration',"Burnin' and Lootin'",'Them Belly Full (But We Hungry)','The Heathen','Running Away','Crazy Baldhead','War / No More Trouble','Zimbabwe','Zion Train','No Woman, No Cry','Jamming','Exodus','Redemption Song','Coming in from the Cold','Could You Be Loved','Is This Love','Work','Get Up, Stand Up'].map(s => `<li>${s}</li>`).join('') + '</ol><p class="fine">The official release also includes an opening greeting. "War / No More Trouble" is one combined segment.</p>',
+   voice:'The core repertoire is the nineteen musical segments from that night. It opens with Natural Mystic and Positive Vibration. It travels through Zimbabwe and Zion Train, No Woman No Cry, Exodus, Redemption Song, and Could You Be Loved. And it closes, as he did, with Get Up, Stand Up. Nineteen segments. One shared body of work.' },
+
+ { c:B, c2:G, icon:'fa-stairs', tag:'Three years', label:'The learning journey', h:'Discover. Develop. Master, and pass it on.',
+   body: ul(['<b>Year 1, Discover:</b> reggae and Jamaican music history; Bob Marley\'s story and the songs\' context; rhythm, listening, vocal and instrumental foundations; first repertoire','<b>Year 2, Develop:</b> musicianship and ensemble playing; vocals, harmony, timing and interpretation; the full repertoire; rehearsal discipline and stagecraft','<b>Year 3, Master and Pass It On:</b> refine the complete performance; show musical and cultural understanding; mentor younger players; document and hand over']) + p('Three years give depth, progression and a clear point of succession.'),
+   voice:'Each group follows a three year path. In year one, they discover: the history, the story, and the first skills and songs. In year two, they develop: harmony, timing, ensemble playing, and stagecraft. In year three, they master it and pass it on: refining the full performance, mentoring younger players, and handing their knowledge to those coming in.' },
+
+ { c:R, c2:Y, icon:'fa-guitar', tag:'One ensemble', label:'From learning to performance', h:'A complete ensemble, not a collection of individual acts',
+   body: ul(['Lead and backing vocals; harmony','Bass and drums; percussion and reggae rhythm','Guitar and keyboard','Listening, arrangement and musical interpretation','Rehearsal technique, stage presence and performance discipline','Storytelling and the history behind the songs']) + pull('The standard: a thoughtful, musically grounded presentation of all 19 segments.'),
+   voice:'These young people will not be a row of solo acts. They train as one band. Lead and backing vocals. Bass, drums, and percussion. Guitar and keyboard. Listening and arranging, stage presence, and the stories behind the songs. The standard is all nineteen segments, presented thoughtfully and played well, not just the familiar favorites.' },
+
+ { c:G, c2:B, icon:'fa-people-arrows', tag:'Succession', label:'The succession model', h:'The performers change. The music continues.',
+   body: p('At the end of each three-year cycle, experienced participants prepare the next group, and graduates become mentors. Each generation receives:') + ul(['A defined curriculum','The concert repertoire and learning materials','Instruction from educators and musicians','Mentorship from the generation before','A pathway to become a mentor in turn']),
+   voice:'Live Forever is designed to renew itself. At the end of each cycle, experienced players help prepare the next group, and graduates become mentors. Every generation receives a curriculum, the repertoire, real instruction, mentors who have just walked the path, and a way to become a mentor themselves. No single class, teacher, or festival has to carry it.' },
+
+ { c:W, c2:G, icon:'fa-box-archive', tag:'Preserve', label:'Preserve the knowledge', h:'Make the legacy transferable',
+   body: p('Succession needs more than good intentions. It needs a system that keeps what each generation learns.') + ul(['A documented three-year curriculum','Song-by-song learning and performance guides','Rehearsal recordings and approved program archives','Teaching resources for incoming mentors and instructors','Performance standards and assessment milestones',"A record of each cohort's progress and contributions"]),
+   voice:'Good intentions are not enough. The knowledge has to be written down and kept. A three year curriculum. A guide for every song. Rehearsal recordings and approved archives. Teaching resources, standards, milestones, and a record of what each group contributed. So when students, staff, and leaders change, the knowledge stays.' },
+
+ { c:Y, c2:R, icon:'fa-microphone-lines', tag:'July 24, 2027', label:'The first public stage', h:'SelassieFest, Rainbow Beach, Chicago',
+   body: p("The first children's ensemble makes its public debut on the SelassieFest main stage, Saturday, July 24, 2027.") + ul(['The public launch of the vision, <b>not</b> the graduation of a three-year cohort','The first ensemble will be at the beginning of its journey','It creates the starting point the full program grows from']) + pull('The initiative must continue beyond the festival.') + '<p class="fine">Rainbow Beach plans are subject to Chicago Park District permits.</p>',
+   voice:'The first public stage is SelassieFest, on Saturday, July twenty-fourth, two thousand twenty-seven, at Rainbow Beach in Chicago. The first children\'s ensemble will debut on the main stage. They will not be graduates. They will be at the beginning. This is the launch, and the program has to live on long after the festival.' },
+
+ { c:G, c2:W, icon:'fa-school', tag:'Year-round', label:'A permanent program', h:'Build an institution around the music',
+   body: p('The festival introduces Live Forever. The education program runs all year.') + ul(['Regular instruction and rehearsals','Qualified music educators and working musicians','Instruments, equipment and learning materials','Safe, consistent opportunities for young people','Cohort recruitment, retention and mentorship','Public performances and community engagement','Administration, evaluation and continuity']),
+   voice:'So this is not a one day event. It is a year round program: regular lessons and rehearsals, qualified educators and working musicians, instruments and materials, a safe and steady place for young people, performances in the community, and the administration to keep it going. An annual rhythm, inside a three year learning cycle.' },
+
+ { c:B, c2:Y, icon:'fa-people-group', tag:'Who benefits', label:'Who benefits', h:'Young people. Families. Community. Music.',
+   body: ul(['<b>Young people</b> gain musical skill, cultural knowledge, confidence, discipline, collaboration and chances to lead','<b>Families</b> see them in a structured, constructive and meaningful experience','<b>The community</b> gains a living connection to reggae history that brings generations together','<b>The music community</b> gains future musicians, performers, educators and cultural stewards']) + pull('Learners, performers and future teachers, not simply an audience.'),
+   voice:'Young people gain skill, knowledge, confidence, discipline, and the chance to lead. Families see them doing something meaningful. The community gains a living link to reggae history. And the music world gains future players, teachers, and caretakers of the culture. These children are not simply an audience. They are the future teachers.' },
+
+ { c:R, c2:G, icon:'fa-handshake', tag:'Partnership', label:'Leadership and partnerships', h:'A shared responsibility for quality and continuity',
+   body: ul(['Founding leadership and long-term stewardship','Reggae educators, musicians and vocal instructors','Jamaican music and cultural-history advisors','Rehearsal, stage and production professionals','Youth-program and safeguarding leadership','Community, educational and institutional partners','Funders and in-kind supporters']) + p("The founding team sets the program's mission, educational standards, governance and long-term direction."),
+   voice:'Something this lasting needs a committed founding team and capable partners. Founding leaders. Reggae educators and vocal coaches. Jamaican music and history advisors. Production professionals. Youth safeguarding leadership. Community partners and funders. The founders set the mission, the standards, the governance, and the long term direction.' },
+
+ { c:Y, c2:B, icon:'fa-chart-line', tag:'Measure', label:'How success is measured', h:'What each generation learns and leaves behind',
+   body: ul(['Youth enrollment, participation and retention','Progress in vocal, instrumental, rhythmic and ensemble skills',"Understanding of reggae history and Bob Marley's music",'Progress across all 19 segments, and readiness for a full performance','Confidence, collaboration and leadership','Number and quality of peer-mentoring relationships','Curriculum and knowledge handed to the next cohort','Continuity from one three-year cycle to the next']) + pull('A successful performance matters. A successful handoff matters just as much.'),
+   voice:'We will measure it honestly. Who enrolls, and who stays. How their playing and singing grow. What they understand about the music. How far they get through all nineteen segments. How they lead and mentor. And whether the knowledge reaches the next group. A great performance matters. A great handoff matters just as much.' },
+
+ { c:G, c2:Y, icon:'fa-seedling', tag:'Invest', label:'Funding the legacy', h:'Invest in the learning system, not only the performance',
+   body: ul(['Music instruction and curriculum development','Instruments, sound equipment and maintenance','Youth participation and program access','Rehearsal space and learning materials','Performance preparation and production','Documentation, archives and teaching resources','Coordination, evaluation and continuity']) + p('Partners may give multi-year funding, equipment, services, instruction, facilities or other in-kind support.'),
+   voice:'Funding goes to the whole learning system, not only the show. Instruction and curriculum. Instruments and sound. Access for young people. Rehearsal space. Production. Archives. And coordination. Partners can give multi year funding, equipment, services, teaching, or space. The question is not how to produce one concert. It is how to keep renewing.' },
+
+ { c:W, c2:B, icon:'fa-infinity', tag:'The long view', label:'The long view', h:'A legacy measured in generations',
+   body: p('Imagine the program ten, twenty and thirty years from now. The first students become mentors. Their students become performers and teachers. The repertoire stays recognizable while each generation brings its own energy.') + p('The curriculum, archives and standards preserve the foundation. The people carrying the music forward keep changing.') + pull('The children change. The music continues.'),
+   voice:'Picture it ten, twenty, thirty years from now. The first students are mentors. Their students are performers and teachers. The songs are still recognizable, and each generation brings its own fire. That is what Live Forever means. Not one group performing forever, but the music and its understanding, passed on. The children change. The music continues.' },
+
+ { c:R, c2:Y, icon:'fa-envelope-open-text', tag:'The invitation', label:'An invitation from Bob Stark', h:'Richard Engler. Pat DiCesare.',
+   body: p("You helped bring Bob Marley &amp; The Wailers to the Stanley Theatre in Pittsburgh on September 23, 1980, a concert that became Bob Marley's final live performance. We are asking you to help bring that music into the future: to take <b>Bob Marley Live Forever</b> on as your own program, as its founding architects and long-term stewards.")
+     + '<ol><li><b>Become its founders</b> and shape its identity, purpose and direction</li><li><b>Shape the three-year curriculum</b>: reggae education, Marley\'s history and musical development</li><li><b>Set the artistic standard</b> for learning and performing the 19 segments</li><li><b>Build the succession model</b>, so each generation prepares the next</li><li><b>Protect the legacy</b>: historical integrity, teaching resources and continuity</li><li><b>Help build its future</b> with partnerships and long-term support</li></ol>'
+     + p("On July 24, 2027, the first children's ensemble steps onto the main stage at SelassieFest. They will not have completed the three years. They will be beginning.")
+     + pull("You helped bring Bob Marley to the stage for the last time. Imagine helping bring his music to the stage for generations to come, not only through recordings, but through the voices, instruments and performances of children who are still discovering it.")
+     + pull("Richard. Pat. Let's make this your legacy, too.<br>The children change. The music continues. Forever.")
+     + '<p class="fine">SelassieFest is produced by Ras Tafari Inc., a 501(c)(3), EIN 42-3036705. <a href="https://selassiefest.com">selassiefest.com</a></p>',
+   voice:"Richard. Pat. You helped bring Bob Marley and the Wailers to the Stanley Theatre, for what became his last performance. Now we are asking you to help bring that music into the future. Take Bob Marley Live Forever on as your own. Be its founders. Shape the curriculum. Set the artistic standard. Build the succession. Protect the legacy, and help build its future. Next July, the first children step onto the stage, just beginning. You helped bring him to the stage for the last time. Imagine helping bring his music to the stage for generations to come. Let's make this your legacy, too. The children change. The music continues. Forever." }
+];
+
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2, '0');
+const audio = new Audio();
+let index = 0, playing = false, auto = true, timer = null, run = 0;
+
+function build(){
+  SLIDES.forEach((s, i) => {
+    const el = document.createElement('section');
+    el.className = 'frame';
+    el.innerHTML = `<div class="visual" style="--c:${s.c};--c2:${s.c2}"><i class="fa-solid ${s.icon}" aria-hidden="true"></i><span class="tag">${s.tag}</span></div>
+      <div class="content"><div class="inner"><div class="label">${s.label}</div><h1>${s.h}</h1>${s.body}</div></div>`;
+    $('viewer').appendChild(el);
+    const img = new Image();
+    img.alt = '';
+    img.onload = () => { const v = el.querySelector('.visual'); v.querySelector('i').remove(); v.style.justifyContent = 'flex-end'; const shade = document.createElement('div'); shade.className = 'shade'; v.prepend(img, shade); };
+    img.src = `live-forever-images/slide-${pad(i + 1)}.png`;
+    const d = document.createElement('button');
+    d.className = 'dot'; d.setAttribute('aria-label', 'Go to slide ' + (i + 1));
+    d.onclick = () => go(i);
+    $('dots').appendChild(d);
+  });
+}
+
+function ui(){
+  $('play').innerHTML = `<i class="fa-solid fa-${playing ? 'pause' : 'play'}"></i>`;
+  $('prev').disabled = index === 0;
+  $('next').disabled = index === SLIDES.length - 1;
+  $('count').textContent = (index + 1) + ' / ' + SLIDES.length;
+  $('auto').classList.toggle('on', auto);
+  $('auto').setAttribute('aria-pressed', auto);
+}
+
+function stop(){
+  run++;
+  clearTimeout(timer);
+  audio.pause();
+  if (window.speechSynthesis) speechSynthesis.cancel();
+}
+
+function ended(mine){
+  if (mine !== run || !playing) return;
+  if (auto && index < SLIDES.length - 1) timer = setTimeout(() => go(index + 1), 1200);
+  else { playing = false; ui(); }
+}
+
+/* Browser-voice fallback, one sentence at a time (long utterances cut off in Chrome). */
+function speak(text, mine){
+  if (!window.speechSynthesis) { playing = false; ui(); return; }
+  const parts = text.match(/[^.!?]+[.!?]*/g);
+  parts.forEach((t, i) => {
+    const u = new SpeechSynthesisUtterance(t.trim());
+    u.rate = 0.95;
+    if (i === parts.length - 1) u.onend = () => ended(mine);
+    speechSynthesis.speak(u);
+  });
+}
+
+function play(){
+  stop();
+  const mine = run;
+  playing = true; ui();
+  audio.onended = () => ended(mine);
+  audio.onerror = () => { if (mine === run) speak(SLIDES[index].voice, mine); };
+  audio.src = `live-forever-audio/slide-${pad(index + 1)}.mp3`;
+  audio.play().catch(e => { if (mine === run && e.name === 'NotAllowedError') { playing = false; ui(); } });
+}
+
+function go(i){
+  if (i < 0 || i >= SLIDES.length) return;
+  stop();
+  index = i;
+  document.querySelectorAll('.frame').forEach((el, n) => el.classList.toggle('active', n === i));
+  document.querySelectorAll('.dot').forEach((el, n) => el.classList.toggle('active', n === i));
+  ui();
+  if (playing) play();
+}
+
+function begin(sound){
+  $('start-screen').hidden = true;
+  $('deck').hidden = false;
+  playing = sound;
+  build(); go(0);
+}
+
+$('begin').onclick = () => begin(true);
+$('begin-quiet').onclick = () => begin(false);
+$('play').onclick = () => { if (playing) { playing = false; stop(); ui(); } else play(); };
+$('replay').onclick = play;
+$('prev').onclick = () => go(index - 1);
+$('next').onclick = () => go(index + 1);
+$('auto').onclick = () => { auto = !auto; if (!auto) clearTimeout(timer); ui(); };
+document.addEventListener('keydown', e => {
+  if ($('deck').hidden) return;
+  if (e.key === ' ' && !e.target.closest('button, a')) { e.preventDefault(); $('play').click(); }
+  if (e.key === 'ArrowRight') go(index + 1);
+  if (e.key === 'ArrowLeft') go(index - 1);
+});
+let tx = null;
+document.addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive:true });
+document.addEventListener('touchend', e => {
+  if (tx === null || $('deck').hidden) return;
+  const dx = e.changedTouches[0].clientX - tx;
+  if (Math.abs(dx) > 60) go(index + (dx < 0 ? 1 : -1));
+  tx = null;
+}, { passive:true });
+</script>
+</body>
+</html>
