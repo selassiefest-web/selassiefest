@@ -193,7 +193,7 @@ const SLIDES = [
 ];
 
 /* One illustration per slide, in slide order. */
-const ART = ['band-front','theatre','guitarist','instruments','rehearsal','band-full','mentor','archive','lakeside','drums-bass','band-joy','band-side','band-stage','gear','band-smile','archival'];
+const ART = ['journey','theatre','guitarist','instruments','rehearsal','band-full','mentor','archive','lakeside','drums-bass','band-joy','band-side','band-stage','gear','band-smile','archival'];
 
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
@@ -209,7 +209,7 @@ function build(){
     $('viewer').appendChild(el);
     const img = new Image();
     img.alt = '';
-    img.onload = () => { const v = el.querySelector('.visual'); v.querySelector('i').remove(); v.classList.add('art'); v.style.justifyContent = 'flex-end'; v.prepend(img); const c = document.createElement('span'); c.className = 'credit'; c.textContent = ART[i] === 'archival' ? 'Archival photo' : 'Illustration (AI-generated)'; v.append(c); };
+    img.onload = () => { const v = el.querySelector('.visual'); v.querySelector('i').remove(); v.classList.add('art'); v.style.justifyContent = 'flex-end'; v.prepend(img); const c = document.createElement('span'); c.className = 'credit'; c.textContent = ART[i] === 'archival' ? 'Archival photo' : ART[i] === 'journey' ? 'Illustration (AI-generated): an imagined life journey' : 'Illustration (AI-generated)'; v.append(c); };
     img.src = `live-forever-images/${ART[i]}.jpg`;
     const d = document.createElement('button');
     d.className = 'dot'; d.setAttribute('aria-label', 'Go to slide ' + (i + 1));
