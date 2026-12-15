@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Play the Stage | SelassieFest 2027</title>
+<style>
+:root{--rd-red:#D2292D;--rd-gold:#EDBB2E;--rd-blue:#2F6AC0;--rd-green:#4B5320;--bg:#0d0f0c;--card:#171a14;--ink:#f5f1e6;--dim:#a9a592}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 Jost,system-ui,sans-serif}
+a{color:var(--rd-gold)}
+.hero{position:relative;min-height:62vh;display:flex;align-items:flex-end;background:linear-gradient(180deg,rgba(13,15,12,.1),var(--bg) 96%),url('/main-stage/images/sunset-concert.png') center/cover}
+.hero .in{width:min(880px,92vw);margin:0 auto;padding:0 0 28px}
+.tag{position:absolute;top:10px;right:12px;font-size:12px;background:rgba(0,0,0,.6);padding:3px 8px;border-radius:4px}
+h1{font-size:clamp(34px,7vw,62px);line-height:1.02;text-transform:uppercase;letter-spacing:.5px}
+.when{color:var(--rd-gold);font-size:19px;margin-top:6px}
+.arc{display:flex;width:140px;height:6px;margin-bottom:14px}.arc i{flex:1}.arc i:nth-child(1){background:var(--rd-red)}.arc i:nth-child(2){background:var(--rd-gold)}.arc i:nth-child(3){background:var(--rd-blue)}
+main{width:min(880px,92vw);margin:0 auto;padding:8px 0 60px}
+button{font:inherit;cursor:pointer;border:0;border-radius:999px;padding:13px 24px;background:var(--rd-gold);color:#14150f;font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+button.plain{background:none;color:var(--dim);padding:8px 0;font-weight:400;text-decoration:underline}
+.listen{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:6px 0 4px}
+.small{font-size:13px;color:var(--dim)}
+details{margin:8px 0 24px;color:var(--dim)}summary{cursor:pointer;font-size:14px}details p{margin-top:8px}
+.tracks{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:22px}
+.track{background:var(--card);border-radius:16px;padding:20px;text-align:center;border-top:5px solid var(--rd-blue)}
+.track.local{border-top-color:var(--rd-red)}
+.track svg{width:64px;height:64px}
+.track b{display:block;font-size:20px;margin-top:6px}
+.track span{color:var(--dim);font-size:15px}
+.panel{background:var(--card);border-radius:16px;padding:24px}
+.panel h2{font-size:21px;margin-bottom:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+input{font:inherit;flex:1;min-width:210px;padding:13px 16px;border-radius:999px;border:1px solid #3a3f30;background:#0f110d;color:var(--ink)}
+.msg{margin-top:10px;min-height:1.4em;color:var(--rd-gold);font-size:15px}
+.path{list-style:none;display:flex;margin:22px 0 8px}
+.path li{flex:1;position:relative;text-align:center;font-size:13px;color:var(--dim)}
+.path li::before{content:"";position:absolute;top:19px;left:-50%;width:100%;height:4px;background:#34382b}
+.path li:first-child::before{display:none}
+.path li.done::before,.path li.now::before{background:var(--rd-gold)}
+.dot{position:relative;z-index:1;width:42px;height:42px;margin:0 auto 8px;border-radius:50%;background:#34382b;display:grid;place-items:center;font-weight:600;color:var(--ink)}
+.done .dot{background:var(--rd-gold);color:#14150f}
+.now .dot{background:var(--rd-red);box-shadow:0 0 0 6px rgba(210,41,45,.28);animation:pulse 1.8s infinite}
+.now{color:var(--ink)!important;font-weight:600}
+.gate .dot{background:var(--card);border:2px dashed var(--rd-blue);color:var(--rd-blue)}
+@keyframes pulse{50%{box-shadow:0 0 0 11px rgba(210,41,45,.08)}}
+@media (prefers-reduced-motion:reduce){.now .dot{animation:none}}
+footer{border-top:1px solid #2a2e22;padding:22px 4vw;text-align:center;font-size:13px;color:var(--dim)}
+[hidden]{display:none!important}
+@media (max-width:560px){.tracks{grid-template-columns:1fr}.path li{font-size:11px}.dot{width:34px;height:34px}.path li::before{top:15px}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <span class="tag">Illustration</span>
+  <div class="in">
+    <div class="arc"><i></i><i></i><i></i></div>
+    <h1>Play the stage</h1>
+    <p class="when">SelassieFest &middot; Saturday, July 24, 2027 &middot; Rainbow Beach, Chicago</p>
+  </div>
+</header>
+
+<main>
+  <div class="listen">
+    <button id="play" type="button">&#9654; Hear where we stand</button>
+    <span class="small">AI-narrated voice</span>
+  </div>
+  <details>
+    <summary>Read it instead</summary>
+    <p id="script">SelassieFest is Saturday, July 24, 2027, at Rainbow Beach in Chicago. We are building the stage with local artists first. We are actively seeking funding so that we can bring in artists from outside Chicago. That funding is not yet secured. Sign in to see where your request stands.</p>
+  </details>
+
+  <div class="tracks">
+    <div class="track local">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6c-10 0-18 8-18 18 0 14 18 34 18 34s18-20 18-34C50 14 42 6 32 6z" fill="#D2292D"/><circle cx="32" cy="24" r="7" fill="#171a14"/></svg>
+      <b>Chicago acts</b><span>Our focus now</span>
+    </div>
+    <div class="track">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="24" fill="none" stroke="#2F6AC0" stroke-width="4"/><path d="M8 32h48M32 8c-16 14-16 34 0 48M32 8c16 14 16 34 0 48" fill="none" stroke="#2F6AC0" stroke-width="3"/></svg>
+      <b>Visiting acts</b><span>Seeking funding</span>
+    </div>
+  </div>
+
+  <section class="panel" id="login">
+    <h2>Already wrote to us? See your status.</h2>
+    <form id="emailForm" class="row">
+      <input id="email" type="email" autocomplete="email" placeholder="The email you wrote from" required>
+      <button>Email me a code</button>
+    </form>
+    <form id="codeForm" class="row" hidden>
+      <input id="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="6-digit code" required>
+      <button>Show my status</button>
+      <button type="button" class="plain" id="back">Different email</button>
+    </form>
+    <p class="msg" id="msg" role="status"></p>
+    <p class="small">New here? <a href="mailto:stephen@selassiefest.com?subject=SelassieFest%202027%20artist%20request">Send us your music</a>.</p>
+  </section>
+
+  <section class="panel" id="status" hidden>
+    <h2 id="act"></h2>
+    <p class="small" id="trackName"></p>
+    <ol class="path" id="path"></ol>
+    <p id="note"></p>
+    <p class="small" id="updated"></p>
+    <button type="button" class="plain" id="out">Sign out</button>
+  </section>
+</main>
+
+<footer>Ras Tafari Inc. &middot; 501(c)(3) &middot; EIN 42-3036705 &middot; (872) 255-9333 &middot; <a href="/">selassiefest.com</a></footer>
+
+<script>
+(function(){
+  var API = 'https://xdjbgcqaynnzykrglgnf.supabase.co/functions/v1/artist-portal';
+  var KEY = 'sb_publishable_1B4Musk5YF23XHb_BEOiTA_w1DGM5P4';
+  var $ = function(id){ return document.getElementById(id); };
+  var email = '';
+
+  function call(body){
+    return fetch(API, {method:'POST', headers:{'Content-Type':'application/json', apikey:KEY}, body:JSON.stringify(body)})
+      .then(function(r){ return r.json().then(function(d){ if(!r.ok) throw new Error(d.error || 'error'); return d; }); });
+  }
+
+  function show(s){
+    var steps = ['Received','In review','Shortlist','Offer','Booked'];
+    var now = Math.min(Math.max(s.stage, 1), 5);
+    var list = steps.map(function(label, i){
+      var n = i + 1;
+      return {label:label, mark: n < now ? '✓' : String(n), cls: n < now ? 'done' : n === now ? 'now' : ''};
+    });
+    if (s.track === 'visiting' && now < 4) list.splice(3, 0, {label:'Funding', mark:'🔒', cls:'gate'});
+    $('path').innerHTML = '';
+    list.forEach(function(x){
+      var li = document.createElement('li'), dot = document.createElement('div');
+      li.className = x.cls; dot.className = 'dot'; dot.textContent = x.mark;
+      li.appendChild(dot); li.appendChild(document.createTextNode(x.label)); $('path').appendChild(li);
+    });
+    $('act').textContent = s.act;
+    $('trackName').textContent = s.track === 'local' ? 'Chicago act' : s.track === 'visiting' ? 'Visiting act' : '';
+    $('note').textContent = s.note || (s.track === 'visiting' ? 'An offer to a visiting act depends on funding we are still seeking.' : '');
+    $('updated').textContent = s.updated ? 'Updated ' + new Date(s.updated).toLocaleDateString('en-US', {month:'long', day:'numeric', year:'numeric'}) : '';
+    $('login').hidden = true; $('status').hidden = false;
+    // The artist's own picture, framed as a poster on the stage art (not composited into the scene).
+    if (s.photo) {
+      var fig = document.createElement('figure'), img = document.createElement('img'), cap = document.createElement('figcaption');
+      fig.style.cssText = 'position:absolute;left:50%;top:6%;transform:translateX(-50%);padding:6px;background:#0d0f0c;border:3px solid #EDBB2E;border-radius:10px;text-align:center';
+      img.src = s.photo; img.alt = s.act; img.style.cssText = 'display:block;max-height:28vh;max-width:70vw;border-radius:6px';
+      cap.textContent = 'Your photo · preview, not a booking'; cap.style.cssText = 'font-size:12px;color:#a9a592;padding-top:4px';
+      fig.appendChild(img); fig.appendChild(cap); document.querySelector('.hero').appendChild(fig);
+    }
+  }
+
+  $('emailForm').onsubmit = function(e){
+    e.preventDefault();
+    var btn = this.querySelector('button'); btn.disabled = true;
+    email = $('email').value.trim();
+    call({action:'request', email:email}).then(function(){
+      $('emailForm').hidden = true; $('codeForm').hidden = false;
+      $('msg').textContent = 'If that address is on our list, a code is on its way. It lasts 10 minutes.';
+      $('code').focus();
+    }).catch(function(){ $('msg').textContent = 'That did not go through. Please try again shortly.'; })
+      .finally(function(){ btn.disabled = false; });
+  };
+
+  $('codeForm').onsubmit = function(e){
+    e.preventDefault();
+    call({action:'verify', email:email, code:$('code').value.trim()}).then(function(d){
+      sessionStorage.setItem('sfArtist', d.token); $('msg').textContent = ''; show(d.status);
+    }).catch(function(){ $('msg').textContent = 'That code did not work. Check it, or start again.'; });
+  };
+
+  $('back').onclick = function(){ $('codeForm').hidden = true; $('emailForm').hidden = false; $('msg').textContent = ''; };
+  $('out').onclick = function(){ sessionStorage.removeItem('sfArtist'); location.href = location.pathname; };
+
+  // Recorded narration when the file exists; otherwise the browser reads the script.
+  var audio = null, playing = false;
+  function label(){ $('play').innerHTML = playing ? '&#9632; Stop' : '&#9654; Hear where we stand'; }
+  function speak(){
+    if (!window.speechSynthesis) { playing = false; label(); document.querySelector('details').open = true; return; }
+    var u = new SpeechSynthesisUtterance($('script').textContent);
+    u.rate = .95; u.onend = u.onerror = function(){ playing = false; label(); };
+    speechSynthesis.speak(u);
+  }
+  $('play').onclick = function(){
+    if (playing) { playing = false; if (audio) audio.pause(); if (window.speechSynthesis) speechSynthesis.cancel(); label(); return; }
+    playing = true; label();
+    audio = new Audio('/assets/audio/artist-stage-2027.mp3');
+    audio.onended = function(){ playing = false; label(); };
+    audio.play().catch(function(){ audio = null; if (playing) speak(); });
+  };
+
+  // Preview with made-up data, on this computer only.
+  var demo = new URLSearchParams(location.search).get('demo');
+  if (demo && /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
+    show({act:'Sample act (preview)', track: demo === 'local' ? 'local' : 'visiting', stage:2, updated:new Date().toISOString(), photo:new URLSearchParams(location.search).get('photo')});
+  } else if (sessionStorage.getItem('sfArtist')) {
+    call({action:'status', token:sessionStorage.getItem('sfArtist')}).then(function(d){ show(d.status); })
+      .catch(function(){ sessionStorage.removeItem('sfArtist'); });
+  }
+})();
+</script>
+</body>
+</html>
