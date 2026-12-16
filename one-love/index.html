@@ -45,6 +45,7 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:20px}
   <a href="#settled" style="color:#e9d9a8;margin:0 10px">Settled</a>
   <a href="#open" style="color:#e9d9a8;margin:0 10px">Open decisions</a>
   <a href="#menu" style="color:#e9d9a8;margin:0 10px">Menu</a>
+  <a href="#turns" style="color:#e9d9a8;margin:0 10px">Org turns</a>
   <a href="#budget" style="color:#e9d9a8;margin:0 10px">Food &amp; drink budget</a>
   <a href="#grid-h" style="color:#e9d9a8;margin:0 10px">Decision grid</a>
   <a href="#wording" style="color:#e9d9a8;margin:0 10px">Wording</a>
@@ -64,7 +65,7 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:20px}
   <div class="card settled fact"><b>Date</b><span>Saturday, February 6, 2027</span></div>
   <div class="card settled fact"><b>Venue</b><span>Lost Boyz Inc. Auditorium, 1802 E. 71st Street, Chicago, IL 60649</span></div>
   <div class="card settled fact"><b>Doors</b><span>9:00 PM</span></div>
-  <div class="card settled fact"><b>Organization introductions</b><span>10:00 PM</span></div>
+  <div class="card settled fact"><b>Organization introductions</b><span>10:00 PM. Each organization gets a turn to present what it is doing for 2027.</span></div>
   <div class="card settled fact"><b>Dinner, dancing, celebration</b><span>10:00 PM to 1:45 AM</span></div>
   <div class="card settled fact"><b>Admission</b><span>$100 per person, dinner included. No VIP tier.</span></div>
   <div class="card settled fact"><b>Capacity</b><span>300 guests</span></div>
@@ -79,7 +80,7 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:20px}
 <table>
   <tr><th>Piece</th><th>What it is</th></tr>
   <tr><td>The Caribbean Table</td><td>Island cuisine and traditional favorites, served as the dinner.</td></tr>
-  <tr><td>The Caribbean Connection</td><td>Organizations, business owners and leaders meet, exchange contacts and form partnerships.</td></tr>
+  <tr><td>The Caribbean Connection</td><td>Each organization takes a turn at the microphone to present what it is doing in 2027. Then organizations, business owners and leaders meet, exchange contacts and form partnerships.</td></tr>
   <tr><td>The Dance</td><td>Prestige Sound takes over with the music that connects the islands.</td></tr>
   <tr><td>The Caribbean Showcase</td><td>Flags, cultural representation, music and community participation from each nation.</td></tr>
 </table>
@@ -178,6 +179,21 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:20px}
   <p class="who">Deciding committee: event operations, with vendor relations.</p>
 </div>
 
+<h2 id="turns">Organization turns: what each is doing for 2027</h2>
+<div class="card open">
+  <span class="pill o">Open 12</span>
+  <h3>How the 10:00 PM presentations run</h3>
+  <p>Each participating organization gets a turn to say what it is doing for 2027. Enter the number of organizations and the time each gets. The page works out when the presentations end, and the order list below can be changed on the spot.</p>
+  <p>Organizations: <input type="number" id="tn" value="20" min="1" style="width:70px;font:inherit;color:#1a4fa0;padding:3px"> &nbsp; Minutes each: <input type="number" id="tm" value="2" min="0.5" step="0.5" style="width:70px;font:inherit;color:#1a4fa0;padding:3px"> &nbsp; Changeover, minutes: <input type="number" id="tc" value="0.5" min="0" step="0.5" style="width:70px;font:inherit;color:#1a4fa0;padding:3px"></p>
+  <p id="tout" style="font-size:1.05rem"></p>
+  <h3>Presentation order (type names, one per line)</h3>
+  <textarea id="tord" rows="8" style="width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:6px" placeholder="1. Organization name, island or community"></textarea>
+  <p class="who" id="tcount">Saved in this browser only. Use it live at the meeting.</p>
+  <ul><li>A. Two minutes each, in the order organizations confirm their delegation.</li><li>B. Two minutes each, drawn at random so no island always goes last.</li><li>C. Three minutes each for the largest delegations, one minute for the rest.</li></ul>
+  <p class="rec"><b>Recommendation:</b> A with a hard two-minute timer and a bell. Ask each organization ahead of time for one sentence on its 2027 plan, so the MC can read it if the group runs out of time. Keep the segment to 45 minutes so the dance floor opens by 10:45 PM.</p>
+  <p class="who">Deciding committee: event operations, with community partnerships.</p>
+</div>
+
 <h2 id="budget">Food &amp; drink budget (working draft)</h2>
 <div class="card open">
   <span class="pill o">Open 11</span>
@@ -222,13 +238,14 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:20px}
   Doors 9:00 PM &middot; Organization introductions 10:00 PM &middot; Party until 1:45 AM<br>
   Lost Boyz Inc. Auditorium, 1802 E. 71st Street, Chicago, IL 60649<br>
   $100 per person, dinner included &middot; Reserved tables for organizations</p>
+  <p>Every organization gets a turn to present what it is doing for 2027.</p>
   <p>Come represent your island. Connect with your community. Celebrate our Caribbean heritage. <strong>ONE LOVE!</strong></p>
 </div>
 
 <h2>6. What the committees decide at the meeting</h2>
 <ol>
   <li>Accept the settled details in section 2 as the event.</li>
-  <li>Choose an option for each open decision, 1 to 11, or accept the recommendation.</li>
+  <li>Choose an option for each open decision, 1 to 12, or accept the recommendation.</li>
   <li>Name an owner and a due date for each open decision.</li>
   <li>Approve the promotional wording, or send back edits.</li>
   <li>Release the flyer and invitations only after the venue, caterer and sound agreements are confirmed.</li>
@@ -295,6 +312,20 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:20px}
   document.querySelectorAll("#bud input").forEach(function(e){e.addEventListener("input",calc);});
   alc.addEventListener("change",calc); calc();
 
+  (function(){
+    var n=document.getElementById("tn"),m=document.getElementById("tm"),c=document.getElementById("tc"),o=document.getElementById("tout"),t=document.getElementById("tord"),k="oneLoveOrder2027";
+    try{t.value=localStorage.getItem(k)||"";}catch(e){}
+    function f(mins){var h=22*60+Math.round(mins),hh=Math.floor(h/60)%24,mm=h%60,ap=hh>=12?"PM":"AM",h12=hh%12||12;return h12+":"+(mm<10?"0":"")+mm+" "+ap;}
+    function go(){
+      var names=t.value.split("\n").filter(function(x){return x.trim();}).length;
+      var N=parseFloat(n.value)||0,tot=N*(parseFloat(m.value)||0)+Math.max(N-1,0)*(parseFloat(c.value)||0);
+      o.innerHTML="<b>"+Math.round(tot)+" minutes</b>. Starting at 10:00 PM, presentations end about <b>"+f(tot)+"</b>."+(tot>45?" That is past the 45-minute target; shorten each turn or trim the list.":"");
+      document.getElementById("tcount").textContent=names+" names in the order list. Saved in this browser only. Use it live at the meeting.";
+    }
+    [n,m,c].forEach(function(e){e.addEventListener("input",go);});
+    t.addEventListener("input",function(){try{localStorage.setItem(k,t.value);}catch(e){}go();});
+    go();
+  })();
   var people=["Albert","Paul","Kirk","Nadia","Christine"];
   var AC=["Accept recommendation","Change it"];
   var qs=[
@@ -309,6 +340,7 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:20px}
     ["8. Agreements before announcing",AC],
     ["9. Flyer and invitation wording",["Approve wording","Send back edits"]],
     ["10. Dinner menu and service",["A. Plated","B. Family-style (rec.)","C. Buffet"]],
+    ["12. Presentation format",["A. Two minutes each in order (rec.)","B. Random order","C. Three minutes for large, one for small"]],
     ["11. Drinks model",["A. Non-alcoholic only","B. Beer included with dinner","C. Cash bar paid by guests"]],
     ["11b. Food and drink cap",["One quarter of ticket revenue","One third of ticket revenue (rec.)","Other"]]
   ];
