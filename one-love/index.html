@@ -273,9 +273,7 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:20px}
   <span class="pill o">Open 13</span>
   <h3>The gap: the list we have leans Jamaican</h3>
   <p>The event is Caribbean-wide, but the organizations already on file (the affiliates on <a href="/about/team.html">the team page</a> plus a few others) are mostly Jamaican. The roster below starts with them. The gap checker shows which islands still have no organization, so the committees know exactly where to recruit.</p>
-  <div style="overflow-x:auto">
-  <table id="ros" style="min-width:1400px"><thead><tr><th>Organization</th><th>Island / community</th><th>Status</th><th>What they are doing in 2027 (one sentence)</th><th>Members now</th><th>Can offer</th><th>Needs</th><th>Seats goal</th><th>Seats as % of members</th></tr></thead><tbody></tbody></table>
-  </div>
+  <div id="ros"></div>
   <p><button id="radd" type="button" style="font:inherit;padding:6px 14px;background:var(--emerald);color:#fff;border:0;border-radius:6px;cursor:pointer">Add an organization</button>
   <span id="rsum" class="who" style="margin-left:10px"></span></p>
   <p id="rseats" style="background:#fff;border-left:4px solid var(--gold);padding:8px 12px"></p>
@@ -459,7 +457,7 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:20px}
     var rows; try{rows=JSON.parse(localStorage.getItem(KEY));}catch(e){}
     if(!rows||!rows.length) rows=start.map(function(x){return {n:x[0],i:x[1],s:"Not invited",p:"",o:"",d:""};});
     var ST=["Not invited","Invited","Confirmed","Declined"];
-    var tb=document.querySelector("#ros tbody"),isl=["Jamaica","Haiti","Trinidad","Guyana","Barbados","Belize","Grenada","St. Lucia","Dominica","Bahamas","Dominican Republic","Puerto Rico","Cuba","Antigua","St. Vincent"];
+    var tb=document.getElementById("ros"),isl=["Jamaica","Haiti","Trinidad","Guyana","Barbados","Belize","Grenada","St. Lucia","Dominica","Bahamas","Dominican Republic","Puerto Rico","Cuba","Antigua","St. Vincent"];
     function save(){try{localStorage.setItem(KEY,JSON.stringify(rows));}catch(e){} sum();}
     function words(t){return (t||"").toLowerCase().split(/[^a-z0-9]+/).filter(function(w){return w.length>=4;});}
     function match(){
@@ -482,11 +480,25 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:20px}
     function esc(v){return String(v).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");}
     function draw(){
       tb.innerHTML="";
+      var f='font:inherit;padding:6px;border:1px solid #ccc;border-radius:5px;width:100%;box-sizing:border-box;',lab='display:block;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:#58554a;margin:6px 0 2px;';
       rows.forEach(function(r,i){
-        var tr=document.createElement("tr");
-        tr.innerHTML='<td><input data-f="n" value="'+esc(r.n)+'" style="width:100%;font:inherit;padding:3px"></td><td><input data-f="i" value="'+esc(r.i)+'" style="width:100%;font:inherit;padding:3px"></td><td><select data-f="s" style="font:inherit;padding:3px">'+ST.map(function(x){return "<option"+(x===r.s?" selected":"")+">"+x+"</option>";}).join("")+'</select></td><td><input data-f="p" value="'+esc(r.p)+'" placeholder="One sentence" style="width:100%;font:inherit;padding:3px"></td><td><input type="number" min="0" data-f="m" value="'+esc(r.m||"")+'" placeholder="Members" style="width:80px;font:inherit;color:#1a4fa0;padding:3px"></td><td><input data-f="o" value="'+esc(r.o||"")+'" placeholder="e.g. volunteers, venue, DJ" style="width:100%;font:inherit;padding:3px"></td><td><input data-f="d" value="'+esc(r.d||"")+'" placeholder="e.g. sponsors, space" style="width:100%;font:inherit;padding:3px"></td><td><input type="number" min="0" max="30" data-f="k" value="'+esc(r.k||"")+'" placeholder="10" style="width:70px;font:inherit;color:#1a4fa0;padding:3px"></td><td class="who" id="pc'+i+'"></td>';
-        tr.querySelectorAll("[data-f]").forEach(function(e){e.addEventListener("input",function(){rows[i][e.getAttribute("data-f")]=e.value;save();});});
-        tb.appendChild(tr);
+        var d=document.createElement("div");
+        d.style.cssText="background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0";
+        d.innerHTML=
+          '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 12px">'+
+          '<div style="grid-column:span 2"><label style="'+lab+'">Organization</label><input data-f="n" value="'+esc(r.n)+'" style="'+f+'font-weight:bold"></div>'+
+          '<div><label style="'+lab+'">Island / community</label><input data-f="i" value="'+esc(r.i)+'" style="'+f+'"></div>'+
+          '<div><label style="'+lab+'">Status</label><select data-f="s" style="'+f+'">'+ST.map(function(x){return "<option"+(x===r.s?" selected":"")+">"+x+"</option>";}).join("")+'</select></div>'+
+          '<div><label style="'+lab+'">Members now</label><input type="number" min="0" data-f="m" value="'+esc(r.m||"")+'" placeholder="Count" style="'+f+'color:#1a4fa0"></div>'+
+          '<div><label style="'+lab+'">Seats goal (max 30)</label><input type="number" min="0" max="30" data-f="k" value="'+esc(r.k||"")+'" placeholder="10" style="'+f+'color:#1a4fa0"></div>'+
+          '<div><label style="'+lab+'">Seats as % of members</label><div class="who" id="pc'+i+'" style="padding:6px 0"></div></div>'+
+          '</div>'+
+          '<label style="'+lab+'">What they are doing in 2027 (one sentence)</label><input data-f="p" value="'+esc(r.p)+'" placeholder="One sentence" style="'+f+'">'+
+          '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0 12px">'+
+          '<div><label style="'+lab+'">Can offer</label><input data-f="o" value="'+esc(r.o||"")+'" placeholder="e.g. volunteers, venue, DJ" style="'+f+'"></div>'+
+          '<div><label style="'+lab+'">Needs</label><input data-f="d" value="'+esc(r.d||"")+'" placeholder="e.g. sponsors, space" style="'+f+'"></div></div>';
+        d.querySelectorAll("[data-f]").forEach(function(e){e.addEventListener("input",function(){rows[i][e.getAttribute("data-f")]=e.value;save();});});
+        tb.appendChild(d);
       });
       sum();
     }
