@@ -189,12 +189,13 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:20px}
   <div style="border:2px dashed var(--gold);border-radius:10px;padding:14px 18px;background:#fff;max-width:560px">
     <div style="text-align:center;letter-spacing:.12em;color:var(--emerald)"><b>ONE LOVE &middot; ADMIT ONE</b><br><small>Saturday, February 6, 2027 &middot; Doors 9:00 PM</small></div>
     <table style="margin-top:8px">
-      <tr><td>Guest name</td><td>__________________</td></tr>
-      <tr><td>Organization or table</td><td>__________________</td></tr>
-      <tr><td><b>Meal</b> (choose one)</td><td>&#9633; Jerk chicken &nbsp; &#9633; Curry goat &nbsp; &#9633; Oxtail<br>&#9633; Brown stew chicken &nbsp; &#9633; Vegetarian plate</td></tr>
-      <tr><td>Allergies or dietary needs</td><td>__________________</td></tr>
+      <tr><td>Guest name</td><td><input id="tkn" placeholder="Guest name" style="width:100%;font:inherit;padding:3px"></td></tr>
+      <tr><td>Organization or table</td><td><input id="tko" placeholder="Organization or table" style="width:100%;font:inherit;padding:3px"></td></tr>
+      <tr><td><b>Choose your dinner</b></td><td id="tkm"></td></tr>
+      <tr><td>Allergies or dietary needs</td><td><input id="tka" placeholder="None" style="width:100%;font:inherit;padding:3px"></td></tr>
     </table>
-    <small>Dinner included. Reserved tables for organizations.</small>
+    <button id="tkb" type="button" style="font:inherit;padding:6px 14px;background:var(--burgundy);color:#fff;border:0;border-radius:6px;cursor:pointer">Add this ticket to the kitchen count</button> <span id="tkmsg" class="who"></span><br>
+    <small>Dinner included. Reserved tables for organizations. This is a trial ticket for the committees; it does not sell anything.</small>
   </div>
   <p style="margin-top:12px">The meal list above is the proposed menu and the caterer confirms what it can serve. When the caterer's menu changes, the ticket choices change with it.</p>
   <h3>Kitchen count (fills in as tickets sell)</h3>
@@ -454,6 +455,17 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:20px}
       document.getElementById("mtot").innerHTML="<b>"+t+" of 300</b> meals chosen"+(t>300?" <b style='color:#7a1f35'>(over capacity)</b>":"")+". "+(300-t)+" seats still need a choice.";return t;}
     document.querySelectorAll("#mt input").forEach(function(e){e.addEventListener("input",function(){v[e.getAttribute("data-m")]=e.value;try{localStorage.setItem(KEY,JSON.stringify(v));}catch(x){}tot();});});
     tot();
+    var tkm=document.getElementById("tkm");
+    tkm.innerHTML=M.map(function(m,i){return '<label style="display:block"><input type="radio" name="tkmeal" value="'+i+'"> '+m+'</label>';}).join("");
+    var tl=[];
+    document.getElementById("tkb").onclick=function(){
+      var r=document.querySelector('input[name="tkmeal"]:checked'),msg=document.getElementById("tkmsg");
+      if(!r){msg.textContent="Choose a dinner first.";return;}
+      var e=document.querySelector('[data-m="'+r.value+'"]'); e.value=(parseFloat(e.value)||0)+1; e.dispatchEvent(new Event("input"));
+      var a=document.getElementById("tka").value.trim(); if(a) tl.push(a);
+      msg.textContent="Added: "+M[r.value]+(a?" (allergy noted)":"")+". Guest choice recorded.";
+      ["tkn","tko","tka"].forEach(function(id){document.getElementById(id).value="";}); r.checked=false;
+    };
     document.getElementById("mcopy").onclick=function(){
       var t="ONE LOVE meal count, Feb 6, 2027\n";M.forEach(function(m,i){t+=m+": "+(parseFloat(document.querySelector('[data-m="'+i+'"]').value)||0)+"\n";});
       (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){document.getElementById("mmsg").textContent="Copied.";},function(){document.getElementById("mmsg").textContent="Copy not allowed here.";});
