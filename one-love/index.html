@@ -50,6 +50,7 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:20px}
   <a href="#who" style="color:#e9d9a8;margin:0 10px">Who can come</a>
   <a href="#people" style="color:#e9d9a8;margin:0 10px">Individuals</a>
   <a href="#promo" style="color:#e9d9a8;margin:0 10px">Marketing</a>
+  <a href="#tables" style="color:#e9d9a8;margin:0 10px">Tables &amp; chairs</a>
   <a href="#roster" style="color:#e9d9a8;margin:0 10px">Roster</a>
   <a href="#budget" style="color:#e9d9a8;margin:0 10px">Food &amp; drink budget</a>
   <a href="#grid-h" style="color:#e9d9a8;margin:0 10px">Decision grid</a>
@@ -342,6 +343,33 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:20px}
   <p class="who">Deciding committee: communications.</p>
 </div>
 
+<h2 id="tables">Tables and chairs for the 30 tables</h2>
+<div class="card open">
+  <span class="pill o">Open 18</span>
+  <h3>What we need</h3>
+  <p>30 tables of 10 seats is 300 seats, one for every ticket. Nothing in the repository says what the Lost Boyz Inc. Auditorium already has: its tables, chairs, size or whether the rent includes them. That is the first question for the venue walk-through.</p>
+  <p>Tables: <input type="number" id="tt" value="30" min="1" style="width:70px;font:inherit;color:#1a4fa0;padding:3px"> &nbsp; Seats per table: <input type="number" id="tp" value="10" min="1" style="width:70px;font:inherit;color:#1a4fa0;padding:3px"> &nbsp; Spare chairs, %: <input type="number" id="tx" value="5" min="0" style="width:70px;font:inherit;color:#1a4fa0;padding:3px"> &nbsp; Room floor area, sq ft (ask the venue): <input type="number" id="tr" min="0" placeholder="e.g. 5000" style="width:100px;font:inherit;color:#1a4fa0;padding:3px"></p>
+  <p id="tout2" style="font-size:1.02rem"></p>
+  <h3>The room check</h3>
+  <p>A seated round of 10 needs about 100 square feet with chairs pulled out and aisles. The dance floor, the DJ and the speaking spot, the buffet or serving path and the entrance take more. The calculator estimates all of it so the committees can tell, before anyone signs, whether 30 tables and a dance floor fit in the same room, or whether the tables must be cleared for dancing after the speeches.</p>
+  <h3>What to ask Lost Boyz at the walk-through</h3>
+  <ul>
+    <li>How many tables and chairs do you own, what size and shape, and are they included in the $1,000 rent?</li>
+    <li>What is the floor area and the fire-code capacity of the auditorium, seated and standing?</li>
+    <li>Can the tables be cleared for dancing after dinner, and who does it?</li>
+    <li>Is there a stage, a sound system, power, a kitchen or warming space for the caterer, and a coat area?</li>
+    <li>Who sets up and takes down, when can we get in, and when must we be out?</li>
+  </ul>
+  <h3>If we have to rent</h3>
+  <ul>
+    <li>Round tables of 60 inches seat 8 to 10; 72-inch rounds seat 10 comfortably. Choose 72-inch rounds for 10 seats a table.</li>
+    <li>300 chairs plus about 5% spares, tablecloths for every table (the SelassieFest 2026 budget paid $10 a linen), and delivery, setup and pickup.</li>
+    <li>The Charly Black budget carried $300 for table and equipment rental. The budget calculator uses that as a placeholder until Lost Boyz or a rental company gives a real number. Set it to $0 if Lost Boyz supplies them.</li>
+  </ul>
+  <p class="rec"><b>Recommendation:</b> ask Lost Boyz first. If their tables and chairs come with the rent, the cost is the linens and delivery of any shortfall. If not, get two quotes for 30 tables, 300 chairs and 30 linens, delivered and set up, before the venue agreement is signed.</p>
+  <p class="who">Deciding committee: event operations.</p>
+</div>
+
 <h2 id="roster">Growing the organization list and collecting their 2027 plans</h2>
 <div class="card open">
   <span class="pill o">Open 13</span>
@@ -444,7 +472,7 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:20px}
 <h2>6. What the committees decide at the meeting</h2>
 <ol>
   <li>Accept the settled details in section 2 as the event.</li>
-  <li>Choose an option for each open decision, 1 to 18, or accept the recommendation.</li>
+  <li>Choose an option for each open decision, 1 to 19, or accept the recommendation.</li>
   <li>Name an owner and a due date for each open decision.</li>
   <li>Approve the promotional wording, or send back edits.</li>
   <li>Release the flyer and invitations only after the venue, caterer and sound agreements are confirmed.</li>
@@ -470,6 +498,8 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:20px}
     ["Service","Servers from Lost Boyz, paid by us",4,100,false,"Agreed: 4 servers at $100 each, all from Lost Boyz. Confirm employer, tax and permit rules for workers under 18 before paying."],
     ["Marketing","Flyers (design, print, QR code)",1,500,false,"Charly Black budget: flyers $500."],
     ["Marketing","Social media ads and boosts",1,150,false,"Charly Black budget: social ads $150."],
+    ["Setup","Tablecloths, one per table (30)",30,10,false,"SelassieFest 2026 budget: linens at $10 each."],
+    ["Setup","Table and chair rental, only if the venue does not supply them",1,300,false,"Charly Black budget: table and equipment rental $300. Set to 0 if Lost Boyz supplies them."],
     ["Venue","Venue rent, Lost Boyz Inc. Auditorium (includes 4 staff as servers)",1,1000,false,"Agreed: $1,000. Not counted in the food and drink total below."],
     ["Service","Bartenders",4,100,true,"Charly Black budget: bartenders at $100 each."],
     ["Service","Cleanup crew",3,150,false,"Charly Black budget: 3 cleanup at $150 each."]
@@ -504,7 +534,8 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:20px}
       "<tr><td>Share of "+money(rev)+" ticket revenue at full house</td><td style='text-align:right'>"+Math.round(tot/rev*100)+"%</td></tr>"+
       "<tr><td>Venue rent (not in the food and drink total)</td><td style='text-align:right'>"+money(sub("Venue"))+"</td></tr>"+
       "<tr><td>Marketing (not in the food and drink total)</td><td style='text-align:right'>"+money(sub("Marketing"))+"</td></tr>"+
-      "<tr><td><b>All-in with venue and marketing</b></td><td style='text-align:right'><b>"+money(tot+sub("Venue")+sub("Marketing"))+"</b></td></tr></table>"+
+      "<tr><td>Setup: tablecloths, rental (not in the food and drink total)</td><td style='text-align:right'>"+money(sub("Setup"))+"</td></tr>"+
+      "<tr><td><b>All-in with venue, marketing and setup</b></td><td style='text-align:right'><b>"+money(tot+sub("Venue")+sub("Marketing")+sub("Setup"))+"</b></td></tr></table>"+
       (pr===0?"<p class='rec'>The dinner line is still $0, so this total leaves out the main cost. See the plate-price table below.</p>":"");
     var sb=document.querySelector("#sens tbody"); sb.innerHTML="";
     [15,20,25,30,35].forEach(function(p){
@@ -614,6 +645,18 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:20px}
       (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){document.getElementById("mmsg").textContent="Copied.";},function(){document.getElementById("mmsg").textContent="Copy not allowed here.";});
     };
   })();
+  (function(){
+    var ids=["tt","tp","tx","tr"],o=document.getElementById("tout2");
+    function go(){
+      var t=parseFloat(document.getElementById("tt").value)||0,p=parseFloat(document.getElementById("tp").value)||0,x=parseFloat(document.getElementById("tx").value)||0,r=parseFloat(document.getElementById("tr").value)||0;
+      var seats=t*p,chairs=Math.ceil(seats*(1+x/100)),tab=t*100,dance=Math.round(300*4*0.4),other=700,need=tab+dance+other;
+      var h="<b>"+seats+" seats</b>, <b>"+chairs+" chairs</b> with spares, <b>"+t+" tablecloths</b>. Estimated floor space: tables about "+tab.toLocaleString("en-US")+" sq ft, dance floor about "+dance.toLocaleString("en-US")+" sq ft (about 40% of guests dancing at once, 4 sq ft each), plus about "+other+" sq ft for the DJ, speaking spot, serving path and entrance. <b>Total about "+need.toLocaleString("en-US")+" sq ft.</b>";
+      if(r){h+=" The room is "+r.toLocaleString("en-US")+" sq ft: "+(r>=need?"<b style='color:#0f5a43'>it should fit</b>, check the fire-code capacity.":"<b style='color:#7a1f35'>it is tight; plan to clear tables for the dance, or use fewer tables.</b>");}
+      else h+=" Enter the room's floor area to check the fit.";
+      o.innerHTML=h;
+    }
+    ids.forEach(function(i){document.getElementById(i).addEventListener("input",go);}); go();
+  })();
   var people=["Albert","Paul","Kirk","Nadia","Christine"];
   var AC=["Accept recommendation","Change it"];
   var qs=[
@@ -628,6 +671,7 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:20px}
     ["8. Agreements before announcing",AC],
     ["9. Flyer and invitation wording",["Approve wording","Send back edits"]],
     ["10. Dinner menu and service",["A. Plated","B. Family-style (rec.)","C. Buffet"]],
+    ["19. Tables and chairs: who supplies",["Lost Boyz supplies","Rent from a rental company","Both"]],
     ["18. Marketing plan and message",["Accept recommendation","Change it"]],
     ["17. Reaching individuals and professionals",["Accept recommendation","Change it"]],
     ["16. Who can come (children)",["A. All ages, children half price","B. All ages until 8 PM, adults for the dance (rec.)","C. Adults only"]],
