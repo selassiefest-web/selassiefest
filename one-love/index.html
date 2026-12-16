@@ -45,6 +45,7 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:20px}
   <a href="#settled" style="color:#e9d9a8;margin:0 10px">Settled</a>
   <a href="#open" style="color:#e9d9a8;margin:0 10px">Open decisions</a>
   <a href="#menu" style="color:#e9d9a8;margin:0 10px">Menu</a>
+  <a href="#budget" style="color:#e9d9a8;margin:0 10px">Food &amp; drink budget</a>
   <a href="#grid-h" style="color:#e9d9a8;margin:0 10px">Decision grid</a>
   <a href="#wording" style="color:#e9d9a8;margin:0 10px">Wording</a>
 </nav>
@@ -177,6 +178,26 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:20px}
   <p class="who">Deciding committee: event operations, with vendor relations.</p>
 </div>
 
+<h2 id="budget">Food &amp; drink budget (working draft)</h2>
+<div class="card open">
+  <span class="pill o">Open 11</span>
+  <h3>What we buy, and what the committees can afford</h3>
+  <p>Unit costs and quantities come from two real budgets: the <b>Charly Black show budget</b> (beer, water, mixers and juices, cups and supplies, bartenders, servers, cleanup, 10% contingency) and the <b>SelassieFest 2026 budget</b> (volunteer meals, water, ice, artist hospitality). Quantities are scaled to this dinner for 300. Every blue box can be changed and the totals update. Nothing is ordered.</p>
+  <p><b>The dinner itself has no price yet.</b> Tropical Island has not sent a quote, so the dinner line is blank until the committee enters one. The table below shows the total at several plate prices.</p>
+  <p><label><input type="checkbox" id="alc"> Alcohol is served (beer lines and bartenders count)</label> &nbsp; <span class="who">Depends on the venue license, Open 7. Default: off.</span></p>
+  <div style="overflow-x:auto">
+  <table id="bud" style="min-width:720px">
+    <thead><tr><th>Item</th><th>Qty</th><th>Unit cost</th><th style="text-align:right">Line total</th><th>Where the number comes from</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  </div>
+  <div id="budsum" style="font-size:1.02rem"></div>
+  <h3 style="margin-top:14px">Total at different plate prices</h3>
+  <table id="sens"><thead><tr><th>Dinner price per plate</th><th>Dinner for guests</th><th>Total food &amp; drink with 10% contingency</th><th>Share of $100 ticket revenue</th></tr></thead><tbody></tbody></table>
+  <p class="rec"><b>Recommendation:</b> get Tropical Island's per-plate quote first, then set the committee cap for all food and drink at a share of ticket revenue (for example, one third). Keep alcohol off the budget until the venue confirms its license. Water, ice, juices and the volunteer and DJ meals are small and certain, so order them last, about a week before.</p>
+  <p class="who">Deciding committee: finance, with event operations.</p>
+</div>
+
 <h2 id="grid-h">Decision grid</h2>
 <p>Each decision maker picks an answer for every question. Choices save in this browser only, so on a shared screen the group can fill it in together. Use <b>Copy results</b> to paste the grid into an email or the minutes. Questions map to the open decisions above.</p>
 <div style="overflow-x:auto">
@@ -207,7 +228,7 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:20px}
 <h2>6. What the committees decide at the meeting</h2>
 <ol>
   <li>Accept the settled details in section 2 as the event.</li>
-  <li>Choose an option for each open decision, 1 to 10, or accept the recommendation.</li>
+  <li>Choose an option for each open decision, 1 to 11, or accept the recommendation.</li>
   <li>Name an owner and a due date for each open decision.</li>
   <li>Approve the promotional wording, or send back edits.</li>
   <li>Release the flyer and invitations only after the venue, caterer and sound agreements are confirmed.</li>
@@ -216,6 +237,64 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:20px}
 </main>
 <script>
 (function(){
+  var GUESTS=300, TICKET=100;
+  var money=function(n){return "$"+Math.round(n).toLocaleString("en-US");};
+  // [group, item, qty, unit, alcoholOnly, source]
+  var L=[
+    ["Food","Dinner for guests (Tropical Island quote needed)",GUESTS,0,false,"No quote yet. Enter the per-plate price. Includes a vegetarian platter at every table."],
+    ["Food","Volunteer and staff meals",20,20,false,"SelassieFest 2026 budget: $400 for staff and volunteer meals (20 people x $20)."],
+    ["Food","DJ and crew hospitality (food, water, snacks)",1,300,false,"SelassieFest 2026 artist catering line was $600 for the whole festival; halved for one DJ crew."],
+    ["Food","Tableware, napkins, serving platters if the caterer does not supply",1,500,false,"Charly Black budget: cups, ice and bar supplies, $500."],
+    ["Drinks","Bottled water, one per guest",GUESTS,1,false,"Charly Black budget: 200 waters for $200 ($1 each)."],
+    ["Drinks","Sorrel, ginger beer, juice and soda",1,500,false,"Charly Black budget: mixers and juices $1,000; halved with no liquor bar."],
+    ["Drinks","Ice, 20 bags",20,15,false,"SelassieFest 2026 budget: 20 bulk bags for $300 ($15 a bag)."],
+    ["Drinks","Heineken, cases of 24",6,25,true,"Charly Black budget: 10 cases for $250 ($25 a case)."],
+    ["Drinks","Guinness, cases of 24",6,30,true,"Charly Black budget: 10 cases for $300 ($30 a case)."],
+    ["Drinks","Corona, cases of 24",6,25,true,"Charly Black budget: 10 cases for $250 ($25 a case)."],
+    ["Service","Servers for 30 tables of 10",6,200,false,"Charly Black budget: servers at $200 each."],
+    ["Service","Bartenders",4,100,true,"Charly Black budget: bartenders at $100 each."],
+    ["Service","Cleanup crew",3,150,false,"Charly Black budget: 3 cleanup at $150 each."]
+  ];
+  var bb=document.querySelector("#bud tbody"), alc=document.getElementById("alc");
+  var inp='style="width:80px;font:inherit;color:#1a4fa0;padding:3px;border:1px solid #bcc7dc;border-radius:4px"';
+  L.forEach(function(r,i){
+    var tr=document.createElement("tr"); tr.id="b"+i;
+    tr.innerHTML='<td><b>'+r[0]+':</b> '+r[1]+(r[4]?' <span class="pill o">alcohol</span>':'')+'</td>'+
+      '<td><input type="number" min="0" step="1" data-q="'+i+'" value="'+r[2]+'" '+inp+'></td>'+
+      '<td><input type="number" min="0" step="0.5" data-u="'+i+'" value="'+r[3]+'" '+inp+'></td>'+
+      '<td style="text-align:right" id="lt'+i+'"></td><td class="who">'+r[5]+'</td>';
+    bb.appendChild(tr);
+  });
+  function sub(g){var s=0;L.forEach(function(r,i){if(r[0]!==g)return;if(r[4]&&!alc.checked)return;s+=num("q",i)*num("u",i);});return s;}
+  function num(k,i){return parseFloat(document.querySelector("[data-"+k+'="'+i+'"]').value)||0;}
+  function calc(){
+    L.forEach(function(r,i){
+      var off=r[4]&&!alc.checked;
+      document.getElementById("b"+i).style.opacity=off?".4":"1";
+      document.getElementById("lt"+i).textContent=off?"off":money(num("q",i)*num("u",i));
+    });
+    var f=sub("Food"),d=sub("Drinks"),s=sub("Service"),t=f+d+s,c=t*0.1,tot=t+c,rev=GUESTS*TICKET;
+    var pr=num("u",0);
+    document.getElementById("budsum").innerHTML=
+      "<table><tr><td>Food</td><td style='text-align:right'>"+money(f)+"</td></tr>"+
+      "<tr><td>Drinks</td><td style='text-align:right'>"+money(d)+"</td></tr>"+
+      "<tr><td>Service labor</td><td style='text-align:right'>"+money(s)+"</td></tr>"+
+      "<tr><td>10% contingency (Charly Black budget)</td><td style='text-align:right'>"+money(c)+"</td></tr>"+
+      "<tr><td><b>Total food &amp; drink</b></td><td style='text-align:right'><b>"+money(tot)+"</b></td></tr>"+
+      "<tr><td>Per guest ("+GUESTS+")</td><td style='text-align:right'>"+money(tot/GUESTS)+"</td></tr>"+
+      "<tr><td>Share of "+money(rev)+" ticket revenue at full house</td><td style='text-align:right'>"+Math.round(tot/rev*100)+"%</td></tr></table>"+
+      (pr===0?"<p class='rec'>The dinner line is still $0, so this total leaves out the main cost. See the plate-price table below.</p>":"");
+    var sb=document.querySelector("#sens tbody"); sb.innerHTML="";
+    [15,20,25,30,35].forEach(function(p){
+      var base=t-num("q",0)*num("u",0)+num("q",0)*p, all=base*1.1;
+      var tr=document.createElement("tr");
+      tr.innerHTML="<td>"+money(p)+"</td><td>"+money(num("q",0)*p)+"</td><td>"+money(all)+"</td><td>"+Math.round(all/rev*100)+"%</td>";
+      sb.appendChild(tr);
+    });
+  }
+  document.querySelectorAll("#bud input").forEach(function(e){e.addEventListener("input",calc);});
+  alc.addEventListener("change",calc); calc();
+
   var people=["Albert","Paul","Kirk","Nadia","Christine"];
   var AC=["Accept recommendation","Change it"];
   var qs=[
@@ -229,7 +308,9 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:20px}
     ["7. Hours, license, safety",AC],
     ["8. Agreements before announcing",AC],
     ["9. Flyer and invitation wording",["Approve wording","Send back edits"]],
-    ["10. Dinner menu and service",["A. Plated","B. Family-style (rec.)","C. Buffet"]]
+    ["10. Dinner menu and service",["A. Plated","B. Family-style (rec.)","C. Buffet"]],
+    ["11. Drinks model",["A. Non-alcoholic only","B. Beer included with dinner","C. Cash bar paid by guests"]],
+    ["11b. Food and drink cap",["One quarter of ticket revenue","One third of ticket revenue (rec.)","Other"]]
   ];
   var KEY="oneLoveGrid2027", saved={};
   try{saved=JSON.parse(localStorage.getItem(KEY)||"{}");}catch(e){}
