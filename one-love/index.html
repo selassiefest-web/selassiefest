@@ -46,6 +46,7 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:20px}
   <a href="#open" style="color:#e9d9a8;margin:0 10px">Open decisions</a>
   <a href="#menu" style="color:#e9d9a8;margin:0 10px">Menu</a>
   <a href="#turns" style="color:#e9d9a8;margin:0 10px">Org turns</a>
+  <a href="#roster" style="color:#e9d9a8;margin:0 10px">Roster</a>
   <a href="#budget" style="color:#e9d9a8;margin:0 10px">Food &amp; drink budget</a>
   <a href="#grid-h" style="color:#e9d9a8;margin:0 10px">Decision grid</a>
   <a href="#wording" style="color:#e9d9a8;margin:0 10px">Wording</a>
@@ -194,6 +195,47 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:20px}
   <p class="who">Deciding committee: event operations, with community partnerships.</p>
 </div>
 
+<h2 id="roster">Growing the organization list and collecting their 2027 plans</h2>
+<div class="card open">
+  <span class="pill o">Open 13</span>
+  <h3>The gap: the list we have leans Jamaican</h3>
+  <p>The event is Caribbean-wide, but the organizations already on file (the affiliates on <a href="/about/team.html">the team page</a> plus a few others) are mostly Jamaican. The roster below starts with them. The gap checker shows which islands still have no organization, so the committees know exactly where to recruit.</p>
+  <div style="overflow-x:auto">
+  <table id="ros" style="min-width:820px"><thead><tr><th>Organization</th><th>Island / community</th><th>Status</th><th>What they are doing in 2027 (one sentence)</th></tr></thead><tbody></tbody></table>
+  </div>
+  <p><button id="radd" type="button" style="font:inherit;padding:6px 14px;background:var(--emerald);color:#fff;border:0;border-radius:6px;cursor:pointer">Add an organization</button>
+  <span id="rsum" class="who" style="margin-left:10px"></span></p>
+  <p id="rgap" style="background:#fff;border-left:4px solid var(--burgundy);padding:8px 12px"></p>
+  <p class="who">The roster saves in this browser only. It holds organization names, not people or contact details. Keep contacts in the partner tracker, not on this page.</p>
+  <h3>How to grow it</h3>
+  <ul>
+    <li><b>Island by island:</b> aim for at least two organizations from every island named on the flyer, so no island is only a guest.</li>
+    <li><b>Every organization brings two more:</b> the invitation asks each one to name two Caribbean organizations or businesses we missed.</li>
+    <li><b>By type:</b> cultural and civic groups, business associations and chambers, professional associations, sports and youth clubs, faith and church groups, hometown and alumni associations, media, and consulates.</li>
+    <li><b>Through the venue and the hosts:</b> ask Lost Boyz Inc. and the Chicago-area consulates for their Caribbean partner lists.</li>
+    <li><b>Through the caterer and the DJ:</b> Tropical Island and Prestige Sound know which groups already book Caribbean nights.</li>
+    <li><b>Restaurants, caterers and retailers:</b> invite them as guests and table sponsors, not as food vendors (dinner is by Tropical Island).</li>
+  </ul>
+  <h3>How to collect what each is doing for 2027</h3>
+  <ul>
+    <li>The invitation carries one question: "In one sentence, what is your organization doing in 2027, and what would you like other Caribbean organizations to know?"</li>
+    <li>Answers go into the roster above and become the MC's script, one line per organization.</li>
+    <li>The same sentences can open a shared Caribbean 2027 calendar, which gives the evening a lasting result.</li>
+  </ul>
+  <h3>Proposed timeline (for the committees to change)</h3>
+  <table>
+    <tr><th>Date</th><th>Step</th></tr>
+    <tr><td>Week of December 21, 2026</td><td>Committees deliberate and fill the decision grid.</td></tr>
+    <tr><td>January 4, 2027</td><td>Personalized invitations go out, after the venue, caterer and sound agreements.</td></tr>
+    <tr><td>January 16, 2027</td><td>First RSVP check; recruit islands with no organization yet.</td></tr>
+    <tr><td>January 23, 2027</td><td>Table and guest-name cut-off. One-sentence 2027 plans due.</td></tr>
+    <tr><td>January 30, 2027</td><td>Final run of show and presentation order sent to every organization.</td></tr>
+    <tr><td>February 6, 2027</td><td>ONE LOVE.</td></tr>
+  </table>
+  <p class="rec"><b>Recommendation:</b> fill the roster to at least 20 organizations across at least 10 islands, with every island on the flyer represented by two or more. Assign each island to one committee member who owns recruiting it.</p>
+  <p class="who">Deciding committee: community partnerships.</p>
+</div>
+
 <h2 id="budget">Food &amp; drink budget (working draft)</h2>
 <div class="card open">
   <span class="pill o">Open 11</span>
@@ -245,7 +287,7 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:20px}
 <h2>6. What the committees decide at the meeting</h2>
 <ol>
   <li>Accept the settled details in section 2 as the event.</li>
-  <li>Choose an option for each open decision, 1 to 12, or accept the recommendation.</li>
+  <li>Choose an option for each open decision, 1 to 13, or accept the recommendation.</li>
   <li>Name an owner and a due date for each open decision.</li>
   <li>Approve the promotional wording, or send back edits.</li>
   <li>Release the flyer and invitations only after the venue, caterer and sound agreements are confirmed.</li>
@@ -326,6 +368,34 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:20px}
     t.addEventListener("input",function(){try{localStorage.setItem(k,t.value);}catch(e){}go();});
     go();
   })();
+  (function(){
+    var KEY="oneLoveRoster2027";
+    var start=[["Jamaicans4Life","Jamaica"],["MIJAC (Midwest Jamaica Corps)","Jamaica"],["Jamaica Village Ghana","Jamaica / Ghana"],["Midwest Caribbean American Chamber of Commerce","Caribbean-wide"],["Caribbean Cultural Center Chicago","Caribbean-wide"],["Chicago Jamaican Association","Jamaica"],["Chicago Jamaican Consulate","Jamaica"],["Jamaican American Club","Jamaica"],["Team Jamaica United","Jamaica"],["Jamaican Diaspora","Jamaica"],["Caribbean Excellence","Caribbean-wide"],["Martin's International","Caribbean-wide"],["West Indies Jets SC","Caribbean-wide"],["JahBat FC","Jamaica"],["Jamaican American Association of IL","Jamaica"],["Evanston Cricket Club","Caribbean-wide"],["West Indian Folk Dance Theatre Co.","Caribbean-wide"],["Trees That Feed Foundation","Caribbean-wide"],["The WARE Collective","Caribbean-wide"],["Caribbean American Family Network","Caribbean-wide"],["Jamaican Youth Assistance Program","Jamaica"]];
+    var rows; try{rows=JSON.parse(localStorage.getItem(KEY));}catch(e){}
+    if(!rows||!rows.length) rows=start.map(function(x){return {n:x[0],i:x[1],s:"Not invited",p:""};});
+    var ST=["Not invited","Invited","Confirmed","Declined"];
+    var tb=document.querySelector("#ros tbody"),isl=["Jamaica","Haiti","Trinidad","Guyana","Barbados","Belize","Grenada","St. Lucia","Dominica","Bahamas","Dominican Republic","Puerto Rico","Cuba","Antigua","St. Vincent"];
+    function save(){try{localStorage.setItem(KEY,JSON.stringify(rows));}catch(e){} sum();}
+    function sum(){
+      var c={}; rows.forEach(function(r){c[r.s]=(c[r.s]||0)+1;});
+      document.getElementById("rsum").textContent=rows.length+" organizations: "+ST.map(function(x){return (c[x]||0)+" "+x.toLowerCase();}).join(", ");
+      var txt=rows.map(function(r){return (r.i||"")+" "+r.n;}).join(" ").toLowerCase(), miss=isl.filter(function(x){return txt.indexOf(x.toLowerCase())<0;});
+      document.getElementById("rgap").innerHTML="<b>Islands with no organization yet:</b> "+(miss.length?miss.join(", "):"none")+". Type the island in the Island column to clear it.";
+    }
+    function esc(v){return String(v).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");}
+    function draw(){
+      tb.innerHTML="";
+      rows.forEach(function(r,i){
+        var tr=document.createElement("tr");
+        tr.innerHTML='<td><input data-f="n" value="'+esc(r.n)+'" style="width:100%;font:inherit;padding:3px"></td><td><input data-f="i" value="'+esc(r.i)+'" style="width:100%;font:inherit;padding:3px"></td><td><select data-f="s" style="font:inherit;padding:3px">'+ST.map(function(x){return "<option"+(x===r.s?" selected":"")+">"+x+"</option>";}).join("")+'</select></td><td><input data-f="p" value="'+esc(r.p)+'" placeholder="One sentence" style="width:100%;font:inherit;padding:3px"></td>';
+        tr.querySelectorAll("[data-f]").forEach(function(e){e.addEventListener("input",function(){rows[i][e.getAttribute("data-f")]=e.value;save();});});
+        tb.appendChild(tr);
+      });
+      sum();
+    }
+    document.getElementById("radd").onclick=function(){rows.push({n:"",i:"",s:"Not invited",p:""});save();draw();};
+    draw();
+  })();
   var people=["Albert","Paul","Kirk","Nadia","Christine"];
   var AC=["Accept recommendation","Change it"];
   var qs=[
@@ -340,6 +410,7 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:20px}
     ["8. Agreements before announcing",AC],
     ["9. Flyer and invitation wording",["Approve wording","Send back edits"]],
     ["10. Dinner menu and service",["A. Plated","B. Family-style (rec.)","C. Buffet"]],
+    ["13. Recruiting plan",["Accept recommendation","Change it"]],
     ["12. Presentation format",["A. Two minutes each in order (rec.)","B. Random order","C. Three minutes for large, one for small"]],
     ["11. Drinks model",["A. Non-alcoholic only","B. Beer included with dinner","C. Cash bar paid by guests"]],
     ["11b. Food and drink cap",["One quarter of ticket revenue","One third of ticket revenue (rec.)","Other"]]
