@@ -90,20 +90,22 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:20px}
 <h2 id="date">Which date is better?</h2>
 <div class="card open">
   <span class="pill o">Open 22</span>
-  <h3>Two dates tied to Marley</h3>
-  <p>The plan so far is Saturday, February 6, 2027. Marley was born on February 6, 1945, so that date would be his 82nd birthday. He died on May 11, 1981, which is the 46th anniversary in 2027. Check both dates against a trusted biography or the Bob Marley Foundation before either appears on anything printed.</p>
+  <h3>Three dates tied to Marley</h3>
+  <p>The plan so far is Saturday, February 6, 2027. Marley was born on February 6, 1945, so that date would be his 82nd birthday. He died on May 11, 1981, which is the 46th anniversary in 2027. His last concert, the one The Last Pass collection is named for, was on September 23, 1980 at the Stanley Theatre in Pittsburgh, which makes September 23, 2027 the 47th anniversary. Check all three dates against a trusted biography or the Bob Marley Foundation before either appears on anything printed.</p>
   <table>
     <tr><th>Option</th><th>Day of week</th><th>Days from today (December 15, 2026)</th><th>Note</th></tr>
     <tr><td>A. February 6, 2027</td><td>Saturday</td><td>53</td><td>Marley's birthday, a celebration. Winter weather. Invitations go out about 33 days ahead.</td></tr>
     <tr><td>B. May 11, 2027</td><td>Tuesday</td><td>147</td><td>The exact anniversary of his death, a remembrance. A weekday, which is harder for a 6:00 PM dinner.</td></tr>
     <tr><td>C. May 8, 2027</td><td>Saturday</td><td>144</td><td>The weekend before the anniversary, but Mother's Day is Sunday, May 9.</td></tr>
     <tr><td>D. May 15, 2027</td><td>Saturday</td><td>151</td><td>The weekend after the anniversary, with no holiday clash.</td></tr>
+    <tr><td>E. September 23, 2027 (The Last Pass date)</td><td>Thursday</td><td>282</td><td>The 47th anniversary of his last concert, a Thursday. Falls two months after SelassieFest on July 24, 2027, and ties to The Last Pass collection.</td></tr>
+    <tr><td>F. September 25, 2027</td><td>Saturday</td><td>284</td><td>The weekend after The Last Pass date. Good weather, a full weekend, and a natural second gathering after the July festival.</td></tr>
   </table>
   <h3>Score them (1 worst, 5 best)</h3>
   <p>The scores below are my starting guesses. Change any score and the totals update. Venue availability is unknown for every date, so it starts equal. The committees should replace it as soon as Lost Boyz answers.</p>
-  <div style="overflow-x:auto"><table id="dsc" style="min-width:640px"><thead><tr><th>Criterion</th><th>Weight</th><th>A. Feb 6</th><th>B. Tue May 11</th><th>C. Sat May 8</th><th>D. Sat May 15</th></tr></thead><tbody></tbody></table></div>
+  <div style="overflow-x:auto"><table id="dsc" style="min-width:640px"><thead><tr><th>Criterion</th><th>Weight</th><th>A. Feb 6</th><th>B. Tue May 11</th><th>C. Sat May 8</th><th>D. Sat May 15</th><th>E. Thu Sep 23</th><th>F. Sat Sep 25</th></tr></thead><tbody></tbody></table></div>
   <p id="dres" style="font-size:1.05rem"></p>
-  <p class="rec"><b>Recommendation:</b> Saturday, May 15, 2027 if the committees want weather, planning time and a full weekend turnout, and want to honor Marley's memory the weekend after the anniversary. Keep February 6 if the point is to celebrate his birthday and to launch the year's Caribbean gatherings early. Avoid the Tuesday unless a weeknight dinner works for the groups. Whichever date wins, the venue must confirm it in writing first.</p>
+  <p class="rec"><b>Recommendation:</b> by my scores Saturday, September 25 leads with 69 of 80, then May 15 with 64. Choose by purpose. February 6 celebrates his birthday and starts the year early, but gives only about 33 days to invite and recruit, in winter. May 15 gives time and good weather and honors him the weekend after the anniversary. September 25 gives the longest runway and follows The Last Pass date, but it falls two months after SelassieFest on July 24, so the same volunteers, sponsors and funds serve two big events close together. Avoid the two weekday dates unless a weeknight dinner works for the groups. Whichever date wins, the venue must confirm it in writing first.</p>
   <p class="who">Deciding committee: all five decision makers, with the venue's answer.</p>
 </div>
 
@@ -711,7 +713,7 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:20px}
     ids.forEach(function(i){document.getElementById(i).addEventListener("input",go);}); go();
   })();
   (function(){
-    var C=[["Meaning for the community",3,[5,5,3,3]],["Weekend turnout",3,[5,1,4,5]],["Weather and travel",2,[2,4,4,4]],["Time to plan and recruit",3,[2,5,5,5]],["Venue availability (unknown)",3,[3,3,3,3]],["No holiday clash",2,[4,3,2,4]]];
+    var C=[["Meaning for the community",3,[5,5,3,3,5,4]],["Weekend turnout",3,[5,1,4,5,1,5]],["Weather and travel",2,[2,4,4,4,5,5]],["Time to plan and recruit",3,[2,5,5,5,5,5]],["Venue availability (unknown)",3,[3,3,3,3,3,3]],["No holiday clash",2,[4,3,2,4,4,4]]];
     var tb=document.querySelector("#dsc tbody");
     C.forEach(function(c,i){
       var tr=document.createElement("tr"),h="<td>"+c[0]+"</td><td>"+c[1]+"</td>";
@@ -719,9 +721,9 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:20px}
       tr.innerHTML=h; tb.appendChild(tr);
     });
     function go(){
-      var t=[0,0,0,0],max=0;
-      C.forEach(function(c,i){for(var j=0;j<4;j++){t[j]+=c[1]*(parseInt(document.querySelector('[data-ds="'+i+"-"+j+'"]').value,10)||0);}max+=c[1]*5;});
-      var N=["A. Feb 6","B. Tue May 11","C. Sat May 8","D. Sat May 15"],best=t.indexOf(Math.max.apply(null,t));
+      var t=[0,0,0,0,0,0],max=0;
+      C.forEach(function(c,i){for(var j=0;j<6;j++){t[j]+=c[1]*(parseInt(document.querySelector('[data-ds="'+i+"-"+j+'"]').value,10)||0);}max+=c[1]*5;});
+      var N=["A. Feb 6","B. Tue May 11","C. Sat May 8","D. Sat May 15","E. Thu Sep 23","F. Sat Sep 25"],best=t.indexOf(Math.max.apply(null,t));
       document.getElementById("dres").innerHTML=N.map(function(n,j){return (j===best?"<b>":"")+n+": "+t[j]+" of "+max+(j===best?" (leading)</b>":"");}).join(" &nbsp;|&nbsp; ");
     }
     document.querySelectorAll("#dsc select").forEach(function(e){e.addEventListener("change",go);}); go();
@@ -740,7 +742,7 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:20px}
     ["8. Agreements before announcing",AC],
     ["9. Flyer and invitation wording",["Approve wording","Send back edits"]],
     ["10. Dinner menu and service",["A. Plated","B. Family-style (rec.)","C. Buffet"]],
-    ["22. Which date",["A. Sat Feb 6, 2027","B. Tue May 11, 2027","C. Sat May 8, 2027","D. Sat May 15, 2027"]],
+    ["22. Which date",["A. Sat Feb 6, 2027","B. Tue May 11, 2027","C. Sat May 8, 2027","D. Sat May 15, 2027","E. Thu Sep 23, 2027","F. Sat Sep 25, 2027"]],
     ["21. Door sales: price and dinner cut-off",["Same $50, door closes for dinner 6:15 PM (rec.)","Higher door price","Door entry for the dance only"]],
     ["20. Liquor sales: confirm before planning",["No alcohol (rec. until a license is in writing)","Cash bar","Beer included"]],
     ["19. Tables and chairs: who supplies",["Lost Boyz supplies","Rent from a rental company","Both"]],
