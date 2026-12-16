@@ -47,6 +47,7 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:20px}
   <a href="#menu" style="color:#e9d9a8;margin:0 10px">Menu</a>
   <a href="#ticket" style="color:#e9d9a8;margin:0 10px">Ticket &amp; meals</a>
   <a href="#turns" style="color:#e9d9a8;margin:0 10px">Org turns</a>
+  <a href="#who" style="color:#e9d9a8;margin:0 10px">Who can come</a>
   <a href="#roster" style="color:#e9d9a8;margin:0 10px">Roster</a>
   <a href="#budget" style="color:#e9d9a8;margin:0 10px">Food &amp; drink budget</a>
   <a href="#grid-h" style="color:#e9d9a8;margin:0 10px">Decision grid</a>
@@ -240,16 +241,44 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:20px}
   <p class="who">Deciding committee: event operations, with community partnerships.</p>
 </div>
 
+<h2 id="who">Who can come, and how we get a large turnout from each group</h2>
+<div class="card open">
+  <span class="pill o">Open 15</span>
+  <h3>Who is invited</h3>
+  <p>Anyone with an advance ticket, by invitation first. The people we are asking:</p>
+  <ul>
+    <li>Members, leaders and families of Caribbean cultural, civic, sports, youth, faith and community organizations.</li>
+    <li>Caribbean business owners, entrepreneurs, restaurants, caterers, retailers and service providers.</li>
+    <li>Caribbean professionals and their associations.</li>
+    <li>Community leaders, elected officials' offices, consulates and Caribbean media.</li>
+    <li>Friends of the Caribbean from any background.</li>
+  </ul>
+  <p><b>Open question:</b> the evening starts with dinner at 6:00 PM, which suits families. Are children welcome? If so, at what ticket price, and until what hour?</p>
+  <ul><li>A. All ages, children 12 and under half price, children seated with their family.</li><li>B. All ages for dinner and speeches until 8:00 PM; adults 18 and over for the dance.</li><li>C. Adults 18 and over only.</li></ul>
+  <h3>Getting a large turnout from each group</h3>
+  <ul>
+    <li><b>A seat goal for every group:</b> a full table of 10 as the minimum, two tables for the larger groups. Enter it in the Seats goal column of the roster below and the page totals it against 300.</li>
+    <li><b>A table captain per organization:</b> one named person who collects names, meal choices and payment before the January 23 cut-off.</li>
+    <li><b>A group code on the ticket link:</b> each organization gets its own link so we can see how many of its members have bought, and send a reminder to the ones who have not.</li>
+    <li><b>Show the count:</b> a progress count by organization, updated weekly, so every group sees how it compares and fills its table.</li>
+    <li><b>Recognition:</b> the largest delegation and the best-represented island are thanked from the stage at the speeches.</li>
+    <li><b>A seat cap per group</b> so no single group takes the room and every island has space: the recommendation is three tables (30 seats) at most.</li>
+  </ul>
+  <p class="rec"><b>Recommendation:</b> children welcome at dinner and the speeches (option B), a full table as the goal for each group and three tables as the cap, table captains named in the first reply, and a group code on every ticket link.</p>
+  <p class="who">Deciding committee: community partnerships.</p>
+</div>
+
 <h2 id="roster">Growing the organization list and collecting their 2027 plans</h2>
 <div class="card open">
   <span class="pill o">Open 13</span>
   <h3>The gap: the list we have leans Jamaican</h3>
   <p>The event is Caribbean-wide, but the organizations already on file (the affiliates on <a href="/about/team.html">the team page</a> plus a few others) are mostly Jamaican. The roster below starts with them. The gap checker shows which islands still have no organization, so the committees know exactly where to recruit.</p>
   <div style="overflow-x:auto">
-  <table id="ros" style="min-width:1100px"><thead><tr><th>Organization</th><th>Island / community</th><th>Status</th><th>What they are doing in 2027 (one sentence)</th><th>Can offer</th><th>Needs</th></tr></thead><tbody></tbody></table>
+  <table id="ros" style="min-width:1200px"><thead><tr><th>Organization</th><th>Island / community</th><th>Status</th><th>What they are doing in 2027 (one sentence)</th><th>Can offer</th><th>Needs</th><th>Seats goal</th></tr></thead><tbody></tbody></table>
   </div>
   <p><button id="radd" type="button" style="font:inherit;padding:6px 14px;background:var(--emerald);color:#fff;border:0;border-radius:6px;cursor:pointer">Add an organization</button>
   <span id="rsum" class="who" style="margin-left:10px"></span></p>
+  <p id="rseats" style="background:#fff;border-left:4px solid var(--gold);padding:8px 12px"></p>
   <p id="rgap" style="background:#fff;border-left:4px solid var(--burgundy);padding:8px 12px"></p>
   <p class="who">The roster saves in this browser only. It holds organization names, not people or contact details. Keep contacts in the partner tracker, not on this page.</p>
   <h3>How to grow it</h3>
@@ -343,7 +372,7 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:20px}
 <h2>6. What the committees decide at the meeting</h2>
 <ol>
   <li>Accept the settled details in section 2 as the event.</li>
-  <li>Choose an option for each open decision, 1 to 15, or accept the recommendation.</li>
+  <li>Choose an option for each open decision, 1 to 16, or accept the recommendation.</li>
   <li>Name an owner and a due date for each open decision.</li>
   <li>Approve the promotional wording, or send back edits.</li>
   <li>Release the flyer and invitations only after the venue, caterer and sound agreements are confirmed.</li>
@@ -443,6 +472,8 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:20px}
     function sum(){
       match();
       var c={}; rows.forEach(function(r){c[r.s]=(c[r.s]||0)+1;});
+      var seats=0,over=[]; rows.forEach(function(r){var k=parseFloat(r.k)||0; seats+=k; if(k>30) over.push(r.n);});
+      document.getElementById("rseats").innerHTML="<b>Seat goals total "+seats+" of 300</b> ("+Math.round(seats/3)+"%)"+(seats>300?" <b style='color:#7a1f35'>over capacity</b>":"")+(over.length?". Over the 30-seat cap: "+over.join(", ")+".":"");
       document.getElementById("rsum").textContent=rows.length+" organizations: "+ST.map(function(x){return (c[x]||0)+" "+x.toLowerCase();}).join(", ");
       var txt=rows.map(function(r){return (r.i||"")+" "+r.n;}).join(" ").toLowerCase(), miss=isl.filter(function(x){return txt.indexOf(x.toLowerCase())<0;});
       document.getElementById("rgap").innerHTML="<b>Islands with no organization yet:</b> "+(miss.length?miss.join(", "):"none")+". Type the island in the Island column to clear it.";
@@ -452,7 +483,7 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:20px}
       tb.innerHTML="";
       rows.forEach(function(r,i){
         var tr=document.createElement("tr");
-        tr.innerHTML='<td><input data-f="n" value="'+esc(r.n)+'" style="width:100%;font:inherit;padding:3px"></td><td><input data-f="i" value="'+esc(r.i)+'" style="width:100%;font:inherit;padding:3px"></td><td><select data-f="s" style="font:inherit;padding:3px">'+ST.map(function(x){return "<option"+(x===r.s?" selected":"")+">"+x+"</option>";}).join("")+'</select></td><td><input data-f="p" value="'+esc(r.p)+'" placeholder="One sentence" style="width:100%;font:inherit;padding:3px"></td><td><input data-f="o" value="'+esc(r.o||"")+'" placeholder="e.g. volunteers, venue, DJ" style="width:100%;font:inherit;padding:3px"></td><td><input data-f="d" value="'+esc(r.d||"")+'" placeholder="e.g. sponsors, space" style="width:100%;font:inherit;padding:3px"></td>';
+        tr.innerHTML='<td><input data-f="n" value="'+esc(r.n)+'" style="width:100%;font:inherit;padding:3px"></td><td><input data-f="i" value="'+esc(r.i)+'" style="width:100%;font:inherit;padding:3px"></td><td><select data-f="s" style="font:inherit;padding:3px">'+ST.map(function(x){return "<option"+(x===r.s?" selected":"")+">"+x+"</option>";}).join("")+'</select></td><td><input data-f="p" value="'+esc(r.p)+'" placeholder="One sentence" style="width:100%;font:inherit;padding:3px"></td><td><input data-f="o" value="'+esc(r.o||"")+'" placeholder="e.g. volunteers, venue, DJ" style="width:100%;font:inherit;padding:3px"></td><td><input data-f="d" value="'+esc(r.d||"")+'" placeholder="e.g. sponsors, space" style="width:100%;font:inherit;padding:3px"></td><td><input type="number" min="0" max="30" data-f="k" value="'+esc(r.k||"")+'" placeholder="10" style="width:70px;font:inherit;color:#1a4fa0;padding:3px"></td>';
         tr.querySelectorAll("[data-f]").forEach(function(e){e.addEventListener("input",function(){rows[i][e.getAttribute("data-f")]=e.value;save();});});
         tb.appendChild(tr);
       });
@@ -504,6 +535,7 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:20px}
     ["8. Agreements before announcing",AC],
     ["9. Flyer and invitation wording",["Approve wording","Send back edits"]],
     ["10. Dinner menu and service",["A. Plated","B. Family-style (rec.)","C. Buffet"]],
+    ["16. Who can come (children)",["A. All ages, children half price","B. All ages until 8 PM, adults for the dance (rec.)","C. Adults only"]],
     ["15. Lost Boyz young people as servers",["A. 18 and over serve","B. Younger as hosts and greeters only","A and B together (rec.)","C. Not this year"]],
     ["14. Meal choice on the ticket",["Yes, on every ticket (rec.)","Table-level count only","No"]],
     ["13. Recruiting plan",["Accept recommendation","Change it"]],
