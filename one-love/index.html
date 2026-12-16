@@ -160,7 +160,7 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:20px}
 <div class="card open">
   <span class="pill o">Open 6</span>
   <h3>Costs we still need to total</h3>
-  <p>No budget exists yet. Lines to price: venue rental, caterer (300 dinners), Prestige Sound, insurance, security, setup and cleanup, printing and design, ticketing fees, decor and flags.</p>
+  <p>A working budget sheet now sits below (<a href="#budget">Food &amp; drink budget and master budget</a>). It has every line: venue, caterer (300 dinners), Prestige Sound, insurance, security, setup and cleanup, printing and design, ticketing fees, decor and flags, with revenue from tickets, sponsors and the bar. Each line has a source or a placeholder, so the treasurer replaces them with real quotes.</p>
   <p class="rec"><b>Recommendation:</b> the treasurer builds one sheet from real quotes. The committee then decides whether the evening should clear a surplus, break even, or be a gift to the community, and sets the price against that.</p>
   <p class="who">Deciding committee: finance.</p>
 </div>
@@ -434,7 +434,20 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:20px}
     <tbody></tbody>
   </table>
   </div>
+  <h3 style="margin-top:14px">Revenue (change to test scenarios)</h3>
+  <p>Tickets sold: <input type="number" id="rv_t" value="300" min="0" max="300" style="width:80px;font:inherit;color:#1a4fa0;padding:3px"> at $50 &nbsp; Sponsors and table sponsorships, $: <input type="number" id="rv_s" value="0" min="0" style="width:100px;font:inherit;color:#1a4fa0;padding:3px"> &nbsp; Bar sales, $ (only if alcohol is allowed): <input type="number" id="rv_b" value="0" min="0" style="width:100px;font:inherit;color:#1a4fa0;padding:3px"></p>
   <div id="budsum" style="font-size:1.02rem"></div>
+  <h3 style="margin-top:14px">Liquor sales: questions to ask first</h3>
+  <p>Nobody has confirmed that alcohol may be served at all. Ask these before any beer, wine or bar line is counted, and before it appears on a flyer.</p>
+  <ul>
+    <li><b>Lost Boyz:</b> do the building's rules, its insurance or its funders allow alcohol on site at an event for the public? It is a youth organization, so this may be a firm no.</li>
+    <li><b>License:</b> who would hold the liquor license for the night? In Chicago, selling liquor at an event needs the right license or a licensed caterer or bartending company that brings its own license. Confirm the exact license, cost and lead time with the City of Chicago business licensing office and the Illinois liquor commission, and apply with time to spare before January 23.</li>
+    <li><b>Insurance:</b> a liquor liability rider on the event policy, and the venue's own requirement.</li>
+    <li><b>Staff:</b> trained and age-qualified bartenders only; no minors handle or pour alcohol, and the youth servers stay away from the bar.</li>
+    <li><b>Money:</b> will it be a cash bar, beer included with the ticket, or no alcohol? The Charly Black show earned bar revenue; a dinner-and-dance with a $50 ticket may need it to cover costs.</li>
+    <li><b>Hours and ages:</b> last call, how guests under 21 are handled, and the closing time.</li>
+  </ul>
+  <p class="rec"><b>Recommendation:</b> ask Lost Boyz and the licensing office this week. Until a license, a licensed bartender and the insurance rider are in writing, plan for no alcohol: water, sorrel, ginger beer and juice. If it is allowed later, the checkbox above adds the bar and the revenue.</p>
   <h3 style="margin-top:14px">Total at different plate prices</h3>
   <table id="sens"><thead><tr><th>Dinner price per plate</th><th>Dinner for guests</th><th>Total food &amp; drink with 10% contingency</th><th>Share of $50 ticket revenue</th></tr></thead><tbody></tbody></table>
   <p class="rec"><b>Recommendation:</b> get Tropical Island's per-plate quote first, then set the committee cap for all food and drink at a share of ticket revenue (for example, one third). At $50 a ticket the full house brings $15,000, so one third is $5,000, about $17 a person for dinner, drinks, water and ice together. That is tight for a sit-down Caribbean dinner, so the committee may need sponsors, table sponsorships or a smaller share for other costs. Keep alcohol off the budget until the venue confirms its license. Water, ice, juices and the volunteer and DJ meals are small and certain, so order them last, about a week before.</p>
@@ -472,7 +485,7 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:20px}
 <h2>6. What the committees decide at the meeting</h2>
 <ol>
   <li>Accept the settled details in section 2 as the event.</li>
-  <li>Choose an option for each open decision, 1 to 19, or accept the recommendation.</li>
+  <li>Choose an option for each open decision, 1 to 20, or accept the recommendation.</li>
   <li>Name an owner and a due date for each open decision.</li>
   <li>Approve the promotional wording, or send back edits.</li>
   <li>Release the flyer and invitations only after the venue, caterer and sound agreements are confirmed.</li>
@@ -500,6 +513,12 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:20px}
     ["Marketing","Social media ads and boosts",1,150,false,"Charly Black budget: social ads $150."],
     ["Setup","Tablecloths, one per table (30)",30,10,false,"SelassieFest 2026 budget: linens at $10 each."],
     ["Setup","Table and chair rental, only if the venue does not supply them",1,300,false,"Charly Black budget: table and equipment rental $300. Set to 0 if Lost Boyz supplies them."],
+    ["Production","Prestige Sound, DJ and sound (get the real fee)",1,150,false,"Placeholder: the SelassieFest 2026 budget paid DJs $150 each. Replace with Prestige Sound's quote, including the sound system."],
+    ["Production","Decor, flags, centerpieces",1,250,false,"Placeholder: the SelassieFest 2026 step-and-repeat banner was $250. Island flags and table centerpieces go here."],
+    ["Safety","Event liability insurance, one day",1,362.39,false,"SelassieFest 2026 paid $362.39 for one-day event insurance (EventSured). Get a new quote for this venue."],
+    ["Safety","Liquor liability rider",1,0,true,"Quote needed if alcohol is served. The 2026 budget listed it as not applicable."],
+    ["Safety","Security guards",2,150,false,"Charly Black budget: 2 guards at $150 each for 8 PM to 2 AM. Confirm with Lost Boyz what they supply."],
+    ["Fees","Ticketing platform fees, per ticket",300,0,false,"Enter the platform's per-ticket fee when chosen. Unknown, so $0 for now."],
     ["Venue","Venue rent, Lost Boyz Inc. Auditorium (includes 4 staff as servers)",1,1000,false,"Agreed: $1,000. Not counted in the food and drink total below."],
     ["Service","Bartenders",4,100,true,"Charly Black budget: bartenders at $100 each."],
     ["Service","Cleanup crew",3,150,false,"Charly Black budget: 3 cleanup at $150 each."]
@@ -524,19 +543,25 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:20px}
     });
     var f=sub("Food"),d=sub("Drinks"),s=sub("Service"),t=f+d+s,c=t*0.1,tot=t+c,rev=GUESTS*TICKET;
     var pr=num("u",0);
+    var g={Food:f,Drinks:d,Service:s,Venue:sub("Venue"),Marketing:sub("Marketing"),Setup:sub("Setup"),Production:sub("Production"),Safety:sub("Safety"),Fees:sub("Fees")};
+    var names={Food:"Food",Drinks:"Drinks",Service:"Service labor (servers, cleanup)",Venue:"Venue rent",Marketing:"Marketing and printing",Setup:"Setup (linens, rentals)",Production:"Sound, decor and flags",Safety:"Insurance and security",Fees:"Ticketing fees"};
+    var sum=0,rows="";
+    Object.keys(g).forEach(function(k){sum+=g[k];rows+="<tr><td>"+names[k]+"</td><td style='text-align:right'>"+money(g[k])+"</td></tr>";});
+    var cont=sum*0.1,cost=sum+cont;
+    var tk=(parseFloat(document.getElementById("rv_t").value)||0)*TICKET,sp=parseFloat(document.getElementById("rv_s").value)||0,br=alc.checked?(parseFloat(document.getElementById("rv_b").value)||0):0;
+    var revenue=tk+sp+br,net=revenue-cost,be=Math.ceil(Math.max(cost-sp-br,0)/TICKET);
     document.getElementById("budsum").innerHTML=
-      "<table><tr><td>Food</td><td style='text-align:right'>"+money(f)+"</td></tr>"+
-      "<tr><td>Drinks</td><td style='text-align:right'>"+money(d)+"</td></tr>"+
-      "<tr><td>Service labor</td><td style='text-align:right'>"+money(s)+"</td></tr>"+
-      "<tr><td>10% contingency (Charly Black budget)</td><td style='text-align:right'>"+money(c)+"</td></tr>"+
-      "<tr><td><b>Total food &amp; drink</b></td><td style='text-align:right'><b>"+money(tot)+"</b></td></tr>"+
-      "<tr><td>Per guest ("+GUESTS+")</td><td style='text-align:right'>"+money(tot/GUESTS)+"</td></tr>"+
-      "<tr><td>Share of "+money(rev)+" ticket revenue at full house</td><td style='text-align:right'>"+Math.round(tot/rev*100)+"%</td></tr>"+
-      "<tr><td>Venue rent (not in the food and drink total)</td><td style='text-align:right'>"+money(sub("Venue"))+"</td></tr>"+
-      "<tr><td>Marketing (not in the food and drink total)</td><td style='text-align:right'>"+money(sub("Marketing"))+"</td></tr>"+
-      "<tr><td>Setup: tablecloths, rental (not in the food and drink total)</td><td style='text-align:right'>"+money(sub("Setup"))+"</td></tr>"+
-      "<tr><td><b>All-in with venue, marketing and setup</b></td><td style='text-align:right'><b>"+money(tot+sub("Venue")+sub("Marketing")+sub("Setup"))+"</b></td></tr></table>"+
-      (pr===0?"<p class='rec'>The dinner line is still $0, so this total leaves out the main cost. See the plate-price table below.</p>":"");
+      "<table><thead><tr><th>Master budget</th><th style='text-align:right'>Amount</th></tr></thead>"+rows+
+      "<tr><td>10% contingency on everything (Charly Black budget)</td><td style='text-align:right'>"+money(cont)+"</td></tr>"+
+      "<tr><td><b>Total cost</b></td><td style='text-align:right'><b>"+money(cost)+"</b></td></tr>"+
+      "<tr><td>Ticket revenue</td><td style='text-align:right'>"+money(tk)+"</td></tr>"+
+      "<tr><td>Sponsors and table sponsorships</td><td style='text-align:right'>"+money(sp)+"</td></tr>"+
+      "<tr><td>Bar sales"+(alc.checked?"":" (alcohol off)")+"</td><td style='text-align:right'>"+money(br)+"</td></tr>"+
+      "<tr><td><b>Total revenue</b></td><td style='text-align:right'><b>"+money(revenue)+"</b></td></tr>"+
+      "<tr><td><b>"+(net>=0?"Surplus":"Shortfall")+"</b></td><td style='text-align:right;color:"+(net>=0?"#0f5a43":"#7a1f35")+"'><b>"+money(Math.abs(net))+"</b></td></tr>"+
+      "<tr><td>Tickets needed to break even at $50 (after sponsors and bar)</td><td style='text-align:right'>"+(be>300?be+" (more than the 300 seats)":be)+"</td></tr>"+
+      "<tr><td>Food and drink alone, with its own 10% contingency</td><td style='text-align:right'>"+money(tot)+" ("+money(tot/GUESTS)+" a guest, "+Math.round(tot/(GUESTS*TICKET)*100)+"% of full-house tickets)</td></tr></table>"+
+      (pr===0?"<p class='rec'>The dinner line is still $0, so these totals leave out the main cost. See the plate-price table below.</p>":"");
     var sb=document.querySelector("#sens tbody"); sb.innerHTML="";
     [10,12,15,20,25].forEach(function(p){
       var base=t-num("q",0)*num("u",0)+num("q",0)*p, all=base*1.1;
@@ -545,7 +570,7 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:20px}
       sb.appendChild(tr);
     });
   }
-  document.querySelectorAll("#bud input").forEach(function(e){e.addEventListener("input",calc);});
+  document.querySelectorAll("#bud input, #rv_t, #rv_s, #rv_b").forEach(function(e){e.addEventListener("input",calc);});
   alc.addEventListener("change",calc); calc();
 
   (function(){
@@ -671,6 +696,7 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:20px}
     ["8. Agreements before announcing",AC],
     ["9. Flyer and invitation wording",["Approve wording","Send back edits"]],
     ["10. Dinner menu and service",["A. Plated","B. Family-style (rec.)","C. Buffet"]],
+    ["20. Liquor sales: confirm before planning",["No alcohol (rec. until a license is in writing)","Cash bar","Beer included"]],
     ["19. Tables and chairs: who supplies",["Lost Boyz supplies","Rent from a rental company","Both"]],
     ["18. Marketing plan and message",["Accept recommendation","Change it"]],
     ["17. Reaching individuals and professionals",["Accept recommendation","Change it"]],
