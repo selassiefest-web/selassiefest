@@ -45,6 +45,7 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:20px}
   <a href="#settled" style="color:#e9d9a8;margin:0 10px">Settled</a>
   <a href="#open" style="color:#e9d9a8;margin:0 10px">Open decisions</a>
   <a href="#menu" style="color:#e9d9a8;margin:0 10px">Menu</a>
+  <a href="#ticket" style="color:#e9d9a8;margin:0 10px">Ticket &amp; meals</a>
   <a href="#turns" style="color:#e9d9a8;margin:0 10px">Org turns</a>
   <a href="#roster" style="color:#e9d9a8;margin:0 10px">Roster</a>
   <a href="#budget" style="color:#e9d9a8;margin:0 10px">Food &amp; drink budget</a>
@@ -180,6 +181,30 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:20px}
   <p class="who">Deciding committee: event operations, with vendor relations.</p>
 </div>
 
+<h2 id="ticket">The ticket: each guest chooses a meal</h2>
+<div class="card open">
+  <span class="pill o">Open 14</span>
+  <h3>Meal choice is part of the ticket</h3>
+  <p>Every $100 ticket records what that guest will eat, so Tropical Island prepares exactly the right counts for 300. Each ticket (one seat) carries these fields:</p>
+  <div style="border:2px dashed var(--gold);border-radius:10px;padding:14px 18px;background:#fff;max-width:560px">
+    <div style="text-align:center;letter-spacing:.12em;color:var(--emerald)"><b>ONE LOVE &middot; ADMIT ONE</b><br><small>Saturday, February 6, 2027 &middot; Doors 9:00 PM</small></div>
+    <table style="margin-top:8px">
+      <tr><td>Guest name</td><td>__________________</td></tr>
+      <tr><td>Organization or table</td><td>__________________</td></tr>
+      <tr><td><b>Meal</b> (choose one)</td><td>&#9633; Jerk chicken &nbsp; &#9633; Curry goat &nbsp; &#9633; Oxtail<br>&#9633; Brown stew chicken &nbsp; &#9633; Vegetarian plate</td></tr>
+      <tr><td>Allergies or dietary needs</td><td>__________________</td></tr>
+    </table>
+    <small>Dinner included. Reserved tables for organizations.</small>
+  </div>
+  <p style="margin-top:12px">The meal list above is the proposed menu and the caterer confirms what it can serve. When the caterer's menu changes, the ticket choices change with it.</p>
+  <h3>Kitchen count (fills in as tickets sell)</h3>
+  <table id="mt"><thead><tr><th>Meal</th><th>Tickets</th></tr></thead><tbody></tbody></table>
+  <p id="mtot" style="font-size:1.02rem"></p>
+  <button id="mcopy" type="button" style="font:inherit;padding:6px 14px;background:var(--emerald);color:#fff;border:0;border-radius:6px;cursor:pointer">Copy caterer count</button> <span id="mmsg" class="who"></span>
+  <p class="rec"><b>Recommendation:</b> add the meal choice and an allergy box to every ticket and every organization table order, with the choice locked at the January 23, 2027 cut-off. If every seat has a chosen meal, serve it plated by table (this replaces the family-style recommendation in Open 10), or pre-count platters per table. Give the caterer the count by meal, plus allergy notes, one week out.</p>
+  <p class="who">Deciding committee: event operations, with the ticketing owner and the caterer.</p>
+</div>
+
 <h2 id="turns">Organization turns: what each is doing for 2027</h2>
 <div class="card open">
   <span class="pill o">Open 12</span>
@@ -201,7 +226,7 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:20px}
   <h3>The gap: the list we have leans Jamaican</h3>
   <p>The event is Caribbean-wide, but the organizations already on file (the affiliates on <a href="/about/team.html">the team page</a> plus a few others) are mostly Jamaican. The roster below starts with them. The gap checker shows which islands still have no organization, so the committees know exactly where to recruit.</p>
   <div style="overflow-x:auto">
-  <table id="ros" style="min-width:820px"><thead><tr><th>Organization</th><th>Island / community</th><th>Status</th><th>What they are doing in 2027 (one sentence)</th></tr></thead><tbody></tbody></table>
+  <table id="ros" style="min-width:1100px"><thead><tr><th>Organization</th><th>Island / community</th><th>Status</th><th>What they are doing in 2027 (one sentence)</th><th>Can offer</th><th>Needs</th></tr></thead><tbody></tbody></table>
   </div>
   <p><button id="radd" type="button" style="font:inherit;padding:6px 14px;background:var(--emerald);color:#fff;border:0;border-radius:6px;cursor:pointer">Add an organization</button>
   <span id="rsum" class="who" style="margin-left:10px"></span></p>
@@ -215,6 +240,17 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:20px}
     <li><b>Through the venue and the hosts:</b> ask Lost Boyz Inc. and the Chicago-area consulates for their Caribbean partner lists.</li>
     <li><b>Through the caterer and the DJ:</b> Tropical Island and Prestige Sound know which groups already book Caribbean nights.</li>
     <li><b>Restaurants, caterers and retailers:</b> invite them as guests and table sponsors, not as food vendors (dinner is by Tropical Island).</li>
+  </ul>
+  <h3>How they can work together</h3>
+  <p>The roster has two more columns: what each organization <b>can offer</b> and what it <b>needs</b>. The matcher below lists every place one organization's offer meets another's need, so introductions at the dinner are specific, not vague.</p>
+  <div id="rmatch" style="background:#fff;border-left:4px solid var(--emerald);padding:8px 12px;margin:8px 0"></div>
+  <ul>
+    <li><b>Offer and need cards at every table:</b> each delegation writes one thing it can give and one thing it needs; the table swaps them during dinner.</li>
+    <li><b>A shared Caribbean 2027 calendar:</b> every organization's plan goes on one page so events do not collide and members can attend each other's.</li>
+    <li><b>Joint programs:</b> youth sports and cultural groups share a fall event; chambers connect restaurants, caterers and retailers to group orders.</li>
+    <li><b>Cross-promotion:</b> each group shares the others' dates with its own list.</li>
+    <li><b>A shared directory</b> of volunteers, speakers, performers, venues and professional help (legal, health, accounting) the organizations can call on.</li>
+    <li><b>A standing Caribbean council:</b> a short meeting each quarter in 2027, starting from this evening's tables.</li>
   </ul>
   <h3>How to collect what each is doing for 2027</h3>
   <ul>
@@ -287,7 +323,7 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:20px}
 <h2>6. What the committees decide at the meeting</h2>
 <ol>
   <li>Accept the settled details in section 2 as the event.</li>
-  <li>Choose an option for each open decision, 1 to 13, or accept the recommendation.</li>
+  <li>Choose an option for each open decision, 1 to 14, or accept the recommendation.</li>
   <li>Name an owner and a due date for each open decision.</li>
   <li>Approve the promotional wording, or send back edits.</li>
   <li>Release the flyer and invitations only after the venue, caterer and sound agreements are confirmed.</li>
@@ -372,11 +408,20 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:20px}
     var KEY="oneLoveRoster2027";
     var start=[["Jamaicans4Life","Jamaica"],["MIJAC (Midwest Jamaica Corps)","Jamaica"],["Jamaica Village Ghana","Jamaica / Ghana"],["Midwest Caribbean American Chamber of Commerce","Caribbean-wide"],["Caribbean Cultural Center Chicago","Caribbean-wide"],["Chicago Jamaican Association","Jamaica"],["Chicago Jamaican Consulate","Jamaica"],["Jamaican American Club","Jamaica"],["Team Jamaica United","Jamaica"],["Jamaican Diaspora","Jamaica"],["Caribbean Excellence","Caribbean-wide"],["Martin's International","Caribbean-wide"],["West Indies Jets SC","Caribbean-wide"],["JahBat FC","Jamaica"],["Jamaican American Association of IL","Jamaica"],["Evanston Cricket Club","Caribbean-wide"],["West Indian Folk Dance Theatre Co.","Caribbean-wide"],["Trees That Feed Foundation","Caribbean-wide"],["The WARE Collective","Caribbean-wide"],["Caribbean American Family Network","Caribbean-wide"],["Jamaican Youth Assistance Program","Jamaica"]];
     var rows; try{rows=JSON.parse(localStorage.getItem(KEY));}catch(e){}
-    if(!rows||!rows.length) rows=start.map(function(x){return {n:x[0],i:x[1],s:"Not invited",p:""};});
+    if(!rows||!rows.length) rows=start.map(function(x){return {n:x[0],i:x[1],s:"Not invited",p:"",o:"",d:""};});
     var ST=["Not invited","Invited","Confirmed","Declined"];
     var tb=document.querySelector("#ros tbody"),isl=["Jamaica","Haiti","Trinidad","Guyana","Barbados","Belize","Grenada","St. Lucia","Dominica","Bahamas","Dominican Republic","Puerto Rico","Cuba","Antigua","St. Vincent"];
     function save(){try{localStorage.setItem(KEY,JSON.stringify(rows));}catch(e){} sum();}
+    function words(t){return (t||"").toLowerCase().split(/[^a-z0-9]+/).filter(function(w){return w.length>=4;});}
+    function match(){
+      var out=[];
+      rows.forEach(function(a){words(a.d).forEach(function(w){
+        rows.forEach(function(b){ if(b===a) return; if(words(b.o).indexOf(w)>=0) out.push("<b>"+esc(b.n||"?")+"</b> can offer <i>"+esc(w)+"</i> to <b>"+esc(a.n||"?")+"</b>"); });
+      });});
+      document.getElementById("rmatch").innerHTML=out.length?"<b>Possible matches:</b><br>"+out.join("<br>"):"<b>Possible matches:</b> none yet. Fill in Can offer and Needs, using the same key word (for example &ldquo;volunteers&rdquo;) on both sides.";
+    }
     function sum(){
+      match();
       var c={}; rows.forEach(function(r){c[r.s]=(c[r.s]||0)+1;});
       document.getElementById("rsum").textContent=rows.length+" organizations: "+ST.map(function(x){return (c[x]||0)+" "+x.toLowerCase();}).join(", ");
       var txt=rows.map(function(r){return (r.i||"")+" "+r.n;}).join(" ").toLowerCase(), miss=isl.filter(function(x){return txt.indexOf(x.toLowerCase())<0;});
@@ -387,14 +432,32 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:20px}
       tb.innerHTML="";
       rows.forEach(function(r,i){
         var tr=document.createElement("tr");
-        tr.innerHTML='<td><input data-f="n" value="'+esc(r.n)+'" style="width:100%;font:inherit;padding:3px"></td><td><input data-f="i" value="'+esc(r.i)+'" style="width:100%;font:inherit;padding:3px"></td><td><select data-f="s" style="font:inherit;padding:3px">'+ST.map(function(x){return "<option"+(x===r.s?" selected":"")+">"+x+"</option>";}).join("")+'</select></td><td><input data-f="p" value="'+esc(r.p)+'" placeholder="One sentence" style="width:100%;font:inherit;padding:3px"></td>';
+        tr.innerHTML='<td><input data-f="n" value="'+esc(r.n)+'" style="width:100%;font:inherit;padding:3px"></td><td><input data-f="i" value="'+esc(r.i)+'" style="width:100%;font:inherit;padding:3px"></td><td><select data-f="s" style="font:inherit;padding:3px">'+ST.map(function(x){return "<option"+(x===r.s?" selected":"")+">"+x+"</option>";}).join("")+'</select></td><td><input data-f="p" value="'+esc(r.p)+'" placeholder="One sentence" style="width:100%;font:inherit;padding:3px"></td><td><input data-f="o" value="'+esc(r.o||"")+'" placeholder="e.g. volunteers, venue, DJ" style="width:100%;font:inherit;padding:3px"></td><td><input data-f="d" value="'+esc(r.d||"")+'" placeholder="e.g. sponsors, space" style="width:100%;font:inherit;padding:3px"></td>';
         tr.querySelectorAll("[data-f]").forEach(function(e){e.addEventListener("input",function(){rows[i][e.getAttribute("data-f")]=e.value;save();});});
         tb.appendChild(tr);
       });
       sum();
     }
-    document.getElementById("radd").onclick=function(){rows.push({n:"",i:"",s:"Not invited",p:""});save();draw();};
+    document.getElementById("radd").onclick=function(){rows.push({n:"",i:"",s:"Not invited",p:"",o:"",d:""});save();draw();};
     draw();
+  })();
+  (function(){
+    var M=["Jerk chicken","Curry goat","Oxtail","Brown stew chicken","Vegetarian plate"],KEY="oneLoveMeals2027",v={};
+    try{v=JSON.parse(localStorage.getItem(KEY)||"{}");}catch(e){}
+    var tb=document.querySelector("#mt tbody");
+    M.forEach(function(m,i){
+      var tr=document.createElement("tr");
+      tr.innerHTML='<td>'+m+'</td><td><input type="number" min="0" data-m="'+i+'" value="'+(v[i]||0)+'" style="width:90px;font:inherit;color:#1a4fa0;padding:3px"></td>';
+      tb.appendChild(tr);
+    });
+    function tot(){var t=0;M.forEach(function(m,i){t+=parseFloat(document.querySelector('[data-m="'+i+'"]').value)||0;});
+      document.getElementById("mtot").innerHTML="<b>"+t+" of 300</b> meals chosen"+(t>300?" <b style='color:#7a1f35'>(over capacity)</b>":"")+". "+(300-t)+" seats still need a choice.";return t;}
+    document.querySelectorAll("#mt input").forEach(function(e){e.addEventListener("input",function(){v[e.getAttribute("data-m")]=e.value;try{localStorage.setItem(KEY,JSON.stringify(v));}catch(x){}tot();});});
+    tot();
+    document.getElementById("mcopy").onclick=function(){
+      var t="ONE LOVE meal count, Feb 6, 2027\n";M.forEach(function(m,i){t+=m+": "+(parseFloat(document.querySelector('[data-m="'+i+'"]').value)||0)+"\n";});
+      (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){document.getElementById("mmsg").textContent="Copied.";},function(){document.getElementById("mmsg").textContent="Copy not allowed here.";});
+    };
   })();
   var people=["Albert","Paul","Kirk","Nadia","Christine"];
   var AC=["Accept recommendation","Change it"];
@@ -410,6 +473,7 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:20px}
     ["8. Agreements before announcing",AC],
     ["9. Flyer and invitation wording",["Approve wording","Send back edits"]],
     ["10. Dinner menu and service",["A. Plated","B. Family-style (rec.)","C. Buffet"]],
+    ["14. Meal choice on the ticket",["Yes, on every ticket (rec.)","Table-level count only","No"]],
     ["13. Recruiting plan",["Accept recommendation","Change it"]],
     ["12. Presentation format",["A. Two minutes each in order (rec.)","B. Random order","C. Three minutes for large, one for small"]],
     ["11. Drinks model",["A. Non-alcoholic only","B. Beer included with dinner","C. Cash bar paid by guests"]],
