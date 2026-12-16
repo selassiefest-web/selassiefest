@@ -51,6 +51,7 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:20px}
   <a href="#who" style="color:#e9d9a8;margin:0 10px">Who can come</a>
   <a href="#people" style="color:#e9d9a8;margin:0 10px">Individuals</a>
   <a href="#promo" style="color:#e9d9a8;margin:0 10px">Marketing</a>
+  <a href="#fund" style="color:#e9d9a8;margin:0 10px">Auction &amp; fundraising</a>
   <a href="#tables" style="color:#e9d9a8;margin:0 10px">Tables &amp; chairs</a>
   <a href="#roster" style="color:#e9d9a8;margin:0 10px">Roster</a>
   <a href="#budget" style="color:#e9d9a8;margin:0 10px">Food &amp; drink budget</a>
@@ -373,6 +374,37 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:20px}
   <p class="who">Deciding committee: communications.</p>
 </div>
 
+<h2 id="fund">Silent auction and other fundraising</h2>
+<div class="card open">
+  <span class="pill o">Open 23</span>
+  <h3>Ways to raise money beyond the $50 ticket</h3>
+  <p>At $50 a ticket, a full house covers only part of a sit-down dinner for 300. These routes can close the gap. Every amount starts at $0 in the calculator below, because nothing is committed yet. The total feeds the master budget.</p>
+  <ul>
+    <li><b>Silent auction:</b> items donated by Caribbean restaurants, shops, artists and professionals (a dinner, a haircut, art, a catered party, a lesson, a service, a stay). The SelassieFest site already runs a <a href="/silent-auction/">silent auction</a> that uses Zeffy for bids. The dinner auction can use the same tool or numbered bid sheets, closing at a set hour during the dancing so winners pay before they leave.</li>
+    <li><b>Table sponsorships:</b> a business sponsors a table of 10 and is thanked on the program and from the stage.</li>
+    <li><b>Program ad book:</b> a one-page printed or digital program, with a business ad page.</li>
+    <li><b>The ask from the stage:</b> one short moment during the speeches, and a donation link and QR code at every table.</li>
+    <li><b>Raffle:</b> allowed only with the right license in Illinois, so it stays at $0 until the treasurer confirms one. The site's existing auction is a straightforward auction with no chance involved, which avoids that question.</li>
+    <li><b>Bar sales:</b> only if alcohol is confirmed (see the liquor questions in the budget).</li>
+  </ul>
+  <h3>Fundraising calculator</h3>
+  <div style="overflow-x:auto">
+  <table id="frt" style="min-width:640px"><thead><tr><th>Route</th><th>Quantity</th><th>Average amount, $</th><th>Share expected to sell, %</th><th style="text-align:right">Expected</th></tr></thead><tbody></tbody></table>
+  </div>
+  <p id="frsum" style="font-size:1.05rem"></p>
+  <p class="who">Example of how to fill it: 20 auction items at an average winning bid of $60 with 70% sold gives $840. That is an example, not a forecast.</p>
+  <h3>Silent auction: how it runs</h3>
+  <ul>
+    <li><b>Getting items:</b> every organization is asked to donate one item or service on the invitation; Caribbean businesses are asked individually; the existing restaurant donation program can supply some.</li>
+    <li><b>Starting bids:</b> set at about 40 to 50% of the item's value, with a bid increment.</li>
+    <li><b>Closing:</b> one closing time during the dance, announced from the stage; a checkout table at the door and a runner for winners.</li>
+    <li><b>Tax receipts:</b> the donor gets an acknowledgment from Ras Tafari Inc. A guest who pays more than the item is worth may be able to deduct only the excess. For any payment over $75, the IRS asks for a disclosure of the value of what the guest received. Ask the treasurer or an accountant to set the wording.</li>
+    <li><b>Records:</b> a simple list of each item, donor, value and winning bid. Keep names and contact details in the tracker, never on this page.</li>
+  </ul>
+  <p class="rec"><b>Recommendation:</b> run a silent auction with 20 to 30 donated items, ask every organization for one item, offer table sponsorships to Caribbean businesses at the start of January, and include a short donation moment during the speeches. Leave the raffle and the bar out until the licenses are confirmed.</p>
+  <p class="who">Deciding committee: finance and community partnerships.</p>
+</div>
+
 <h2 id="tables">Tables and chairs for the 30 tables</h2>
 <div class="card open">
   <span class="pill o">Open 18</span>
@@ -515,7 +547,7 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:20px}
 <h2>6. What the committees decide at the meeting</h2>
 <ol>
   <li>Accept the settled details in section 2 as the event.</li>
-  <li>Choose an option for each open decision, 1 to 22, or accept the recommendation.</li>
+  <li>Choose an option for each open decision, 1 to 23, or accept the recommendation.</li>
   <li>Name an owner and a due date for each open decision.</li>
   <li>Approve the promotional wording, or send back edits.</li>
   <li>Release the flyer and invitations only after the venue, caterer and sound agreements are confirmed.</li>
@@ -578,8 +610,8 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:20px}
     var sum=0,rows="";
     Object.keys(g).forEach(function(k){sum+=g[k];rows+="<tr><td>"+names[k]+"</td><td style='text-align:right'>"+money(g[k])+"</td></tr>";});
     var cont=sum*0.1,cost=sum+cont;
-    var tk=(parseFloat(document.getElementById("rv_t").value)||0)*TICKET,sp=parseFloat(document.getElementById("rv_s").value)||0,br=alc.checked?(parseFloat(document.getElementById("rv_b").value)||0):0;
-    var revenue=tk+sp+br,net=revenue-cost,be=Math.ceil(Math.max(cost-sp-br,0)/TICKET);
+    var tk=(parseFloat(document.getElementById("rv_t").value)||0)*TICKET,sp=parseFloat(document.getElementById("rv_s").value)||0,br=alc.checked?(parseFloat(document.getElementById("rv_b").value)||0):0,fr=window.FR||0;
+    var revenue=tk+sp+br+fr,net=revenue-cost,be=Math.ceil(Math.max(cost-sp-br-fr,0)/TICKET);
     document.getElementById("budsum").innerHTML=
       "<table><thead><tr><th>Master budget</th><th style='text-align:right'>Amount</th></tr></thead>"+rows+
       "<tr><td>10% contingency on everything (Charly Black budget)</td><td style='text-align:right'>"+money(cont)+"</td></tr>"+
@@ -587,6 +619,7 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:20px}
       "<tr><td>Ticket revenue</td><td style='text-align:right'>"+money(tk)+"</td></tr>"+
       "<tr><td>Sponsors and table sponsorships</td><td style='text-align:right'>"+money(sp)+"</td></tr>"+
       "<tr><td>Bar sales"+(alc.checked?"":" (alcohol off)")+"</td><td style='text-align:right'>"+money(br)+"</td></tr>"+
+      "<tr><td>Silent auction and other fundraising (from the calculator above)</td><td style='text-align:right'>"+money(fr)+"</td></tr>"+
       "<tr><td><b>Total revenue</b></td><td style='text-align:right'><b>"+money(revenue)+"</b></td></tr>"+
       "<tr><td><b>"+(net>=0?"Surplus":"Shortfall")+"</b></td><td style='text-align:right;color:"+(net>=0?"#0f5a43":"#7a1f35")+"'><b>"+money(Math.abs(net))+"</b></td></tr>"+
       "<tr><td>Tickets needed to break even at $50 (after sponsors and bar)</td><td style='text-align:right'>"+(be>300?be+" (more than the 300 seats)":be)+"</td></tr>"+
@@ -601,7 +634,7 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:20px}
     });
   }
   document.querySelectorAll("#bud input, #rv_t, #rv_s, #rv_b").forEach(function(e){e.addEventListener("input",calc);});
-  alc.addEventListener("change",calc); calc();
+  alc.addEventListener("change",calc); calc(); window.__calc=calc;
 
   (function(){
     var n=document.getElementById("tn"),m=document.getElementById("tm"),c=document.getElementById("tc"),o=document.getElementById("tout"),t=document.getElementById("tord"),k="oneLoveOrder2027";
@@ -713,6 +746,28 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:20px}
     ids.forEach(function(i){document.getElementById(i).addEventListener("input",go);}); go();
   })();
   (function(){
+    var R=[["Silent auction items",0,0,70],["Table sponsorships (a table of 10)",0,0,100],["Program ad pages",0,0,100],["Donation moment: guests giving",0,0,100],["Raffle (only with a license)",0,0,100]];
+    var KEY="oneLoveFund2027",v={};try{v=JSON.parse(localStorage.getItem(KEY)||"{}");}catch(e){}
+    var tb=document.querySelector("#frt tbody");
+    var st='style="width:90px;font:inherit;color:#1a4fa0;padding:3px"';
+    R.forEach(function(r,i){
+      var q=v["q"+i]!==undefined?v["q"+i]:r[1],a=v["a"+i]!==undefined?v["a"+i]:r[2],p=v["p"+i]!==undefined?v["p"+i]:r[3];
+      var tr=document.createElement("tr");
+      tr.innerHTML="<td>"+r[0]+'</td><td><input type="number" min="0" data-fr="q'+i+'" value="'+q+'" '+st+'></td><td><input type="number" min="0" data-fr="a'+i+'" value="'+a+'" '+st+'></td><td><input type="number" min="0" max="100" data-fr="p'+i+'" value="'+p+'" '+st+'></td><td style="text-align:right" id="fre'+i+'"></td>';
+      tb.appendChild(tr);
+    });
+    function g(k){return parseFloat(document.querySelector('[data-fr="'+k+'"]').value)||0;}
+    function go(){
+      var tot=0;
+      R.forEach(function(r,i){var e=g("q"+i)*g("a"+i)*g("p"+i)/100;tot+=e;document.getElementById("fre"+i).textContent="$"+Math.round(e).toLocaleString("en-US");});
+      window.FR=tot;
+      document.getElementById("frsum").innerHTML="<b>Expected from fundraising: $"+Math.round(tot).toLocaleString("en-US")+"</b>. This flows into the master budget revenue."+(tot===0?" Nothing is entered yet, so it is $0.":"");
+      if(window.__calc) window.__calc();
+    }
+    document.querySelectorAll("#frt input").forEach(function(e){e.addEventListener("input",function(){v[e.getAttribute("data-fr")]=e.value;try{localStorage.setItem(KEY,JSON.stringify(v));}catch(x){}go();});});
+    go();
+  })();
+  (function(){
     var C=[["Meaning for the community",3,[5,5,3,3,5,4]],["Weekend turnout",3,[5,1,4,5,1,5]],["Weather and travel",2,[2,4,4,4,5,5]],["Time to plan and recruit",3,[2,5,5,5,5,5]],["Venue availability (unknown)",3,[3,3,3,3,3,3]],["No holiday clash",2,[4,3,2,4,4,4]]];
     var tb=document.querySelector("#dsc tbody");
     C.forEach(function(c,i){
@@ -742,6 +797,7 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:20px}
     ["8. Agreements before announcing",AC],
     ["9. Flyer and invitation wording",["Approve wording","Send back edits"]],
     ["10. Dinner menu and service",["A. Plated","B. Family-style (rec.)","C. Buffet"]],
+    ["23. Silent auction and fundraising plan",["Accept recommendation","Change it"]],
     ["22. Which date",["A. Sat Feb 6, 2027","B. Tue May 11, 2027","C. Sat May 8, 2027","D. Sat May 15, 2027","E. Thu Sep 23, 2027","F. Sat Sep 25, 2027"]],
     ["21. Door sales: price and dinner cut-off",["Same $50, door closes for dinner 6:15 PM (rec.)","Higher door price","Door entry for the dance only"]],
     ["20. Liquor sales: confirm before planning",["No alcohol (rec. until a license is in writing)","Cash bar","Beer included"]],
