@@ -41,6 +41,13 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:20px}
   <p class="tag">One Caribbean. One Community. One Love.</p>
   <p class="tag">Saturday, February 6, 2027 &middot; Committee decision page for deliberation</p>
 </header>
+<nav style="background:#123d33;text-align:center;padding:10px 12px;font-size:.9rem;position:sticky;top:0;z-index:5">
+  <a href="#settled" style="color:#e9d9a8;margin:0 10px">Settled</a>
+  <a href="#open" style="color:#e9d9a8;margin:0 10px">Open decisions</a>
+  <a href="#menu" style="color:#e9d9a8;margin:0 10px">Menu</a>
+  <a href="#grid-h" style="color:#e9d9a8;margin:0 10px">Decision grid</a>
+  <a href="#wording" style="color:#e9d9a8;margin:0 10px">Wording</a>
+</nav>
 <main>
 
 <p>This page puts the whole plan in one place so the committees can deliberate. <strong>Settled</strong> items are what has been decided. <strong>Open</strong> items each have the question, the options, and a recommendation for the committee to accept or change. Nothing here has been announced or sent. The flyer and invitations wait for the committees.</p>
@@ -51,7 +58,7 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:20px}
   <p>Recommended positioning: <strong>the first annual One Love Caribbean Community Dinner &amp; Dance</strong>, so Ras Tafari Inc. builds a yearly meeting point for Chicago's Caribbean organizations and business community.</p>
 </div>
 
-<h2>2. Settled</h2>
+<h2 id="settled">2. Settled</h2>
 <div class="grid">
   <div class="card settled fact"><b>Date</b><span>Saturday, February 6, 2027</span></div>
   <div class="card settled fact"><b>Venue</b><span>Lost Boyz Inc. Auditorium, 1802 E. 71st Street, Chicago, IL 60649</span></div>
@@ -76,7 +83,7 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:20px}
   <tr><td>The Caribbean Showcase</td><td>Flags, cultural representation, music and community participation from each nation.</td></tr>
 </table>
 
-<h2>4. Open decisions for the committees</h2>
+<h2 id="open">4. Open decisions for the committees</h2>
 
 <div class="card open">
   <span class="pill o">Open 1</span>
@@ -153,7 +160,36 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:20px}
   <p class="who">Deciding committee: communications.</p>
 </div>
 
-<h2>5. Proposed promotional wording</h2>
+<h2 id="menu">The dinner menu (proposed, for the committees and the caterer to confirm)</h2>
+<div class="card open">
+  <span class="pill o">Open 10</span>
+  <p>No menu has been received from Tropical Island yet. This is a proposed Caribbean-wide menu for deliberation, so the dinner speaks to more than one island. The caterer confirms what it can prepare for 300 and at what price per plate.</p>
+  <table>
+    <tr><th>Course</th><th>Proposed dishes</th></tr>
+    <tr><td>Mains (choose the set the caterer can do well)</td><td>Jerk chicken; curry goat; oxtail; brown stew chicken; stew peas or pelau as a Caribbean-wide dish</td></tr>
+    <tr><td>Sides</td><td>Rice and peas; steamed cabbage; fried plantain; macaroni pie; festival or bammy</td></tr>
+    <tr><td>Vegetarian plate</td><td>Ital-style vegetable stew or curried chickpeas with rice, so every table has an option</td></tr>
+    <tr><td>Dessert</td><td>Rum-free sweet potato pudding, coconut drops or gizzada</td></tr>
+    <tr><td>Drinks</td><td>Sorrel, ginger beer, fruit punch and water. Any alcohol depends on the venue license (Open 7).</td></tr>
+  </table>
+  <ul><li>A. Plated: one main, two sides, a vegetarian choice, chosen at ticketing.</li><li>B. Family-style platters at each table, which suits a table of 10 and an organization delegation.</li><li>C. Buffet line, which is faster but slower to clear for introductions.</li></ul>
+  <p class="rec"><b>Recommendation:</b> B, family-style platters with a vegetarian platter on every table. It keeps the delegations together, is quick to serve in the 9 to 10 PM window, and shows each island's dishes at one table. Ask the caterer to confirm allergens and halal or vegan needs at ticketing.</p>
+  <p class="who">Deciding committee: event operations, with vendor relations.</p>
+</div>
+
+<h2 id="grid-h">Decision grid</h2>
+<p>Each decision maker picks an answer for every question. Choices save in this browser only, so on a shared screen the group can fill it in together. Use <b>Copy results</b> to paste the grid into an email or the minutes. Questions map to the open decisions above.</p>
+<div style="overflow-x:auto">
+<table id="grid" style="min-width:760px">
+  <thead><tr><th style="width:26%">Question</th><th>Albert</th><th>Paul</th><th>Kirk</th><th>Nadia</th><th>Christine</th><th>Tally</th></tr></thead>
+  <tbody></tbody>
+</table>
+</div>
+<p><button id="copy" type="button" style="font:inherit;padding:8px 16px;background:var(--emerald);color:#fff;border:0;border-radius:6px;cursor:pointer">Copy results</button>
+<button id="clear" type="button" style="font:inherit;padding:8px 16px;background:#fff;color:var(--burgundy);border:1px solid var(--burgundy);border-radius:6px;cursor:pointer;margin-left:8px">Clear all</button>
+<span id="msg" class="who" style="margin-left:10px"></span></p>
+
+<h2 id="wording">5. Proposed promotional wording</h2>
 <div class="card">
   <p><strong>ONE LOVE: A Caribbean Dinner &amp; Dance</strong><br>
   <em>One Caribbean. One Community. One Love.</em></p>
@@ -171,13 +207,76 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:20px}
 <h2>6. What the committees decide at the meeting</h2>
 <ol>
   <li>Accept the settled details in section 2 as the event.</li>
-  <li>Choose an option for each open decision, 1 to 9, or accept the recommendation.</li>
+  <li>Choose an option for each open decision, 1 to 10, or accept the recommendation.</li>
   <li>Name an owner and a due date for each open decision.</li>
   <li>Approve the promotional wording, or send back edits.</li>
   <li>Release the flyer and invitations only after the venue, caterer and sound agreements are confirmed.</li>
 </ol>
 
 </main>
+<script>
+(function(){
+  var people=["Albert","Paul","Kirk","Nadia","Christine"];
+  var AC=["Accept recommendation","Change it"];
+  var qs=[
+    ["Settled details (section 2)",["Approve","Change"]],
+    ["1. Dinner timing",["A. Dinner 9 to 10 PM (rec.)","B. Dinner after intros","C. Plated 10:30 + welcome plate"]],
+    ["2. Caterer name and terms",["Hold name until confirmed (rec.)","Print as is","Other"]],
+    ["3. Organization tables",["A. One table of 10 each","B. Tables of 8 or 10, first come","C. About 20 org / 4 guests / 6 buyers (rec.)"]],
+    ["4. Invitation list and sender",AC],
+    ["5. Tickets and money",["A. Online, name per seat","B. Org pays for table","C. Both, cut-off 2 weeks out (rec.)"]],
+    ["6. Money goal",["Surplus","Break even","Gift to the community"]],
+    ["7. Hours, license, safety",AC],
+    ["8. Agreements before announcing",AC],
+    ["9. Flyer and invitation wording",["Approve wording","Send back edits"]],
+    ["10. Dinner menu and service",["A. Plated","B. Family-style (rec.)","C. Buffet"]]
+  ];
+  var KEY="oneLoveGrid2027", saved={};
+  try{saved=JSON.parse(localStorage.getItem(KEY)||"{}");}catch(e){}
+  var tb=document.querySelector("#grid tbody");
+  qs.forEach(function(q,i){
+    var tr=document.createElement("tr");
+    var h="<td><b>"+q[0]+"</b></td>";
+    people.forEach(function(p,j){
+      h+='<td><select data-k="'+i+"-"+j+'" style="width:100%;font:inherit;font-size:.82rem;padding:4px"><option value="">-</option>';
+      q[1].forEach(function(o){h+="<option>"+o+"</option>";});
+      h+="</select></td>";
+    });
+    h+='<td class="who" id="t'+i+'"></td>';
+    tr.innerHTML=h; tb.appendChild(tr);
+  });
+  function tally(i){
+    var c={},n=0;
+    people.forEach(function(p,j){var v=saved[i+"-"+j];if(v){c[v]=(c[v]||0)+1;n++;}});
+    var s=Object.keys(c).map(function(k){return c[k]+" "+k;}).join("; ");
+    document.getElementById("t"+i).textContent=n?(n+"/5: "+s):"";
+  }
+  document.querySelectorAll("#grid select").forEach(function(s){
+    var k=s.getAttribute("data-k"); if(saved[k]) s.value=saved[k];
+    s.addEventListener("change",function(){
+      if(s.value) saved[k]=s.value; else delete saved[k];
+      try{localStorage.setItem(KEY,JSON.stringify(saved));}catch(e){}
+      tally(parseInt(k,10));
+    });
+  });
+  qs.forEach(function(q,i){tally(i);});
+  var msg=document.getElementById("msg");
+  document.getElementById("copy").onclick=function(){
+    var t="ONE LOVE decision grid (Feb 6, 2027)\n";
+    qs.forEach(function(q,i){
+      t+="\n"+q[0]+"\n";
+      people.forEach(function(p,j){t+="  "+p+": "+(saved[i+"-"+j]||"no answer")+"\n";});
+    });
+    (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){msg.textContent="Copied.";},function(){msg.textContent="Copy not allowed here.";});
+  };
+  document.getElementById("clear").onclick=function(){
+    if(!confirm("Clear every answer in this grid?")) return;
+    saved={}; try{localStorage.removeItem(KEY);}catch(e){}
+    document.querySelectorAll("#grid select").forEach(function(s){s.value="";});
+    qs.forEach(function(q,i){tally(i);});
+  };
+})();
+</script>
 <footer>Ras Tafari Inc. &middot; 501(c)(3) &middot; EIN 42-3036705 &middot; Draft for committee deliberation, not yet announced.</footer>
 </body>
 </html>
