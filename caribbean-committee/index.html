@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Caribbean Culture Committee (proposed) | South Shore Cultural Center</title>
+<style>
+:root{--bg:#10140f;--card:#1a2118;--ink:#f2f0e8;--dim:#b9bdb0;--gold:#EDBB2E;--green:#2f7d4a;--line:#33402f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Jost,"Segoe UI",Arial,sans-serif}
+main,header,footer{max-width:860px;margin:0 auto;padding:20px}
+h1{font-size:clamp(2rem,6vw,3rem);line-height:1.1;margin:10px 0}
+h2{color:var(--gold);margin-top:44px}
+.tag{display:inline-block;border:1px solid var(--gold);color:var(--gold);border-radius:99px;padding:3px 14px;font-size:.85rem}
+.dim{color:var(--dim)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:10px 0}
+.card h3{margin:0 0 4px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+button,input{font:inherit;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 14px}
+button{cursor:pointer}
+button[aria-pressed="true"],button.main{background:var(--green);border-color:var(--green);color:#fff}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input[type=date]{color-scheme:dark}
+input[type=text]{width:100%;margin:8px 0}
+label.pick{display:block;margin-top:8px;cursor:pointer}
+table{width:100%;border-collapse:collapse}
+td{border-bottom:1px solid var(--line);padding:8px 6px;vertical-align:top}
+details{margin:8px 0}summary{cursor:pointer;font-weight:600}
+a{color:var(--gold)}
+</style>
+</head>
+<body>
+<header>
+  <span class="tag">Proposal: not yet approved by the Advisory Council</span>
+  <h1>Caribbean Culture Committee</h1>
+  <p>A proposed committee to bring Caribbean music, dance, food traditions, art and history into the year at the South Shore Cultural Center, 7059 S. South Shore Drive, Chicago. Neighbors of all backgrounds welcome.</p>
+</header>
+<main>
+
+<h2>The year we could build</h2>
+<p class="dim">Draft ideas. Tick the ones you would come to or help with.</p>
+<div class="row" id="filters">
+  <button type="button" data-f="all" aria-pressed="true">All</button>
+  <button type="button" data-f="music" aria-pressed="false">Music and dance</button>
+  <button type="button" data-f="family" aria-pressed="false">Families and youth</button>
+  <button type="button" data-f="history" aria-pressed="false">History and food</button>
+</div>
+<div id="events"></div>
+
+<h2>Tell us what you want</h2>
+<div class="card">
+  <input type="text" id="idea" placeholder="Another idea, or how you can help" aria-label="Another idea, or how you can help">
+  <button type="button" class="main" id="copy">Copy my picks</button>
+  <p id="copied" role="status" class="dim">Nothing is sent from this page. Copy your picks and share them with a committee organizer.</p>
+  <p id="out" style="white-space:pre-wrap"></p>
+</div>
+
+<h2>Heritage dates</h2>
+<p id="next"></p>
+<table id="dates"></table>
+
+<h2>Plan an event</h2>
+<p>Pick a date to see the committee's suggested planning steps. These are planning targets, not Park District deadlines.</p>
+<input type="date" id="day" aria-label="Event date" value="2027-06-19">
+<table id="plan"></table>
+
+<h2>How the committee would work</h2>
+<details open><summary>Purpose and scope</summary><p>Grow community interest and participation in Caribbean culture at the Center. The whole region: English, Spanish, French, Dutch and Creole speaking Caribbean, and the diaspora in Chicago. No single country, faith, organization or business leads it.</p></details>
+<details><summary>What it can and cannot do</summary><p>It recommends and organizes programs the Council approves. It does not set Park District programs or fees, speak for the Park District, sign agreements, or spend or hold money. Members say when they have a personal or business interest and do not vote on it.</p></details>
+<details><summary>Roles</summary><p>Chair, Vice Chair, Recorder, Program lead, Heritage and education lead, Outreach lead, Resources liaison. Anyone who handles money or works with children completes a Park District volunteer application and background check first.</p></details>
+<details><summary>Meetings</summary><p>Monthly in the first year, with a report to the Council. The Council's membership meets the second Saturday of each month at 10:30 a.m. and meetings are open to the public. Check the <a href="https://www.chicagoparkdistrict.com/parks-facilities/south-shore-cultural-center-park">Park District's page for the Center</a> before you go.</p></details>
+</main>
+<footer class="dim">Draft for community discussion. Not an official Chicago Park District or Advisory Council page.</footer>
+
+<script>
+const events = [
+  ["Winter","Elders' story circle","Listening session: what should this committee do?",["history","family"]],
+  ["May","Flags and families afternoon","Near Haitian Flag Day and Guyana's independence day.",["family"]],
+  ["June","Caribbean American Heritage Month celebration","The signature event: music, dance, art display, and vendors if approved.",["music","family"]],
+  ["August","Emancipation and independence evening","Marking Emancipation Day, Jamaica and Trinidad and Tobago.",["music","history"]],
+  ["November","Food traditions and history talk","With a year-end look back.",["history"]]
+];
+const heritage = [
+  [1,1,"Haiti: Independence Day"],[5,18,"Haiti: Flag Day"],[5,26,"Guyana: Independence Day"],[6,1,"Caribbean American Heritage Month begins"],
+  [8,1,"Emancipation Day"],[8,6,"Jamaica: Independence Day"],[8,31,"Trinidad and Tobago: Independence Day"],[11,30,"Barbados: Independence Day"]
+];
+const $ = id => document.getElementById(id);
+const el = (tag, text) => { const n = document.createElement(tag); if (text) n.textContent = text; return n; };
+let saved = [];
+try { saved = JSON.parse(localStorage.getItem("ccc-picks")) || []; } catch (e) {}
+
+events.forEach(([when, name, about, kinds]) => {
+  const card = el("div"); card.className = "card"; card.dataset.k = kinds.join(" ");
+  card.append(el("h3", name), el("div", when + ". " + about));
+  const label = el("label"); label.className = "pick";
+  const box = el("input"); box.type = "checkbox"; box.value = name; box.checked = saved.includes(name);
+  box.onchange = () => { try { localStorage.setItem("ccc-picks", JSON.stringify(picks())); } catch (e) {} };
+  label.append(box, " I'm interested");
+  card.append(label);
+  $("events").append(card);
+});
+const picks = () => [...document.querySelectorAll("#events input:checked")].map(b => b.value);
+
+$("filters").onclick = e => {
+  const f = e.target.dataset.f; if (!f) return;
+  [...$("filters").children].forEach(b => b.setAttribute("aria-pressed", b === e.target));
+  [...$("events").children].forEach(c => c.hidden = f !== "all" && !c.dataset.k.includes(f));
+};
+
+$("copy").onclick = async () => {
+  const text = "Caribbean Culture Committee\nInterested in: " + (picks().join(", ") || "(nothing ticked)") + "\nIdea or help: " + ($("idea").value.trim() || "-");
+  $("out").textContent = text;
+  try { await navigator.clipboard.writeText(text); $("copied").textContent = "Copied. Paste it into a text or email."; }
+  catch (e) { $("copied").textContent = "Select the text below and copy it."; }
+};
+
+const fmt = d => d.toLocaleDateString("en-US", {weekday:"short", month:"short", day:"numeric", year:"numeric"});
+const row = (table, a, b) => { const tr = el("tr"); tr.append(el("td", a), el("td", b)); $(table).append(tr); };
+heritage.forEach(([m, d, n]) => row("dates", new Date(2027, m - 1, d).toLocaleDateString("en-US", {month:"long", day:"numeric"}), n));
+const now = new Date(); now.setHours(0,0,0,0);
+const upcoming = [now.getFullYear(), now.getFullYear() + 1]
+  .flatMap(y => heritage.map(([m, d, n]) => [new Date(y, m - 1, d), n])).find(([d]) => d >= now);
+const left = Math.round((upcoming[0] - now) / 864e5);
+$("next").textContent = "Next up: " + upcoming[1] + (left ? ", in " + left + (left === 1 ? " day." : " days.") : ", today.");
+
+const steps = [[-120,"Write a one-page plan"],[-90,"Council vote; talk with the Park Supervisor"],[-75,"File the Activity Request Form"],[-60,"Apply for permits"],[-30,"Ask permission for flyers and banners; start publicity"],[-7,"Confirm volunteers and run of show"],[0,"Event day"],[14,"Report back to the Council"]];
+function plan() {
+  $("plan").textContent = "";
+  if (!$("day").value) return;
+  steps.forEach(([n, what]) => {
+    const d = new Date($("day").value + "T12:00"); d.setDate(d.getDate() + n);
+    row("plan", fmt(d), what);
+  });
+}
+$("day").oninput = plan; plan();
+</script>
+</body>
+</html>
