@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Venue partner meeting agenda</title>
+<style>
+:root{--red:#D2292D;--gold:#EDBB2E;--blue:#2F6AC0;--ink:#1b1f27;--mut:#5a6372;--line:#d9dde4;--bg:#f6f7f9}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 Jost,"Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#fff;border-bottom:6px solid;border-image:linear-gradient(90deg,var(--red) 0 33%,var(--gold) 33% 66%,var(--blue) 66%) 1;padding:18px 24px}
+header h1{margin:0 0 4px;font-size:1.6rem}
+header p{margin:0;color:var(--mut)}
+.bar{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);padding:8px 24px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar button,.bar select{font:inherit;font-size:.9rem;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer}
+.bar button.primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+.bar .sp{flex:1}
+#status{font-size:.85rem;color:var(--mut)}
+main{max-width:1000px;margin:0 auto;padding:20px 24px 80px}
+section{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin:18px 0}
+section>h2{margin:0 0 4px;font-size:1.25rem;display:flex;gap:10px;align-items:baseline}
+section>h2 .n{background:var(--ink);color:#fff;border-radius:6px;padding:0 8px;font-size:.9rem}
+section>.why{margin:0 0 10px;color:var(--mut);font-size:.92rem}
+[contenteditable]{outline:none;border-radius:4px}
+[contenteditable]:hover{background:#fffbe9}
+[contenteditable]:focus{background:#fff6cc;box-shadow:0 0 0 2px var(--gold)}
+.meta{display:grid;grid-template-columns:150px 1fr;gap:6px 12px}
+.meta b{color:var(--mut);font-weight:600}
+.known li{margin:4px 0}
+table{border-collapse:collapse;width:100%}
+td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{color:var(--mut);font-size:.85rem}
+.q{display:grid;grid-template-columns:24px 1fr 84px 26px;gap:8px;padding:9px 0;border-top:1px solid var(--line);align-items:start}
+.q:first-of-type{border-top:0}
+.q input[type=checkbox]{margin-top:5px;width:18px;height:18px}
+.q.done .qt{color:var(--mut);text-decoration:line-through}
+.qt{font-weight:500}
+.ans{grid-column:2/4;margin-top:4px;min-height:1.6em;border-left:3px solid var(--gold);padding:2px 8px;color:#243;background:#fffdf3}
+.ans:empty:before{content:"Answer / notes";color:#9aa3b0}
+.pri{font:inherit;font-size:.8rem;padding:3px 4px;border:1px solid var(--line);border-radius:6px;background:#fff}
+.pri.must{border-color:var(--red);color:var(--red);font-weight:600}
+.pri.should{border-color:var(--blue);color:var(--blue)}
+.x{border:0;background:none;color:#a33;cursor:pointer;font-size:1.1rem;padding:0}
+.add{margin-top:8px;font:inherit;font-size:.88rem;border:1px dashed #aab;background:#fff;border-radius:8px;padding:5px 12px;cursor:pointer;color:var(--blue)}
+.hidden{display:none!important}
+.sub{font-weight:700;margin:12px 0 2px;color:var(--blue)}
+.note{background:#eef4fd;border-left:4px solid var(--blue);padding:8px 12px;border-radius:6px;margin:8px 0;font-size:.92rem}
+.warn{background:#fdf1f1;border-left:4px solid var(--red)}
+@media print{.bar,.add,.x{display:none}body{background:#fff}section{break-inside:auto;border:0;padding:6px 0}.q{break-inside:avoid}[contenteditable]:hover{background:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1 contenteditable="true">Venue and community partner: meeting agenda and question bank</h1>
+  <p contenteditable="true">Meeting agenda and question bank. Every line on this page is editable: click any text to change it, tick a question when it is answered, type the answer under it.</p>
+</header>
+
+<div class="bar">
+  <button class="primary" id="save">Save in this browser</button>
+  <button id="dl">Download editable copy (.html)</button>
+  <button id="print">Print / PDF</button>
+  <select id="filter">
+    <option value="all">Show all questions</option>
+    <option value="must">Must ask only</option>
+    <option value="open">Not yet asked</option>
+  </select>
+  <button id="reset">Clear answers and ticks</button>
+  <span class="sp"></span>
+  <span id="status"></span>
+</div>
+
+<main id="doc">
+
+<section id="s-meta">
+  <h2><span class="n">0</span>The meeting</h2>
+  <div class="meta">
+    <b>Date and time</b><span contenteditable="true">[add]</span>
+    <b>Where</b><span contenteditable="true">[add]</span>
+    <b>Host organization</b><span contenteditable="true">[add names and titles]</span>
+    <b>Ras Tafari Inc.</b><span contenteditable="true">[add who attends]</span>
+    <b>Purpose</b><span contenteditable="true">Turn a verbal partnership into a written plan: who does what, what space we can use, for which events, on what terms.</span>
+    <b>What we leave with</b><span contenteditable="true">A named contact on each side, the list of events and dates we ask the space for, the terms and paperwork for each, owners and dates for every next step.</span>
+  </div>
+</section>
+
+
+<section id="s-run">
+  <h2><span class="n">2</span>Run of show (about 75 minutes; trim to fit)</h2>
+  <table>
+    <tr><th style="width:90px">Minutes</th><th>Block</th><th>Goal</th></tr>
+    <tr><td contenteditable="true">0 to 5</td><td contenteditable="true"><b>Welcome and thanks</b></td><td contenteditable="true">Thank the hosts. Confirm the time we have and the aim of the meeting.</td></tr>
+    <tr><td contenteditable="true">5 to 15</td><td contenteditable="true"><b>A. Their vision and priorities</b></td><td contenteditable="true">Listen first. Hear what the host organization wants for young people in 2027 before we propose anything.</td></tr>
+    <tr><td contenteditable="true">15 to 25</td><td contenteditable="true"><b>B. How we partner</b></td><td contenteditable="true">Roles, contacts, decision-makers, what goes in writing.</td></tr>
+    <tr><td contenteditable="true">25 to 45</td><td contenteditable="true"><b>C to F. The space and each proposed event</b></td><td contenteditable="true">What we can use, when, at what cost and under what rules. One Love first (it has a date pressure), then the others.</td></tr>
+    <tr><td contenteditable="true">45 to 55</td><td contenteditable="true"><b>G to J. DJ Lab, summer 2027, youth roles, money</b></td><td contenteditable="true">Referrals and sign-up by Jan 5, summer roles, paid youth work, shared funding.</td></tr>
+    <tr><td contenteditable="true">55 to 65</td><td contenteditable="true"><b>K to M. Marketing, safeguarding, risk</b></td><td contenteditable="true">Announcements, consent, what happens when something goes wrong.</td></tr>
+    <tr><td contenteditable="true">65 to 75</td><td contenteditable="true"><b>N. Next steps</b></td><td contenteditable="true">Read back owners and dates. Agree the date of the written agreement and the next meeting.</td></tr>
+  </table>
+</section>
+
+<!-- question sections are rendered below by script -->
+<div id="qsections"></div>
+
+<section id="s-parking">
+  <h2><span class="n">+</span>Parking lot (ideas and asks that came up and need a later meeting)</h2>
+  <p class="why">Type here during the meeting.</p>
+  <div contenteditable="true" style="min-height:90px;border:1px dashed #bbb;padding:8px"></div>
+</section>
+
+<section id="s-actions">
+  <h2><span class="n">+</span>Next steps (fill in before you leave the room)</h2>
+  <table id="actions">
+    <tr><th>Action</th><th style="width:150px">Owner</th><th style="width:130px">Due</th></tr>
+    <tr><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td></tr>
+    <tr><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td></tr>
+    <tr><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td></tr>
+    <tr><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td></tr>
+  </table>
+  <button class="add" id="addrow">+ Add action row</button>
+  <p class="why" style="margin-top:10px">After the meeting: log it in the tracker (partner row and activity) and send a thank-you with the read-back of the next steps. Greetings salutation; Stephen says "send".</p>
+</section>
+
+</main>
+
+<script>
+/* P = priority: m must ask, s should ask, i if time. */
+const SECTIONS = [
+ {id:'A', t:'Their vision and priorities', why:'Start by listening. Everything we propose later should fit what they say here.', qs:[,
+  ['m','Which of your programs and spaces are busiest, and when are they quiet? Where could we add value without crowding you?'],
+  ['s','You said the organization is run by young people. How do your youth leaders take part in decisions, and how should we involve them from the start?'],
+  ['s','What have past partnerships with outside groups looked like for you? What worked, and what do you want done differently with us?'],
+  ['s','What are the red lines: things you will not do, or do not want associated with your name or space?'],
+  ['i','Is there anything we have misunderstood from the Dec 13 and Dec 15 conversations?']
+ ]},
+ {id:'B', t:'How we partner: roles, contacts, decisions, paperwork', why:'Nothing is signed. Decide what should be written down and by when.', qs:[,
+  ['m','What do you want in writing: a memorandum of understanding for the partnership, a separate space-use agreement for each event, or both?'],
+  ['s','Who drafts it, who reviews it, and what date should we both aim for to have it signed?'],
+  ['s','What is the term: one season, calendar year 2027, or open-ended with a review date? How does either side step back?'],
+  ['s','Is the partnership exclusive in any way (for example, other DJ or youth-arts groups using your space or network)? We do not ask for exclusivity; do you?'],
+  ['s','Do you want a regular check-in (monthly 20-minute call) and who sets the agenda?'],
+  ['s','Do you need anything from Ras Tafari Inc. to proceed: W-9, IRS determination letter (EIN 42-3036705), board list, insurance certificate, references, letters of support?'],
+ ]},
+ {id:'C', t:'The space: what it is and what we can use', why:'Ask about everything around it too: rooms, outdoor space, equipment.', qs:[
+  ['m','Which spaces can we use: auditorium, classrooms, kitchen, outdoor lot or yard, offices, rooftop? Can we walk through each today?'],
+  ['m','What is the true capacity of the auditorium for (a) seated dinner with tables, (b) standing or dance floor, (c) theater seating? What does your occupancy placard say?'],
+  ['m','Does the room have a stage? Dimensions, height, how many people it holds, steps or ramp, and can it be extended?'],
+  ['m','What sound system, microphones, mixer, speakers, lighting and screens are installed, and what is in working order? Can we bring our own DJ equipment, and where can it be set up and locked?'],
+  ['m','Electric: how many outlets and circuits, what amperage is available at the stage and in the kitchen? Any limits on generators or extension cords?'],
+  ['s','Is there a working kitchen? Gas or electric, refrigeration, sinks, hot water, a licensed caterer\'s access, and the rule for outside caterers?'],
+  ['s','Tables and chairs: how many do you own, what condition, who sets up and breaks down, and is storage available? Do we rent extras?'],
+  ['m','Restrooms: how many, where, and are they accessible? Is the building fully ADA accessible (ramps, doors, elevator, accessible restroom, parking)?'],
+  ['s','Heating, cooling and ventilation: does the room stay comfortable in winter and in summer with 300 people and dancing?'],
+  ['s','Wi-Fi and cell service: is there guest Wi-Fi, and does it support card readers and ticket scanning?'],
+  ['s','Where is the loading entrance? Truck access, elevator, stairs, distance from the curb to the room, and where do vendors and DJs park?'],
+  ['s','Parking and transit: how many spaces, street parking rules, nearby CTA and Metra, and any need for a shuttle or valet?'],
+  ['s','Coat check, cash handling, a green room for performers, a quiet room for children, a first aid spot: which can we use?'],
+  ['s','Security and cameras: what exists, who monitors it, and can we station our own security or hire one jointly?'],
+  ['s','Keys, alarm codes and door access: who is on site, and who opens and locks before and after events?'],
+  ['i','Are there areas or items that are off limits (donor walls, art, memorial displays, other organizations\' equipment)?'],
+  ['i','Can we photograph and film the space for planning and promotion, and may we show it on our pages?']
+ ]},
+ {id:'D', t:'Booking, scheduling and cost', why:'Dates, holds, price, deposits and what the price includes.', qs:[
+  ['m','What dates in the next 12 months are free, and what is already booked by you, the city or another renter? Can we see your calendar?'],
+  ['m','How do we hold a date, how long does a hold last, and what turns a hold into a firm booking (deposit, signed agreement)?'],
+  ['s','Deposit amount, when due, refundable or not, and the cancellation and rescheduling terms from either side.'],
+  ['s','Hours: what are the earliest load-in and the latest end time (our plan runs to about 1:45 am), and what are the overtime charges and neighbor noise limits?'],
+  ['s','Setup and teardown: how many hours before and after are included, and who cleans, takes out trash and restores the room? Is there a cleaning fee or a damage deposit?'],
+  ['s','Staff on duty: do you require one of your staff on site, and is that included or billed hourly?'],
+  ['s','Do you give a lower rate to nonprofits, to youth-run events or to recurring bookings?'],
+  ['s','Do you have priority days (your own programming, the city, funders) that could bump us? How much notice would we get?'],
+  ['i','Do you want to be a co-host of any event so the date and space are shared rather than rented?']
+ ]},
+ {id:'E', t:'Rules, permits, insurance and liability', why:'Each of these can stop an event. Get the facts and who carries each item.', qs:[
+  ['m','What does your own insurance cover, and what certificate of insurance do you need from us (limits, additional insured wording, liquor liability)? Who is your broker?'],
+  ['m','Alcohol: is the building licensed to sell or serve? Do you allow alcohol at all? If yes, whose liquor license or caterer license covers it, and what are your rules for minors being present?'],
+  ['m','Does the building have a valid public place of amusement or similar license for dancing and live music, and what are the occupancy and fire code limits? Does the city require anything additional for 300 guests?'],
+  ['m','Food: does the Chicago health department require a license for the caterer or for the kitchen? Who files and who pays?'],
+  ['s','Ticket sales and sales tax: are there any rules about selling tickets or taking cash on your property, and do you require a share or a fee?'],
+  ['s','Do you require security officers, a police detail or an off-duty officer for large events? What do they cost and who books them?'],
+  ['s','Amplified sound: are there neighbor, zoning or school limits on sound outdoors or indoors? Who handles complaints?'],
+  ['s','Do you have a fire safety plan, an emergency plan and a first aid plan we should follow? Where are exits, extinguishers and the AED?'],
+  ['s','Do you require a background check for anyone from Ras Tafari Inc. who works near your young people? Which form, who processes it, how long does it take?'],
+  ['s','Who owns or leases the building? Does the owner or a lender need to approve event use?'],
+  ['s','Indemnity: what language do you use, and who reviews it on each side?'],
+  ['i','Do any grants or funders you receive limit how the space may be used (for example, no ticketed events, no alcohol)?']
+ ]},
+ {id:'F', t:'Event 1: One Love Caribbean Community Dinner and Dance (proposed, the venue auditorium)', why:'The strongest candidate for using the space soonest. Confirm it is welcome before we announce anything to the committees or the public.', qs:[
+  ['m','Is the auditorium available on Saturday, Feb 6, 2027? If not, what are the next open Saturdays: May 8, May 15, Sep 25, 2027? (A date answer is what the committees are waiting for.)'],
+  ['m','Are you comfortable hosting a dinner and dance for about 300 guests that ends late (planned dance to about 1:45 am)? What is your latest allowed end time?'],
+  ['m','Is alcohol allowed at this event? If yes, under whose license, who serves, and where do minors on your staff work?'],
+  ['s','Seating: how many tables of ten fit with a dance floor and a stage, and can we see a floor plan or measure?'],
+  ['s','Who pays for and supplies tables, linens, chairs, table numbers, a silent-auction display and a photo wall? Can items stay overnight?'],
+  ['s','Ticketing: advance sales and door sales at $50 with dinner, tables reserved for participating organizations. Any rules about collecting money, and do you want a share or a number of free tickets?'],
+  ['s','Do you want to be one of the organizations on the program, with a two-minute turn at the microphone? Would your young people present with the elders in the "elders and youth" moment?'],
+  ['s','Can we run a short walk-through two weeks before and a full tech check the day before?'],
+  ['i','Would you want your members to receive a youth ticket rate or reserved seats, and how many?']
+ ]},
+ {id:'G', t:'Event 2: Rainbow DJ Lab (Tuesdays 4 to 6 pm, Rainbow Beach Park, from Jan 12, 2027)', why:'The Lab itself runs at the park. Ask how the host organization can help children join, and whether its space can support the program in other ways.', qs:[,
+  ['m','Can you recommend how many children you could refer by Jan 12, and what ages? (The Lab is for grades 6 to 12; opening Jan 12, 2027.)'],
+  ['m','What do you need from families to sign up a child: consent, emergency contacts, photo permission? What do you already collect that we could ask the families to share (with their consent) so no one fills in everything twice?'],
+  ['s','Would you host a one-time sign-up or open house in early January (a Tuesday or Saturday), and does the space allow a DJ demo?'],
+  ['s','Would your young people want to join as junior helpers, a youth advisory voice or a graduation-set audience? How would they be recognized?'],
+  ['s','Do you have your own music, arts or DJ activity we should fit with, so we complement rather than compete?'],
+  ['i','Could the Lab run a short series for your members in your space (for example, a four-week winter pilot), and would that be on top of Tuesdays at the park?']
+ ]},
+ {id:'H', t:'Events 3 to 5: Rainbow Wednesdays, SelassieFest 2027 (Sat July 24, 2027) and other uses of the space', why:'These are Park District and festival events at Rainbow Beach. Ask what the host organization wants to do inside them and what the space can support (planning, rehearsal, storage, staging).', qs:[,
+  ['m','Can your office or auditorium host our planning meetings, youth planning group (target: formed by Apr 30, 2027) and rehearsals? How often, on what days?'],
+  ['s','Can we store equipment (DJ gear, tables, signs, tents) at your space between events? How much room, who has the key, and who is liable?'],
+  ['s','Rainbow Wednesdays (14 summer Wednesdays at Rainbow Beach Park, planned from June 2027): how do your young people and staff want to take part (volunteers, ambassadors, vendors, a health or wellness table)?'],
+  ['s','Do you have your own events in 2027 that we should not clash with, or that we should join (a spring festival, a back-to-school drive, a graduation, a basketball or sports event, a Juneteenth event)?'],
+  ['s','Other uses of your space we may want: DJ showcases, student performances, community listening sessions, a watch party, a holiday gathering, a youth open mic, a vendor market. Which of these could you host, and what is the process to propose each?'],
+  ['s','Halloween and other seasonal ideas: is there an event you already run that we could support? (We do not plan to use your space for the Park District fieldhouse events.)'],
+  ['i','If the beach program is rained out or moves indoors, is there an agreed backup plan at your space?'],
+  ['i','Is there a signature event you want us to help produce?']
+ ]},
+ {id:'I', t:'Youth roles, paid work and mentoring', why:'Keep young people at the center and protect them. Anything about under-18 workers needs the rules checked first.', qs:[
+  ['s','Which of your adults could mentor a young person on one of our teams (production, marketing, budget, stage, safety)? Would you want training for them from us?'],
+  ['s','Would you like training from Ras Tafari Inc. for your staff (for example DJ basics, event production, grant writing)?'],
+  ['s','What credentials or references do your young people need for school, jobs or college that our programs can document (a portfolio, a written reference, a certificate)?'],
+  ['i','Do you track outcomes for youth workers (hours, skills, jobs after)? Could we count the same measures to avoid double work in reports?']
+ ]},
+ {id:'J', t:'Money, grants and shared reporting', why:'Be exact and honest. Do not promise funds we do not hold.', qs:[,
+  ['s','What will each side pay for, and what will each contribute in kind (space, staff time, equipment, volunteers, marketing)? Can we put values on in-kind so both sides can report them?'],
+  ['s','Do you accept donations or sponsorships on behalf of a joint event, and who issues receipts?'],
+  ['s','Who approves expenses and signs checks on each side for a joint event?'],
+  ['i','Is there an existing sponsor or donor of yours that would be a natural fit to support a joint event, and would you introduce us?']
+ ]},
+ {id:'K', t:'Marketing, communications and the app', why:'Protect names, logos and young people\'s images. Agree wording once.', qs:[
+  ['s','Which of your social accounts, newsletter or text lists can carry our announcements, and how often is too often?'],
+  ['s','Photo and video: what permission do you need for young people appearing in our materials? Do you want approval of images before they are posted?'],
+  ['s','Joint announcement: do you want a joint press release or a social post when we sign? Who drafts it?'],
+  ['i','Would you share a quote, photo or short video from a young person about what they hope to learn or do?']
+ ]},
+ {id:'L', t:'Safety, safeguarding, data and privacy', why:'Everything involving children needs written rules and named people.', qs:[
+  ['m','What safeguarding policy do you follow? May we have a copy, and do you want us to adopt it for events at your space?'],
+  ['m','Who is the designated safeguarding lead on your side at each event, and what is the process to report a concern, an injury or an incident?'],
+  ['m','What information about participants can we share with each other (names, ages, school, contact), under what consent, and what we never share?'],
+  ['s','How long do each of us keep sign-up and consent records, and where are they stored? Who can see them?'],
+  ['s','Do you have a minor-and-adult ratio, a sign-in and sign-out process, and a pick-up policy we must follow?'],
+  ['s','Do you have a code of conduct for events and visitors? Who enforces it?'],
+  ['s','Do you have a policy for allergies, medication and medical emergencies, and who holds the emergency contacts for your youth on the night?'],
+  ['i','Is there trauma-informed or mental-health support we should plan for at events with large crowds?']
+ ]},
+ {id:'M', t:'Risks, contingencies and exit', why:'Agree now what happens when plans change.', qs:[
+  ['m','If an event must be canceled or moved (weather, safety, low sales, a city order), who decides, how fast, and what happens to the deposit and the rent?'],
+  ['s','What happens if either side has a leadership change or a staff change? Who is the backup contact for each?'],
+  ['s','How do we handle a complaint from neighbors, a funder or a parent? Who responds, and how quickly?'],
+  ['s','What would make you pause or end the partnership, and what is the notice period? What would make us?'],
+  ['s','Are there events or topics you would need to decline to host, such as political events or fundraisers for another cause?'],
+  ['i','What is the biggest risk you see in this partnership, and what would reduce it?']
+ ]},
+ {id:'N', t:'Next steps and follow-through (ask these last)', why:'Do not leave without owners and dates.', qs:[,
+  ['m','What date do we meet again, and what do we decide then? (We target a checkpoint on shared sign-up and referrals by Jan 5, 2027, before the Jan 12 DJ Lab opening.)'],
+  ['m','Who drafts the first written agreement, and what is the target date to sign?'],
+  ['s','Which events do we put on a shared calendar now, with firm, tentative or wish status?'],
+  ['i','Anything we should have asked and did not?']
+ ]}
+];
+
+const PRI = {m:'must', s:'should', i:'if time'};
+const KEY = 'venue-partner-agenda-v1';
+function qHTML(p,text,checked,ans){
+  return `<div class="q${checked?' done':''}" data-p="${p}"><input type="checkbox"${checked?' checked':''} title="Asked and answered"><div class="qt" contenteditable="true">${text}</div><select class="pri ${p==='m'?'must':p==='s'?'should':''}"><option value="m"${p==='m'?' selected':''}>must ask</option><option value="s"${p==='s'?' selected':''}>should ask</option><option value="i"${p==='i'?' selected':''}>if time</option></select><button class="x" title="Delete this question">×</button><div class="ans" contenteditable="true">${ans||''}</div></div>`;
+}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function build(){
+  const wrap = document.getElementById('qsections');
+  wrap.innerHTML = SECTIONS.map(s=>`<section class="qs" id="s-${s.id}"><h2><span class="n">${s.id}</span><span contenteditable="true">${s.t}</span></h2><p class="why" contenteditable="true">${s.why}</p><div class="list">${s.qs.map(q=>qHTML(q[0],esc(q[1]).replace(/&amp;amp;/g,'&amp;'),false,'')).join('')}</div><button class="add">+ Add a question</button></section>`).join('');
+}
+const saved = localStorage.getItem(KEY);
+if (saved) { document.getElementById('doc').innerHTML = saved; flash('Loaded your saved copy'); } else build();
+
+function flash(m){const s=document.getElementById('status');s.textContent=m;setTimeout(()=>s.textContent='',3500)}
+function persist(){
+  document.querySelectorAll('input[type=checkbox]').forEach(c=>{c.toggleAttribute('checked',c.checked)});
+  document.querySelectorAll('select.pri').forEach(s=>{[...s.options].forEach(o=>o.toggleAttribute('selected',o.value===s.value))});
+  localStorage.setItem(KEY, document.getElementById('doc').innerHTML);
+}
+function save(){persist();flash('Saved in this browser at '+new Date().toLocaleTimeString())}
+document.getElementById('save').onclick=save;
+let t; document.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(persist,800)});
+document.addEventListener('change',e=>{
+  if(e.target.matches('input[type=checkbox]')) e.target.closest('.q').classList.toggle('done',e.target.checked);
+  if(e.target.matches('select.pri')){const q=e.target.closest('.q');q.dataset.p=e.target.value;e.target.className='pri '+(e.target.value==='m'?'must':e.target.value==='s'?'should':'');}
+  if(e.target.id==='filter') applyFilter(); else persist();
+});
+document.addEventListener('click',e=>{
+  if(e.target.classList.contains('x')){ if(confirm('Delete this question?')){e.target.closest('.q').remove();persist();} }
+  if(e.target.classList.contains('add') && e.target.id!=='addrow'){ const l=e.target.parentElement.querySelector('.list'); l.insertAdjacentHTML('beforeend',qHTML('s','New question: click to type',false,'')); persist(); }
+});
+document.getElementById('addrow').onclick=()=>{document.getElementById('actions').insertAdjacentHTML('beforeend','<tr><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td></tr>');persist()};
+function applyFilter(){
+  const v=document.getElementById('filter').value;
+  document.querySelectorAll('.q').forEach(q=>{
+    const must=q.dataset.p==='m', done=q.querySelector('input').checked;
+    q.classList.toggle('hidden', (v==='must'&&!must)||(v==='open'&&done));
+  });
+}
+document.getElementById('print').onclick=()=>{persist();window.print()};
+document.getElementById('reset').onclick=()=>{
+  if(!confirm('Clear every tick and every typed answer? Your edited question text stays.'))return;
+  document.querySelectorAll('.q').forEach(q=>{q.classList.remove('done');q.querySelector('input').checked=false;q.querySelector('.ans').innerHTML=''});persist();
+};
+document.getElementById('dl').onclick=()=>{
+  persist();
+  const clone=document.documentElement.cloneNode(true);
+  clone.querySelectorAll('input[type=checkbox]').forEach((c,i)=>{});
+  const html='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));
+  a.download='venue-partner-agenda-edited.html';a.click();
+};
+</script>
+</body>
+</html>
