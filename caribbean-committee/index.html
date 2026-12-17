@@ -10,6 +10,7 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Jost,"Segoe UI",Arial,sans-serif}
 main,header,footer{max-width:860px;margin:0 auto;padding:20px}
+h3{margin:22px 0 4px}label{cursor:pointer}td:first-child{white-space:nowrap}
 h1{font-size:clamp(2rem,6vw,3rem);line-height:1.1;margin:10px 0}
 h2{color:var(--gold);margin-top:44px}
 .tag{display:inline-block;border:1px solid var(--gold);color:var(--gold);border-radius:99px;padding:3px 14px;font-size:.85rem}
@@ -34,106 +35,101 @@ a{color:var(--gold)}
 <header>
   <span class="tag">Proposal: not yet approved by the Advisory Council</span>
   <h1>Caribbean Culture Committee</h1>
-  <p>A proposed committee to bring Caribbean music, dance, food traditions, art and history into the year at the South Shore Cultural Center, 7059 S. South Shore Drive, Chicago. Neighbors of all backgrounds welcome.</p>
+  <p>A proposed committee to bring Caribbean roots, music, dance, food, art and history into the year, one nation at a time, at the South Shore Cultural Center, 7059 S. South Shore Drive, Chicago. Neighbors of all backgrounds welcome.</p>
 </header>
 <main>
+<nav class="row" id="tabs" aria-label="Nations">
+  <button type="button" data-t="ayiti" aria-pressed="true">Ayiti</button>
+  <button type="button" data-t="belize" aria-pressed="false">Belize</button>
+  <button type="button" data-t="series" aria-pressed="false">The series</button>
+</nav>
 
-<h2>The year we could build</h2>
-<p class="dim">Draft ideas. Tick the ones you would come to or help with.</p>
-<div class="row" id="filters">
-  <button type="button" data-f="all" aria-pressed="true">All</button>
-  <button type="button" data-f="music" aria-pressed="false">Music and dance</button>
-  <button type="button" data-f="family" aria-pressed="false">Families and youth</button>
-  <button type="button" data-f="history" aria-pressed="false">History and food</button>
-</div>
-<div id="events"></div>
+<section id="ayiti">
+<h2>AYITI: Caribbean Roots</h2>
+<p><strong>Proposed: Saturday, May 15, 2027, 10 a.m. to 8 p.m.</strong>, near Haitian Flag Day (May 18). Daytime free.</p>
+<h3>The roots</h3>
+<p>Ayiti is the Taino name the nation took back at independence on January 1, 1804, after a revolution that made it the first Black republic. Taino, African and French histories meet in its Kreyol language, its drumming, konpa and rara music, its visual art and its food, including soup joumou, the freedom soup UNESCO recognized in 2021.</p>
+<h3>What Chicago can build on</h3>
+<ul>
+<li>Jean Baptiste Point du Sable, Chicago's first non-Native settler, is widely held to have been born in Saint-Domingue (Haiti). Records of his early life are thin, and the day should say so while telling his story.</li>
+<li>The DuSable Black History Museum.</li>
+<li>The <a href="https://www.chicagohistory.org/haitians-in-chicago/">Haitian American Museum of Chicago</a> in Uptown, which has also hosted a monthly konpa night in Bronzeville.</li>
+<li>The <a href="https://www.haitianamericancoalition-chicago.org/">Coalition of Haitian American Organizations</a> in the Chicago area.</li>
+<li>The <a href="https://www.haitiancommunity.org/">Haitian Community Organization</a>, founded in 1991, with its own community festival.</li>
+<li>Chicago has marked May as Haitian American Heritage Month.</li>
+</ul>
+<h3>The full day</h3>
+<table class="day" data-day="Ayiti"></table>
+</section>
+
+<section id="belize" hidden>
+<h2>BELIZE: The Cultural Crossroads</h2>
+<p><strong>Proposed: Sunday, August 1, 2027, 10 a.m. to 8 p.m.</strong>, on Chicago Belizean Day, which is also Emancipation Day. Daytime free. Belize's Independence Day is September 21.</p>
+<h3>The roots</h3>
+<p>One country, many cultures: Garifuna, Maya (Mopan, Q'eqchi' and Yucatec), Creole/Kriol, Mestizo, East Indian and Mennonite. Each is presented by its own people. Garifuna culture gets its own stage, not the job of standing for all of Belize.</p>
+<h3>What Chicago can build on</h3>
+<ul>
+<li>The city declared the first Sunday in August <a href="https://encyclopedia.chicagohistory.org/pages/127.html">Chicago Belizean Day</a> in 1998.</li>
+<li>A Belizean Day festival began in Washington Park in 1980.</li>
+<li>Chicago Belize Day in the Park continues the tradition and raises scholarship money through the Chicago Belize Educational Fund. The goal is to work with it, not compete with it.</li>
+</ul>
+<h3>The full day</h3>
+<table class="day" data-day="Belize"></table>
+</section>
+
+<section id="series" hidden>
+<h2>One nation at a time</h2>
+<p>Each day follows the same shape: the roots, what Chicago can build on, a full festival day, and partners from that community who approve the cultural content.</p>
+<table id="dates"></table>
+<p class="dim">Jamaica, Trinidad and Tobago, Guyana, Barbados and others are still to be built with their communities. Which should come next?</p>
+</section>
 
 <h2>Tell us what you want</h2>
 <div class="card">
+  <p>Tick anything in a schedule above that you would come to or help with.</p>
   <input type="text" id="idea" placeholder="Another idea, or how you can help" aria-label="Another idea, or how you can help">
   <button type="button" class="main" id="copy">Copy my picks</button>
   <p id="copied" role="status" class="dim">Nothing is sent from this page. Copy your picks and share them with a committee organizer.</p>
   <p id="out" style="white-space:pre-wrap"></p>
 </div>
 
-<h2>Heritage dates</h2>
-<p id="next"></p>
-<table id="dates"></table>
-
-<h2>Plan an event</h2>
-<p>Pick a date to see the committee's suggested planning steps. These are planning targets, not Park District deadlines.</p>
-<input type="date" id="day" aria-label="Event date" value="2027-06-19">
-<table id="plan"></table>
-
-<h2>How the committee would work</h2>
-<details open><summary>Purpose and scope</summary><p>Grow community interest and participation in Caribbean culture at the Center. The whole region: English, Spanish, French, Dutch and Creole speaking Caribbean, and the diaspora in Chicago. No single country, faith, organization or business leads it.</p></details>
-<details><summary>What it can and cannot do</summary><p>It recommends and organizes programs the Council approves. It does not set Park District programs or fees, speak for the Park District, sign agreements, or spend or hold money. Members say when they have a personal or business interest and do not vote on it.</p></details>
-<details><summary>Roles</summary><p>Chair, Vice Chair, Recorder, Program lead, Heritage and education lead, Outreach lead, Resources liaison. Anyone who handles money or works with children completes a Park District volunteer application and background check first.</p></details>
-<details><summary>Meetings</summary><p>Monthly in the first year, with a report to the Council. The Council's membership meets the second Saturday of each month at 10:30 a.m. and meetings are open to the public. Check the <a href="https://www.chicagoparkdistrict.com/parks-facilities/south-shore-cultural-center-park">Park District's page for the Center</a> before you go.</p></details>
+<p class="dim">All dates, hours and rooms are proposals, not bookings. The Park District lists park hours to 9 p.m. and fieldhouse hours to 7 p.m., so an evening showcase needs its permission. Naming an organization here does not mean it has agreed to take part.</p>
+<p class="dim">The Council's membership meets the second Saturday of each month at 10:30 a.m. and meetings are open to the public. Check the <a href="https://www.chicagoparkdistrict.com/parks-facilities/south-shore-cultural-center-park">Park District's page for the Center</a> before you go.</p>
 </main>
 <footer class="dim">Draft for community discussion. Not an official Chicago Park District or Advisory Council page.</footer>
 
 <script>
-const events = [
-  ["Winter","Elders' story circle","Listening session: what should this committee do?",["history","family"]],
-  ["May","Flags and families afternoon","Near Haitian Flag Day and Guyana's independence day.",["family"]],
-  ["June","Caribbean American Heritage Month celebration","The signature event: music, dance, art display, and vendors if approved.",["music","family"]],
-  ["August","Emancipation and independence evening","Marking Emancipation Day, Jamaica and Trinidad and Tobago.",["music","history"]],
-  ["November","Food traditions and history talk","With a year-end look back.",["history"]]
-];
-const heritage = [
-  [1,1,"Haiti: Independence Day"],[5,18,"Haiti: Flag Day"],[5,26,"Guyana: Independence Day"],[6,1,"Caribbean American Heritage Month begins"],
-  [8,1,"Emancipation Day"],[8,6,"Jamaica: Independence Day"],[8,31,"Trinidad and Tobago: Independence Day"],[11,30,"Barbados: Independence Day"]
-];
+const days = {
+ Ayiti: [["10:00","Opening: flag raising, welcome in Kreyol and English, drum call"],["10:30","Roots pavilion: Taino and African heritage, the revolution, DuSable"],["11:00","Children's village: Kreyol words, flag and mask art, storytelling"],["12:00","Taste of Ayiti: griot, diri ak djon djon, pikliz, soup joumou; marketplace opens"],["1:00","Drum and dance workshop for all ages"],["2:00","Elders' story circle and Haitian Chicago history"],["3:00","Rara procession on the grounds"],["4:00","Haitian art and literature: artists, authors, film"],["5:30","Evening showcase: traditional dance and drumming"],["6:30","Live konpa and dancing"],["8:00","Close"]],
+ Belize: [["10:00","Opening: flag raising and welcome"],["10:30","People of Belize heritage pavilion"],["11:00","Children Discover Belize: map and flag, games, wildlife, craft"],["12:00","Taste of Belize: rice and beans with stew chicken, fry jacks, garnaches, tamales; marketplace opens"],["1:00","Garifuna drumming and punta workshop"],["2:00","Kriol storytelling and language"],["3:00","Maya and Mestizo traditions"],["4:00","Belize experience: reef, Maya sites, rainforest, rivers and cayes"],["5:30","Evening showcase: Garifuna drumming and traditional dance"],["6:30","Live Belizean music, contemporary and traditional"],["7:45","Grand finale: Belizean artists together"],["8:00","Close"]]
+};
+const heritage = [["January 1","Haiti: Independence Day"],["May 18","Haiti: Flag Day"],["May 26","Guyana: Independence Day"],["June","Caribbean American Heritage Month"],["August 1","Emancipation Day; Chicago Belizean Day when it is the first Sunday"],["August 6","Jamaica: Independence Day"],["August 31","Trinidad and Tobago: Independence Day"],["September 21","Belize: Independence Day"],["November 30","Barbados: Independence Day"]];
 const $ = id => document.getElementById(id);
 const el = (tag, text) => { const n = document.createElement(tag); if (text) n.textContent = text; return n; };
 let saved = [];
 try { saved = JSON.parse(localStorage.getItem("ccc-picks")) || []; } catch (e) {}
-
-events.forEach(([when, name, about, kinds]) => {
-  const card = el("div"); card.className = "card"; card.dataset.k = kinds.join(" ");
-  card.append(el("h3", name), el("div", when + ". " + about));
-  const label = el("label"); label.className = "pick";
-  const box = el("input"); box.type = "checkbox"; box.value = name; box.checked = saved.includes(name);
-  box.onchange = () => { try { localStorage.setItem("ccc-picks", JSON.stringify(picks())); } catch (e) {} };
-  label.append(box, " I'm interested");
-  card.append(label);
-  $("events").append(card);
+const picks = () => [...document.querySelectorAll("table.day input:checked")].map(b => b.value);
+document.querySelectorAll("table.day").forEach(table => {
+  days[table.dataset.day].forEach(([time, what]) => {
+    const tr = el("tr"), cell = el("td"), label = el("label"), box = el("input");
+    box.type = "checkbox"; box.value = table.dataset.day + " " + time + ": " + what; box.checked = saved.includes(box.value);
+    box.onchange = () => { try { localStorage.setItem("ccc-picks", JSON.stringify(picks())); } catch (e) {} };
+    label.append(box, " " + what); cell.append(label); tr.append(el("td", time), cell); table.append(tr);
+  });
 });
-const picks = () => [...document.querySelectorAll("#events input:checked")].map(b => b.value);
-
-$("filters").onclick = e => {
-  const f = e.target.dataset.f; if (!f) return;
-  [...$("filters").children].forEach(b => b.setAttribute("aria-pressed", b === e.target));
-  [...$("events").children].forEach(c => c.hidden = f !== "all" && !c.dataset.k.includes(f));
-};
-
+heritage.forEach(([a, b]) => { const tr = el("tr"); tr.append(el("td", a), el("td", b)); $("dates").append(tr); });
+function show(t) {
+  [...$("tabs").children].forEach(b => b.setAttribute("aria-pressed", b.dataset.t === t));
+  ["ayiti","belize","series"].forEach(id => $(id).hidden = id !== t);
+}
+$("tabs").onclick = e => { if (e.target.dataset.t) show(e.target.dataset.t); };
+if (["#ayiti","#belize","#series"].includes(location.hash)) show(location.hash.slice(1));
 $("copy").onclick = async () => {
-  const text = "Caribbean Culture Committee\nInterested in: " + (picks().join(", ") || "(nothing ticked)") + "\nIdea or help: " + ($("idea").value.trim() || "-");
+  const text = "Caribbean Culture Committee\nInterested in: " + (picks().join("; ") || "(nothing ticked)") + "\nIdea or help: " + ($("idea").value.trim() || "-");
   $("out").textContent = text;
   try { await navigator.clipboard.writeText(text); $("copied").textContent = "Copied. Paste it into a text or email."; }
   catch (e) { $("copied").textContent = "Select the text below and copy it."; }
 };
-
-const fmt = d => d.toLocaleDateString("en-US", {weekday:"short", month:"short", day:"numeric", year:"numeric"});
-const row = (table, a, b) => { const tr = el("tr"); tr.append(el("td", a), el("td", b)); $(table).append(tr); };
-heritage.forEach(([m, d, n]) => row("dates", new Date(2027, m - 1, d).toLocaleDateString("en-US", {month:"long", day:"numeric"}), n));
-const now = new Date(); now.setHours(0,0,0,0);
-const upcoming = [now.getFullYear(), now.getFullYear() + 1]
-  .flatMap(y => heritage.map(([m, d, n]) => [new Date(y, m - 1, d), n])).find(([d]) => d >= now);
-const left = Math.round((upcoming[0] - now) / 864e5);
-$("next").textContent = "Next up: " + upcoming[1] + (left ? ", in " + left + (left === 1 ? " day." : " days.") : ", today.");
-
-const steps = [[-120,"Write a one-page plan"],[-90,"Council vote; talk with the Park Supervisor"],[-75,"File the Activity Request Form"],[-60,"Apply for permits"],[-30,"Ask permission for flyers and banners; start publicity"],[-7,"Confirm volunteers and run of show"],[0,"Event day"],[14,"Report back to the Council"]];
-function plan() {
-  $("plan").textContent = "";
-  if (!$("day").value) return;
-  steps.forEach(([n, what]) => {
-    const d = new Date($("day").value + "T12:00"); d.setDate(d.getDate() + n);
-    row("plan", fmt(d), what);
-  });
-}
-$("day").oninput = plan; plan();
 </script>
 </body>
 </html>
