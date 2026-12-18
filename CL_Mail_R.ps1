@@ -92,7 +92,7 @@ $AcceptDoneExcept = $false      # Stephen's decision (Dec 9, 2026): stays $false
 $MaxListAgeHours = 36           # Stephen's decision (Dec 9, 2026): how old the run's completion and the filing list may be (was 24)
 $TaskName  = 'SelassieFest Mail Engine R'      # a name of its own: the older CL_Mail.ps1 registers 'SelassieFest Mail Engine', and the two must never overwrite each other
 $OldTasks = @('SelassieFest Partner Mail Sort', 'SelassieFest Partnered Mail Export')
-$PwshExe   = if (Test-Path -LiteralPath (Join-Path $env:ProgramFiles 'PowerShell\7\pwsh.exe')) { Join-Path $env:ProgramFiles 'PowerShell\7\pwsh.exe' } else { Join-Path $PSHOME 'pwsh.exe' }      # the hourly task points at the stable Program Files path (a Store build's $PSHOME is versioned and breaks at the next update)
+$PwshExe   = @((Join-Path $env:ProgramFiles 'PowerShell\7\pwsh.exe'), (Join-Path $env:LOCALAPPDATA 'Microsoft\WindowsApps\pwsh.exe'), (Join-Path $PSHOME 'pwsh.exe')) | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1      # the hourly task needs a path that survives updates: the MSI path, else the Store alias. A Store build's $PSHOME is versioned and broke the task after Dec 9, 2026.
 $SignInMarker = Join-Path $Pre 'needs-signin.txt'; $FailFile = Join-Path $Pre 'scheduled-failures.json'
 $SentItemsSince = [datetime]::new(2026, 12, 9, 0, 0, 0, [DateTimeKind]::Utc)      # Stephen, Dec 9, 2026: mail he SENDS to a partner is saved too, from this date on (older sent mail is not swept into the store)
 $StrayFile = Join-Path $EngState 'stray-reported.txt'; $LegacyKeyFile = Join-Path $EngState 'legacy-matched-keys.txt'
@@ -568,11 +568,12 @@ function Stage-Export {
     $suspect = @()      # a saved file whose name carries a key but whose content is not a complete e-mail: never overwritten, always reported
     if (Test-Path -LiteralPath $Incoming) { foreach ($sf in (Get-ChildItem -LiteralPath $Incoming -File -Filter '*.eml' -Recurse)) { if ($sf.Length -gt 0 -and $sf.Name -match '\[[a-f0-9]{16}\]\.eml$' -and -not (Test-EmlShape $sf.FullName)) { $suspect += $sf.Name } } }
     $exported = 0; $already = 0; $failed = 0; $would = 0; $noId = 0; $legacyDup = 0
-    $uri = 'https://graph.microsoft.com/v1.0/me/mailFolders/{0}/messages?$select=id,subject,receivedDateTime&$top=100' -f [uri]::EscapeDataString([string]$folder.id)
+    $uri = 'https://graph.microsoft.com/v1.0/me/mailFolders/{0}/messages?$select=id,subject,receivedDateTime,isDraft&$top=100' -f [uri]::EscapeDataString([string]$folder.id)
     while ($uri) {
         $page = Get-GraphPage $uri
         foreach ($m in $page.value) {
             $key = $null; $temp = $null
+            if ($m.isDraft) { continue }      # an unsent draft is not mail: saving one once made the tracker record a reply that was never sent (Dec 14, 2026)
             try {
                 if (-not $m.id) { throw 'Graph returned a message without an ID.' }
                 $key = Get-MessageKey ([string]$m.id)
@@ -1305,6 +1306,15 @@ try {      # failure streak: only hourly (scheduled) runs count as failures; a g
     elseif ($Go -and -not $Stage -and [string]::IsNullOrEmpty($failDetail)) { Update-FailureCounter $true '' }
 } catch { }
 if (-not $Scheduled) {
+    try {      # watchdog (Dec 14, 2026): the hourly job once failed for days without anyone seeing it
+        $rf = Join-Path $Pre 'mail-run-r-scheduled.json'
+        $age = if (Test-Path -LiteralPath $rf) { ((Get-Date) - (Get-Item -LiteralPath $rf).LastWriteTime).TotalHours } else { [double]::PositiveInfinity }
+        if ($age -gt 3) {
+            $last = try { (Get-ScheduledTaskInfo -TaskName $TaskName).LastTaskResult } catch { 'task not found' }
+            Write-Host ''
+            Write-Host ("WARNING: the hourly mail job has not reported for {0:N0} hours (last task result: {1}). Mail is NOT being saved between your runs. If the PC was just switched on, this clears within an hour; otherwise press I to reinstall the job." -f $age, $last) -ForegroundColor Red
+        }
+    } catch { Write-Host ('WARNING: could not check the hourly mail job: ' + $_.Exception.Message) -ForegroundColor Red }
     Write-Host ''
     $fileRes = @($results | Where-Object { $_.name -eq 'File' })[0]      # the answer to "was anything filed?" on its own line, so an all-clear below can never be read as "filed"
     if ($fileRes -and $Go) { Write-Host ('FILING: ' + ([string]$fileRes.status).ToUpper() + ' - ' + (Get-Short ([string]$fileRes.detail) 220)) -ForegroundColor $(if ($fileRes.status -eq 'ok') { 'Green' } else { 'Yellow' }) }
