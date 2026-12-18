@@ -1,12 +1,16 @@
-// Emailed-code login for artists checking their SelassieFest stage request (main-stage/book/).
-// Codes go only to addresses already in fs_artist_requests, and every "request" call gets the
-// same answer, so the page cannot be used to find out who has written to us.
+// Emailed-code login for artists checking their SelassieFest stage request (main-stage/book/),
+// and for staff moving requests along (main-stage/book/staff/).
+// Codes go only to addresses already in fs_artist_requests or in the ARTIST_STAFF_EMAILS secret,
+// and every "request" call gets the same answer, so the page cannot be used to find out who has written to us.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY")!;
 const db = createClient(Deno.env.get("SUPABASE_URL")!, SERVICE_KEY, { auth: { persistSession: false } });
 const ORIGINS = ["https://selassiefest.com", "https://www.selassiefest.com"];
+// Comma-separated staff sign-in addresses, set with `supabase secrets set ARTIST_STAFF_EMAILS=...` (never committed).
+const STAFF = (Deno.env.get("ARTIST_STAFF_EMAILS") ?? "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
+const isStaff = (email: string) => STAFF.includes(email);
 
 const hex = (buf: ArrayBuffer) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
 async function hash(value: string) {
@@ -15,12 +19,18 @@ async function hash(value: string) {
   return hex(await crypto.subtle.sign("HMAC", key, enc.encode(value)));
 }
 
+const signedPhoto = async (path: string | null) =>
+  path ? (await db.storage.from("artist-photos").createSignedUrl(path, 3600)).data?.signedUrl : undefined;
+
+// What the artist sees. select("*") so the page keeps working before artist-portal-2.sql adds its columns.
+// staff_note, partner_id and source_subject are private and never leave this function for an artist.
 async function statusFor(email: string) {
-  const { data } = await db.from("fs_artist_requests").select("act_name,track,stage,public_note,updated_at,photo_path").eq("email", email).maybeSingle();
+  const { data } = await db.from("fs_artist_requests").select("*").eq("email", email).maybeSingle();
   if (!data) return null;
-  // The artist's own picture sits in a private bucket; hand out a link that lasts one hour.
-  const photo = data.photo_path ? (await db.storage.from("artist-photos").createSignedUrl(data.photo_path, 3600)).data?.signedUrl : undefined;
-  return { act: data.act_name, track: data.track, stage: data.stage, note: data.public_note, updated: data.updated_at, photo };
+  return {
+    act: data.act_name, track: data.track, stage: data.stage, note: data.public_note, updated: data.updated_at,
+    next: data.next_step ?? null, decisionBy: data.decision_by ?? null, photo: await signedPhoto(data.photo_path),
+  };
 }
 
 // New emailed request (called by the Gmail intake script with a shared secret). Adds the sender at
@@ -37,7 +47,7 @@ async function intake(body: Record<string, unknown>) {
 }
 
 async function sendCode(email: string) {
-  if (!(await statusFor(email))) return;
+  if (!isStaff(email) && !(await statusFor(email))) return;
   const hourAgo = new Date(Date.now() - 3600_000).toISOString();
   const { count, error: countError } = await db.from("fs_artist_codes").select("id", { count: "exact", head: true }).eq("email", email).gte("created_at", hourAgo);
   if (countError || (count ?? 0) >= 3) return;
@@ -76,9 +86,92 @@ async function verify(email: string, code: string) {
     .eq("id", row.id).eq("attempts", row.attempts).eq("used", false).select("id");
   if (!match || !claimed?.length) return null;
 
+  const staff = isStaff(email);
   const token = hex(crypto.getRandomValues(new Uint8Array(32)).buffer);
-  const { error } = await db.from("fs_artist_sessions").insert({ token_hash: await hash(token), email, expires_at: new Date(Date.now() + 3600_000).toISOString() });
-  return error ? null : { token, status: await statusFor(email) };
+  const session: Record<string, unknown> = { token_hash: await hash(token), email, expires_at: new Date(Date.now() + 3600_000).toISOString() };
+  if (staff) session.is_staff = true;
+  const { error } = await db.from("fs_artist_sessions").insert(session);
+  if (error) return null;
+  return staff ? { token, staff: true } : { token, status: await statusFor(email) };
+}
+
+async function sessionFor(token: unknown) {
+  const { data } = await db.from("fs_artist_sessions").select("*")
+    .eq("token_hash", await hash(String(token ?? ""))).gt("expires_at", new Date().toISOString()).maybeSingle();
+  if (!data) return null;
+  // Staff rights need both the session flag and the address still being on the staff list.
+  return { email: data.email as string, staff: data.is_staff === true && isStaff(data.email) };
+}
+
+// ---------- Staff actions ----------
+const STAFF_COLUMNS = "id,email,act_name,track,stage,public_note,next_step,decision_by,staff_note,photo_path,source_subject,received_on,updated_at,stage_changed_at";
+const text = (v: unknown, max: number) => { const s = String(v ?? "").trim().slice(0, max); return s || null; };
+const isDate = (v: unknown) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
+
+async function staffList() {
+  const { data, error } = await db.from("fs_artist_requests").select(STAFF_COLUMNS).order("received_on", { ascending: false, nullsFirst: false });
+  if (error) throw new Error(error.message);
+  return Promise.all((data ?? []).map(async (r) => ({ ...r, photo: await signedPhoto(r.photo_path) })));
+}
+
+async function staffSave(by: string, b: Record<string, unknown>) {
+  const id = String(b.id ?? "");
+  const { data: before } = await db.from("fs_artist_requests").select("id,stage").eq("id", id).maybeSingle();
+  if (!before) return { error: "not found" };
+  const stage = Number(b.stage);
+  if (!Number.isInteger(stage) || stage < 1 || stage > 5) return { error: "stage" };
+  if (!["local", "visiting", "unset"].includes(String(b.track))) return { error: "track" };
+  if (b.decision_by && !isDate(b.decision_by)) return { error: "date" };
+  const act = text(b.act_name, 120);
+  if (!act) return { error: "act" };
+  const { error } = await db.from("fs_artist_requests").update({
+    act_name: act, track: b.track, stage,
+    public_note: text(b.public_note, 600), next_step: text(b.next_step, 300),
+    decision_by: b.decision_by || null, staff_note: text(b.staff_note, 4000),
+  }).eq("id", id);
+  if (error) return { error: error.message };
+  if (before.stage !== stage) {
+    await db.from("fs_artist_stage_log").insert({ request_id: id, from_stage: before.stage, to_stage: stage, changed_by: by });
+  }
+  return { ok: true };
+}
+
+async function staffAdd(by: string, b: Record<string, unknown>) {
+  const email = String(b.email ?? "").trim().toLowerCase().slice(0, 254);
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { error: "email" };
+  const act = text(b.act_name, 120);
+  if (!act) return { error: "act" };
+  const track = ["local", "visiting", "unset"].includes(String(b.track)) ? b.track : "unset";
+  const { data, error } = await db.from("fs_artist_requests")
+    .insert({ email, act_name: act, track, stage: 1, received_on: isDate(b.received_on) ? b.received_on : new Date().toISOString().slice(0, 10) })
+    .select("id").single();
+  if (error) return { error: error.code === "23505" ? "That email is already on the list." : error.message };
+  await db.from("fs_artist_stage_log").insert({ request_id: data.id, from_stage: null, to_stage: 1, changed_by: by });
+  return { ok: true, id: data.id };
+}
+
+const PHOTO_TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
+async function staffPhoto(b: Record<string, unknown>) {
+  const id = String(b.id ?? "");
+  const ext = PHOTO_TYPES[String(b.type ?? "")];
+  if (!ext) return { error: "Use a JPEG, PNG or WebP picture." };
+  const bytes = Uint8Array.from(atob(String(b.data ?? "")), (c) => c.charCodeAt(0));
+  if (!bytes.length || bytes.length > 4_000_000) return { error: "The picture must be under 4 MB." };
+  const { data: row } = await db.from("fs_artist_requests").select("id,photo_path").eq("id", id).maybeSingle();
+  if (!row) return { error: "not found" };
+  const path = `${id}/${crypto.randomUUID()}.${ext}`;
+  const up = await db.storage.from("artist-photos").upload(path, bytes, { contentType: String(b.type), upsert: false });
+  if (up.error) return { error: up.error.message };
+  const { error } = await db.from("fs_artist_requests").update({ photo_path: path }).eq("id", id);
+  if (error) return { error: error.message };
+  if (row.photo_path) await db.storage.from("artist-photos").remove([row.photo_path]);
+  return { ok: true };
+}
+
+async function staffHistory(b: Record<string, unknown>) {
+  const { data } = await db.from("fs_artist_stage_log").select("from_stage,to_stage,changed_by,changed_at")
+    .eq("request_id", String(b.id ?? "")).order("changed_at", { ascending: false }).limit(50);
+  return { history: data ?? [] };
 }
 
 Deno.serve(async (req) => {
@@ -113,12 +206,24 @@ Deno.serve(async (req) => {
       const out = await verify(email, String(body.code ?? ""));
       return out ? reply(out) : reply({ error: "code" }, 401);
     }
+
+    const s = await sessionFor(body.token);
+    if (!s) return reply({ error: "session" }, 401);
     if (body.action === "status") {
-      const { data: s } = await db.from("fs_artist_sessions").select("email")
-        .eq("token_hash", await hash(String(body.token ?? ""))).gt("expires_at", new Date().toISOString()).maybeSingle();
-      return s ? reply({ status: await statusFor(s.email) }) : reply({ error: "session" }, 401);
+      if (s.staff) return reply({ staff: true });
+      return reply({ status: await statusFor(s.email) });
     }
-    return reply({ error: "action" }, 400);
+
+    if (!s.staff) return reply({ error: "forbidden" }, 403);
+    const out =
+      body.action === "staff_list" ? { requests: await staffList() } :
+      body.action === "staff_save" ? await staffSave(s.email, body) :
+      body.action === "staff_add" ? await staffAdd(s.email, body) :
+      body.action === "staff_photo" ? await staffPhoto(body) :
+      body.action === "staff_history" ? await staffHistory(body) :
+      null;
+    if (!out) return reply({ error: "action" }, 400);
+    return reply(out, "error" in out ? 400 : 200);
   } catch (e) {
     console.error("artist-portal:", e instanceof Error ? e.message : String(e));
     return reply({ error: "server" }, 500);

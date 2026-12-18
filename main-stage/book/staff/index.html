@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Artist requests (staff) | SelassieFest 2027</title>
+<style>
+:root{--rd-red:#D2292D;--rd-gold:#EDBB2E;--rd-blue:#2F6AC0;--rd-green:#4B5320;--bg:#0d0f0c;--card:#171a14;--ink:#f5f1e6;--dim:#a9a592;--line:#2f3327}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Jost,system-ui,sans-serif}
+a{color:var(--rd-gold)}
+header{padding:22px 4vw 10px;border-bottom:1px solid var(--line)}
+.arc{display:flex;width:120px;height:5px;margin-bottom:10px}.arc i{flex:1}.arc i:nth-child(1){background:var(--rd-red)}.arc i:nth-child(2){background:var(--rd-gold)}.arc i:nth-child(3){background:var(--rd-blue)}
+h1{font-size:26px}
+.sub{color:var(--dim);font-size:14px}
+main{width:min(1100px,94vw);margin:18px auto 60px}
+.panel{background:var(--card);border-radius:14px;padding:20px;margin-bottom:16px}
+.panel h2{font-size:19px;margin-bottom:10px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input,select,textarea{font:inherit;padding:10px 12px;border-radius:10px;border:1px solid #3a3f30;background:#0f110d;color:var(--ink)}
+input[type=email],input[type=text]{flex:1;min-width:200px}
+textarea{width:100%;min-height:64px;resize:vertical}
+button{font:inherit;cursor:pointer;border:0;border-radius:999px;padding:10px 20px;background:var(--rd-gold);color:#14150f;font-weight:600}
+button.ghost{background:none;border:1px solid #4a4f3e;color:var(--ink);font-weight:400}
+button:disabled{opacity:.5;cursor:default}
+.msg{margin-top:8px;min-height:1.3em;color:var(--rd-gold);font-size:14px}
+.counts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.chip{background:#12140f;border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:14px;cursor:pointer;color:var(--ink)}
+.chip.on{border-color:var(--rd-gold);color:var(--rd-gold)}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top;font-size:15px}
+th{color:var(--dim);font-weight:500;font-size:13px}
+tr.item{cursor:pointer}tr.item:hover{background:#1c2018}
+.stage{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;background:#2a2e22}
+.s3{background:#2F6AC0}.s4{background:#D2292D}.s5{background:#4B5320}
+.late{color:var(--rd-red);font-weight:600}
+.small{font-size:13px;color:var(--dim)}
+dialog{margin:auto;border:0;border-radius:16px;background:var(--card);color:var(--ink);width:min(680px,94vw);padding:22px}
+dialog::backdrop{background:rgba(0,0,0,.7)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid label,.full label{display:block;font-size:13px;color:var(--dim);margin-bottom:4px}
+.grid input,.grid select{width:100%}
+.full{margin-top:12px}
+.photo{display:flex;gap:12px;align-items:center;margin-top:12px}
+.photo img{max-height:90px;border-radius:8px;border:2px solid var(--rd-gold)}
+.hist{margin-top:12px;font-size:13px;color:var(--dim)}
+.actions{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
+.warn{color:var(--dim);font-size:13px;margin-top:4px}
+[hidden]{display:none!important}
+@media (max-width:640px){.grid{grid-template-columns:1fr}.hide-sm{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="arc"><i></i><i></i><i></i></div>
+  <h1>Artist requests</h1>
+  <p class="sub">Staff only. What artists see: <a href="/main-stage/book/">selassiefest.com/main-stage/book/</a></p>
+</header>
+
+<main>
+  <section class="panel" id="login">
+    <h2>Staff sign-in</h2>
+    <form id="emailForm" class="row">
+      <input id="email" type="email" autocomplete="email" placeholder="Your staff email" required>
+      <button>Email me a code</button>
+    </form>
+    <form id="codeForm" class="row" hidden>
+      <input id="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="6-digit code" required>
+      <button>Sign in</button>
+      <button type="button" class="ghost" id="back">Different email</button>
+    </form>
+    <p class="msg" id="msg" role="status"></p>
+  </section>
+
+  <section id="board" hidden>
+    <div class="panel">
+      <div class="row" style="justify-content:space-between">
+        <h2 style="margin:0">Requests</h2>
+        <div class="row">
+          <button type="button" class="ghost" id="addBtn">Add a request</button>
+          <button type="button" class="ghost" id="out">Sign out</button>
+        </div>
+      </div>
+      <p class="small" style="margin:6px 0 12px">Click a row to change its stage, what the artist reads, or the date we expect to answer.</p>
+      <div class="counts" id="counts"></div>
+      <table>
+        <thead><tr><th>Act</th><th>Stage</th><th class="hide-sm">Track</th><th>Answer by</th><th class="hide-sm">Received</th><th class="hide-sm">Updated</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <p class="msg" id="boardMsg" role="status"></p>
+    </div>
+  </section>
+</main>
+
+<dialog id="edit">
+  <form id="editForm" method="dialog">
+    <h2 id="editTitle" style="margin-bottom:4px"></h2>
+    <p class="small" id="editEmail"></p>
+    <div class="grid" style="margin-top:12px">
+      <div><label for="fAct">Act name (artist sees)</label><input id="fAct" type="text" required maxlength="120"></div>
+      <div><label for="fStage">Stage (artist sees)</label>
+        <select id="fStage"><option value="1">1 Received</option><option value="2">2 In review</option><option value="3">3 Shortlist</option><option value="4">4 Offer</option><option value="5">5 Booked</option></select></div>
+      <div><label for="fTrack">Track (artist sees)</label>
+        <select id="fTrack"><option value="local">Chicago act</option><option value="visiting">Visiting act</option><option value="unset">Not set</option></select></div>
+      <div><label for="fBy">We expect to answer by (artist sees)</label><input id="fBy" type="date"></div>
+    </div>
+    <div class="full"><label for="fNext">What happens next (artist sees; leave blank for the standard line)</label><textarea id="fNext" maxlength="300"></textarea></div>
+    <div class="full"><label for="fNote">Note to the artist (artist sees)</label><textarea id="fNote" maxlength="600"></textarea></div>
+    <div class="full"><label for="fStaff">Private staff note (never shown to the artist)</label><textarea id="fStaff" maxlength="4000"></textarea></div>
+    <p class="warn">Saving does not email the artist. They see the change the next time they sign in.</p>
+    <div class="photo">
+      <img id="fPhoto" alt="" hidden>
+      <label class="small">Artist photo (JPEG, PNG or WebP, under 4 MB; shown only to that artist after sign-in)<br>
+        <input id="fFile" type="file" accept="image/jpeg,image/png,image/webp"></label>
+    </div>
+    <div class="hist" id="hist"></div>
+    <p class="msg" id="editMsg" role="status"></p>
+    <div class="actions">
+      <button type="button" class="ghost" id="cancel">Close</button>
+      <button type="submit" id="saveBtn">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="add">
+  <form id="addForm" method="dialog">
+    <h2 style="margin-bottom:12px">Add a request</h2>
+    <div class="grid">
+      <div><label for="aAct">Act name</label><input id="aAct" type="text" required maxlength="120"></div>
+      <div><label for="aEmail">Email they write from</label><input id="aEmail" type="email" required></div>
+      <div><label for="aTrack">Track</label><select id="aTrack"><option value="local">Chicago act</option><option value="visiting">Visiting act</option><option value="unset">Not set</option></select></div>
+      <div><label for="aDate">Received</label><input id="aDate" type="date"></div>
+    </div>
+    <p class="warn">Adding does not email them. They can sign in at selassiefest.com/main-stage/book/ with this address.</p>
+    <p class="msg" id="addMsg" role="status"></p>
+    <div class="actions">
+      <button type="button" class="ghost" id="addCancel">Close</button>
+      <button type="submit">Add</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+(function(){
+  var API = 'https://xdjbgcqaynnzykrglgnf.supabase.co/functions/v1/artist-portal';
+  var KEY = 'sb_publishable_1B4Musk5YF23XHb_BEOiTA_w1DGM5P4';
+  var STAGES = ['', 'Received', 'In review', 'Shortlist', 'Offer', 'Booked'];
+  var TRACKS = {local:'Chicago', visiting:'Visiting', unset:'Not set'};
+  var $ = function(id){ return document.getElementById(id); };
+  var token = sessionStorage.getItem('sfArtistStaff');
+  var email = '', all = [], filter = 0, current = null;
+
+  function call(body){
+    if (token) body.token = token;
+    return fetch(API, {method:'POST', headers:{'Content-Type':'application/json', apikey:KEY}, body:JSON.stringify(body)})
+      .then(function(r){ return r.json().then(function(d){
+        if (r.status === 401 && body.action !== 'verify') { signOut(); throw new Error('Your sign-in ran out. Please sign in again.'); }
+        if (!r.ok) throw new Error(d.error || 'Something went wrong.'); return d; }); });
+  }
+  function signOut(){ sessionStorage.removeItem('sfArtistStaff'); token = null; $('board').hidden = true; $('login').hidden = false; }
+  function day(v){ return v ? new Date(v.length === 10 ? v + 'T12:00:00' : v).toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'}) : ''; }
+  function today(){ var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+
+  function render(){
+    var counts = [0,0,0,0,0,0];
+    all.forEach(function(r){ counts[r.stage]++; });
+    $('counts').innerHTML = '';
+    [0,1,2,3,4,5].forEach(function(n){
+      var b = document.createElement('button'); b.type = 'button';
+      b.className = 'chip' + (filter === n ? ' on' : '');
+      b.textContent = (n ? STAGES[n] : 'All') + ' (' + (n ? counts[n] : all.length) + ')';
+      b.onclick = function(){ filter = n; render(); };
+      $('counts').appendChild(b);
+    });
+    $('rows').innerHTML = '';
+    all.filter(function(r){ return !filter || r.stage === filter; }).forEach(function(r){
+      var tr = document.createElement('tr'); tr.className = 'item'; tr.tabIndex = 0;
+      var late = r.decision_by && r.decision_by < today() && r.stage < 5;
+      var cells = [
+        r.act_name,
+        '<span class="stage s' + r.stage + '">' + r.stage + ' ' + STAGES[r.stage] + '</span>',
+        TRACKS[r.track] || '',
+        r.decision_by ? '<span class="' + (late ? 'late' : '') + '">' + day(r.decision_by) + (late ? ' (past)' : '') + '</span>' : '<span class="small">not set</span>',
+        day(r.received_on), day(r.updated_at)
+      ];
+      cells.forEach(function(c, i){
+        var td = document.createElement('td');
+        if (i === 2 || i >= 4) td.className = 'hide-sm';
+        if (i === 0) td.textContent = c; else td.innerHTML = c;
+        tr.appendChild(td);
+      });
+      tr.onclick = function(){ open(r); };
+      tr.onkeydown = function(e){ if (e.key === 'Enter') open(r); };
+      $('rows').appendChild(tr);
+    });
+  }
+
+  function load(){
+    $('boardMsg').textContent = 'Loading...';
+    return call({action:'staff_list'}).then(function(d){
+      all = d.requests; $('boardMsg').textContent = all.length ? '' : 'No requests yet.';
+      $('login').hidden = true; $('board').hidden = false; render();
+    }).catch(function(e){ $('boardMsg').textContent = e.message; });
+  }
+
+  function open(r){
+    current = r;
+    $('editTitle').textContent = r.act_name; $('editEmail').textContent = r.email + (r.source_subject ? ' · first email: ' + r.source_subject : '');
+    $('fAct').value = r.act_name; $('fStage').value = r.stage; $('fTrack').value = r.track;
+    $('fBy').value = r.decision_by || ''; $('fNext').value = r.next_step || ''; $('fNote').value = r.public_note || ''; $('fStaff').value = r.staff_note || '';
+    $('fFile').value = ''; $('editMsg').textContent = ''; $('hist').textContent = '';
+    if (r.photo) { $('fPhoto').src = r.photo; $('fPhoto').hidden = false; } else { $('fPhoto').hidden = true; }
+    $('edit').showModal();
+    call({action:'staff_history', id:r.id}).then(function(d){
+      if (!d.history.length) return;
+      $('hist').textContent = 'Stage history: ' + d.history.map(function(h){
+        return (h.from_stage ? STAGES[h.from_stage] + ' → ' : '') + STAGES[h.to_stage] + ' (' + day(h.changed_at) + ')';
+      }).join('; ');
+    }).catch(function(){});
+  }
+
+  function readFile(file){
+    return new Promise(function(ok, fail){
+      var fr = new FileReader();
+      fr.onload = function(){ ok(String(fr.result).split(',')[1]); };
+      fr.onerror = fail; fr.readAsDataURL(file);
+    });
+  }
+
+  $('editForm').onsubmit = function(e){
+    e.preventDefault();
+    var btn = $('saveBtn'); btn.disabled = true; $('editMsg').textContent = 'Saving...';
+    call({action:'staff_save', id:current.id, act_name:$('fAct').value, stage:Number($('fStage').value), track:$('fTrack').value,
+          decision_by:$('fBy').value || null, next_step:$('fNext').value, public_note:$('fNote').value, staff_note:$('fStaff').value})
+      .then(function(){
+        var f = $('fFile').files[0];
+        if (!f) return;
+        if (f.size > 4000000) throw new Error('Saved, but the picture is over 4 MB.');
+        $('editMsg').textContent = 'Saved. Uploading the photo...';
+        return readFile(f).then(function(data){ return call({action:'staff_photo', id:current.id, type:f.type, data:data}); });
+      })
+      .then(function(){ $('edit').close(); return load(); })
+      .catch(function(err){ $('editMsg').textContent = err.message; })
+      .finally(function(){ btn.disabled = false; });
+  };
+  $('cancel').onclick = function(){ $('edit').close(); };
+
+  $('addBtn').onclick = function(){ $('addForm').reset(); $('aDate').value = today(); $('addMsg').textContent = ''; $('add').showModal(); };
+  $('addCancel').onclick = function(){ $('add').close(); };
+  $('addForm').onsubmit = function(e){
+    e.preventDefault();
+    call({action:'staff_add', act_name:$('aAct').value, email:$('aEmail').value, track:$('aTrack').value, received_on:$('aDate').value})
+      .then(function(){ $('add').close(); return load(); })
+      .catch(function(err){ $('addMsg').textContent = err.message; });
+  };
+
+  $('emailForm').onsubmit = function(e){
+    e.preventDefault();
+    var btn = this.querySelector('button'); btn.disabled = true;
+    email = $('email').value.trim();
+    call({action:'request', email:email}).then(function(){
+      $('emailForm').hidden = true; $('codeForm').hidden = false;
+      $('msg').textContent = 'If that address is on the staff list, a code is on its way. It lasts 10 minutes.';
+      $('code').focus();
+    }).catch(function(){ $('msg').textContent = 'That did not go through. Please try again shortly.'; })
+      .finally(function(){ btn.disabled = false; });
+  };
+  $('codeForm').onsubmit = function(e){
+    e.preventDefault();
+    call({action:'verify', email:email, code:$('code').value.trim()}).then(function(d){
+      if (!d.staff) { $('msg').textContent = 'That address is not on the staff list. Artists see their status at /main-stage/book/.'; return; }
+      token = d.token; sessionStorage.setItem('sfArtistStaff', token); $('msg').textContent = ''; load();
+    }).catch(function(){ $('msg').textContent = 'That code did not work. Check it, or start again.'; });
+  };
+  $('back').onclick = function(){ $('codeForm').hidden = true; $('emailForm').hidden = false; $('msg').textContent = ''; };
+  $('out').onclick = signOut;
+
+  // Preview with made-up rows, on this computer only (no sign-in, nothing saved).
+  if (new URLSearchParams(location.search).get('demo') && /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
+    all = [
+      {id:'a', act_name:'Sample visiting act', email:'sample@example.com', stage:2, track:'visiting', decision_by:'2027-01-31', received_on:'2026-11-30', updated_at:new Date().toISOString()},
+      {id:'b', act_name:'Sample Chicago act', email:'band@example.com', stage:3, track:'local', decision_by:'2026-12-01', received_on:'2026-12-04', updated_at:new Date().toISOString()},
+      {id:'c', act_name:'Sample new act', email:'new@example.com', stage:1, track:'unset', received_on:'2026-12-13', updated_at:new Date().toISOString()}
+    ];
+    call = function(b){ return b.action === 'staff_history' ? Promise.resolve({history:[]}) : Promise.reject(new Error('Preview only: nothing is saved.')); };
+    $('login').hidden = true; $('board').hidden = false; render();
+  } else if (token) { load(); }
+})();
+</script>
+</body>
+</html>

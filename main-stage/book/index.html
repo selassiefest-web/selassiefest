@@ -33,6 +33,7 @@ details{margin:8px 0 24px;color:var(--dim)}summary{cursor:pointer;font-size:14px
 .panel h2{font-size:21px;margin-bottom:12px}
 .row{display:flex;gap:10px;flex-wrap:wrap}
 input{font:inherit;flex:1;min-width:210px;padding:13px 16px;border-radius:999px;border:1px solid #3a3f30;background:#0f110d;color:var(--ink)}
+.next{margin:14px 0 6px;padding:14px 16px;border-left:4px solid var(--rd-gold);background:#12140f;border-radius:8px}.next p+p{margin-top:6px}
 .msg{margin-top:10px;min-height:1.4em;color:var(--rd-gold);font-size:15px}
 .path{list-style:none;display:flex;margin:22px 0 8px}
 .path li{flex:1;position:relative;text-align:center;font-size:13px;color:var(--dim)}
@@ -102,6 +103,10 @@ footer{border-top:1px solid #2a2e22;padding:22px 4vw;text-align:center;font-size
     <p class="small" id="trackName"></p>
     <ol class="path" id="path"></ol>
     <p id="note"></p>
+    <div class="next" id="nextBox" hidden>
+      <p><b>What happens next:</b> <span id="next"></span></p>
+      <p id="byLine" hidden><b>We expect to answer by:</b> <span id="by"></span></p>
+    </div>
     <p class="small" id="updated"></p>
     <button type="button" class="plain" id="out">Sign out</button>
   </section>
@@ -138,6 +143,14 @@ footer{border-top:1px solid #2a2e22;padding:22px 4vw;text-align:center;font-size
     $('act').textContent = s.act;
     $('trackName').textContent = s.track === 'local' ? 'Chicago act' : s.track === 'visiting' ? 'Visiting act' : '';
     $('note').textContent = s.note || (s.track === 'visiting' ? 'An offer to a visiting act depends on funding we are still seeking.' : '');
+    var stepDefault = {1:'We have your request and will review it.', 2:'We are reviewing your request with the 2027 lineup.', 3:'You are on our shortlist. An offer depends on budget and the final lineup.', 4:'We have sent you an offer. Please reply to it by email.', 5:'You are booked. We will be in touch about the details.'};
+    $('next').textContent = s.next || stepDefault[now];
+    $('nextBox').hidden = false;
+    if (s.decisionBy) {
+      var d = new Date(s.decisionBy + 'T12:00:00');
+      $('by').textContent = d.toLocaleDateString('en-US', {weekday:'long', month:'long', day:'numeric', year:'numeric'});
+      $('byLine').hidden = false;
+    } else { $('byLine').hidden = true; }
     $('updated').textContent = s.updated ? 'Updated ' + new Date(s.updated).toLocaleDateString('en-US', {month:'long', day:'numeric', year:'numeric'}) : '';
     $('login').hidden = true; $('status').hidden = false;
     // The artist's own picture, framed as a poster on the stage art (not composited into the scene).
@@ -165,6 +178,7 @@ footer{border-top:1px solid #2a2e22;padding:22px 4vw;text-align:center;font-size
   $('codeForm').onsubmit = function(e){
     e.preventDefault();
     call({action:'verify', email:email, code:$('code').value.trim()}).then(function(d){
+      if (d.staff) { sessionStorage.setItem('sfArtistStaff', d.token); location.href = '/main-stage/book/staff/'; return; }
       sessionStorage.setItem('sfArtist', d.token); $('msg').textContent = ''; show(d.status);
     }).catch(function(){ $('msg').textContent = 'That code did not work. Check it, or start again.'; });
   };
@@ -194,7 +208,7 @@ footer{border-top:1px solid #2a2e22;padding:22px 4vw;text-align:center;font-size
   if (demo && /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
     show({act:'Sample act (preview)', track: demo === 'local' ? 'local' : 'visiting', stage:2, updated:new Date().toISOString(), photo:new URLSearchParams(location.search).get('photo')});
   } else if (sessionStorage.getItem('sfArtist')) {
-    call({action:'status', token:sessionStorage.getItem('sfArtist')}).then(function(d){ show(d.status); })
+    call({action:'status', token:sessionStorage.getItem('sfArtist')}).then(function(d){ if (d.status) show(d.status); else sessionStorage.removeItem('sfArtist'); })
       .catch(function(){ sessionStorage.removeItem('sfArtist'); });
   }
 })();
