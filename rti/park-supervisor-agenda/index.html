@@ -45,6 +45,11 @@ th{color:var(--mut);font-size:.85rem}
 .x{border:0;background:none;color:#a33;cursor:pointer;font-size:1.1rem;padding:0}
 .add{margin-top:8px;font:inherit;font-size:.88rem;border:1px dashed #aab;background:#fff;border-radius:8px;padding:5px 12px;cursor:pointer;color:var(--blue)}
 .hidden{display:none!important}
+.q{position:relative}
+.grip{position:absolute;left:-17px;top:8px;width:14px;text-align:center;cursor:grab;color:#9aa3b0;font-size:1.1rem;line-height:1.2;user-select:none}
+.grip:hover{color:var(--blue)}
+.q.dragging{opacity:.35;background:#fffbe9}
+@media print{.grip{display:none}}
 .sub{font-weight:700;margin:12px 0 2px;color:var(--blue)}
 .note{background:#eef4fd;border-left:4px solid var(--blue);padding:8px 12px;border-radius:6px;margin:8px 0;font-size:.92rem}
 .warn{background:#fdf1f1;border-left:4px solid var(--red)}
@@ -354,6 +359,51 @@ document.getElementById("mail").onclick=function(){var lines=[];for(var i=1;i<=3
   var v=document.getElementById("video").value;
   location.href="mailto:stephen@selassiefest.com?subject="+encodeURIComponent("Meeting dates at the Rainbow Beach fieldhouse")+"&body="+encodeURIComponent("Greetings Stephen,\n\nHere are the dates that work at the fieldhouse:\n\n"+lines.join("\n")+(v?"\n\nVideo link: "+v:"")+"\n\nThank you,")};
 
+
+/* ===== drag to reorder: grab the dotted handle left of a question and drop it where you want it (also between sections) ===== */
+(function(){
+  function grips(){
+    document.querySelectorAll('.q').forEach(function(q){
+      if(q.querySelector(':scope>.grip')) return;
+      const g=document.createElement('span'); g.className='grip'; g.title='Drag to move this question'; g.textContent='\u22EE\u22EE'; g.draggable=true;
+      q.insertBefore(g,q.firstChild);
+    });
+  }
+  grips();
+  window.sfGrips=grips;
+  new MutationObserver(grips).observe(document.getElementById('doc'),{childList:true,subtree:true});
+  let drag=null, from='';
+  document.addEventListener('dragstart',function(e){
+    const g=e.target.closest&&e.target.closest('.grip'); if(!g) return;
+    drag=g.closest('.q'); from=drag.closest('section.qs')?drag.closest('section.qs').id:'';
+    window.sfDragging=true; drag.classList.add('dragging');
+    e.dataTransfer.effectAllowed='move'; e.dataTransfer.setData('text/plain','question');
+    try{ e.dataTransfer.setDragImage(drag,12,12); }catch(_){}
+  });
+  document.addEventListener('dragover',function(e){
+    if(!drag) return;
+    const t=e.target.closest&&e.target.closest('.q');
+    if(t&&t!==drag&&t.parentElement.classList.contains('list')){
+      e.preventDefault();
+      const r=t.getBoundingClientRect();
+      t.parentElement.insertBefore(drag,(e.clientY-r.top)>r.height/2?t.nextSibling:t);
+      return;
+    }
+    const l=e.target.closest&&e.target.closest('.list');
+    if(l&&!l.querySelector('.q:not(.dragging)')){ e.preventDefault(); l.appendChild(drag); }
+  });
+  document.addEventListener('drop',function(e){ if(drag) e.preventDefault(); });
+  document.addEventListener('dragend',function(){
+    if(!drag) return;
+    const q=drag; drag=null; window.sfDragging=false; q.classList.remove('dragging');
+    const to=q.closest('section.qs')?q.closest('section.qs').id:'';
+    [from,to].filter(function(x,i,a){return x&&a.indexOf(x)===i}).forEach(function(sec){
+      document.dispatchEvent(new CustomEvent('qorder',{detail:{sec:sec}}));
+    });
+  });
+  document.addEventListener('qorder',function(){ if(typeof persist==='function') persist(); });
+})();
+
 /* ===== Shared live editing: everyone with the meeting link sees every edit within a few seconds ===== */
 (function(){
   const bar=document.getElementById('status');
@@ -361,7 +411,15 @@ document.getElementById("mail").onclick=function(){var lines=[];for(var i=1;i<=3
   const API='https://xdjbgcqaynnzykrglgnf.supabase.co/functions/v1/park-agenda';
   const doc=document.getElementById('doc'), root=document.body;   // root: the title and intro in the header and the dates are shared too
   const rs=document.getElementById('reset'); if(rs) rs.style.display='none';
-  const known={}, dirty=new Set(), pend={adds:{},dels:{}};
+  const known={}, dirty=new Set(), pend={adds:{},dels:{},order:{}};
+  const idsOf=sec=>[...doc.querySelectorAll('#'+sec+' .list > .q')].map(q=>q.dataset.i).filter(Boolean);
+  function reorder(sec,str){
+    const list=doc.querySelector('#'+sec+' .list'); if(!list) return;
+    const ids=(str||'').split(',').filter(Boolean), have=new Set(ids);
+    const rest=[...list.querySelectorAll(':scope > .q')].filter(q=>!have.has(q.dataset.i));
+    ids.forEach(id=>{ const el=doc.querySelector('.q[data-i="'+id+'"]'); if(el) list.appendChild(el); });
+    rest.forEach(q=>list.appendChild(q));
+  }
   let applying=false, started=false, timer=null, busy=false;
   const rnd=()=>Math.random().toString(36).slice(2,9);
   const units=r=>[...r.querySelectorAll('[contenteditable="true"], input, select')].filter(e=>e.id!=='filter');
@@ -385,6 +443,8 @@ document.getElementById("mail").onclick=function(){var lines=[];for(var i=1;i<=3
       const a=s.adds[i]; const c=a.kind==='q' ? doc.querySelector('#'+a.sec+' .list') : doc.querySelector('#actions');
       if(c) c.insertAdjacentHTML('beforeend',a.html);
     });
+    if(!window.sfDragging) Object.keys(s.units||{}).forEach(u=>{ if(u.indexOf('order.')===0 && !dirty.has(u)){ known[u]=s.units[u]; reorder(u.slice(6),s.units[u]); } });
+    if(window.sfGrips) window.sfGrips();
     const ae=document.activeElement;
     Object.keys(s.units||{}).forEach(u=>{
       known[u]=s.units[u];
@@ -403,7 +463,8 @@ document.getElementById("mail").onclick=function(){var lines=[];for(var i=1;i<=3
     if(busy) return; busy=true;
     try{
       const us={}; dirty.forEach(u=>{ const el=root.querySelector('[data-u="'+u+'"]'); if(el){ const v=getVal(el); if(v!==known[u]) us[u]=v; } });
-      const adds=pend.adds, dels=pend.dels; pend.adds={}; pend.dels={};
+      const adds=pend.adds, dels=pend.dels, ords=pend.order; pend.adds={}; pend.dels={}; pend.order={};
+      Object.keys(ords).forEach(sec=>{ us['order.'+sec]=ords[sec]; });
       if(Object.keys(us).length||Object.keys(adds).length||Object.keys(dels).length){
         const s=await call({k:SYNC_KEY,units:us,adds:adds,dels:dels});
         Object.keys(us).forEach(u=>{ known[u]=us[u]; dirty.delete(u); });
@@ -413,6 +474,7 @@ document.getElementById("mail").onclick=function(){var lines=[];for(var i=1;i<=3
     busy=false;
   }
   function queue(){ clearTimeout(timer); timer=setTimeout(flush,500); }
+  document.addEventListener('qorder',e=>{ const sec=e.detail.sec; pend.order[sec]=idsOf(sec).join(','); dirty.add('order.'+sec); queue(); });
   function mark(e){ const el=e.target.closest&&e.target.closest('[data-u]'); if(el&&!applying){ dirty.add(el.dataset.u); queue(); } }
   root.addEventListener('input',mark); root.addEventListener('change',mark);
   new MutationObserver(muts=>{
@@ -427,7 +489,7 @@ document.getElementById("mail").onclick=function(){var lines=[];for(var i=1;i<=3
         units(nd).forEach(e=>dirty.add(e.dataset.u));
         queue();
       });
-      mu.removedNodes.forEach(nd=>{ if(nd.nodeType===1&&nd.dataset&&nd.dataset.i){ pend.dels[nd.dataset.i]=1; queue(); } });
+      mu.removedNodes.forEach(nd=>{ if(nd.nodeType===1&&nd.dataset&&nd.dataset.i&&!nd.isConnected){ pend.dels[nd.dataset.i]=1; queue(); } });
     });
   }).observe(doc,{childList:true,subtree:true});
   async function poll(){
