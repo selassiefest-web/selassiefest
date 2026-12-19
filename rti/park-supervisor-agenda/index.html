@@ -96,6 +96,7 @@ th{color:var(--mut);font-size:.85rem}
     <option value="open">Not yet asked</option>
   </select>
   <button id="reset">Clear answers and ticks</button>
+  <span class="hint" style="font-size:.8rem;color:var(--mut)">To add a link: select the words, press Ctrl+K, paste the address. Ctrl+click opens a link.</span>
   <span class="sp"></span>
   <span id="status"></span>
 </div>
@@ -308,6 +309,33 @@ document.getElementById('dl').onclick=()=>{
   a.download='park-supervisor-meeting-agenda-edited.html';a.click();
 };
 
+
+
+/* ===== links: select text, Ctrl+K, paste the address (works in every editable line); Ctrl+click opens a link ===== */
+document.addEventListener('keydown',function(e){
+  if(!((e.ctrlKey||e.metaKey)&&(e.key==='k'||e.key==='K'))) return;
+  const sel=window.getSelection(); if(!sel.rangeCount) return;
+  const host=sel.anchorNode&&(sel.anchorNode.nodeType===1?sel.anchorNode:sel.anchorNode.parentElement).closest('[contenteditable="true"]');
+  if(!host) return;
+  e.preventDefault();
+  const existing=(sel.anchorNode.nodeType===1?sel.anchorNode:sel.anchorNode.parentElement).closest('a');
+  let url=prompt('Web address for this link (leave empty to remove the link):', existing?existing.getAttribute('href'):'https://');
+  if(url===null) return;
+  url=url.trim();
+  if(!url||url==='https://'){ document.execCommand('unlink'); }
+  else {
+    if(!/^(https?:|mailto:|tel:|\/)/i.test(url)) url='https://'+url;
+    if(sel.isCollapsed) document.execCommand('insertHTML',false,'<a href="'+url.replace(/"/g,'&quot;')+'">'+url.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</a>');
+    else document.execCommand('createLink',false,url);
+  }
+  host.querySelectorAll('a[href]').forEach(function(a){a.setAttribute('target','_blank');a.setAttribute('rel','noopener')});
+  host.dispatchEvent(new Event('input',{bubbles:true}));
+});
+document.addEventListener('click',function(e){
+  const a=e.target.closest&&e.target.closest('[contenteditable="true"] a[href]');
+  if(a&&(e.ctrlKey||e.metaKey)){ e.preventDefault(); window.open(a.href,'_blank','noopener'); }
+  else if(a){ e.preventDefault(); }
+});
 
 /* ===== proposed dates: calendar invites ===== */
 var ADDR="Rainbow Beach Park fieldhouse, 3111 E. 77th St., Chicago, IL";
