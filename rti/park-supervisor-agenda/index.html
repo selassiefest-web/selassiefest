@@ -24,8 +24,9 @@ button,a.btn{font:inherit;padding:8px 14px;border:0;border-radius:6px;background
 button.alt,a.alt{background:#fff;color:var(--rd-blue);border:1px solid var(--rd-blue)}
 @media(max-width:640px){.slot .acts{margin-left:0}}
 @media print{.noprint{display:none}textarea,input,select{border:0;border-bottom:1px solid #999;border-radius:0}}
-</style></head><body>
+[contenteditable]:hover{outline:1px dashed #999}[contenteditable]:focus{outline:2px solid var(--rd-blue);background:#fffbe6}.tools{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:.9em;color:#555}</style></head><body>
 <div class="zoom noprint" aria-label="Text size"><span>Text size</span><button class="alt" id="zm" aria-label="Smaller text">A&minus;</button><button id="zp" aria-label="Larger text">A+</button></div>
+<div class="tools noprint">Click any heading, question or bullet to edit its words. Edits save in this browser. <button class="alt" id="dl">Download edited copy</button> <button class="alt" id="rs">Reset text</button></div>
 <div class="stripe"><div style="background:var(--rd-red)"></div><div style="background:var(--rd-gold)"></div><div style="background:var(--rd-blue)"></div></div>
 <h1>Meeting with the Park Supervisor</h1>
 <p><b>Where:</b> Rainbow Beach Park fieldhouse, 3111 E. 77th St., Chicago<br>
@@ -138,5 +139,26 @@ document.querySelectorAll("textarea,input,select").forEach(function(e){
   if(!e.id)return;var k="parksup-"+e.id;var v=localStorage.getItem(k);if(v!==null)e.value=v;
   e.addEventListener("input",function(){localStorage.setItem(k,e.value)});
 });
+</script>
+<script>
+(function(){
+var P=(document.title.indexOf("Park Supervisor")>-1&&location.protocol!=="file:")?"parksup-":"ivry-";
+var els=[].slice.call(document.querySelectorAll("h1,h2,.q>b,.box li,.box>b,body>p:not(.noprint),ol li"));
+els=els.filter(function(e){return !e.closest(".slot")&&!e.closest(".zoom")});
+els.forEach(function(e,i){
+  var k=P+"txt"+i;e.setAttribute("contenteditable","true");e.spellcheck=true;
+  var v=localStorage.getItem(k);if(v!==null)e.innerHTML=v;
+  e.addEventListener("input",function(){localStorage.setItem(k,e.innerHTML)});
+});
+document.getElementById("rs").onclick=function(){if(confirm("Put all question text back to the original?")){els.forEach(function(e,i){localStorage.removeItem(P+"txt"+i)});location.reload()}};
+document.getElementById("dl").onclick=function(){
+  document.querySelectorAll("textarea,input").forEach(function(e){if(e.tagName=="TEXTAREA")e.textContent=e.value;else e.setAttribute("value",e.value)});
+  var c=document.documentElement.cloneNode(true);
+  c.querySelectorAll("[contenteditable]").forEach(function(e){e.removeAttribute("contenteditable")});
+  c.querySelectorAll(".tools").forEach(function(e){e.remove()});
+  var a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["<!doctype html>\n"+c.outerHTML],{type:"text/html"}));
+  a.download="meeting-questions-edited.html";a.click();
+};
+})();
 </script>
 </body></html>
