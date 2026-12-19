@@ -196,3 +196,16 @@ img{display:block;max-width:100%}
 .disc .lb:after{display:none}
 
 .lh-bird.portal{inset:11%;width:78%;height:78%;border-radius:50%;object-fit:cover;filter:none;border:3px solid #0b0b09;box-shadow:0 50px 70px -25px rgba(0,0,0,.5)}
+
+/* portal: wave head -> tail + breathing, on top of the float and pointer parallax */
+.lh-bird.portal{overflow:hidden}
+.lh-bird.portal img{width:100%;height:100%;object-fit:cover;display:block}
+.lh-bird.portal .pw{position:absolute;inset:0;animation:breathe 7s ease-in-out infinite}
+.lh-bird.portal .sl{position:absolute;left:-7%;width:114%;background-repeat:no-repeat;animation:swayx 3.4s ease-in-out infinite;will-change:transform}
+@keyframes swayx{0%,100%{transform:translateX(calc(var(--a)*-1))}50%{transform:translateX(var(--a))}}
+@keyframes breathe{0%,100%{transform:scale(1.02)}50%{transform:scale(1.07) rotate(-.6deg)}}
+
+/* the 65 drifts through the Jamaican flag colors: green, gold, black (slow and soft) */
+.lh-word .w2{animation:j65hue 15s ease-in-out infinite}
+@keyframes j65hue{0%,100%{color:#0b6b34}33%{color:#d9a400}66%{color:#0b0b09}}
+@media (prefers-reduced-motion:reduce){.lh-word .w2{animation:none}}
