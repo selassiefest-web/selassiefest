@@ -28,7 +28,7 @@
   <div class="lh-stage" id="stage">
     <div class="lh-wire"></div>
     <div class="lh-orb"><i></i></div>
-    <img class="lh-bird portal" src="/jamaica65/img/00-bird-portal.jpg" alt="Jamaican Doctor Bird hummingbird on a red hibiscus" onerror="this.remove()">
+    <div class="lh-bird portal" id="portal" role="img" aria-label="Jamaican Doctor Bird hummingbird on a red hibiscus"><img src="/jamaica65/img/00-bird-portal.jpg" alt="" onerror="this.parentNode.remove()"></div>
   </div>
   <div class="lh-ticket mono">
     <div class="tab">Next event</div>
@@ -160,6 +160,18 @@ addEventListener('scroll',f,{passive:true});f()})();
 // hero: the bird and its scan follow the pointer
 (function(){var st=document.getElementById('stage'),h=document.getElementById('sky');if(!st||matchMedia('(prefers-reduced-motion:reduce)').matches||matchMedia('(pointer:coarse)').matches)return;
 h.addEventListener('mousemove',function(e){var x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5;st.style.transform='translate('+(x*30)+'px,'+(y*20)+'px) rotate('+(x*4)+'deg)';var w=st.querySelector('.lh-wire');if(w)w.style.transform='translate('+(-x*26)+'px,'+(-y*18)+'px)'})})();
+// hero portal: a wave runs from the bird's head down through the body to the tail
+(function(){var P=document.getElementById('portal');if(!P||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+var img=P.querySelector('img');function build(){var N=72,w=document.createElement('div');w.className='pw';
+ for(var i=0;i<N;i++){var d=document.createElement('div'),t=i/(N-1);d.className='sl';
+  d.style.height=(100/N+.6)+'%';d.style.top=(i*100/N)+'%';d.style.backgroundImage='url('+img.src+')';
+  d.style.backgroundSize='100% '+(N*100)+'%';d.style.backgroundPosition='0 '+(t*100)+'%';
+  d.style.setProperty('--a',(1+22*Math.pow(t,1.8)).toFixed(1)+'px');
+  d.style.animationDelay=(-(1-t)*0+ t*1.6).toFixed(2)+'s';
+  d.style.animationDuration=(3.4-t*0.8).toFixed(2)+'s';
+  w.appendChild(d)}
+ P.appendChild(w);img.style.display='none';P.classList.add('live')}
+if(img.complete&&img.naturalWidth)build();else img.addEventListener('load',build)})();
 </script>
 </body>
 </html>
