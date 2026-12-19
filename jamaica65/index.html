@@ -28,6 +28,7 @@
   <div class="lh-stage" id="stage">
     <div class="lh-wire"></div>
     <div class="lh-orb"><i></i></div>
+    <div class="lh-cap mono" id="lhcap" aria-live="off"><span>Jamaica 65 · One Love</span></div>
     <div class="lh-rings" aria-hidden="true"><i class="r1"></i><i class="r2"></i><i class="r3"></i><b class="p p1"></b><b class="p p2"></b><b class="p p3"></b></div>
     <div class="lh-bird portal" id="portal" role="img" aria-label="Jamaican Doctor Bird hummingbird on a red hibiscus"><img src="/jamaica65/img/00-bird-portal.jpg" alt="" onerror="this.parentNode.remove()"></div>
   </div>
@@ -191,6 +192,17 @@ function start(){var cv=document.createElement('canvas');
  function fr(now){if(!run)return;gl.uniform1f(ut,(now-T0)/1000);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);requestAnimationFrame(fr)}
  requestAnimationFrame(fr)}
 if(img.complete&&img.naturalWidth)start();else img.addEventListener('load',start)})();
+// hero circle: the bird, then Jamaica's seven National Heroes in turn (illustrations; names and years per the Jamaica Information Service)
+(function(){var P=document.getElementById('portal'),C=document.getElementById('lhcap');if(!P||!C||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+var H=[['bustamante','Sir Alexander Bustamante','1884 – 1977'],['garvey','Marcus Garvey','1887 – 1940'],['gordon','George William Gordon','c. 1820s – 1865'],['sharpe','Samuel Sharpe','1700s – 1832'],['nanny','Nanny of the Maroons','c. 1600s – c. 1740s'],['bogle','Paul Bogle','c. 1822 – 1865'],['manley','Norman W. Manley','1893 – 1969']];
+var els=[],loaded=0;
+H.forEach(function(h){var i=new Image();i.className='hero';i.alt='';i.decoding='async';i.onload=function(){loaded++;if(loaded===H.length)go()};i.src='/jamaica65/img/heroes/'+h[0]+'.jpg';P.appendChild(i);els.push(i)});
+function show(k){els.forEach(function(e,j){e.classList.toggle('on',j===k)});
+ var t=k<0?'<span>Jamaica 65 · One Love</span>':'<span>National Hero</span> '+H[k][1]+' · '+H[k][2]+' <span>· illustration</span>';
+ C.classList.add('swap');setTimeout(function(){C.innerHTML=t;C.classList.remove('swap')},350);
+ P.setAttribute('aria-label',k<0?'Jamaican Doctor Bird hummingbird on a red hibiscus':'Illustration of National Hero '+H[k][1])}
+function go(){var q=location.search.match(/hero=(\d)/);if(q){show(+q[1]);return}var k=-1;setTimeout(function step(){k=(k+1)%(H.length+1)-1;show(k);setTimeout(step,k<0?8000:5200)},6500)}
+})();
 </script>
 </body>
 </html>
