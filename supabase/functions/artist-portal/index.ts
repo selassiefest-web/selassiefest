@@ -24,12 +24,51 @@ const signedPhoto = async (path: string | null) =>
 
 // What the artist sees. select("*") so the page keeps working before artist-portal-2.sql adds its columns.
 // staff_note, partner_id and source_subject are private and never leave this function for an artist.
+const ITEMS = ["act", "epk", "fee", "rider", "set", "contact", "other"];
+async function sentFor(id: string) {
+  const { data } = await db.from("fs_artist_messages").select("item,body,link,created_at").eq("request_id", id).order("created_at", { ascending: false }).limit(30);
+  return data ?? [];
+}
+
+// An artist's follow-up, sent from inside their file. Stored for staff, and staff are emailed.
+async function artistSend(email: string, b: Record<string, unknown>) {
+  const item = String(b.item ?? "");
+  const body = String(b.body ?? "").trim().slice(0, 3000);
+  let link = String(b.link ?? "").trim().slice(0, 500);
+  if (!ITEMS.includes(item)) return { error: "item" };
+  if (body.length < 2) return { error: "empty" };
+  if (link && !/^https?:\/\/[^\s]+$/i.test(link)) return { error: "link" };
+  const { data: row } = await db.from("fs_artist_requests").select("id,act_name").eq("email", email).maybeSingle();
+  if (!row) return { error: "none" };
+  const since = new Date(Date.now() - 86_400_000).toISOString();
+  const { count } = await db.from("fs_artist_messages").select("id", { count: "exact", head: true }).eq("request_id", row.id).gt("created_at", since);
+  if ((count ?? 0) >= 20) return { error: "limit" };
+  const { error } = await db.from("fs_artist_messages").insert({ request_id: row.id, item, body, link: link || null });
+  if (error) { console.error("artist-portal: message not saved", error.message); return { error: "server" }; }
+  if (STAFF.length) {
+    fetch("https://api.resend.com/emails", {
+      method: "POST", headers: { Authorization: `Bearer ${RESEND_API_KEY}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ from: "SelassieFest <hello@selassiefest.com>", to: STAFF, reply_to: email,
+        subject: `Artist follow-up: ${row.act_name} (${item})`,
+        text: `${row.act_name} (${email}) sent a follow-up about "${item}":\n\n${body}${link ? `\n\nLink: ${link}` : ""}\n\nIt is also on the staff board: https://selassiefest.com/main-stage/book/staff/` }),
+    }).then(async (r) => { if (!r.ok) console.error("artist-portal: staff notice failed", r.status, await r.text()); }).catch((e) => console.error("artist-portal:", e.message));
+  }
+  return { ok: true, sent: await sentFor(row.id) };
+}
+
+async function staffMessages(b: Record<string, unknown>) {
+  const id = String(b.id ?? "");
+  const { data } = await db.from("fs_artist_messages").select("id,item,body,link,created_at,handled").eq("request_id", id).order("created_at", { ascending: false }).limit(100);
+  await db.from("fs_artist_messages").update({ handled: true }).eq("request_id", id).eq("handled", false);
+  return { messages: data ?? [] };
+}
+
 async function statusFor(email: string) {
   const { data } = await db.from("fs_artist_requests").select("*").eq("email", email).maybeSingle();
   if (!data) return null;
   return {
     act: data.act_name, track: data.track, stage: data.stage, note: data.public_note, updated: data.updated_at,
-    next: data.next_step ?? null, decisionBy: data.decision_by ?? null, received: data.received ?? {}, photo: await signedPhoto(data.photo_path),
+    next: data.next_step ?? null, decisionBy: data.decision_by ?? null, received: data.received ?? {}, sent: await sentFor(data.id), photo: await signedPhoto(data.photo_path),
   };
 }
 
@@ -119,7 +158,9 @@ const isDate = (v: unknown) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.te
 async function staffList() {
   const { data, error } = await db.from("fs_artist_requests").select(STAFF_COLUMNS).order("received_on", { ascending: false, nullsFirst: false });
   if (error) throw new Error(error.message);
-  return Promise.all((data ?? []).map(async (r) => ({ ...r, photo: await signedPhoto(r.photo_path) })));
+  const { data: un } = await db.from("fs_artist_messages").select("request_id").eq("handled", false);
+  const n: Record<string, number> = {}; for (const m of un ?? []) n[m.request_id] = (n[m.request_id] ?? 0) + 1;
+  return Promise.all((data ?? []).map(async (r) => ({ ...r, unread: n[r.id] ?? 0, photo: await signedPhoto(r.photo_path) })));
 }
 
 async function staffSave(by: string, b: Record<string, unknown>) {
@@ -222,6 +263,8 @@ Deno.serve(async (req) => {
       return reply({ status: await statusFor(s.email) });
     }
 
+    if (body.action === "send" && !s.staff) { const o = await artistSend(s.email, body); return reply(o, "error" in o ? 400 : 200); }
+
     if (!s.staff) return reply({ error: "forbidden" }, 403);
     const out =
       body.action === "staff_list" ? { requests: await staffList() } :
@@ -229,6 +272,7 @@ Deno.serve(async (req) => {
       body.action === "staff_add" ? await staffAdd(s.email, body) :
       body.action === "staff_photo" ? await staffPhoto(body) :
       body.action === "staff_history" ? await staffHistory(body) :
+      body.action === "staff_messages" ? await staffMessages(body) :
       null;
     if (!out) return reply({ error: "action" }, 400);
     return reply(out, "error" in out ? 400 : 200);
