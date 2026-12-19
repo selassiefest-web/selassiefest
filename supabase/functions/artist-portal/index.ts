@@ -112,7 +112,7 @@ async function sessionFor(token: unknown) {
 }
 
 // ---------- Staff actions ----------
-const STAFF_COLUMNS = "id,email,act_name,track,stage,public_note,next_step,decision_by,staff_note,photo_path,source_subject,received_on,updated_at,stage_changed_at";
+const STAFF_COLUMNS = "id,email,act_name,track,stage,public_note,next_step,decision_by,staff_note,photo_path,source_subject,received_on,updated_at,stage_changed_at,received";
 const text = (v: unknown, max: number) => { const s = String(v ?? "").trim().slice(0, max); return s || null; };
 const isDate = (v: unknown) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
 
