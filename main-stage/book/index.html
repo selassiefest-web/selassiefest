@@ -118,7 +118,19 @@ footer{width:var(--col);margin:0 auto;padding:20px 0 30px;border-top:1px solid v
         <button type="button" class="link" id="back">Use a different email</button>
       </form>
       <p class="msg" id="msg" role="status"></p>
-      <p class="small">Not on file yet? <a href="mailto:stephen@selassiefest.com?subject=SelassieFest%202027%20artist%20request">Send us your music</a>.</p>
+      <div class="small" style="margin-top:18px;padding-top:16px;border-top:1px solid rgba(255,255,255,.35)">
+        <b>Not on file yet?</b> Email <b id="addr">stephen@selassiefest.com</b> with:
+        <ul style="margin:8px 0 10px 18px">
+          <li>Your act name, home city and the number of people on stage</li>
+          <li>Links to your music and to live video</li>
+          <li>Your press kit (EPK) or a short bio</li>
+          <li>A contact name, email and phone number</li>
+          <li>Whether you would be traveling to Chicago</li>
+        </ul>
+        <button type="button" class="link" id="copy" style="margin:0 14px 0 0">Copy email address</button>
+        <a href="mailto:stephen@selassiefest.com?subject=SelassieFest%202027%20artist%20request&amp;body=Act%20name%3A%0AHome%20city%3A%0ANumber%20of%20people%20on%20stage%3A%0ALinks%20to%20music%3A%0ALinks%20to%20live%20video%3A%0APress%20kit%20or%20bio%20link%3A%0AContact%20name%2C%20email%20and%20phone%3A%0ATraveling%20to%20Chicago%3F%20(yes%2Fno)%3A%0A">Open in my mail app</a>
+        <span id="copied" class="small" hidden> Copied.</span>
+      </div>
     </div>
     <div class="card" id="status" hidden>
       <h2>Your file</h2>
@@ -203,6 +215,7 @@ footer{width:var(--col);margin:0 auto;padding:20px 0 30px;border-top:1px solid v
 
   $('back').onclick = function(){ $('codeForm').hidden = true; $('emailForm').hidden = false; $('msg').textContent = ''; };
   $('out').onclick = function(){ sessionStorage.removeItem('sfArtist'); location.href = location.pathname; };
+  $('copy').onclick = function(){ var t='stephen@selassiefest.com'; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).catch(function(){ var r=document.createRange(); r.selectNode($('addr')); var g=getSelection(); g.removeAllRanges(); g.addRange(r); }).then(function(){ $('copied').hidden=false; }); };
   $('readlink').onclick = function(e){ e.preventDefault(); $('script').hidden = !$('script').hidden; };
 
   // Recorded narration when the file exists; otherwise the browser reads the script.
