@@ -50,14 +50,14 @@ async function sendCode(email: string) {
   if (!isStaff(email) && !(await statusFor(email))) return;
   const hourAgo = new Date(Date.now() - 3600_000).toISOString();
   const { count, error: countError } = await db.from("fs_artist_codes").select("id", { count: "exact", head: true }).eq("email", email).gte("created_at", hourAgo);
-  if (countError || (count ?? 0) >= 3) return;
+  if (countError || (count ?? 0) >= 8) return;
 
   // Uniform six digits: reject the top of the 32-bit range so no code is likelier than another.
   const n = new Uint32Array(1);
   do crypto.getRandomValues(n); while (n[0] >= 4_294_000_000);
   const code = String(n[0] % 1_000_000).padStart(6, "0");
 
-  const { error } = await db.from("fs_artist_codes").insert({ email, code_hash: await hash(`${email}:${code}`), expires_at: new Date(Date.now() + 600_000).toISOString() });
+  const { error } = await db.from("fs_artist_codes").insert({ email, code_hash: await hash(`${email}:${code}`), expires_at: new Date(Date.now() + 1_800_000).toISOString() });
   if (error) return console.error("artist-portal: could not store code", error.message);
 
   const res = await fetch("https://api.resend.com/emails", {
@@ -68,23 +68,29 @@ async function sendCode(email: string) {
       reply_to: "stephen@selassiefest.com",
       to: email,
       subject: "Your SelassieFest code",
-      text: `Greetings,\n\nYour code is ${code}. It lasts 10 minutes.\n\nIf you did not ask for it, you can ignore this email.\n\nRas Tafari Inc.`,
+      text: `Greetings,\n\nYour code is ${code}. It lasts 30 minutes.\n\nIf you did not ask for it, you can ignore this email.\n\nRas Tafari Inc.`,
     }),
   });
   if (!res.ok) console.error("artist-portal: email send failed", res.status, await res.text());
 }
 
 async function verify(email: string, code: string) {
-  const { data: row } = await db.from("fs_artist_codes").select("id,code_hash,attempts")
-    .eq("email", email).eq("used", false).gt("expires_at", new Date().toISOString())
-    .order("created_at", { ascending: false }).limit(1).maybeSingle();
-  if (!row || row.attempts >= 5) return null;
+  // Any recent unused code for this address works, not only the newest, so a second request never breaks the first email.
+  const { data: rows } = await db.from("fs_artist_codes").select("id,code_hash,attempts")
+    .eq("email", email).eq("used", false).gt("expires_at", new Date().toISOString()).lt("attempts", 5)
+    .order("created_at", { ascending: false }).limit(6);
+  if (!rows?.length) return null;
 
-  // Count the attempt first, and only if nobody else counted it meanwhile (stops parallel guessing).
-  const match = row.code_hash === (await hash(`${email}:${code}`));
-  const { data: claimed } = await db.from("fs_artist_codes").update({ attempts: row.attempts + 1, used: match })
-    .eq("id", row.id).eq("attempts", row.attempts).eq("used", false).select("id");
-  if (!match || !claimed?.length) return null;
+  const guess = await hash(`${email}:${code}`);
+  const hit = rows.find((r) => r.code_hash === guess);
+  if (!hit) {
+    // Count the miss on every live code (only if nobody counted it meanwhile), so guessing stays capped.
+    for (const r of rows) await db.from("fs_artist_codes").update({ attempts: r.attempts + 1 }).eq("id", r.id).eq("attempts", r.attempts);
+    return null;
+  }
+  const { data: claimed } = await db.from("fs_artist_codes").update({ attempts: hit.attempts + 1, used: true })
+    .eq("id", hit.id).eq("attempts", hit.attempts).eq("used", false).select("id");
+  if (!claimed?.length) return null;
 
   const staff = isStaff(email);
   const token = hex(crypto.getRandomValues(new Uint8Array(32)).buffer);
