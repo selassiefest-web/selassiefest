@@ -69,6 +69,7 @@ button.link{background:none;border:0;box-shadow:none;color:inherit;padding:0;mar
 .file>div:nth-child(4){border-right:0}
 .file .wide{grid-column:1/-1;border-right:0}
 .file .wide:last-of-type{border-bottom:0}
+.chk{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:0 28px}.chk li{display:grid;grid-template-columns:26px 1fr;gap:2px 8px;padding:8px 0;border-top:1px solid #d9d2c2;font:400 13px/1.4 var(--mono)}.chk b{font:700 14px/1.3 var(--mono)}.chk .m{width:20px;height:20px;border:2px solid var(--ink);display:grid;place-items:center;font:900 14px/1 var(--hv)}.chk .got .m{background:var(--green);border-color:var(--green);color:#fff}.chk .part .m{background:var(--gold)}.chk small{display:block;color:#555;font:400 12px/1.35 var(--mono)}@media(max-width:700px){.chk{grid-template-columns:1fr}}
 .file .v{font:700 15px/1.45 var(--mono)}
 .file .big{font:900 clamp(20px,2.6vw,32px)/1.05 var(--hv);text-transform:uppercase}
 .photo{padding:14px 16px;border-top:3px solid var(--ink)}
@@ -94,9 +95,8 @@ footer{background:var(--ink);color:var(--bg);padding:14px 4vw;font:700 12px var(
   <div style="grid-column:1/3"><span class="lab">Act</span><span class="big" id="act"></span></div>
   <div><span class="lab">Category</span><span class="v" id="trackName"></span></div>
   <div><span class="lab">Last updated</span><span class="v" id="updated"></span></div>
-  <div class="wide"><span class="lab">Next step</span><span class="v" id="next"></span></div>
-  <div class="wide" style="grid-column:1/3;border-right:3px solid var(--ink)"><span class="lab">Note from us</span><span class="v" id="note"></span></div>
-  <div class="wide" style="grid-column:3/5;border-right:0"><span class="lab">Answer expected by</span><span class="big" id="by"></span></div>
+  <div class="wide"><span class="lab">Where it stands</span><span class="v" id="next"></span></div>
+  <div class="wide"><span class="lab">What we have from you</span><ul class="chk" id="chk"></ul></div>
   <div class="photo" id="photoBox" hidden style="grid-column:1/-1"><span class="lab">Photo on file</span><img id="photo" alt=""></div>
 </section>
 
@@ -188,11 +188,20 @@ footer{background:var(--ink);color:var(--bg);padding:14px 4vw;font:700 12px var(
     $('stcol').textContent = 'Status';
     $('act').textContent = s.act;
     $('trackName').textContent = s.track === 'local' ? 'Chicago act' : s.track === 'visiting' ? 'Visiting act' : 'Not yet classified';
-    $('note').textContent = s.note || (s.track === 'visiting' ? 'An offer to a visiting act depends on funding we are still seeking.' : '\u2014');
     var stepDefault = {1:'We have your request and will review it.', 2:'We are reviewing your request with the 2027 lineup.', 3:'You are on our shortlist. An offer depends on budget and the final lineup.', 4:'We have sent you an offer. Please reply to it by email.', 5:'You are booked. We will be in touch about the details.'};
     $('next').textContent = s.next || stepDefault[now];
-    $('by').textContent = s.decisionBy ? new Date(s.decisionBy + 'T12:00:00').toLocaleDateString('en-US', {month:'long', day:'numeric', year:'numeric'}) : '\u2014';
     $('updated').textContent = s.updated ? new Date(s.updated).toLocaleDateString('en-US', {month:'long', day:'numeric', year:'numeric'}) : '\u2014';
+    var ITEMS = [['req','Your request'],['act','Act details: home city and number of people on stage'],['epk','Press kit (EPK)'],['fee','Fee in writing and what it covers (travel, lodging, commission, band or DJ)'],['rider','Technical and hospitality rider'],['set','How long you usually play, with a shorter option'],['contact','Contact name, email and phone']];
+    var rc = s.received || {}; $('chk').innerHTML = '';
+    function fmt(d){ return new Date(d + 'T12:00:00').toLocaleDateString('en-US', {month:'short', day:'numeric'}); }
+    ITEMS.forEach(function(it){
+      var r = rc[it[0]] || {s:'need'}, li = document.createElement('li'); li.className = r.s;
+      var lab = r.s === 'got' ? 'Received' + (r.d ? ' ' + fmt(r.d) : '') : r.s === 'part' ? 'Partly received' + (r.d ? ' ' + fmt(r.d) : '') : 'Still needed';
+      li.innerHTML = '<span class="m"></span><span><b></b><small></small></span>';
+      li.querySelector('.m').textContent = r.s === 'got' ? '\u2713' : r.s === 'part' ? '~' : '';
+      li.querySelector('b').textContent = it[1]; li.querySelector('small').textContent = lab + (r.n ? ': ' + r.n : '');
+      $('chk').appendChild(li);
+    });
     if (s.photo) { $('photo').src = s.photo; $('photo').alt = s.act; $('photoBox').hidden = false; } else { $('photoBox').hidden = true; }
     $('actfile').hidden = false; $('login').hidden = true; $('status').hidden = false;
   }

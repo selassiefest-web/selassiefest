@@ -29,7 +29,7 @@ async function statusFor(email: string) {
   if (!data) return null;
   return {
     act: data.act_name, track: data.track, stage: data.stage, note: data.public_note, updated: data.updated_at,
-    next: data.next_step ?? null, decisionBy: data.decision_by ?? null, photo: await signedPhoto(data.photo_path),
+    next: data.next_step ?? null, decisionBy: data.decision_by ?? null, received: data.received ?? {}, photo: await signedPhoto(data.photo_path),
   };
 }
 
