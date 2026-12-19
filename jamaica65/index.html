@@ -195,7 +195,7 @@ if(img.complete&&img.naturalWidth)start();else img.addEventListener('load',start
 // the seven National Heroes (illustrations; names and years per the Jamaica Information Service) dissolve in on the outer ring, orbit counterclockwise while dissolving out, and return where they left off
 (function(){var st=document.getElementById('stage'),C=document.getElementById('lhcap');if(!st||!C||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
 var H=[['bustamante','Sir Alexander Bustamante','1884 – 1977'],['garvey','Marcus Garvey','1887 – 1940'],['gordon','George William Gordon','c. 1820s – 1865'],['sharpe','Samuel Sharpe','1700s – 1832'],['nanny','Nanny of the Maroons','c. 1600s – c. 1740s'],['bogle','Paul Bogle','c. 1822 – 1865'],['manley','Norman W. Manley','1893 – 1969']];
-var N=H.length,CY=28,GAP=CY/N,ARC=24,R=.44,box=document.createElement('div'),els=[],last=-2;box.className='lh-orbit';box.setAttribute('aria-hidden','true');
+var N=H.length,CY=28,GAP=CY/N,ARC=24,R=.435,box=document.createElement('div'),els=[],last=-2;box.className='lh-orbit';box.setAttribute('aria-hidden','true');
 H.forEach(function(h){var i=new Image();i.className='ho';i.alt='';i.decoding='async';i.src='/jamaica65/img/heroes/'+h[0]+'.jpg';i.title=h[1]+' · National Hero (illustration)';box.appendChild(i);els.push(i)});
 st.insertBefore(box,st.querySelector('.lh-bird'));
 function ss(a,b,x){x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)}
