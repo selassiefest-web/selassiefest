@@ -171,4 +171,33 @@ document.getElementById("dl").onclick=function(){
 };
 })();
 </script>
+<script>
+/* Shared live saving: open the page with ?k=KEY and every edit and answer is saved to a private table that Stephen's team and Claude can read. */
+(function(){
+var K=new URLSearchParams(location.search).get("k"); if(!K) return;
+var API="https://xdjbgcqaynnzykrglgnf.supabase.co/functions/v1/park-agenda";
+var els=[].slice.call(document.querySelectorAll("[contenteditable],textarea,input,select"));
+els.forEach(function(e,i){e.dataset.u="u"+i});
+var tools=document.querySelector(".tools"),bar=document.createElement("span");bar.style.marginLeft="8px";if(tools)tools.appendChild(bar);
+function say(t){bar.textContent=t+" "+new Date().toLocaleTimeString()}
+function get(e){return e.hasAttribute("contenteditable")?e.innerHTML:e.value}
+function set(e,v){if(e.hasAttribute("contenteditable")){if(e.innerHTML!==v)e.innerHTML=v}else if(e.value!==v)e.value=v}
+var known={},dirty={},timer=null,busy=false,ready=false;
+function call(body){return fetch(API+(body?"":"?k="+encodeURIComponent(K)),{method:body?"POST":"GET",headers:body?{"Content-Type":"application/json"}:{},body:body?JSON.stringify(body):undefined}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})}
+function apply(s){var ae=document.activeElement;Object.keys(s.units||{}).forEach(function(u){known[u]=s.units[u];var e=document.querySelector('[data-u="'+u+'"]');if(e&&e!==ae&&!dirty[u])set(e,s.units[u])})}
+function flush(){if(busy||!ready)return;busy=true;var us={};Object.keys(dirty).forEach(function(u){var e=document.querySelector('[data-u="'+u+'"]');if(e){var v=get(e);if(v!==known[u])us[u]=v}});
+ if(!Object.keys(us).length){busy=false;return}
+ call({k:K,units:us}).then(function(s){Object.keys(us).forEach(function(u){known[u]=us[u];delete dirty[u]});apply(s);say("Saved to the shared copy")}).catch(function(){say("Offline, will retry")}).then(function(){busy=false})}
+function queue(){clearTimeout(timer);timer=setTimeout(flush,600)}
+document.addEventListener("input",function(e){var el=e.target.closest&&e.target.closest("[data-u]");if(el){dirty[el.dataset.u]=1;queue()}});
+document.addEventListener("change",function(e){var el=e.target.closest&&e.target.closest("[data-u]");if(el){dirty[el.dataset.u]=1;queue()}});
+call().then(function(s){
+  if(!Object.keys(s.units||{}).length){ // first time: save what is on this page now (including edits already made in this browser)
+    var us={};els.forEach(function(e){us[e.dataset.u]=get(e)});
+    return call({k:K,units:us}).then(function(s2){apply(s2);say("Shared copy started")});
+  }
+  apply(s);say("Shared copy loaded");
+}).then(function(){ready=true;setInterval(function(){call().then(apply).catch(function(){})},5000)}).catch(function(){say("Could not reach the shared copy")});
+})();
+</script>
 </body></html>
