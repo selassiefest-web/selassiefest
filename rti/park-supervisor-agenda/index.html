@@ -84,7 +84,6 @@ th{color:var(--mut);font-size:.85rem}
 <body>
 <header>
   <h1 contenteditable="true">Meeting agenda: Ras Tafari Inc. and the Park Supervisor</h1>
-  <p contenteditable="true">One hour at the Rainbow Beach Park fieldhouse. The questions are for the Park Supervisor and only she can answer them. Every line is editable: click any text to change it, tick a question when it is answered, type the answer under it.</p>
 </header>
 
 <div class="bar">
@@ -293,15 +292,15 @@ document.getElementById("mail").onclick=function(){var lines=[];for(var i=1;i<=3
   const bar=document.getElementById('status');
   if(!SYNC_KEY){ bar.textContent='Local copy only: open the meeting link (with ?k=) to share edits live.'; return; }
   const API='https://xdjbgcqaynnzykrglgnf.supabase.co/functions/v1/park-agenda';
-  const doc=document.getElementById('doc');
+  const doc=document.getElementById('doc'), root=document.body;   // root: the title and intro in the header and the dates are shared too
   const rs=document.getElementById('reset'); if(rs) rs.style.display='none';
   const known={}, dirty=new Set(), pend={adds:{},dels:{}};
   let applying=false, started=false, timer=null, busy=false;
   const rnd=()=>Math.random().toString(36).slice(2,9);
-  const units=r=>r.querySelectorAll('[contenteditable="true"], input, select');
+  const units=r=>[...r.querySelectorAll('[contenteditable="true"], input, select')].filter(e=>e.id!=='filter');
   const items=r=>r.querySelectorAll('.q, #actions tr:not(:first-child)');
   let n=0, m=0;
-  units(doc).forEach(e=>{ if(!e.dataset.u) e.dataset.u='u'+(++n); });
+  units(root).forEach(e=>{ if(!e.dataset.u) e.dataset.u='u'+(++n); });
   items(doc).forEach(e=>{ if(!e.dataset.i) e.dataset.i='i'+(++m); });
   function getVal(e){ return e.type==='checkbox' ? (e.checked?'1':'0') : ((e.tagName==='SELECT'||e.tagName==='INPUT') ? e.value : e.innerHTML); }
   function setVal(e,v){
@@ -322,7 +321,7 @@ document.getElementById("mail").onclick=function(){var lines=[];for(var i=1;i<=3
     const ae=document.activeElement;
     Object.keys(s.units||{}).forEach(u=>{
       known[u]=s.units[u];
-      const el=doc.querySelector('[data-u="'+u+'"]');
+      const el=root.querySelector('[data-u="'+u+'"]');
       if(!el || el===ae || dirty.has(u)) return;
       setVal(el,s.units[u]);
     });
@@ -336,7 +335,7 @@ document.getElementById("mail").onclick=function(){var lines=[];for(var i=1;i<=3
   async function flush(){
     if(busy) return; busy=true;
     try{
-      const us={}; dirty.forEach(u=>{ const el=doc.querySelector('[data-u="'+u+'"]'); if(el){ const v=getVal(el); if(v!==known[u]) us[u]=v; } });
+      const us={}; dirty.forEach(u=>{ const el=root.querySelector('[data-u="'+u+'"]'); if(el){ const v=getVal(el); if(v!==known[u]) us[u]=v; } });
       const adds=pend.adds, dels=pend.dels; pend.adds={}; pend.dels={};
       if(Object.keys(us).length||Object.keys(adds).length||Object.keys(dels).length){
         const s=await call({k:SYNC_KEY,units:us,adds:adds,dels:dels});
@@ -348,7 +347,7 @@ document.getElementById("mail").onclick=function(){var lines=[];for(var i=1;i<=3
   }
   function queue(){ clearTimeout(timer); timer=setTimeout(flush,500); }
   function mark(e){ const el=e.target.closest&&e.target.closest('[data-u]'); if(el&&!applying){ dirty.add(el.dataset.u); queue(); } }
-  doc.addEventListener('input',mark); doc.addEventListener('change',mark);
+  root.addEventListener('input',mark); root.addEventListener('change',mark);
   new MutationObserver(muts=>{
     if(applying) return;
     muts.forEach(mu=>{
