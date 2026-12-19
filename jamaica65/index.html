@@ -192,17 +192,28 @@ function start(){var cv=document.createElement('canvas');
  function fr(now){if(!run)return;gl.uniform1f(ut,(now-T0)/1000);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);requestAnimationFrame(fr)}
  requestAnimationFrame(fr)}
 if(img.complete&&img.naturalWidth)start();else img.addEventListener('load',start)})();
-// hero circle: the bird, then Jamaica's seven National Heroes in turn (illustrations; names and years per the Jamaica Information Service)
-(function(){var P=document.getElementById('portal'),C=document.getElementById('lhcap');if(!P||!C||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+// the seven National Heroes (illustrations; names and years per the Jamaica Information Service) dissolve in on the outer ring, orbit counterclockwise while dissolving out, and return where they left off
+(function(){var st=document.getElementById('stage'),C=document.getElementById('lhcap');if(!st||!C||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
 var H=[['bustamante','Sir Alexander Bustamante','1884 – 1977'],['garvey','Marcus Garvey','1887 – 1940'],['gordon','George William Gordon','c. 1820s – 1865'],['sharpe','Samuel Sharpe','1700s – 1832'],['nanny','Nanny of the Maroons','c. 1600s – c. 1740s'],['bogle','Paul Bogle','c. 1822 – 1865'],['manley','Norman W. Manley','1893 – 1969']];
-var els=[],loaded=0;
-H.forEach(function(h){var i=new Image();i.className='hero';i.alt='';i.decoding='async';i.onload=function(){loaded++;if(loaded===H.length)go()};i.src='/jamaica65/img/heroes/'+h[0]+'.jpg';P.appendChild(i);els.push(i)});
-function show(k){els.forEach(function(e,j){e.classList.toggle('on',j===k)});
- var t=k<0?'<span>Jamaica 65 · One Love</span>':'<span>National Hero</span> '+H[k][1]+' · '+H[k][2]+' <span>· illustration</span>';
- C.classList.add('swap');setTimeout(function(){C.innerHTML=t;C.classList.remove('swap')},350);
- P.setAttribute('aria-label',k<0?'Jamaican Doctor Bird hummingbird on a red hibiscus':'Illustration of National Hero '+H[k][1])}
-function go(){var q=location.search.match(/hero=(\d)/);if(q){show(+q[1]);return}var k=-1;setTimeout(function step(){k=(k+1)%(H.length+1)-1;show(k);setTimeout(step,k<0?8000:5200)},6500)}
-})();
+var N=H.length,CY=28,GAP=CY/N,ARC=24,R=.42,box=document.createElement('div'),els=[],last=-2;box.className='lh-orbit';box.setAttribute('aria-hidden','true');
+H.forEach(function(h){var i=new Image();i.className='ho';i.alt='';i.decoding='async';i.src='/jamaica65/img/heroes/'+h[0]+'.jpg';i.title=h[1]+' · National Hero (illustration)';box.appendChild(i);els.push(i)});
+st.insertBefore(box,st.querySelector('.lh-bird'));
+function ss(a,b,x){x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)}
+var q=location.search.match(/t=(\d+)/),T0=performance.now(),run=true;
+new IntersectionObserver(function(e){run=e[0].isIntersecting;if(run)requestAnimationFrame(fr)}).observe(st);
+function fr(now){if(!run)return;var t=q?+q[1]:(now-T0)/1000+4,w=st.clientWidth,newest=-1,nd=1e9;
+ for(var i=0;i<N;i++){var u=t-i*GAP;if(u<0){els[i].style.opacity=0;continue}
+  var n=Math.floor(u/CY),c=u-n*CY;
+  var op=c<2.5?ss(0,2.5,c):c<9?1:c<15?1-ss(9,15,c):0;
+  var rot=c<9?0:c<15?(c-9)/6:1;
+  var ang=(90-i*360/N+ARC*(n+rot))*Math.PI/180;
+  var x=w*R*Math.cos(ang),y=-w*R*Math.sin(ang),sc=.84+.16*(c<2.5?ss(0,2.5,c):c<15?1:0)-(c>=9&&c<15?.1*ss(9,15,c):0);
+  var e=els[i].style;e.opacity=op.toFixed(3);e.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px) scale('+sc.toFixed(3)+')';
+  if(op>.5&&c<nd){nd=c;newest=i}}
+ if(newest!==last){last=newest;var txt=newest<0?'<span>Jamaica 65 · One Love</span>':'<span>National Hero</span> '+H[newest][1]+' · '+H[newest][2]+' <span>· illustration</span>';
+  C.classList.add('swap');setTimeout(function(){C.innerHTML=txt;C.classList.remove('swap')},300)}
+ if(!q)requestAnimationFrame(fr)}
+requestAnimationFrame(fr)})();
 </script>
 </body>
 </html>
