@@ -305,3 +305,11 @@ img{display:block;max-width:100%}
 .sec{padding-top:64px;padding-bottom:56px}
 #day.sec{padding-top:8px}
 @media(max-width:860px){.sec{padding-top:44px;padding-bottom:40px}}
+/* Day rows: description sits right beside the title, not pushed to the far edge */
+.row{grid-template-columns:56px clamp(230px,24vw,380px) 1fr;gap:24px;align-items:center}
+.row p{text-align:left;max-width:34em;font-size:19px}
+@media(max-width:860px){.row{grid-template-columns:34px 1fr;gap:6px 14px;align-items:baseline}.row p{grid-column:2;text-align:left}}
+.row{grid-template-columns:24px clamp(215px,22vw,340px) 1fr;gap:18px}
+.row{grid-template-columns:24px clamp(240px,24.5vw,420px) 1fr}
+.row h3{white-space:nowrap}
+@media(max-width:860px){.row{grid-template-columns:30px 1fr}.row h3{white-space:normal}}
