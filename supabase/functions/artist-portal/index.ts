@@ -60,6 +60,7 @@ async function sendCode(email: string) {
   const { error } = await db.from("fs_artist_codes").insert({ email, code_hash: await hash(`${email}:${code}`), expires_at: new Date(Date.now() + 1_800_000).toISOString() });
   if (error) return console.error("artist-portal: could not store code", error.message);
 
+  const link = `https://selassiefest.com/main-stage/book/#e=${encodeURIComponent(email)}&c=${code}`;
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${RESEND_API_KEY}`, "Content-Type": "application/json" },
@@ -68,7 +69,8 @@ async function sendCode(email: string) {
       reply_to: "stephen@selassiefest.com",
       to: email,
       subject: "Your SelassieFest code",
-      text: `Greetings,\n\nYour code is ${code}. It lasts 30 minutes.\n\nIf you did not ask for it, you can ignore this email.\n\nRas Tafari Inc.`,
+      text: `Greetings,\n\nOpen your file: ${link}\n\nOr type this code on the page: ${code}. It lasts 30 minutes.\n\nIf you did not ask for it, you can ignore this email.\n\nRas Tafari Inc.`,
+      html: `<div style="font-family:Arial,sans-serif;font-size:16px;color:#111;max-width:480px"><p>Greetings,</p><p>Press the button to open your SelassieFest artist file.</p><p style="margin:24px 0"><a href="${link}" style="background:#d2292d;color:#fff;text-decoration:none;font-weight:bold;padding:14px 26px;display:inline-block;border-radius:3px">Open my file</a></p><p>Or type this code on the page: <b style="font-size:20px;letter-spacing:2px">${code}</b><br>It lasts 30 minutes.</p><p style="color:#555;font-size:14px">If you did not ask for it, you can ignore this email.</p><p>Ras Tafari Inc.</p></div>`,
     }),
   });
   if (!res.ok) console.error("artist-portal: email send failed", res.status, await res.text());

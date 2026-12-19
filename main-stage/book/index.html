@@ -209,6 +209,19 @@ footer{background:var(--ink);color:var(--bg);padding:14px 4vw;font:700 12px var(
       .finally(function(){ btn.disabled = false; });
   };
 
+  function finish(d){
+    if (d.staff) { sessionStorage.setItem('sfArtistStaff', d.token); location.href = '/main-stage/book/staff/'; return; }
+    sessionStorage.setItem('sfArtist', d.token); $('msg').textContent = ''; show(d.status);
+  }
+  // One-press sign-in from the emailed button. The address and code ride in the # part, which is never sent to any server, and are removed from the address bar at once.
+  var hp = new URLSearchParams(location.hash.slice(1));
+  if (hp.get('e') && hp.get('c')) {
+    email = hp.get('e'); history.replaceState(null, '', location.pathname);
+    $('msg').textContent = 'Opening your file...';
+    call({action:'verify', email:email, code:hp.get('c')}).then(finish)
+      .catch(function(){ $('msg').textContent = 'That link has expired. Enter your email below and we will send a new one.'; });
+  }
+
   $('codeForm').onsubmit = function(e){
     e.preventDefault();
     call({action:'verify', email:email, code:$('code').value.trim()}).then(function(d){
