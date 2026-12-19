@@ -160,18 +160,27 @@ addEventListener('scroll',f,{passive:true});f()})();
 // hero: the bird and its scan follow the pointer
 (function(){var st=document.getElementById('stage'),h=document.getElementById('sky');if(!st||matchMedia('(prefers-reduced-motion:reduce)').matches||matchMedia('(pointer:coarse)').matches)return;
 h.addEventListener('mousemove',function(e){var x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5;st.style.transform='translate('+(x*30)+'px,'+(y*20)+'px) rotate('+(x*4)+'deg)';var w=st.querySelector('.lh-wire');if(w)w.style.transform='translate('+(-x*26)+'px,'+(-y*18)+'px)'})})();
-// hero portal: a wave runs from the bird's head down through the body to the tail
+// hero portal: a smooth, slow wave runs from the bird's head down through the body to the tail (canvas, per-row sub-pixel offsets)
 (function(){var P=document.getElementById('portal');if(!P||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-var img=P.querySelector('img');function build(){var N=72,w=document.createElement('div');w.className='pw';
- for(var i=0;i<N;i++){var d=document.createElement('div'),t=i/(N-1);d.className='sl';
-  d.style.height=(100/N+.6)+'%';d.style.top=(i*100/N)+'%';d.style.backgroundImage='url('+img.src+')';
-  d.style.backgroundSize='100% '+(N*100)+'%';d.style.backgroundPosition='0 '+(t*100)+'%';
-  d.style.setProperty('--a',(1+22*Math.pow(t,1.8)).toFixed(1)+'px');
-  d.style.animationDelay=(-(1-t)*0+ t*1.6).toFixed(2)+'s';
-  d.style.animationDuration=(3.4-t*0.8).toFixed(2)+'s';
-  w.appendChild(d)}
- P.appendChild(w);img.style.display='none';P.classList.add('live')}
-if(img.complete&&img.naturalWidth)build();else img.addEventListener('load',build)})();
+var img=P.querySelector('img');
+function start(){var cv=document.createElement('canvas'),cx=cv.getContext('2d');if(!cx)return;P.appendChild(cv);img.style.visibility='hidden';
+ var S=0,dpr=Math.min(window.devicePixelRatio||1,2),run=true;
+ function size(){S=Math.round(P.clientWidth*dpr);cv.width=S;cv.height=S}
+ size();addEventListener('resize',size);
+ var io=new IntersectionObserver(function(e){run=e[0].isIntersecting;if(run)requestAnimationFrame(frame)});io.observe(P);
+ var iw=img.naturalWidth,ih=img.naturalHeight,T0=performance.now();
+ function ss(a,b,x){x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)}
+ function frame(now){if(!run)return;var t=(now-T0)/1000;
+  var breath=1.06+0.02*(0.5-0.5*Math.cos(t/9*2*Math.PI));
+  var sc=Math.max(S/iw,S/ih)*breath,dw=iw*sc,dh=ih*sc,x0=(S-dw)/2,y0=(S-dh)/2;
+  var A=S*0.024,P0=11,k=3.2;
+  cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';cx.clearRect(0,0,S,S);
+  for(var y=0;y<S;y++){var sy=(y-y0)/sc;if(sy<0||sy>=ih)continue;
+   var u=y/S,amp=A*(0.1+0.9*Math.pow(ss(0.22,1,u),1.7)),off=amp*Math.sin(2*Math.PI*t/P0-k*u);
+   cx.drawImage(img,0,sy,iw,Math.min(1/sc+0.6/sc,ih-sy),x0+off,y,dw,1.7)}
+  requestAnimationFrame(frame)}
+ requestAnimationFrame(frame)}
+if(img.complete&&img.naturalWidth)start();else img.addEventListener('load',start)})();
 </script>
 </body>
 </html>
