@@ -49,6 +49,22 @@ th{color:var(--mut);font-size:.85rem}
 .note{background:#eef4fd;border-left:4px solid var(--blue);padding:8px 12px;border-radius:6px;margin:8px 0;font-size:.92rem}
 .warn{background:#fdf1f1;border-left:4px solid var(--red)}
 @media print{.bar,.add,.x{display:none}body{background:#fff}section{break-inside:auto;border:0;padding:6px 0}.q{break-inside:avoid}[contenteditable]:hover{background:none}}
+
+.agbtn{font:inherit;font-size:.9rem;padding:6px 14px;margin:6px 0 10px;border:1px solid var(--blue);border-radius:8px;background:var(--blue);color:#fff;cursor:pointer}
+@media print{
+ @page{size:letter;margin:1in}
+ body.pa header,body.pa .bar,body.pa #doc>section:not(#s-agreement),body.pa #qsections,body.pa .agbtn,body.pa #s-agreement>h2{display:none!important}
+ body.pa{background:#fff;color:#000}
+ body.pa #s-agreement{border:0;margin:0;padding:0;background:#fff}
+ body.pa #s-agreement div[contenteditable]{border:0!important;background:#fff!important;padding:0!important;font:12pt/1.5 Georgia,'Times New Roman',Times,serif;color:#000}
+ body.pa #s-agreement div[contenteditable]>p:first-child{text-align:center;font-size:15pt;margin:0 0 18pt;letter-spacing:.3pt}
+ body.pa #s-agreement p{margin:0 0 6pt}
+ body.pa #s-agreement ul{list-style:none;padding:0;margin:0 0 10pt 0}
+ body.pa #s-agreement li{margin:0 0 4pt;text-align:justify}
+ body.pa #s-agreement p b{font-weight:700}
+ body.pa #s-agreement p:last-child{margin-top:28pt}
+ body.pa #s-agreement p:nth-last-child(2){margin-top:28pt}
+}
 </style>
 </head>
 <body>
@@ -115,7 +131,7 @@ th{color:var(--mut);font-size:.85rem}
 
 <section id="s-agreement">
   <h2><span class="n">C</span>Draft space-use agreement for the One Love party</h2>
-  <p class="why">Working draft for discussion, not legal advice. It follows the structure of our ILU Club agreement and is filled in with what we have proposed so far. Items in [brackets] are still to be agreed. Each side should have its own counsel read it before anyone signs.</p>
+  <button class="agbtn" id="printAgreement">Print / Save the agreement as PDF</button>
   <div contenteditable="true" style="border:1px dashed #bbb;padding:10px 14px;background:#fffdf3">
   <p><b>EVENT SPACE USE AGREEMENT: ONE LOVE CARIBBEAN COMMUNITY DINNER AND DANCE</b></p>
   <p><b>Key terms at a glance</b> (for convenience; they do not change the agreement below)</p><ul><li>Premises: Lost Boyz Inc.</li><li>Auditorium, 1802 E. 71st St., Chicago, IL 60649.</li><li>Date: [Saturday, February 6, 2027, or the date confirmed in writing].</li><li>Guests: about 300, aged 21 and over.</li><li>Doors 5:30 pm, dinner 6:00 pm, dance 7:30 pm to [no later than Lost Boyz allows; plan is about 1:45 am].</li><li>Access: [load-in time] to [out by time].</li><li>Fee: [$1,000, to confirm], with [4] Lost Boyz young staff as servers at [$100 each].</li><li>Deposit: [amount].</li><li>Insurance: $1,000,000 general liability and $1,000,000 liquor liability, Lost Boyz as additional insured.</li><li>Security: provided by Ras Tafari Inc.</li><li>Return condition: broom-swept.</li></ul>
@@ -148,7 +164,6 @@ th{color:var(--mut);font-size:.85rem}
 
 <section id="s-acq">
   <h2><span class="n">D</span>Reference: how a nonprofit can acquire a building (general outline)</h2>
-  <p class="why">General information to guide the conversation, not legal or tax advice. Every step below should be confirmed with an Illinois real estate attorney and the offices named. Edit freely.</p>
   <ol contenteditable="true">
     <li><b>Decide what we need.</b><ul><li>Square footage, a main-floor office, room for youth programs and a DJ studio, accessibility, parking, a budget for purchase and for repairs.</li><li>The board approves the budget and the decision to buy.</li></ul></li>
     <li><b>Choose the route.</b> Buy on the open market, buy a City-owned or other vacant property, receive a donated building, lease with an option to buy, or share a building with a partner first and buy later.</li>
@@ -288,6 +303,11 @@ function applyFilter(){
     q.classList.toggle('hidden', (v==='must'&&!must)||(v==='open'&&done));
   });
 }
+document.getElementById('printAgreement').onclick=function(){
+  document.body.classList.add('pa');
+  setTimeout(function(){ window.print(); setTimeout(function(){ document.body.classList.remove('pa'); }, 300); }, 50);
+};
+window.addEventListener('afterprint',function(){ document.body.classList.remove('pa'); });
 document.getElementById('print').onclick=()=>{persist();window.print()};
 document.getElementById('reset').onclick=()=>{
   if(!confirm('Clear every tick and every typed answer? Your edited question text stays.'))return;
