@@ -1,5 +1,5 @@
 // Shared live state for the Park Supervisor meeting page (rti/park-supervisor-agenda/).
-// GET ?k=KEY returns the shared state; POST {k, units} merges a change in.
+// GET ?k=KEY returns the shared state; POST {k, units, adds, dels} merges a change in.
 // The key is the secret PARK_AGENDA_KEY (set with `supabase secrets set`, never committed).
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -25,11 +25,11 @@ Deno.serve(async (req) => {
     const k = (body?.k ?? url.searchParams.get("k") ?? "") as string;
     if (!KEY || k !== KEY) return out({ error: "bad key" }, 401);
     if (req.method === "POST") {
-      if (JSON.stringify(body.units ?? {}).length > 200_000) return out({ error: "too large" }, 413);
-      const { error } = await db.rpc("park_agenda_merge", { p_units: body.units ?? {} });
+      if (JSON.stringify([body.units ?? {}, body.adds ?? {}, body.dels ?? {}]).length > 300_000) return out({ error: "too large" }, 413);
+      const { error } = await db.rpc("park_agenda_merge", { p_units: body.units ?? {}, p_adds: body.adds ?? {}, p_dels: body.dels ?? {} });
       if (error) return out({ error: error.message }, 500);
     }
-    const { data, error } = await db.from("park_agenda").select("units,rev").eq("id", ID).single();
+    const { data, error } = await db.from("park_agenda").select("units,adds,dels,rev").eq("id", ID).single();
     if (error) return out({ error: error.message }, 500);
     return out(data);
   } catch (e) {

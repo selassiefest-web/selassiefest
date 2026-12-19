@@ -172,32 +172,71 @@ document.getElementById("dl").onclick=function(){
 })();
 </script>
 <script>
-/* Shared live saving: open the page with ?k=KEY and every edit and answer is saved to a private table that Stephen's team and Claude can read. */
+/* Shared live saving: open the page with ?k=KEY and every edit, answer, added question and deleted question is saved to a private shared copy. */
 (function(){
 var K=new URLSearchParams(location.search).get("k"); if(!K) return;
 var API="https://xdjbgcqaynnzykrglgnf.supabase.co/functions/v1/park-agenda";
+var st=document.createElement("style");st.textContent=".q{position:relative}.q>.x{position:absolute;right:0;top:0;background:#fff;color:#b00;border:1px solid #d9a;border-radius:6px;padding:0 8px;line-height:1.3;cursor:pointer}.q>b{padding-right:34px}.addrow{margin:4px 0}.addrow button{padding:4px 10px;font-size:.9em}";document.head.appendChild(st);
+var rnd=function(){return Math.random().toString(36).slice(2,9)};
+var secOf=function(q){var n=q.previousElementSibling;while(n&&!(n.tagName==="H2"&&n.id))n=n.previousElementSibling;return n?n.id:""};
+function xbtn(q){if(q.querySelector(":scope>.x"))return;var b=document.createElement("button");b.className="x noprint";b.type="button";b.title="Delete this question";b.textContent="\u00d7";q.appendChild(b)}
+// add buttons: one row at the end of each section
+[].slice.call(document.querySelectorAll("h2[id]")).forEach(function(h){
+  var last=h,n=h.nextElementSibling;while(n&&n.tagName!=="H2"){last=n;n=n.nextElementSibling}
+  if(!h.id.match(/^s[1-4]$/))return;
+  var r=document.createElement("div");r.className="addrow noprint";r.dataset.sec=h.id;r.innerHTML='<button type="button" class="alt add">+ Add a question</button>';
+  last.insertAdjacentElement("afterend",r);
+});
+var qs=[].slice.call(document.querySelectorAll(".q")).filter(function(q){return q.querySelector("b")});
+qs.forEach(function(q,i){q.dataset.i="i"+i;xbtn(q)});
 var els=[].slice.call(document.querySelectorAll("[contenteditable],textarea,input,select"));
 els.forEach(function(e,i){e.dataset.u="u"+i});
 var tools=document.querySelector(".tools"),bar=document.createElement("span");bar.style.marginLeft="8px";if(tools)tools.appendChild(bar);
 function say(t){bar.textContent=t+" "+new Date().toLocaleTimeString()}
 function get(e){return e.hasAttribute("contenteditable")?e.innerHTML:e.value}
 function set(e,v){if(e.hasAttribute("contenteditable")){if(e.innerHTML!==v)e.innerHTML=v}else if(e.value!==v)e.value=v}
-var known={},dirty={},timer=null,busy=false,ready=false;
+var known={},dirty={},pend={adds:{},dels:{}},timer=null,busy=false,ready=false,applying=false;
 function call(body){return fetch(API+(body?"":"?k="+encodeURIComponent(K)),{method:body?"POST":"GET",headers:body?{"Content-Type":"application/json"}:{},body:body?JSON.stringify(body):undefined}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})}
-function apply(s){var ae=document.activeElement;Object.keys(s.units||{}).forEach(function(u){known[u]=s.units[u];var e=document.querySelector('[data-u="'+u+'"]');if(e&&e!==ae&&!dirty[u])set(e,s.units[u])})}
-function flush(){if(busy||!ready)return;busy=true;var us={};Object.keys(dirty).forEach(function(u){var e=document.querySelector('[data-u="'+u+'"]');if(e){var v=get(e);if(v!==known[u])us[u]=v}});
- if(!Object.keys(us).length){busy=false;return}
- call({k:K,units:us}).then(function(s){Object.keys(us).forEach(function(u){known[u]=us[u];delete dirty[u]});apply(s);say("Saved to the shared copy")}).catch(function(){say("Offline, will retry")}).then(function(){busy=false})}
+function apply(s){
+  applying=true;
+  Object.keys(s.dels||{}).forEach(function(i){var e=document.querySelector('.q[data-i="'+i+'"]');if(e)e.remove()});
+  Object.keys(s.adds||{}).forEach(function(i){
+    if((s.dels||{})[i]||document.querySelector('.q[data-i="'+i+'"]'))return;
+    var a=s.adds[i],row=document.querySelector('.addrow[data-sec="'+a.sec+'"]');if(row)row.insertAdjacentHTML("beforebegin",a.html);
+  });
+  var ae=document.activeElement;
+  Object.keys(s.units||{}).forEach(function(u){known[u]=s.units[u];var e=document.querySelector('[data-u="'+u+'"]');if(e&&e!==ae&&!dirty[u])set(e,s.units[u])});
+  applying=false;
+}
+function flush(){
+  if(busy||!ready)return;busy=true;var us={};
+  Object.keys(dirty).forEach(function(u){var e=document.querySelector('[data-u="'+u+'"]');if(e){var v=get(e);if(v!==known[u])us[u]=v}});
+  var adds=pend.adds,dels=pend.dels;pend.adds={};pend.dels={};
+  if(!Object.keys(us).length&&!Object.keys(adds).length&&!Object.keys(dels).length){busy=false;return}
+  call({k:K,units:us,adds:adds,dels:dels}).then(function(s){Object.keys(us).forEach(function(u){known[u]=us[u];delete dirty[u]});apply(s);say("Saved to the shared copy")})
+   .catch(function(){pend.adds=Object.assign(adds,pend.adds);pend.dels=Object.assign(dels,pend.dels);Object.keys(us).forEach(function(u){dirty[u]=1});say("Offline, will retry")}).then(function(){busy=false})}
 function queue(){clearTimeout(timer);timer=setTimeout(flush,600)}
-document.addEventListener("input",function(e){var el=e.target.closest&&e.target.closest("[data-u]");if(el){dirty[el.dataset.u]=1;queue()}});
-document.addEventListener("change",function(e){var el=e.target.closest&&e.target.closest("[data-u]");if(el){dirty[el.dataset.u]=1;queue()}});
-call().then(function(s){
-  if(!Object.keys(s.units||{}).length){ // first time: save what is on this page now (including edits already made in this browser)
-    var us={};els.forEach(function(e){us[e.dataset.u]=get(e)});
-    return call({k:K,units:us}).then(function(s2){apply(s2);say("Shared copy started")});
+function mark(e){var el=e.target.closest&&e.target.closest("[data-u]");if(el&&!applying){dirty[el.dataset.u]=1;queue()}}
+document.addEventListener("input",mark);document.addEventListener("change",mark);
+document.addEventListener("click",function(e){
+  var x=e.target.closest&&e.target.closest(".q>.x");
+  if(x){if(confirm("Delete this question for everyone?")){var q=x.parentNode;if(q.dataset.i)pend.dels[q.dataset.i]=1;q.remove();queue()}return}
+  var a=e.target.closest&&e.target.closest(".addrow .add");
+  if(a){
+    var row=a.parentNode,id="x"+rnd(),ta="a"+rnd(),bu="a"+rnd();
+    var html='<div class="q" data-i="'+id+'"><b contenteditable="true" data-u="'+bu+'">New question</b><textarea data-u="'+ta+'"></textarea><button type="button" class="x noprint" title="Delete this question">\u00d7</button></div>';
+    row.insertAdjacentHTML("beforebegin",html);
+    pend.adds[id]={sec:row.dataset.sec,html:html};dirty[bu]=1;dirty[ta]=1;queue();
+    var nb=document.querySelector('[data-u="'+bu+'"]');nb.focus();document.getSelection().selectAllChildren(nb);
   }
+});
+call().then(function(s){
+  var empty=!Object.keys(s.units||{}).length&&!Object.keys(s.adds||{}).length&&!Object.keys(s.dels||{}).length;
+  if(empty){var us={};els.forEach(function(e){us[e.dataset.u]=get(e)});
+    return call({k:K,units:us}).then(function(s2){apply(s2);say("Shared copy started")})}
   apply(s);say("Shared copy loaded");
-}).then(function(){ready=true;setInterval(function(){call().then(apply).catch(function(){})},5000)}).catch(function(){say("Could not reach the shared copy")});
+}).then(function(){ready=true;setInterval(function(){if(!busy&&!Object.keys(dirty).length&&!Object.keys(pend.adds).length&&!Object.keys(pend.dels).length)call().then(apply).catch(function(){})},4000)}).catch(function(){say("Could not reach the shared copy")});
 })();
 </script>
 </body></html>
+
