@@ -107,6 +107,7 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
     </div>
     <div class="full"><label for="fNext">What happens next (artist sees; leave blank for the standard line)</label><textarea id="fNext" maxlength="300"></textarea></div>
     <div class="full"><label for="fNote">Note to the artist (artist sees)</label><textarea id="fNote" maxlength="600"></textarea></div>
+    <div class="full"><label>Checklist the artist sees (received / partly / needed)</label><div id="fRec" style="font:13px/1.6 monospace"></div></div>
     <div class="full"><label for="fStaff">Private staff note (never shown to the artist)</label><textarea id="fStaff" maxlength="4000"></textarea></div>
     <p class="warn">Saving does not email the artist. They see the change the next time they sign in.</p>
     <div class="photo">
@@ -209,6 +210,9 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
     $('editTitle').textContent = r.act_name; $('editEmail').textContent = r.email + (r.source_subject ? ' · first email: ' + r.source_subject : '');
     $('fAct').value = r.act_name; $('fStage').value = r.stage; $('fTrack').value = r.track;
     $('fBy').value = r.decision_by || ''; $('fNext').value = r.next_step || ''; $('fNote').value = r.public_note || ''; $('fStaff').value = r.staff_note || '';
+    var NAMES = {req:'Request',act:'Act details',epk:'Press kit',fee:'Fee in writing',rider:'Rider',set:'Set length',contact:'Contact details'}, rec = r.received || {};
+    $('fRec').textContent = Object.keys(NAMES).map(function(k){ var x = rec[k] || {s:'need'}; return (x.s === 'got' ? '[x] ' : x.s === 'part' ? '[~] ' : '[ ] ') + NAMES[k] + (x.d ? ' (' + x.d + ')' : '') + (x.n ? ' - ' + x.n : ''); }).join('\n');
+    $('fRec').style.whiteSpace = 'pre-line';
     $('fFile').value = ''; $('editMsg').textContent = ''; $('hist').textContent = '';
     if (r.photo) { $('fPhoto').src = r.photo; $('fPhoto').hidden = false; } else { $('fPhoto').hidden = true; }
     $('edit').showModal();
