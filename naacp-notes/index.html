@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Albert's notes: NAACP Chicago Southside general meeting</title>
+<style>
+  :root { --g:#1f5f3a; --g2:#2e8b57; --ink:#1d2a24; }
+  * { box-sizing: border-box; }
+  body { font: 16px/1.55 system-ui, 'Segoe UI', Arial, sans-serif; color: var(--ink); max-width: 860px; margin: 0 auto; padding: 24px 18px 60px; background: #fff; }
+  header.bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 3px solid var(--g2); padding-bottom: 8px; margin-bottom: 18px; }
+  .brand { font-weight: 800; color: var(--g); letter-spacing: .02em; }
+  .who { font-size: .9rem; color: #44554b; }
+  .who button { margin-left: 8px; }
+  button, .btn { font: inherit; cursor: pointer; border: 1px solid var(--g); background: #fff; color: var(--g); padding: 6px 14px; border-radius: 6px; }
+  button.primary { background: var(--g); color: #fff; font-weight: 600; padding: 10px 18px; }
+  button:disabled { opacity: .6; cursor: default; }
+  .card { max-width: 460px; margin: 40px auto; border: 2px solid var(--g2); border-radius: 10px; padding: 22px; background: #f4f7f2; }
+  .card h1 { margin: 0 0 8px; font-size: 1.3rem; color: var(--g); }
+  .card label { display: block; font-weight: 600; margin: 14px 0 4px; }
+  .card input { width: 100%; font: inherit; padding: 9px 10px; border: 1px solid #9aa89f; border-radius: 6px; }
+  .msg { margin-top: 12px; min-height: 1.4em; font-size: .95rem; }
+  .msg.err { color: #a12622; }
+  .muted { color: #55645b; font-size: .92rem; }
+  #doc table { border-collapse: collapse } #doc td, #doc th { border: 1px solid #bbb; padding: 6px 10px; vertical-align: top; text-align: left } #doc th { background: #eee }
+  #doc h1 { font-size: 1.6rem; color: var(--g); } #doc h2 { margin-top: 1.8rem; border-bottom: 1px solid #ddd; }
+  #doc code { background: #f3f3f3; padding: 0 3px }
+  #doc li.idea { background: #fff4d6; border-left: 6px solid #d97706; color: #92400e; padding: 8px 12px; margin: 8px 0; list-style: none; border-radius: 4px }
+  #doc li.idea a { color: #b45309 }
+  #doc .tag { background: #d97706; color: #fff; font-size: .75rem; font-weight: 700; padding: 2px 7px; border-radius: 3px; letter-spacing: .05em; margin-right: 6px }
+  #doc img { max-width: 100%; height: auto; }
+  footer { margin-top: 3em; font-size: .82rem; color: #55645b; border-top: 1px solid #ccc; padding-top: 10px; }
+  @media print { header.bar button, .who button { display: none } }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="brand">Ras Tafari Inc. | SelassieFest</div>
+  <div class="who" id="who"></div>
+</header>
+
+<main id="main"></main>
+
+<footer>Shared privately with the people named in the notes. Ras Tafari Inc. | 501(c)(3) | EIN 42-3036705 | (872) 255-9333</footer>
+
+<script src="/assets/js/supabase-client.js"></script>
+<script>
+(function () {
+  'use strict';
+  const FN_URL = 'https://xdjbgcqaynnzykrglgnf.supabase.co/functions/v1/naacp-notes-login';
+  const SESSION_KEY = 'naacp_notes_session';
+  const SLUG = 'naacp-2026-12-19';
+  const main = document.getElementById('main');
+  const who = document.getElementById('who');
+  let client = null;
+  let token = null;
+
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  async function rpc(name, args) {
+    client = client || await window.sfSupabaseReady;
+    const { data, error } = await client.rpc(name, args || {});
+    if (error) throw error;
+    return data;
+  }
+
+  function signOut(message) {
+    token = null;
+    try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+    showForm(message);
+  }
+
+  function showForm(notice, isErr) {
+    who.innerHTML = '';
+    main.innerHTML = `
+      <div class="card">
+        <h1>Albert's notes from the December 19 general meeting</h1>
+        <p class="muted">NAACP Chicago Southside Branch. Enter the email address where you received Albert's message and we will email you a one-time link. It works for 30 minutes, and this browser stays signed in afterwards.</p>
+        <form id="f">
+          <label for="em">Email address</label>
+          <input id="em" type="email" required autocomplete="email">
+          <p style="margin:16px 0 0"><button class="primary" id="go" type="submit">Email me a link</button></p>
+        </form>
+        <p class="msg${isErr ? ' err' : ''}" id="msg" aria-live="polite">${notice ? esc(notice) : ''}</p>
+      </div>`;
+    document.getElementById('f').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('em').value.trim();
+      const msg = document.getElementById('msg'); const go = document.getElementById('go');
+      go.disabled = true; msg.className = 'msg'; msg.textContent = 'Sending...';
+      try {
+        const res = await fetch(FN_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email }) });
+        const body = await res.json().catch(() => ({}));
+        if (res.ok) { msg.textContent = 'Check ' + email + ' for your sign-in link. It can take a minute, and may land in spam.'; go.textContent = 'Send again'; }
+        else {
+          msg.className = 'msg err';
+          msg.textContent = ({
+            not_a_member: 'That email address is not on the list for these notes. Use the address Albert wrote to, or reply to his message.',
+            too_many_requests: 'Too many links requested in the last hour. Use the most recent email, or try again later.',
+            invalid_email: 'Please enter a valid email address.',
+          })[body.error] || 'Could not send the link. Please try again.';
+        }
+      } catch (err) { msg.className = 'msg err'; msg.textContent = 'Could not reach the server. Check your connection.'; }
+      go.disabled = false;
+    });
+  }
+
+  async function showDoc() {
+    main.innerHTML = '<p class="muted">Loading...</p>';
+    try {
+      const rows = await rpc('naacp_notes_get', { p_token: token, p_slug: SLUG });
+      if (!rows || !rows[0]) { main.innerHTML = '<p>The notes are not available yet.</p>'; return; }
+      const d = rows[0];
+      who.innerHTML = 'Signed in as ' + esc(d.display_name) + '<button id="so" type="button">Sign out</button>';
+      document.getElementById('so').onclick = () => signOut();
+      main.innerHTML = '<div id="doc">' + d.body_html + '</div>';
+      main.querySelectorAll('#doc a[href]').forEach((a) => { a.target = '_blank'; a.rel = 'noopener'; });
+    } catch (e) {
+      if (/not signed in/.test((e && e.message) || '')) signOut('Your session has ended. Please request a new link.');
+      else main.innerHTML = '<p>Could not load the notes. Please refresh the page.</p>';
+    }
+  }
+
+  async function start() {
+    const url = new URL(location.href);
+    const t = url.searchParams.get('signin');
+    if (t) {
+      url.searchParams.delete('signin');
+      history.replaceState(null, '', url.pathname + url.search + url.hash);
+      try {
+        const rows = await rpc('naacp_notes_verify', { p_token: t });
+        if (rows && rows[0]) {
+          token = rows[0].session_token;
+          try { localStorage.setItem(SESSION_KEY, token); } catch (e) {}
+        } else {
+          showForm('That link has expired or was already used. Please request a new one.', true);
+          return;
+        }
+      } catch (e) { showForm('Could not check that link. Please request a new one.', true); return; }
+    }
+    if (!token) { try { token = localStorage.getItem(SESSION_KEY); } catch (e) {} }
+    if (token) showDoc(); else showForm();
+  }
+  start();
+})();
+</script>
+</body>
+</html>
