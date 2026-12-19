@@ -108,6 +108,7 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
     <div class="full"><label for="fNext">What happens next (artist sees; leave blank for the standard line)</label><textarea id="fNext" maxlength="300"></textarea></div>
     <div class="full"><label for="fNote">Note to the artist (artist sees)</label><textarea id="fNote" maxlength="600"></textarea></div>
     <div class="full"><label>Checklist the artist sees (received / partly / needed)</label><div id="fRec" style="font:13px/1.6 monospace"></div></div>
+    <div class="full"><label>Follow-ups the artist sent from their file</label><div id="fMsgs" style="font:13px/1.5 monospace;white-space:pre-line">None.</div></div>
     <div class="full"><label for="fStaff">Private staff note (never shown to the artist)</label><textarea id="fStaff" maxlength="4000"></textarea></div>
     <p class="warn">Saving does not email the artist. They see the change the next time they sign in.</p>
     <div class="photo">
@@ -179,7 +180,7 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
       var tr = document.createElement('tr'); tr.className = 'item'; tr.tabIndex = 0;
       var late = r.decision_by && r.decision_by < today() && r.stage < 5;
       var cells = [
-        r.act_name,
+        r.act_name + (r.unread ? '  \u25cf ' + r.unread + ' new' : ''),
         '<span class="stage s' + r.stage + '">' + r.stage + ' ' + STAGES[r.stage] + '</span>',
         TRACKS[r.track] || '',
         r.decision_by ? '<span class="' + (late ? 'late' : '') + '">' + day(r.decision_by) + (late ? ' (past)' : '') + '</span>' : '<span class="small">not set</span>',
@@ -215,6 +216,8 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
     $('fRec').style.whiteSpace = 'pre-line';
     $('fFile').value = ''; $('editMsg').textContent = ''; $('hist').textContent = '';
     if (r.photo) { $('fPhoto').src = r.photo; $('fPhoto').hidden = false; } else { $('fPhoto').hidden = true; }
+    $('fMsgs').textContent = 'Loading...';
+    call({action:'staff_messages', id:r.id}).then(function(d){ r.unread = 0; render(); $('fMsgs').textContent = d.messages.length ? d.messages.map(function(m){ return new Date(m.created_at).toLocaleString() + ' | ' + m.item.toUpperCase() + '\n' + m.body + (m.link ? '\nLink: ' + m.link : ''); }).join('\n\n') : 'None.'; }).catch(function(){ $('fMsgs').textContent = 'Could not load.'; });
     $('edit').showModal();
     call({action:'staff_history', id:r.id}).then(function(d){
       if (!d.history.length) return;

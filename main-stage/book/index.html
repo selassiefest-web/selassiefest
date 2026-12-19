@@ -70,6 +70,7 @@ button.link{background:none;border:0;box-shadow:none;color:inherit;padding:0;mar
 .file .wide{grid-column:1/-1;border-right:0}
 .file .wide:last-of-type{border-bottom:0}
 .chk{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:0 28px}.chk li{display:grid;grid-template-columns:26px 1fr;gap:2px 8px;padding:8px 0;border-top:1px solid #d9d2c2;font:400 13px/1.4 var(--mono)}.chk b{font:700 14px/1.3 var(--mono)}.chk .m{width:20px;height:20px;border:2px solid var(--ink);display:grid;place-items:center;font:900 14px/1 var(--hv)}.chk .got .m{background:var(--green);border-color:var(--green);color:#fff}.chk .part .m{background:var(--gold)}.chk small{display:block;color:#555;font:400 12px/1.35 var(--mono)}@media(max-width:700px){.chk{grid-template-columns:1fr}}
+.chk .sent .m{background:var(--blue);border-color:var(--blue);color:#fff}.send{display:grid;gap:6px;margin-top:8px;max-width:640px}.send label{font:700 12px var(--mono);text-transform:uppercase;letter-spacing:.04em;margin-top:6px}.send select,.send textarea,.send input{font:400 15px var(--mono);padding:9px;border:2px solid var(--ink);background:#fff;width:100%;box-sizing:border-box}.send .go{justify-self:start;margin-top:10px;font:900 14px var(--hv);text-transform:uppercase;background:var(--gold);border:2px solid var(--ink);padding:11px 18px;cursor:pointer}.sentlist{list-style:none;margin:6px 0 0;padding:0}.sentlist li{border-top:1px solid #d9d2c2;padding:8px 0;font:400 13px/1.45 var(--mono);white-space:pre-line}.sentlist small{display:block;color:#555}
 .file .v{font:700 15px/1.45 var(--mono)}
 .file .big{font:900 clamp(20px,2.6vw,32px)/1.05 var(--hv);text-transform:uppercase}
 .photo{padding:14px 16px;border-top:3px solid var(--ink)}
@@ -97,6 +98,18 @@ footer{background:var(--ink);color:var(--bg);padding:14px 4vw;font:700 12px var(
   <div><span class="lab">Last updated</span><span class="v" id="updated"></span></div>
   <div class="wide"><span class="lab">Where it stands</span><span class="v" id="next"></span></div>
   <div class="wide"><span class="lab">What we have from you</span><ul class="chk" id="chk"></ul></div>
+  <div class="wide"><span class="lab">Send us a follow-up</span>
+    <form id="sendForm" class="send">
+      <label for="sItem">About</label>
+      <select id="sItem"><option value="fee">Fee in writing and what it covers</option><option value="rider">Technical and hospitality rider</option><option value="set">How long we usually play</option><option value="epk">Press kit (EPK)</option><option value="act">Act details (home city, people on stage)</option><option value="contact">Contact name, email and phone</option><option value="other">Something else</option></select>
+      <label for="sBody">Your message</label>
+      <textarea id="sBody" rows="4" maxlength="3000" required></textarea>
+      <label for="sLink">Link to a file (optional: press kit, rider, video, a shared folder)</label>
+      <input id="sLink" type="url" maxlength="500" placeholder="https://">
+      <button type="submit" class="go">Send to SelassieFest</button> <span id="sMsg" class="small" role="status"></span>
+    </form>
+    <div id="sentWrap" hidden><span class="lab" style="margin-top:14px">What you have sent us</span><ul class="sentlist" id="sentList"></ul></div>
+  </div>
   <div class="photo" id="photoBox" hidden style="grid-column:1/-1"><span class="lab">Photo on file</span><img id="photo" alt=""></div>
 </section>
 
@@ -106,7 +119,8 @@ footer{background:var(--ink);color:var(--bg);padding:14px 4vw;font:700 12px var(
     <table class="adv" aria-label="Request stages"><thead><tr><th></th><th>Stage</th><th id="stcol"></th></tr></thead><tbody id="rows"></tbody></table>
     <p class="fine">We are building the stage with Chicago acts first. Offers to artists from outside Chicago depend on funding we are still seeking, and that funding is not yet secured. Nothing is committed to any act until an offer is accepted in writing.</p>
     <p class="fine"><button type="button" class="link" id="play">Listen to this summary</button> (AI-narrated voice) &middot; <a href="#" id="readlink">read it</a></p>
-    <p class="fine" id="script" hidden>SelassieFest is Saturday, July 24, 2027, at Rainbow Beach in Chicago. We are building the stage with local artists first. We are actively seeking funding so that we can bring in artists from outside Chicago. That funding is not yet secured. Sign in to see where your request stands.</p>
+    <p class="fine" id="script" hidden>SelassieFest is Saturday, July 24, 2027, at Rainbow Beach in Chicago. We are building the stage with Chicago artists first. We are also working to raise funding so that we can bring in artists from outside Chicago. That funding is not yet secured. This page shows where your request stands. There are five steps: received, in review, shortlist, offer, and booked. Being in review or on the shortlist is not an offer. We start making artist decisions on February 14, 2027, and we will write to you then. Nothing is committed on either side until an offer is accepted in writing. Under your act name is a checklist of what we have received from you and what we still need. A green check means we have it. A yellow mark means we have part of it. An empty box means we still need it. We need: your fee in writing and what it covers, such as travel, lodging, commission, and band or DJ. Your technical and hospitality rider. How long you usually play, with a shorter option. Your press kit. Your home city and the number of people on stage. And a contact name, email address, and phone number. If you have anything to add, use the follow-up form on this page. Write your message, add a link to a file if you like, and send it. We read every message, and the checklist updates as we go. Thank you for asking to perform at SelassieFest.
+</p>
   </section>
 
   <aside>
@@ -196,15 +210,40 @@ footer{background:var(--ink);color:var(--bg);padding:14px 4vw;font:700 12px var(
     function fmt(d){ return new Date(d + 'T12:00:00').toLocaleDateString('en-US', {month:'short', day:'numeric'}); }
     ITEMS.forEach(function(it){
       var r = rc[it[0]] || {s:'need'}, li = document.createElement('li'); li.className = r.s;
-      var lab = r.s === 'got' ? 'Received' + (r.d ? ' ' + fmt(r.d) : '') : r.s === 'part' ? 'Partly received' + (r.d ? ' ' + fmt(r.d) : '') : 'Still needed';
+      var mine = (s.sent || []).filter(function(m){ return m.item === it[0]; })[0];
+      if (mine && r.s !== 'got') { r = {s:'sent', d:mine.created_at.slice(0,10), n:'we are reviewing it'}; li.className = 'sent'; }
+      var lab = r.s === 'sent' ? 'Sent by you ' + fmt(r.d) : r.s === 'got' ? 'Received' + (r.d ? ' ' + fmt(r.d) : '') : r.s === 'part' ? 'Partly received' + (r.d ? ' ' + fmt(r.d) : '') : 'Still needed';
       li.innerHTML = '<span class="m"></span><span><b></b><small></small></span>';
-      li.querySelector('.m').textContent = r.s === 'got' ? '\u2713' : r.s === 'part' ? '~' : '';
+      li.querySelector('.m').textContent = r.s === 'got' ? '\u2713' : r.s === 'sent' ? '\u2191' : r.s === 'part' ? '~' : '';
       li.querySelector('b').textContent = it[1]; li.querySelector('small').textContent = lab + (r.n ? ': ' + r.n : '');
       $('chk').appendChild(li);
     });
+    drawSent(s.sent || []);
     if (s.photo) { $('photo').src = s.photo; $('photo').alt = s.act; $('photoBox').hidden = false; } else { $('photoBox').hidden = true; }
     $('actfile').hidden = false; $('login').hidden = true; $('status').hidden = false;
   }
+
+  var ITEMNAMES = {fee:'Fee',rider:'Rider',set:'Set length',epk:'Press kit',act:'Act details',contact:'Contact details',other:'Other'};
+  function drawSent(list){
+    $('sentList').innerHTML = ''; $('sentWrap').hidden = !list.length;
+    list.forEach(function(m){
+      var li = document.createElement('li');
+      li.innerHTML = '<small></small><span></span>';
+      li.querySelector('small').textContent = new Date(m.created_at).toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'}) + ' \u00b7 ' + (ITEMNAMES[m.item] || m.item);
+      li.querySelector('span').textContent = m.body + (m.link ? '\nLink: ' + m.link : '');
+      $('sentList').appendChild(li);
+    });
+  }
+  $('sendForm').onsubmit = function(e){
+    e.preventDefault();
+    var btn = this.querySelector('button'); btn.disabled = true; $('sMsg').textContent = 'Sending...';
+    call({action:'send', token:sessionStorage.getItem('sfArtist'), item:$('sItem').value, body:$('sBody').value, link:$('sLink').value}).then(function(d){
+      $('sBody').value = ''; $('sLink').value = ''; $('sMsg').textContent = 'Sent. We will read it and update this page.';
+      return call({action:'status', token:sessionStorage.getItem('sfArtist')});
+    }).then(function(d){ if (d && d.status) show(d.status); })
+      .catch(function(err){ $('sMsg').textContent = err.message === 'link' ? 'That link must start with https://' : err.message === 'limit' ? 'You have sent a lot today. Please try again tomorrow.' : err.message === 'session' ? 'Your sign-in expired. Please sign in again.' : 'That did not go through. Please try again.'; })
+      .finally(function(){ btn.disabled = false; });
+  };
 
   $('emailForm').onsubmit = function(e){
     e.preventDefault();
