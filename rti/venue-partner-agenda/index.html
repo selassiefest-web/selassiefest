@@ -57,7 +57,7 @@ th{color:var(--mut);font-size:.85rem}
 </header>
 
 <div class="bar">
-  <button class="primary" id="save">Save in this browser</button>
+  <button class="primary" id="save">Save a copy in this browser</button>
   <button id="dl">Download editable copy (.html)</button>
   <button id="print">Print / PDF</button>
   <select id="filter">
@@ -251,6 +251,7 @@ const SECTIONS = [
 ];
 
 const PRI = {m:'must', s:'should', i:'if time'};
+const SYNC_KEY = new URLSearchParams(location.search).get("k");
 const KEY = 'lost-boyz-meeting-v3';
 function qHTML(p,text,checked,ans){
   return `<div class="q${checked?' done':''}" data-p="${p}"><input type="checkbox"${checked?' checked':''} title="Asked and answered"><div class="qt" contenteditable="true">${text}</div><select class="pri ${p==='m'?'must':p==='s'?'should':''}"><option value="m"${p==='m'?' selected':''}>must ask</option><option value="s"${p==='s'?' selected':''}>should ask</option><option value="i"${p==='i'?' selected':''}>if time</option></select><button class="x" title="Delete this question">×</button><div class="ans" contenteditable="true">${ans||''}</div></div>`;
@@ -260,14 +261,14 @@ function build(){
   const wrap = document.getElementById('qsections');
   wrap.innerHTML = SECTIONS.map(s=>`<section class="qs" id="s-${s.id}"><h2><span class="n">${s.id}</span><span contenteditable="true">${s.t}</span></h2><p class="why" contenteditable="true">${s.why}</p><div class="list">${s.qs.map(q=>qHTML(q[0],esc(q[1]).replace(/&amp;amp;/g,'&amp;'),false,'')).join('')}</div><button class="add">+ Add a question</button></section>`).join('');
 }
-const saved = localStorage.getItem(KEY);
+const saved = SYNC_KEY ? null : localStorage.getItem(KEY);
 if (saved) { document.getElementById('doc').innerHTML = saved; flash('Loaded your saved copy'); } else build();
 
 function flash(m){const s=document.getElementById('status');s.textContent=m;setTimeout(()=>s.textContent='',3500)}
 function persist(){
   document.querySelectorAll('input[type=checkbox]').forEach(c=>{c.toggleAttribute('checked',c.checked)});
   document.querySelectorAll('select.pri').forEach(s=>{[...s.options].forEach(o=>o.toggleAttribute('selected',o.value===s.value))});
-  localStorage.setItem(KEY, document.getElementById('doc').innerHTML);
+  if(!SYNC_KEY) localStorage.setItem(KEY, document.getElementById('doc').innerHTML);
 }
 function save(){persist();flash('Saved in this browser at '+new Date().toLocaleTimeString())}
 document.getElementById('save').onclick=save;
@@ -303,6 +304,89 @@ document.getElementById('dl').onclick=()=>{
   a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));
   a.download='lost-boyz-meeting-agenda-edited.html';a.click();
 };
+
+/* ===== Shared live editing: everyone with the meeting link sees every edit within a few seconds ===== */
+(function(){
+  const bar=document.getElementById('status');
+  if(!SYNC_KEY){ bar.textContent='Local copy only: open the meeting link (with ?k=) to share edits live.'; return; }
+  const API='https://xdjbgcqaynnzykrglgnf.supabase.co/functions/v1/venue-agenda';
+  const doc=document.getElementById('doc');
+  const rs=document.getElementById('reset'); if(rs) rs.style.display='none';
+  const known={}, dirty=new Set(), pend={adds:{},dels:{}};
+  let applying=false, started=false, timer=null, busy=false;
+  const rnd=()=>Math.random().toString(36).slice(2,9);
+  const units=r=>r.querySelectorAll('[contenteditable="true"], input[type=checkbox], select.pri');
+  const items=r=>r.querySelectorAll('.q, #actions tr:not(:first-child)');
+  let n=0, m=0;
+  units(doc).forEach(e=>{ if(!e.dataset.u) e.dataset.u='u'+(++n); });
+  items(doc).forEach(e=>{ if(!e.dataset.i) e.dataset.i='i'+(++m); });
+  function getVal(e){ return e.type==='checkbox' ? (e.checked?'1':'0') : (e.tagName==='SELECT' ? e.value : e.innerHTML); }
+  function setVal(e,v){
+    if(e.type==='checkbox'){ e.checked=(v==='1'); const q=e.closest('.q'); if(q) q.classList.toggle('done',e.checked); }
+    else if(e.tagName==='SELECT'){ e.value=v; const q=e.closest('.q'); if(q) q.dataset.p=v; e.className='pri '+(v==='m'?'must':v==='s'?'should':''); }
+    else if(e.innerHTML!==v) e.innerHTML=v;
+  }
+  function stamp(t){ bar.textContent='Live: shared with everyone. '+t+' '+new Date().toLocaleTimeString(); }
+  function apply(s){
+    applying=true;
+    Object.keys(s.dels||{}).forEach(i=>{ const el=doc.querySelector('[data-i="'+i+'"]'); if(el) el.remove(); });
+    Object.keys(s.adds||{}).forEach(i=>{
+      if((s.dels||{})[i] || doc.querySelector('[data-i="'+i+'"]')) return;
+      const a=s.adds[i]; const c=a.kind==='q' ? doc.querySelector('#'+a.sec+' .list') : doc.querySelector('#actions');
+      if(c) c.insertAdjacentHTML('beforeend',a.html);
+    });
+    const ae=document.activeElement;
+    Object.keys(s.units||{}).forEach(u=>{
+      known[u]=s.units[u];
+      const el=doc.querySelector('[data-u="'+u+'"]');
+      if(!el || el===ae || dirty.has(u)) return;
+      setVal(el,s.units[u]);
+    });
+    applying=false;
+  }
+  async function call(body){
+    const r=await fetch(API+(body?'':'?k='+encodeURIComponent(SYNC_KEY)),{method:body?'POST':'GET',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined});
+    if(!r.ok) throw new Error('sync '+r.status);
+    return r.json();
+  }
+  async function flush(){
+    if(busy) return; busy=true;
+    try{
+      const us={}; dirty.forEach(u=>{ const el=doc.querySelector('[data-u="'+u+'"]'); if(el){ const v=getVal(el); if(v!==known[u]) us[u]=v; } });
+      const adds=pend.adds, dels=pend.dels; pend.adds={}; pend.dels={};
+      if(Object.keys(us).length||Object.keys(adds).length||Object.keys(dels).length){
+        const s=await call({k:SYNC_KEY,units:us,adds:adds,dels:dels});
+        Object.keys(us).forEach(u=>{ known[u]=us[u]; dirty.delete(u); });
+        apply(s); stamp('Saved');
+      }
+    }catch(e){ stamp('Offline, will retry.'); }
+    busy=false;
+  }
+  function queue(){ clearTimeout(timer); timer=setTimeout(flush,500); }
+  function mark(e){ const el=e.target.closest&&e.target.closest('[data-u]'); if(el&&!applying){ dirty.add(el.dataset.u); queue(); } }
+  doc.addEventListener('input',mark); doc.addEventListener('change',mark);
+  new MutationObserver(muts=>{
+    if(applying) return;
+    muts.forEach(mu=>{
+      mu.addedNodes.forEach(nd=>{
+        if(nd.nodeType!==1||!(nd.matches('.q')||nd.matches('#actions tr'))||nd.dataset.i) return;
+        const id='x'+rnd(); nd.dataset.i=id;
+        units(nd).forEach(e=>{ if(!e.dataset.u) e.dataset.u='a'+rnd(); });
+        const sec=nd.closest('section'); const kind=nd.matches('.q')?'q':'row';
+        pend.adds[id]={kind:kind,sec:sec?sec.id:'',html:nd.outerHTML};
+        units(nd).forEach(e=>dirty.add(e.dataset.u));
+        queue();
+      });
+      mu.removedNodes.forEach(nd=>{ if(nd.nodeType===1&&nd.dataset&&nd.dataset.i){ pend.dels[nd.dataset.i]=1; queue(); } });
+    });
+  }).observe(doc,{childList:true,subtree:true});
+  async function poll(){
+    try{ if(!dirty.size&&!busy){ const s=await call(null); apply(s); if(!started){started=true;} stamp('Synced'); } else if(dirty.size) await flush(); }
+    catch(e){ stamp('Cannot reach the shared copy, retrying.'); }
+    setTimeout(poll, document.hidden?8000:2500);
+  }
+  poll();
+})();
 </script>
 </body>
 </html>
