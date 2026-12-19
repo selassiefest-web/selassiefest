@@ -237,3 +237,16 @@ img{display:block;max-width:100%}
 
 /* the gradient text is clipped to its box: give the 65 room so the top and bottom of the digits are never cut */
 .lh-word .w2{line-height:1;padding:.16em .06em .16em;margin:-.1em 0 -.18em -.06em;width:max-content}
+
+/* rings around the bird: fixed gold/green rings, a slow dashed orbit, and soft ripples that drift outward and fade */
+.lh-rings{position:absolute;inset:0;pointer-events:none;animation:float 6s ease-in-out infinite}
+.lh-rings i,.lh-rings b{position:absolute;border-radius:50%;display:block}
+.lh-rings .r1{inset:8%;border:2px solid #f5b800;box-shadow:0 0 0 1px rgba(11,11,9,.08)}
+.lh-rings .r2{inset:5%;border:4px solid #0b6b34}
+.lh-rings .r3{inset:2.5%;border:2px dashed rgba(245,184,0,.9);animation:orbit 80s linear infinite}
+.lh-rings .p{inset:11%;border:2px solid rgba(245,184,0,.75);opacity:0;animation:ripple 7.5s cubic-bezier(.2,.6,.3,1) infinite}
+.lh-rings .p2{animation-delay:2.5s;border-color:rgba(11,107,52,.65)}
+.lh-rings .p3{animation-delay:5s}
+@keyframes orbit{to{transform:rotate(360deg)}}
+@keyframes ripple{0%{transform:scale(1);opacity:0}12%{opacity:.8}100%{transform:scale(1.34);opacity:0}}
+@media (prefers-reduced-motion:reduce){.lh-rings,.lh-rings *{animation:none!important}}
