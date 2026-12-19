@@ -250,3 +250,11 @@ img{display:block;max-width:100%}
 @keyframes orbit{to{transform:rotate(360deg)}}
 @keyframes ripple{0%{transform:scale(1);opacity:0}12%{opacity:.8}100%{transform:scale(1.34);opacity:0}}
 @media (prefers-reduced-motion:reduce){.lh-rings,.lh-rings *{animation:none!important}}
+
+/* heroes rotate inside the circle */
+.lh-bird.portal .hero{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.03) rotate(-5deg);transition:opacity 1.3s ease,transform 5.2s cubic-bezier(.2,.6,.3,1);border-radius:50%;pointer-events:none}
+.lh-bird.portal .hero.on{opacity:1;transform:scale(1.015) rotate(0)}
+.lh-cap{position:absolute;left:50%;bottom:-3.5%;transform:translateX(-50%);z-index:6;white-space:nowrap;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#0b0b09;background:rgba(247,246,241,.92);padding:7px 14px;border:1px solid #0b0b09;border-radius:999px;transition:opacity .35s}
+.lh-cap span{color:#0b6b34}
+.lh-cap.swap{opacity:0}
+@media(max-width:860px){.lh-cap{font-size:9.5px;padding:6px 10px;bottom:-5%}}
