@@ -203,7 +203,7 @@ footer{background:var(--ink);color:var(--bg);padding:14px 4vw;font:700 12px var(
     email = $('email').value.trim();
     call({action:'request', email:email}).then(function(){
       $('emailForm').hidden = true; $('codeForm').hidden = false;
-      $('msg').textContent = 'If that address is on file, a code is on its way. It is valid for 10 minutes.';
+      $('msg').textContent = 'If that address is on file, a code is on its way (check spam). Any code from the last 30 minutes works.';
       $('code').focus();
     }).catch(function(){ $('msg').textContent = 'That did not go through. Please try again shortly.'; })
       .finally(function(){ btn.disabled = false; });
