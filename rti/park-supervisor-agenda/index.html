@@ -75,6 +75,10 @@ th{color:var(--mut);font-size:.85rem}
 .slot .acts button.alt{background:#fff;color:var(--blue)}
 #video{width:100%}
 @media print{.slot .acts,#mail{display:none}}
+
+.sched{margin:6px 0 10px;padding:8px 12px;background:#fffdf3;border:1px solid var(--line);border-radius:8px;font-size:.9rem}
+.sched p{margin:0 0 4px}.sched ul{margin:0;padding-left:18px;columns:2;column-gap:28px}.sched li{margin:1px 0;break-inside:avoid}
+@media(max-width:640px){.sched ul{columns:1}}
 </style>
 </head>
 <body>
@@ -184,9 +188,9 @@ const SECTIONS = [
   ['s','The Park District has offered Tuesday or Thursday. Is a Thursday 4 to 6 pm practice session in the game room possible?'],
   ['i','What would be needed to set up a Thursday session?']
  ]},
- {id:'C', t:'Rainbow Wednesdays', why:'Partners take part only with the Park Supervisor\'s permission.', qs:[
+ {id:'C', t:'Rainbow Wednesdays', why:'Partners take part only with the Park Supervisor\'s permission.', extra:'<div class="sched" contenteditable="true"><p><b>Our proposed Rainbow Wednesdays, 6:00 to 8:30 pm</b> (<a href="/rainbow-wednesdays/proposal.html" target="_blank" rel="noopener">see the full schedule</a>)</p><ul><li><b>June 2</b> Opening Night: Rainbow Rising</li><li><b>June 9</b> Chicago House</li><li><b>June 16</b> Freedom Sounds (Juneteenth week)</li><li><b>June 23</b> Riddim &amp; Steel</li><li><b>June 30</b> Footwork &amp; Juke</li><li><b>July 7</b> Old School / New School</li><li><b>July 14</b> Afrobeats &amp; Amapiano</li><li><b>July 21</b> Roots &amp; Culture</li><li><b>July 28</b> Soul &amp; R&amp;B Sing-Along</li><li><b>Aug. 4</b> Gospel at Sunset</li><li><b>Aug. 11</b> Back-to-School Youth Takeover</li><li><b>Aug. 18</b> Band Meets Booth</li><li><b>Aug. 25</b> Theme Clash Semifinals</li><li><b>Sept. 1</b> Season Finale: The Rainbow Crown</li></ul></div>', qs:[
   ['m','Which part of the park should Rainbow Wednesdays be planned around?'],
-  ['m','Which of these 14 Wednesdays (6:00 to 8:30 pm) are already committed in that part of the park? June 2, 9, 16, 23, 30; July 7, 14, 21, 28; Aug. 4, 11, 18, 25; Sept. 1.'],
+  ['m','Which of these 14 Wednesdays are already committed in that part of the park?'],
   ['m','How do you review and approve the partners who take part?'],
   ['s','What are the rules for trucks and concessions at the park?'],
   ['s','What are the rules for food giveaways at the park?'],
@@ -219,7 +223,7 @@ function qHTML(p,text,checked,ans){
 function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
 function build(){
   const wrap = document.getElementById('qsections');
-  wrap.innerHTML = SECTIONS.map(s=>`<section class="qs" id="s-${s.id}"><h2><span class="n">${s.id}</span><span contenteditable="true">${s.t}</span></h2><p class="why" contenteditable="true">${s.why}</p><div class="list">${s.qs.map(q=>qHTML(q[0],esc(q[1]).replace(/&amp;amp;/g,'&amp;'),false,'')).join('')}</div><button class="add">+ Add a question</button></section>`).join('');
+  wrap.innerHTML = SECTIONS.map(s=>`<section class="qs" id="s-${s.id}"><h2><span class="n">${s.id}</span><span contenteditable="true">${s.t}</span></h2><p class="why" contenteditable="true">${s.why}</p>${s.extra||''}<div class="list">${s.qs.map(q=>qHTML(q[0],esc(q[1]).replace(/&amp;amp;/g,'&amp;'),false,'')).join('')}</div><button class="add">+ Add a question</button></section>`).join('');
 }
 const saved = SYNC_KEY ? null : localStorage.getItem(KEY);
 if (saved) { document.getElementById('doc').innerHTML = saved; flash('Loaded your saved copy'); } else build();
