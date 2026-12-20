@@ -5,16 +5,24 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Meeting agenda: Ras Tafari Inc. and the Park Supervisor</title>
+<!--
+  HOW THIS PAGE SAVES (read before editing):
+  Every editable thing has a permanent name in data-u (static parts) or is a question with a permanent id in SECTIONS below.
+  Shared edits are stored in Supabase under those names, never by position. So: never rename or reuse a name or an id,
+  add new ones instead, and reorder or reword freely. The page holds no personal data: invite emails come from the
+  private shared copy and only to someone with the meeting link.
+  Kirk is listed by first name only, on purpose (Stephen, Dec 20, 2026). Do not add a surname.
+-->
 <style>
 :root{--red:#D2292D;--gold:#EDBB2E;--blue:#2F6AC0;--ink:#1b1f27;--mut:#5a6372;--line:#d9dde4;--bg:#f6f7f9}
 *{box-sizing:border-box}
 body{margin:0;font:16px/1.5 Jost,"Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--bg)}
 header{background:#fff;border-bottom:6px solid;border-image:linear-gradient(90deg,var(--red) 0 33%,var(--gold) 33% 66%,var(--blue) 66%) 1;padding:18px 24px}
 header h1{margin:0 0 4px;font-size:1.6rem}
-header p{margin:0;color:var(--mut)}
 .bar{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);padding:8px 24px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .bar button,.bar select{font:inherit;font-size:.9rem;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer}
-.bar button.primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+.bar label{font-size:.85rem;color:var(--mut)}
+.bar input{font:inherit;font-size:.9rem;padding:5px 8px;border:1px solid var(--line);border-radius:8px;width:130px}
 .bar .sp{flex:1}
 #status{font-size:.85rem;color:var(--mut)}
 main{max-width:1000px;margin:0 auto;padding:20px 24px 80px}
@@ -25,14 +33,21 @@ section>.why{margin:0 0 10px;color:var(--mut);font-size:.92rem}
 [contenteditable]{outline:none;border-radius:4px}
 [contenteditable]:hover{background:#fffbe9}
 [contenteditable]:focus{background:#fff6cc;box-shadow:0 0 0 2px var(--gold)}
+.lk,.lk:hover{box-shadow:0 0 0 2px var(--c,#888)!important;background:#f3f6fb!important;cursor:not-allowed}
+#tags{position:absolute;left:0;top:0;width:0;height:0;z-index:6;pointer-events:none}
+#tags .tag{position:absolute;transform:translateY(-100%);color:#fff;font-size:.72rem;line-height:1;padding:3px 7px;border-radius:6px 6px 6px 0;white-space:nowrap}
+#conf{position:sticky;top:46px;z-index:5}
+#conf .cf{background:#fff4e0;border:1px solid #e0a64a;border-left:5px solid #e08a00;border-radius:8px;margin:6px 24px;padding:8px 12px;font-size:.88rem}
+#conf .cf button{font:inherit;font-size:.82rem;margin-left:6px;padding:3px 9px;border:1px solid var(--blue);border-radius:6px;background:#fff;color:var(--blue);cursor:pointer}
+#conf .cf .m{display:block;color:var(--mut);margin-top:2px}
 .meta{display:grid;grid-template-columns:150px 1fr;gap:6px 12px}
-.meta ul,.meta ol{margin:0;padding-left:22px}.known ul,.known ol,#s-agreement ul,#s-acq ul{margin:2px 0 6px;padding-left:22px}
+.meta ul,.meta ol{margin:0;padding-left:22px}.known ul,.known ol{margin:2px 0 6px;padding-left:22px}
 .meta b{color:var(--mut);font-weight:600}
 .known li{margin:4px 0}
 table{border-collapse:collapse;width:100%}
 td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
 th{color:var(--mut);font-size:.85rem}
-.q{display:grid;grid-template-columns:24px 1fr 84px 26px;gap:8px;padding:9px 0;border-top:1px solid var(--line);align-items:start}
+.q{display:grid;grid-template-columns:24px 1fr 84px 26px;gap:8px;padding:9px 0;border-top:1px solid var(--line);align-items:start;position:relative}
 .q:first-of-type{border-top:0}
 .q input[type=checkbox]{margin-top:5px;width:18px;height:18px}
 .q.done .qt{color:var(--mut);text-decoration:line-through}
@@ -45,32 +60,10 @@ th{color:var(--mut);font-size:.85rem}
 .x{border:0;background:none;color:#a33;cursor:pointer;font-size:1.1rem;padding:0}
 .add{margin-top:8px;font:inherit;font-size:.88rem;border:1px dashed #aab;background:#fff;border-radius:8px;padding:5px 12px;cursor:pointer;color:var(--blue)}
 .hidden{display:none!important}
-.q{position:relative}
 .grip{position:absolute;left:-17px;top:8px;width:14px;text-align:center;cursor:grab;color:#9aa3b0;font-size:1.1rem;line-height:1.2;user-select:none}
 .grip:hover{color:var(--blue)}
 .q.dragging{opacity:.35;background:#fffbe9}
-@media print{.grip{display:none}}
-.sub{font-weight:700;margin:12px 0 2px;color:var(--blue)}
 .note{background:#eef4fd;border-left:4px solid var(--blue);padding:8px 12px;border-radius:6px;margin:8px 0;font-size:.92rem}
-.warn{background:#fdf1f1;border-left:4px solid var(--red)}
-@media print{.bar,.add,.x{display:none}body{background:#fff}section{break-inside:auto;border:0;padding:6px 0}.q{break-inside:avoid}[contenteditable]:hover{background:none}}
-
-.agbtn{font:inherit;font-size:.9rem;padding:6px 14px;margin:6px 0 10px;border:1px solid var(--blue);border-radius:8px;background:var(--blue);color:#fff;cursor:pointer}
-@media print{
- @page{size:letter;margin:1in}
- body.pa header,body.pa .bar,body.pa #doc>section:not(#s-agreement),body.pa #qsections,body.pa .agbtn,body.pa #s-agreement>h2{display:none!important}
- body.pa{background:#fff;color:#000}
- body.pa #s-agreement{border:0;margin:0;padding:0;background:#fff}
- body.pa #s-agreement div[contenteditable]{border:0!important;background:#fff!important;padding:0!important;font:12pt/1.5 Georgia,'Times New Roman',Times,serif;color:#000}
- body.pa #s-agreement div[contenteditable]>p:first-child{text-align:center;font-size:15pt;margin:0 0 18pt;letter-spacing:.3pt}
- body.pa #s-agreement p{margin:0 0 6pt}
- body.pa #s-agreement ul{list-style:none;padding:0;margin:0 0 10pt 0}
- body.pa #s-agreement li{margin:0 0 4pt;text-align:justify}
- body.pa #s-agreement p b{font-weight:700}
- body.pa #s-agreement p:last-child{margin-top:28pt}
- body.pa #s-agreement p:nth-last-child(2){margin-top:28pt}
-}
-
 .slot{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:flex-end;margin:6px 0;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff}
 .slot label{font-size:.8rem;color:var(--mut);display:block}
 .slot input,.slot select,#video{font:inherit;border:1px solid #bbb;border-radius:6px;padding:4px 6px}
@@ -79,20 +72,18 @@ th{color:var(--mut);font-size:.85rem}
 .slot .acts button,#mail{font:inherit;font-size:.88rem;padding:5px 10px;border:1px solid var(--blue);border-radius:6px;background:var(--blue);color:#fff;cursor:pointer}
 .slot .acts button.alt{background:#fff;color:var(--blue)}
 #video{width:100%}
-@media print{.slot .acts,#mail{display:none}}
-
 .sched{margin:6px 0 10px;padding:8px 12px;background:#fffdf3;border:1px solid var(--line);border-radius:8px;font-size:.9rem}
 .sched p{margin:0 0 4px}.sched ol{margin:0;padding-left:26px;columns:2;column-gap:28px}.sched li{margin:1px 0;break-inside:avoid}
 @media(max-width:640px){.sched ol{columns:1}}
+@media print{.bar,.add,.x,.grip,.slot .acts,#mail,#tags,#conf{display:none!important}body{background:#fff}section{break-inside:auto;border:0;padding:6px 0}.q{break-inside:avoid}[contenteditable]:hover{background:none}@page{size:letter;margin:.7in}}
 </style>
 </head>
 <body>
 <header>
-  <h1 contenteditable="true">Meeting agenda: Ras Tafari Inc. and the Park Supervisor</h1>
+  <h1 contenteditable="true" data-u="hd.title">Meeting agenda: Ras Tafari Inc. and the Park Supervisor</h1>
 </header>
 
 <div class="bar">
-  <button class="primary" id="save">Save a copy in this browser</button>
   <button id="dl">Download editable copy (.html)</button>
   <button id="print">Print / PDF</button>
   <select id="filter">
@@ -100,39 +91,41 @@ th{color:var(--mut);font-size:.85rem}
     <option value="must">Must ask only</option>
     <option value="open">Not yet asked</option>
   </select>
-  <button id="reset">Clear answers and ticks</button>
-  <span class="hint" style="font-size:.8rem;color:var(--mut)">To add a link: select the words, press Ctrl+K, paste the address. Ctrl+click opens a link.</span>
+  <label id="melabel" class="hidden">You are <input id="me" maxlength="24" placeholder="your name"></label>
+  <span style="font-size:.8rem;color:var(--mut)">To add a link: select the words, press Ctrl+K, paste the address. Ctrl+click opens a link.</span>
   <span class="sp"></span>
   <span id="status"></span>
 </div>
+<div id="conf"></div>
+<div id="tags"></div>
 
 <main id="doc">
 
 <section id="s-meta">
-  <h2><span class="n">0</span><span contenteditable="true">The meeting</span></h2>
+  <h2><span class="n">0</span><span contenteditable="true" data-u="meta.h">The meeting</span></h2>
   <div class="meta">
-    <b>Where</b><span contenteditable="true">Rainbow Beach Park fieldhouse, 3111 E. 77th St., Chicago, IL</span>
-    <b>Park District</b><div contenteditable="true"><ul><li>The Park Supervisor</li></ul></div>
-    <b>Ras Tafari Inc.</b><div contenteditable="true"><ul><li>Paul Kelly | Kirk | Albert Harris</li></ul></div>
-    <b>Purpose</b><div contenteditable="true"><ol><li>Settle the room, the hours and the storage for the Tuesday classes</li><li>Learn how Rainbow Wednesdays should be planned around the park</li><li>Learn how sign-up, background checks, promotion and contacts work day to day</li></ol></div>
-    <b>What we leave with</b><div contenteditable="true"><ol><li>A confirmed room and times for the Tuesday classes</li><li>The Park Supervisor's answers on Rainbow Wednesdays</li><li>An owner and a date for every next step</li></ol></div>
+    <b>Where</b><span contenteditable="true" data-u="meta.where">Rainbow Beach Park fieldhouse, 3111 E. 77th St., Chicago, IL</span>
+    <b>Park District</b><div contenteditable="true" data-u="meta.park"><ul><li>The Park Supervisor</li></ul></div>
+    <b>Ras Tafari Inc.</b><div contenteditable="true" data-u="meta.rti"><ul><li>Paul Kelly | Kirk | Albert Harris</li></ul></div>
+    <b>Purpose</b><div contenteditable="true" data-u="meta.purpose"><ol><li>Settle the room, the hours and the storage for the Tuesday classes</li><li>Learn how Rainbow Wednesdays should be planned around the park</li><li>Learn how sign-up, background checks, promotion and contacts work day to day</li></ol></div>
+    <b>What we leave with</b><div contenteditable="true" data-u="meta.leave"><ol><li>A confirmed room and times for the Tuesday classes</li><li>The Park Supervisor's answers on Rainbow Wednesdays</li><li>An owner and a date for every next step</li></ol></div>
   </div>
 </section>
 
 <section id="s-dates">
-  <h2><span class="n">1</span><span contenteditable="true">Proposed meeting dates</span></h2>
-  <p class="why" contenteditable="true">Please enter up to three dates and times that work at the fieldhouse. Each one makes a calendar invite for everyone.</p>
-  <div class="slot"><span class="nn">1</span><div><label>Date</label><input type="date" id="d1"></div><div><label>Start time</label><input type="time" id="t1"></div><div><label>Length</label><select id="m1"><option value="30">30 min</option><option value="60" selected>1 hour</option><option value="90">90 min</option><option value="120">2 hours</option></select></div><div class="acts"><button type="button" onclick="ics(1)">Download invite (.ics)</button><button type="button" class="alt" onclick="outlook(1)">Add in Outlook or Teams calendar</button></div></div>
-  <div class="slot"><span class="nn">2</span><div><label>Date</label><input type="date" id="d2"></div><div><label>Start time</label><input type="time" id="t2"></div><div><label>Length</label><select id="m2"><option value="30">30 min</option><option value="60" selected>1 hour</option><option value="90">90 min</option><option value="120">2 hours</option></select></div><div class="acts"><button type="button" onclick="ics(2)">Download invite (.ics)</button><button type="button" class="alt" onclick="outlook(2)">Add in Outlook or Teams calendar</button></div></div>
-  <div class="slot"><span class="nn">3</span><div><label>Date</label><input type="date" id="d3"></div><div><label>Start time</label><input type="time" id="t3"></div><div><label>Length</label><select id="m3"><option value="30">30 min</option><option value="60" selected>1 hour</option><option value="90">90 min</option><option value="120">2 hours</option></select></div><div class="acts"><button type="button" onclick="ics(3)">Download invite (.ics)</button><button type="button" class="alt" onclick="outlook(3)">Add in Outlook or Teams calendar</button></div></div>
+  <h2><span class="n">1</span><span contenteditable="true" data-u="dates.h">Proposed meeting dates</span></h2>
+  <p class="why" contenteditable="true" data-u="dates.why">Please enter up to three dates and times that work at the fieldhouse (Central Time). Each one downloads or opens a calendar invite that already lists everyone invited.</p>
+  <div class="slot"><span class="nn">1</span><div><label>Date</label><input type="date" id="d1" data-u="dates.d1"></div><div><label>Start time</label><input type="time" id="t1" data-u="dates.t1"></div><div><label>Length</label><select id="m1" data-u="dates.m1"><option value="30">30 min</option><option value="60">1 hour</option><option value="90" selected>90 min</option><option value="120">2 hours</option></select></div><div class="acts"><button type="button" onclick="ics(1)">Download invite (.ics)</button><button type="button" class="alt" onclick="outlook(1)">Add in Outlook or Teams calendar</button></div></div>
+  <div class="slot"><span class="nn">2</span><div><label>Date</label><input type="date" id="d2" data-u="dates.d2"></div><div><label>Start time</label><input type="time" id="t2" data-u="dates.t2"></div><div><label>Length</label><select id="m2" data-u="dates.m2"><option value="30">30 min</option><option value="60">1 hour</option><option value="90" selected>90 min</option><option value="120">2 hours</option></select></div><div class="acts"><button type="button" onclick="ics(2)">Download invite (.ics)</button><button type="button" class="alt" onclick="outlook(2)">Add in Outlook or Teams calendar</button></div></div>
+  <div class="slot"><span class="nn">3</span><div><label>Date</label><input type="date" id="d3" data-u="dates.d3"></div><div><label>Start time</label><input type="time" id="t3" data-u="dates.t3"></div><div><label>Length</label><select id="m3" data-u="dates.m3"><option value="30">30 min</option><option value="60">1 hour</option><option value="90" selected>90 min</option><option value="120">2 hours</option></select></div><div class="acts"><button type="button" onclick="ics(3)">Download invite (.ics)</button><button type="button" class="alt" onclick="outlook(3)">Add in Outlook or Teams calendar</button></div></div>
   <p class="why" style="margin-top:8px">Video link, if someone joins remotely (Zoom or Teams, optional)</p>
-  <input id="video" placeholder="Paste a Zoom or Teams link here">
-  <p style="margin:8px 0 0"><button type="button" id="mail">Email my dates to Stephen</button></p>
+  <input id="video" data-u="dates.video" placeholder="Paste a Zoom or Teams link here">
+  <p style="margin:8px 0 0"><button type="button" id="mail">Email these dates to the group</button></p>
 </section>
 
 <section id="s-known">
-  <h2><span class="n">i</span><span contenteditable="true">Where we are</span></h2>
-  <ol class="known" contenteditable="true">
+  <h2><span class="n">i</span><span contenteditable="true" data-u="known.h">Where we are</span></h2>
+  <ol class="known" contenteditable="true" data-u="known.list">
     <li>The Park District approved our 2027 partnership for Rainbow Beach Park on <b>Dec. 3, 2026</b>.</li>
     <li><u>Rainbow DJ Lab</u>: free classes, <b>Tuesdays 4 to 6 pm</b>, start date <b>Jan. 12, 2027</b>, with 12 stations.</li>
     <li><u>Rainbow Wednesdays</u>: 14 summer nights proposed, <b>June 2 to Sept. 1</b>, with a goal of 300 people a night.</li>
@@ -141,205 +134,531 @@ th{color:var(--mut);font-size:.85rem}
 </section>
 
 <section id="s-run">
-  <h2><span class="n">2</span><span contenteditable="true">Agenda (one hour)</span></h2>
-  <table>
-    <tr><th style="width:90px">Minutes</th><th>Topic</th><th>Goal</th></tr>
-    <tr><td contenteditable="true">0 to 5</td><td contenteditable="true"><b>Welcome and introductions</b></td><td contenteditable="true">Thank the Park Supervisor for the time.</td></tr>
-    <tr><td contenteditable="true">5 to 10</td><td contenteditable="true"><b>Where we are</b></td><td contenteditable="true">The approval and the 2027 plan.</td></tr>
-    <tr><td contenteditable="true">10 to 18</td><td contenteditable="true"><b>A. Tuesday classes</b></td><td contenteditable="true">Room, setup time and storage.</td></tr>
-    <tr><td contenteditable="true">18 to 22</td><td contenteditable="true"><b>B. A second weekly session</b></td><td contenteditable="true">Whether a Thursday session is possible.</td></tr>
-    <tr><td contenteditable="true">22 to 32</td><td contenteditable="true"><b>C. Rainbow Wednesdays</b></td><td contenteditable="true">The space, partners, concessions and artists.</td></tr>
-    <tr><td contenteditable="true">32 to 48</td><td contenteditable="true"><b>D. SelassieFest 2027</b></td><td contenteditable="true">Tents, fencing, hours, vendors, sound, safety and contacts.</td></tr>
-    <tr><td contenteditable="true">48 to 54</td><td contenteditable="true"><b>E. Day to day</b></td><td contenteditable="true">Sign-up, background checks, promotion and contacts.</td></tr>
-    <tr><td contenteditable="true">54 to 60</td><td contenteditable="true"><b>F. Next steps</b></td><td contenteditable="true">Read back owners and dates.</td></tr>
-  </table>
+  <h2><span class="n">2</span><span contenteditable="true" data-u="run.h">Agenda (90 minutes)</span></h2>
+  <table id="timetable"></table>
+  <p class="why" style="margin-top:8px" contenteditable="true" data-u="run.note">If time runs short, ask the must-ask questions in each part and send the rest in writing after the meeting.</p>
 </section>
 
-<!-- question sections are rendered below by script -->
 <div id="qsections"></div>
 
 <section id="s-parking">
-  <h2><span class="n">+</span><span contenteditable="true">Parking lot (ideas and asks that came up and need a later meeting)</span></h2>
+  <h2><span class="n">+</span><span contenteditable="true" data-u="lot.h">Parking lot (ideas and asks that came up and need a later meeting)</span></h2>
   <p class="why">Type here during the meeting.</p>
-  <div contenteditable="true" style="min-height:90px;border:1px dashed #bbb;padding:8px"></div>
+  <div contenteditable="true" data-u="lot.body" style="min-height:90px;border:1px dashed #bbb;padding:8px"></div>
 </section>
 
 <section id="s-actions">
-  <h2><span class="n">+</span><span contenteditable="true">Next steps (fill in before you leave the room)</span></h2>
+  <h2><span class="n">+</span><span contenteditable="true" data-u="act.h">Next steps (fill in before you leave the room)</span></h2>
   <table id="actions">
     <tr><th>Action</th><th style="width:150px">Owner</th><th style="width:130px">Due</th></tr>
-    <tr><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td></tr>
-    <tr><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td></tr>
-    <tr><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td></tr>
-    <tr><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td></tr>
   </table>
-  <button class="add" id="addrow">+ Add action row</button>
+  <button class="add" id="addrow" type="button">+ Add action row</button>
 </section>
 
 </main>
 
 <script>
-/* P = priority: m must ask, s should ask, i if time. */
+/* p = priority: m must ask, s should ask, i if time. Each question id is permanent: never rename or reuse one. */
 const SECTIONS = [
- {id:'A', t:'Tuesday classes', why:'Settle the room, the hours and the storage first.', qs:[
-  ['m','Which room at the fieldhouse works best for the Tuesday classes, 4 to 6 pm starting Jan. 12?'],
-  ['m','What time does the room open for us on Tuesdays?'],
-  ['m','What time does the room close on Tuesdays?'],
-  ['s','How much time can we have before class to set up?'],
-  ['s','How much time can we have after class to pack up?'],
-  ['s','What storage is available for the 12 stations between classes?'],
-  ['s','How would we get access to that storage?']
- ]},
- {id:'B', t:'A second weekly session', why:'The Park District has already offered Tuesday or Thursday.', qs:[
-  ['s','The Park District has offered Tuesday or Thursday. Is a Thursday 4 to 6 pm practice session in the game room possible?'],
-  ['i','What would be needed to set up a Thursday session?']
- ]},
- {id:'C', t:'Rainbow Wednesdays', why:'Partners take part only with the Park Supervisor\'s permission.', extra:'<div class="sched" contenteditable="true"><p><b>Our proposed Rainbow Wednesdays, 6:00 to 8:30 pm</b> (<a href="/rainbow-wednesdays/proposal.html" target="_blank" rel="noopener">see the full schedule</a>)</p><ol><li><b>June 2</b> Opening Night: Rainbow Rising</li><li><b>June 9</b> Chicago House</li><li><b>June 16</b> Freedom Sounds (Juneteenth week)</li><li><b>June 23</b> Riddim &amp; Steel</li><li><b>June 30</b> Footwork &amp; Juke</li><li><b>July 7</b> Old School / New School</li><li><b>July 14</b> Afrobeats &amp; Amapiano</li><li><b>July 21</b> Roots &amp; Culture</li><li><b>July 28</b> Soul &amp; R&amp;B Sing-Along</li><li><b>Aug. 4</b> Gospel at Sunset</li><li><b>Aug. 11</b> Back-to-School Youth Takeover</li><li><b>Aug. 18</b> Band Meets Booth</li><li><b>Aug. 25</b> Theme Clash Semifinals</li><li><b>Sept. 1</b> Season Finale: The Rainbow Crown</li></ol></div>', qs:[
-  ['m','Which part of the park should Rainbow Wednesdays be planned around?'],
-  ['m','Which of these 14 Wednesdays are already committed in that part of the park?'],
-  ['m','How do you review and approve the partners who take part?'],
-  ['s','What are the rules for trucks and concessions at the park?'],
-  ['s','What are the rules for food giveaways at the park?'],
-  ['s','Which art teachers or artists already use the park?'],
-  ['i','How do you suggest we approach them?']
- ]},
- {id:'D', t:'SelassieFest 2027 (Saturday, July 24, 2027)', why:'Our plan is a free festival from 6:00 AM to 10:45 PM. For reference, the <a href="/organization/selassiefest-2027-permit-brief.html" target="_blank" rel="noopener">permit brief</a> lists gates at 6:00 AM, amplified sound 8:00 AM to 10:00 PM, and the park closing at 11:00 PM.', qs:[
-  ['m','Is the circle lawn west of the fieldhouse available for the Main Stage and the audience on Saturday, July 24, 2027?'],
-  ['m','Which lawns around the fieldhouse may we use for the villages and tents?'],
-  ['m','What are the rules on tent size and height in the park?'],
-  ['s','How may tents be anchored on the lawn, with stakes or weights?'],
-  ['m','Where is the main gate, and which entrances should we use?'],
-  ['m','Do you want the festival area fenced?'],
-  ['m','If it is fenced, which sides need fencing?'],
-  ['s','Who supplies the fencing and barricades?'],
-  ['s','Who sets up and takes down the fencing?'],
-  ['m','Are the hours 6:00 AM to 10:45 PM acceptable inside the park\'s hours?'],
-  ['m','What time may setup begin?'],
-  ['m','May vehicles drive on the park paths and lots to unload?'],
-  ['m','What time must teardown be finished?'],
-  ['m','What is the latest time amplified sound may run?'],
-  ['s','Is there a sound limit or a measuring requirement we must follow?'],
-  ['m','Where on the lawn may we hold the 6:00 AM opening Groundation?'],
-  ['m','What are the Park District\'s rules for food vendors in the park?'],
-  ['s','Where may the food vendors set up?'],
-  ['m','May food vendors cook with propane, with each booth under 100 lb?'],
-  ['s','Where can vendors get water and power?'],
-  ['s','May we use generators, and where?'],
-  ['m','What are the rules for merchandise vendors?'],
-  ['s','Who in the Park District approves the vendor list?'],
-  ['m','What does the Park District require for alcohol service in the park?'],
-  ['m','Which fixed restrooms are open to us, and during what hours?'],
-  ['s','Where may portable toilets go?'],
-  ['s','Where does the dumpster go, and who hauls the waste?'],
-  ['s','May we use the lots beside the fieldhouse, and who controls them?'],
-  ['m','What Park District security or police presence will there be at the event?'],
-  ['s','Where may the medical (EMS) station go?'],
-  ['m','Which parts of the beach and the dune area must stay clear?'],
-  ['s','How do we coordinate with the lifeguards?'],
-  ['m','Who confirms the 12 ft fire lane?'],
-  ['m','Who is our Park District contact on the day of the event?'],
-  ['m','Which documents does the Park District need from us, and by when?'],
-  ['s','Does the Park District need our insurance certificate 48 hours before setup?']
- ]},
- {id:'E', t:'Day to day', why:'Sign-up, background checks, promotion and who to call.', qs:[
-  ['m','How do families sign up for park programs?'],
-  ['m','What is needed from us for each child?'],
-  ['m','Which background checks are required for instructors and volunteers?'],
-  ['m','By what date must those checks be done?'],
-  ['s','How can the classes be promoted at the fieldhouse?'],
-  ['s','Who should we reach at the park when you are away?'],
-  ['m','Who should we reach in an emergency?']
- ]},
- {id:'F', t:'Next steps and follow-through (ask these last)', why:'Do not leave without owners and dates.', qs:[
-  ['m','Who confirms the room and the times in writing, and by when?'],
-  ['m','What do you need from us before Jan. 12?'],
-  ['s','When should we speak or meet again?'],
-  ['i','Is there anything we should have asked and did not?']
- ]},
- {id:'G', t:'Parking and drop-off (Rainbow Wednesdays and SelassieFest)', why:'Ask about Wednesdays first (4 to 6 pm, up to 300 people a night), then Saturday, July 24, 2027. Drag these up if you want them earlier in the meeting.', qs:[
-  ['m','Which parking lots at Rainbow Beach Park can families use on Wednesday evenings?'],
-  ['m','How many cars does each lot hold?'],
-  ['s','Is parking in the park lots free on Wednesday evenings?'],
-  ['s','What are the street-parking rules along the park on Wednesdays?'],
-  ['m','Where should buses and vans drop off children on Wednesdays?'],
-  ['s','Where may instructors, vendors and food trucks park on Wednesdays?'],
-  ['m','Where is the accessible parking closest to the fieldhouse?'],
-  ['m','May we use the park lots for festival parking on Saturday, July 24, 2027?'],
-  ['m','Does the Park District need to approve a parking plan, and by when?'],
-  ['m','What are the street-parking rules around the park on a festival day?'],
-  ['s','Who requests temporary no-parking signs near the park?'],
-  ['m','Where may artists, crew and vendors park and unload for the festival?'],
-  ['s','May we reserve spaces near the Main Stage for artist and equipment vehicles?'],
-  ['m','Where may the accessible drop-off and accessible parking go for the festival?'],
-  ['s','Who may direct traffic and parking in the lots, our volunteers or only Park District staff and police?'],
-  ['s','May we use a nearby school or church lot for overflow parking, and who should we ask?'],
-  ['s','Is a shuttle from off-site parking allowed, and where could it stop at the park?'],
-  ['s','Where may rideshare pick-up and drop-off go?'],
-  ['s','Where may bicycles be parked or locked?'],
-  ['s','What time do the lots open and lock on festival day?'],
-  ['s','Is there a fee for using the lots for the festival?']
- ]}
+ {
+  "id": "tue",
+  "t": "Tuesday classes",
+  "w": "Settle the room, the hours and the storage first.",
+  "qs": [
+   {
+    "id": "tue01",
+    "p": "m",
+    "t": "Which room at the fieldhouse works best for the Tuesday classes, 4 to 6 pm starting Jan. 12?"
+   },
+   {
+    "id": "tue02",
+    "p": "m",
+    "t": "What time does the room open for us on Tuesdays?"
+   },
+   {
+    "id": "tue03",
+    "p": "m",
+    "t": "What time does the room close on Tuesdays?"
+   },
+   {
+    "id": "tue04",
+    "p": "s",
+    "t": "How much time can we have before class to set up?"
+   },
+   {
+    "id": "tue05",
+    "p": "s",
+    "t": "How much time can we have after class to pack up?"
+   },
+   {
+    "id": "tue06",
+    "p": "s",
+    "t": "What storage is available for the 12 stations between classes?"
+   },
+   {
+    "id": "tue07",
+    "p": "s",
+    "t": "How would we get access to that storage?"
+   },
+   {
+    "id": "tue08",
+    "p": "s",
+    "t": "What are the acceptable decibel levels during the DJ Lab?"
+   },
+   {
+    "id": "tue09",
+    "p": "s",
+    "t": "What restrictions apply to students while they are in the fieldhouse, including entry, drop-off and pick-up?"
+   },
+   {
+    "id": "tue10",
+    "p": "s",
+    "t": "Is there enough electrical power in the room for the 12 DJ stations?"
+   }
+  ]
+ },
+ {
+  "id": "second",
+  "t": "A second weekly session",
+  "w": "The Park District has already offered Tuesday or Thursday.",
+  "qs": [
+   {
+    "id": "second01",
+    "p": "s",
+    "t": "The Park District has offered Tuesday or Thursday. Is a Thursday 4 to 6 pm practice session in the game room possible?"
+   },
+   {
+    "id": "second02",
+    "p": "i",
+    "t": "What would be needed to set up a Thursday session?"
+   }
+  ]
+ },
+ {
+  "id": "wed",
+  "t": "Rainbow Wednesdays",
+  "w": "Partners take part only with the Park Supervisor's permission.",
+  "qs": [
+   {
+    "id": "wed01",
+    "p": "m",
+    "t": "Does the veranda have enough electrical power for the stage sound and lights?"
+   },
+   {
+    "id": "wed02",
+    "p": "m",
+    "t": "How do you review and approve the partners who take part?"
+   },
+   {
+    "id": "wed03",
+    "p": "s",
+    "t": "May we have food/beverage vendors sales/giveaways on Wednesdays"
+   },
+   {
+    "id": "wed04",
+    "p": "s",
+    "t": "What are the rules for food trucks and concessions at the park for Wednesdays?"
+   },
+   {
+    "id": "wed05",
+    "p": "s",
+    "t": "What are the rules for food giveaways at the park?"
+   },
+   {
+    "id": "wed06",
+    "p": "s",
+    "t": "Which art teachers or artists already use the park?"
+   },
+   {
+    "id": "wed07",
+    "p": "i",
+    "t": "Which music teachers or musicians already use the park?"
+   },
+   {
+    "id": "wed08",
+    "p": "s",
+    "t": "What is the best way for us to approach them?"
+   }
+  ]
+ },
+ {
+  "id": "fest",
+  "t": "SelassieFest 2027 (Saturday, July 24, 2027)",
+  "w": "Our plan is a free festival from 6:00 AM to 10:45 PM. For reference, the <a href=\"/organization/selassiefest-2027-permit-brief.html\" target=\"_blank\" rel=\"noopener\">permit brief</a> lists gates at 6:00 AM, amplified sound 8:00 AM to 10:00 PM, and the park closing at 11:00 PM.",
+  "qs": [
+   {
+    "id": "fest01",
+    "p": "m",
+    "t": "Is the circle lawn available for the Main Stage and the audience on Saturday, July 24, 2027?"
+   },
+   {
+    "id": "fest02",
+    "p": "m",
+    "t": "Are there lawns around the fieldhouse we may use for the tents?"
+   },
+   {
+    "id": "fest03",
+    "p": "m",
+    "t": "What are the rules on tent size and height in the park?"
+   },
+   {
+    "id": "fest04",
+    "p": "m",
+    "t": "How may tents be anchored on the lawn, with stakes or weights?"
+   },
+   {
+    "id": "fest05",
+    "p": "m",
+    "t": "Do you want the festival area fenced?"
+   },
+   {
+    "id": "fest06",
+    "p": "m",
+    "t": "If it is fenced, which sides need fencing?"
+   },
+   {
+    "id": "fest07",
+    "p": "m",
+    "t": "Are the hours 6:00 AM to 10:45 PM acceptable inside the park's hours?"
+   },
+   {
+    "id": "fest08",
+    "p": "m",
+    "t": "Can setup begin Friday 23rd and if so what time?"
+   },
+   {
+    "id": "fest09",
+    "p": "m",
+    "t": "May vehicles drive on the park paths to unload?"
+   },
+   {
+    "id": "fest10",
+    "p": "m",
+    "t": "What time must teardown be finished?"
+   },
+   {
+    "id": "fest11",
+    "p": "s",
+    "t": "Is there a sound limit or a measuring requirement we must follow?"
+   },
+   {
+    "id": "fest12",
+    "p": "m",
+    "t": "Where on the lawn may we hold the 6:00 AM opening Groundation?"
+   },
+   {
+    "id": "fest13",
+    "p": "m",
+    "t": "May food vendors cook with propane, with each booth under 100 lb?"
+   },
+   {
+    "id": "fest14",
+    "p": "s",
+    "t": "Where can vendors get water and power?"
+   },
+   {
+    "id": "fest15",
+    "p": "s",
+    "t": "May we use generators, and where?"
+   },
+   {
+    "id": "fest16",
+    "p": "m",
+    "t": "What are the rules for merchandise vendors?"
+   },
+   {
+    "id": "fest17",
+    "p": "s",
+    "t": "Who in the Park District approves the vendor list?"
+   },
+   {
+    "id": "fest18",
+    "p": "m",
+    "t": "What does the Park District require for alcohol service in the park?"
+   },
+   {
+    "id": "fest19",
+    "p": "m",
+    "t": "Which fixed restrooms are open to us, and during what hours?"
+   },
+   {
+    "id": "fest20",
+    "p": "s",
+    "t": "Where may portable toilets go?"
+   },
+   {
+    "id": "fest21",
+    "p": "s",
+    "t": "Where does the dumpster go, and who hauls the waste?"
+   },
+   {
+    "id": "fest22",
+    "p": "s",
+    "t": "May we use the lots beside the fieldhouse, and who controls them?"
+   },
+   {
+    "id": "fest23",
+    "p": "m",
+    "t": "What Park District security or police presence will there be at the event?"
+   },
+   {
+    "id": "fest24",
+    "p": "s",
+    "t": "Where may the medical (EMS) station go?"
+   },
+   {
+    "id": "fest25",
+    "p": "m",
+    "t": "Which parts of the beach and the dune area must stay clear?"
+   },
+   {
+    "id": "fest26",
+    "p": "s",
+    "t": "How do we coordinate with the lifeguards?"
+   },
+   {
+    "id": "fest27",
+    "p": "m",
+    "t": "Is there a 12 ft fire lane?"
+   },
+   {
+    "id": "fest28",
+    "p": "s",
+    "t": "What is the permit process for Selassie Fest?"
+   },
+   {
+    "id": "fest29",
+    "p": "m",
+    "t": "Which documents does the Park District need from us, and by when?"
+   }
+  ]
+ },
+ {
+  "id": "day",
+  "t": "Day to day",
+  "w": "Sign-up, background checks, promotion and who to call.",
+  "qs": [
+   {
+    "id": "day01",
+    "p": "m",
+    "t": "What is needed from us for each child?"
+   },
+   {
+    "id": "day02",
+    "p": "m",
+    "t": "Which background checks are required for instructors and volunteers?"
+   },
+   {
+    "id": "day03",
+    "p": "m",
+    "t": "By what date must those checks be done?"
+   },
+   {
+    "id": "day04",
+    "p": "s",
+    "t": "How can the classes be promoted at the fieldhouse?"
+   }
+  ]
+ },
+ {
+  "id": "park",
+  "t": "Parking and drop-off (Rainbow Wednesdays and SelassieFest)",
+  "w": "Ask about Wednesdays first (load-in 5:00 pm, program 6:00 to 8:30 pm, up to 300 people a night), then Saturday, July 24, 2027. Drag these up if you want them earlier.",
+  "qs": [
+   {
+    "id": "park01",
+    "p": "m",
+    "t": "Which parking lots at Rainbow Beach Park can families use on Wednesday evenings?"
+   },
+   {
+    "id": "park02",
+    "p": "m",
+    "t": "How many cars does each lot hold?"
+   },
+   {
+    "id": "park03",
+    "p": "s",
+    "t": "Is parking in the park lots free on Wednesday evenings?"
+   },
+   {
+    "id": "park04",
+    "p": "s",
+    "t": "What are the street-parking rules along the park on Wednesdays?"
+   },
+   {
+    "id": "park05",
+    "p": "m",
+    "t": "Where should buses and vans drop off children on Wednesdays?"
+   },
+   {
+    "id": "park06",
+    "p": "s",
+    "t": "Where may instructors, vendors and food trucks park on Wednesdays?"
+   },
+   {
+    "id": "park07",
+    "p": "m",
+    "t": "Where is the accessible parking closest to the fieldhouse?"
+   },
+   {
+    "id": "park08",
+    "p": "m",
+    "t": "May we use the park lots for festival parking on Saturday, July 24, 2027?"
+   },
+   {
+    "id": "park09",
+    "p": "m",
+    "t": "Does the Park District need to approve a parking plan, and by when?"
+   },
+   {
+    "id": "park10",
+    "p": "m",
+    "t": "What are the street-parking rules around the park on a festival day?"
+   },
+   {
+    "id": "park11",
+    "p": "s",
+    "t": "May we request temporary no-parking signs near the park?"
+   },
+   {
+    "id": "park12",
+    "p": "m",
+    "t": "Where may artists, crew and vendors park and unload for the festival?"
+   },
+   {
+    "id": "park13",
+    "p": "s",
+    "t": "May we reserve spaces near the Main Stage for artist and equipment vehicles?"
+   },
+   {
+    "id": "park14",
+    "p": "m",
+    "t": "Where may the accessible drop-off and accessible parking go for the festival?"
+   },
+   {
+    "id": "park15",
+    "p": "s",
+    "t": "Who may direct traffic and parking in the lots, our volunteers or only Park District staff and police?"
+   },
+   {
+    "id": "park16",
+    "p": "s",
+    "t": "Where may bicycles be parked or locked?"
+   },
+   {
+    "id": "park17",
+    "p": "s",
+    "t": "What time do the lots open and lock on festival day?"
+   }
+  ]
+ },
+ {
+  "id": "next",
+  "t": "Next steps and follow-through (ask these last)",
+  "w": "Do not leave without owners and dates.",
+  "qs": [
+   {
+    "id": "next01",
+    "p": "m",
+    "t": "Who confirms the room and the times in writing, and by when?"
+   },
+   {
+    "id": "next02",
+    "p": "m",
+    "t": "What do you need from us before Jan. 12?"
+   },
+   {
+    "id": "next03",
+    "p": "s",
+    "t": "When should we speak or meet again?"
+   },
+   {
+    "id": "next04",
+    "p": "i",
+    "t": "Is there anything we should have asked and did not?"
+   }
+  ]
+ }
 ];
+const SCHED = "<div class=\"sched\" contenteditable=\"true\"><p><b>Our proposed Rainbow Wednesdays, 6:00 to 8:30 pm</b> (<a href=\"/rainbow-wednesdays/proposal.html\" target=\"_blank\" rel=\"noopener\">see the full schedule</a>)</p><ol><li><b>June 2</b> Opening Night: Rainbow Rising</li><li><b>June 9</b> Chicago House</li><li><b>June 16</b> Freedom Sounds (Juneteenth week)</li><li><b>June 23</b> Riddim &amp; Steel</li><li><b>June 30</b> Footwork &amp; Juke</li><li><b>July 7</b> Old School / New School</li><li><b>July 14</b> Afrobeats &amp; Amapiano</li><li><b>July 21</b> Roots &amp; Culture</li><li><b>July 28</b> Soul &amp; R&amp;B Sing-Along</li><li><b>Aug. 4</b> Gospel at Sunset</li><li><b>Aug. 11</b> Back-to-School Youth Takeover</li><li><b>Aug. 18</b> Band Meets Booth</li><li><b>Aug. 25</b> Theme Clash Semifinals</li><li><b>Sept. 1</b> Season Finale: The Rainbow Crown</li></ol></div>";
+const TIMETABLE = [
+ ['welcome','0 to 5','<b>Welcome and introductions</b>','Thank the Park Supervisor for the time.'],
+ ['where','5 to 10','<b>Where we are</b>','The approval and the 2027 plan.'],
+ ['tue','10 to 20','<b>A. Tuesday classes</b>','Room, setup time and storage.'],
+ ['second','20 to 25','<b>B. A second weekly session</b>','Whether a Thursday session is possible.'],
+ ['wed','25 to 37','<b>C. Rainbow Wednesdays</b>','The space, partners, concessions and artists.'],
+ ['fest','37 to 62','<b>D. SelassieFest 2027</b>','Tents, fencing, hours, vendors, sound, safety and contacts.'],
+ ['day','62 to 68','<b>E. Day to day</b>','Sign-up, background checks, promotion and contacts.'],
+ ['park','68 to 80','<b>F. Parking and drop-off</b>','Wednesday lots and drop-off, then festival day.'],
+ ['next','80 to 90','<b>G. Next steps</b>','Read back owners and dates.']
+];
+const ORGANIZER = {n:'Stephen Henry', e:'stephen@selassiefest.com'};
+const SYNC_KEY = new URLSearchParams(location.search).get('k');
+try{ localStorage.removeItem('park-supervisor-meeting-v1'); }catch(_){}
+const $ = id => document.getElementById(id);
+const rnd = () => Math.random().toString(36).slice(2,9);
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
 
-const PRI = {m:'must', s:'should', i:'if time'};
-const SYNC_KEY = new URLSearchParams(location.search).get("k");
-const KEY = 'park-supervisor-meeting-v1';
-function qHTML(p,text,checked,ans){
-  return `<div class="q${checked?' done':''}" data-p="${p}"><input type="checkbox"${checked?' checked':''} title="Asked and answered"><div class="qt" contenteditable="true">${text}</div><select class="pri ${p==='m'?'must':p==='s'?'should':''}"><option value="m"${p==='m'?' selected':''}>must ask</option><option value="s"${p==='s'?' selected':''}>should ask</option><option value="i"${p==='i'?' selected':''}>if time</option></select><button class="x" title="Delete this question">×</button><div class="ans" contenteditable="true">${ans||''}</div></div>`;
+function qHTML(id,p,text,done){
+  const cls=p==='m'?'must':p==='s'?'should':'';
+  return '<div class="q'+(done?' done':'')+'" data-i="'+id+'" data-p="'+p+'"><span class="grip" draggable="true" title="Drag to move this question">\u22EE\u22EE</span>'
+   +'<input type="checkbox" data-u="'+id+'.c"'+(done?' checked':'')+' title="Asked and answered">'
+   +'<div class="qt" contenteditable="true" data-u="'+id+'.t">'+text+'</div>'
+   +'<select class="pri '+cls+'" data-u="'+id+'.p"><option value="m"'+(p==='m'?' selected':'')+'>must ask</option><option value="s"'+(p==='s'?' selected':'')+'>should ask</option><option value="i"'+(p==='i'?' selected':'')+'>if time</option></select>'
+   +'<button class="x" type="button" title="Delete this question">\u00D7</button>'
+   +'<div class="ans" contenteditable="true" data-u="'+id+'.a"></div></div>';
 }
-function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
-function build(){
-  const wrap = document.getElementById('qsections');
-  wrap.innerHTML = SECTIONS.map(s=>`<section class="qs" id="s-${s.id}"><h2><span class="n">${s.id}</span><span contenteditable="true">${s.t}</span></h2><p class="why" contenteditable="true">${s.why}</p>${s.extra||''}<div class="list">${s.qs.map(q=>qHTML(q[0],esc(q[1]).replace(/&amp;amp;/g,'&amp;'),false,'')).join('')}</div><button class="add">+ Add a question</button></section>`).join('');
+function rowHTML(id){
+  return '<tr data-i="'+id+'"><td contenteditable="true" data-u="'+id+'.1"></td><td contenteditable="true" data-u="'+id+'.2"></td><td contenteditable="true" data-u="'+id+'.3"></td></tr>';
 }
-const saved = SYNC_KEY ? null : localStorage.getItem(KEY);
-if (saved) { document.getElementById('doc').innerHTML = saved; flash('Loaded your saved copy'); } else build();
+(function build(){
+  $('qsections').innerHTML = SECTIONS.map((s,n)=>{
+    const sched = s.id==='wed' ? SCHED.replace('<div class="sched" contenteditable="true">','<div class="sched" contenteditable="true" data-u="wed.sched">') : '';
+    return '<section class="qs" id="s-'+s.id+'" data-sec="'+s.id+'"><h2><span class="n">'+'ABCDEFGHIJ'[n]+'</span><span contenteditable="true" data-u="'+s.id+'.h">'+s.t+'</span></h2>'
+     +'<p class="why" contenteditable="true" data-u="'+s.id+'.w">'+s.w+'</p>'+sched
+     +'<div class="list">'+s.qs.map(q=>qHTML(q.id,q.p,q.t,false)).join('')+'</div><button class="add" type="button">+ Add a question</button></section>';
+  }).join('');
+  $('timetable').innerHTML = '<tr><th style="width:90px">Minutes</th><th>Topic</th><th>Goal</th></tr>'
+    + TIMETABLE.map(r=>'<tr><td contenteditable="true" data-u="run.'+r[0]+'.m">'+r[1]+'</td><td contenteditable="true" data-u="run.'+r[0]+'.t">'+r[2]+'</td><td contenteditable="true" data-u="run.'+r[0]+'.g">'+r[3]+'</td></tr>').join('');
+  $('actions').insertAdjacentHTML('beforeend',['r1','r2','r3','r4'].map(rowHTML).join(''));
+})();
 
-function flash(m){const s=document.getElementById('status');s.textContent=m;setTimeout(()=>s.textContent='',3500)}
-function persist(){
-  document.querySelectorAll('input[type=checkbox]').forEach(c=>{c.toggleAttribute('checked',c.checked)});
-  document.querySelectorAll('#doc select').forEach(s=>{[...s.options].forEach(o=>o.toggleAttribute('selected',o.value===s.value))});
-  document.querySelectorAll('#doc input:not([type=checkbox])').forEach(i=>i.setAttribute('value',i.value));
-  if(!SYNC_KEY) localStorage.setItem(KEY, document.getElementById('doc').innerHTML);
+/* ===== local behaviour ===== */
+function applyFilter(){
+  const v=$('filter').value;
+  document.querySelectorAll('.q').forEach(q=>{
+    const must=q.dataset.p==='m', done=q.querySelector('input').checked;
+    q.classList.toggle('hidden',(v==='must'&&!must)||(v==='open'&&done));
+  });
 }
-function save(){persist();flash('Saved in this browser at '+new Date().toLocaleTimeString())}
-document.getElementById('save').onclick=save;
-let t; document.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(persist,800)});
 document.addEventListener('change',e=>{
   if(e.target.matches('input[type=checkbox]')) e.target.closest('.q').classList.toggle('done',e.target.checked);
   if(e.target.matches('select.pri')){const q=e.target.closest('.q');q.dataset.p=e.target.value;e.target.className='pri '+(e.target.value==='m'?'must':e.target.value==='s'?'should':'');}
-  if(e.target.id==='filter') applyFilter(); else persist();
+  if(e.target.id==='filter') applyFilter();
 });
 document.addEventListener('click',e=>{
-  if(e.target.classList.contains('x')){ if(confirm('Delete this question?')){e.target.closest('.q').remove();persist();} }
-  if(e.target.classList.contains('add') && e.target.id!=='addrow'){ const l=e.target.parentElement.querySelector('.list'); l.insertAdjacentHTML('beforeend',qHTML('s','New question: click to type',false,'')); persist(); }
+  const t=e.target;
+  if(t.classList.contains('x')){ const q=t.closest('.q'); if(q&&confirm('Delete this question? It is removed for everyone.')){ const id=q.dataset.i; q.remove(); document.dispatchEvent(new CustomEvent('qdel',{detail:{id:id}})); } }
+  if(t.classList.contains('add') && t.id!=='addrow'){
+    const sec=t.closest('section.qs'); const id='x'+rnd(); const l=sec.querySelector('.list');
+    l.insertAdjacentHTML('beforeend',qHTML(id,'s','New question: click to type',false));
+    document.dispatchEvent(new CustomEvent('qadd',{detail:{id:id,sec:sec.dataset.sec,kind:'q'}}));
+  }
 });
-document.getElementById('addrow').onclick=()=>{document.getElementById('actions').insertAdjacentHTML('beforeend','<tr><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td></tr>');persist()};
-function applyFilter(){
-  const v=document.getElementById('filter').value;
-  document.querySelectorAll('.q').forEach(q=>{
-    const must=q.dataset.p==='m', done=q.querySelector('input').checked;
-    q.classList.toggle('hidden', (v==='must'&&!must)||(v==='open'&&done));
-  });
-}
-document.getElementById('print').onclick=()=>{persist();window.print()};
-document.getElementById('reset').onclick=()=>{
-  if(!confirm('Clear every tick and every typed answer? Your edited question text stays.'))return;
-  document.querySelectorAll('.q').forEach(q=>{q.classList.remove('done');q.querySelector('input').checked=false;q.querySelector('.ans').innerHTML=''});persist();
-};
-document.getElementById('dl').onclick=()=>{
-  persist();
-  const clone=document.documentElement.cloneNode(true);
-  clone.querySelectorAll('input[type=checkbox]').forEach((c,i)=>{});
-  const html='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+$('addrow').onclick=()=>{ const id='r'+rnd(); $('actions').insertAdjacentHTML('beforeend',rowHTML(id)); document.dispatchEvent(new CustomEvent('qadd',{detail:{id:id,sec:'actions',kind:'row'}})); };
+$('print').onclick=()=>window.print();
+$('dl').onclick=()=>{
+  const c=document.documentElement.cloneNode(true);
+  c.querySelectorAll('#tags,#conf').forEach(n=>n.innerHTML='');
+  c.querySelectorAll('.lk').forEach(n=>{n.classList.remove('lk');n.removeAttribute('data-by')});
+  c.querySelectorAll('input:not([type=checkbox])').forEach(i=>i.setAttribute('value',i.value));
+  c.querySelectorAll('input[type=checkbox]').forEach(i=>{});
   const a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));
+  a.href=URL.createObjectURL(new Blob(['<!DOCTYPE html>\n'+c.outerHTML],{type:'text/html'}));
   a.download='park-supervisor-meeting-agenda-edited.html';a.click();
 };
 
-
-
-/* ===== links: select text, Ctrl+K, paste the address (works in every editable line); Ctrl+click opens a link ===== */
+/* ===== links: select text, Ctrl+K, paste the address; Ctrl+click opens a link ===== */
 document.addEventListener('keydown',function(e){
   if(!((e.ctrlKey||e.metaKey)&&(e.key==='k'||e.key==='K'))) return;
   const sel=window.getSelection(); if(!sel.rangeCount) return;
@@ -365,40 +684,51 @@ document.addEventListener('click',function(e){
   else if(a){ e.preventDefault(); }
 });
 
-/* ===== proposed dates: calendar invites ===== */
+/* ===== proposed dates: calendar invites (Central Time, whatever the viewer's clock says) ===== */
+window.PARK_ATT = [];   /* filled from the private shared copy once the meeting link is open */
 var ADDR="Rainbow Beach Park fieldhouse, 3111 E. 77th St., Chicago, IL";
 var TITLE="Meeting: Ras Tafari Inc. and Rainbow Beach Park";
 function pad(n){return String(n).padStart(2,"0")}
-function stamp(d){return d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+"T"+pad(d.getHours())+pad(d.getMinutes())+"00"}
-function when(i){var d=document.getElementById("d"+i).value,t=document.getElementById("t"+i).value,m=+document.getElementById("m"+i).value;if(!d||!t)return null;var s=new Date(d+"T"+t+":00"),e=new Date(s.getTime()+m*60000);return {s:s,e:e}}
-function desc(){var v=document.getElementById("video").value.trim();return "Rainbow DJ Lab, Rainbow Wednesdays and SelassieFest 2027 at Rainbow Beach Park."+(v?" Remote option: "+v:"")}
-function ics(i){var w=when(i);if(!w){alert("Enter a date and a start time first.");return}
-  var L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Ras Tafari Inc//Meeting//EN","BEGIN:VEVENT","UID:park-"+i+"-"+Date.now()+"@selassiefest.com","DTSTAMP:"+stamp(new Date()),"DTSTART;TZID=America/Chicago:"+stamp(w.s),"DTEND;TZID=America/Chicago:"+stamp(w.e),"SUMMARY:"+TITLE,"LOCATION:"+ADDR,"DESCRIPTION:"+desc().replace(/,/g,"\\,"),"END:VEVENT","END:VCALENDAR"];
-  var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([L.join("\r\n")],{type:"text/calendar"}));a.download="meeting-option-"+i+".ics";a.click()}
-function outlook(i){var w=when(i);if(!w){alert("Enter a date and a start time first.");return}
-  window.open("https://outlook.office.com/calendar/0/deeplink/compose?path=/calendar/action/compose&rru=addevent&subject="+encodeURIComponent(TITLE)+"&startdt="+encodeURIComponent(w.s.toISOString())+"&enddt="+encodeURIComponent(w.e.toISOString())+"&location="+encodeURIComponent(ADDR)+"&body="+encodeURIComponent(desc()),"_blank")}
-document.getElementById("mail").onclick=function(){var lines=[];for(var i=1;i<=3;i++){var w=when(i);if(w)lines.push("Option "+i+": "+w.s.toLocaleString("en-US",{weekday:"long",month:"long",day:"numeric",hour:"numeric",minute:"2-digit"})+" to "+w.e.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"}))}
+function slotOf(i){
+  var d=$("d"+i).value,t=$("t"+i).value,m=+$("m"+i).value; if(!d||!t) return null;
+  var p=d.split("-").map(Number),q=t.split(":").map(Number);
+  var s=Date.UTC(p[0],p[1]-1,p[2],q[0],q[1]), e=new Date(s+m*60000);
+  return {s:new Date(s), e:e};            /* UTC fields hold the Chicago wall-clock numbers */
+}
+function wall(x){var u=x;return u.getUTCFullYear()+pad(u.getUTCMonth()+1)+pad(u.getUTCDate())+"T"+pad(u.getUTCHours())+pad(u.getUTCMinutes())+"00"}
+function chicagoToUtc(w){
+  var fmt=new Intl.DateTimeFormat("en-US",{timeZone:"America/Chicago",hourCycle:"h23",year:"numeric",month:"numeric",day:"numeric",hour:"numeric",minute:"numeric"});
+  function wallOf(ms){var o={};fmt.formatToParts(new Date(ms)).forEach(function(p){o[p.type]=+p.value});return Date.UTC(o.year,o.month-1,o.day,o.hour,o.minute)}
+  var guess=w.getTime(), off=wallOf(guess)-guess, inst=guess-off; off=wallOf(inst)-inst; return new Date(guess-off);
+}
+function utcStamp(d){return d.getUTCFullYear()+pad(d.getUTCMonth()+1)+pad(d.getUTCDate())+"T"+pad(d.getUTCHours())+pad(d.getUTCMinutes())+pad(d.getUTCSeconds())+"Z"}
+function nice(d){return d.toLocaleString("en-US",{timeZone:"UTC",weekday:"long",year:"numeric",month:"long",day:"numeric",hour:"numeric",minute:"2-digit"})}
+function niceT(d){return d.toLocaleTimeString("en-US",{timeZone:"UTC",hour:"numeric",minute:"2-digit"})}
+function desc(){var v=$("video").value.trim();return "Rainbow DJ Lab, Rainbow Wednesdays and SelassieFest 2027 at Rainbow Beach Park."+(v?" Remote option: "+v:"")}
+function icsEsc(s){return String(s).replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\r?\n/g,"\\n")}
+function fold(l){var out=[];while(l.length>73){out.push(l.slice(0,73));l=" "+l.slice(73)}out.push(l);return out.join("\r\n")}
+var VTZ=["BEGIN:VTIMEZONE","TZID:America/Chicago","BEGIN:STANDARD","DTSTART:19701101T020000","RRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU","TZOFFSETFROM:-0500","TZOFFSETTO:-0600","TZNAME:CST","END:STANDARD","BEGIN:DAYLIGHT","DTSTART:19700308T020000","RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU","TZOFFSETFROM:-0600","TZOFFSETTO:-0500","TZNAME:CDT","END:DAYLIGHT","END:VTIMEZONE"];
+function ics(i){var w=slotOf(i);if(!w){alert("Enter a date and a start time first.");return}
+  var L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Ras Tafari Inc//Meeting//EN","CALSCALE:GREGORIAN","METHOD:REQUEST"].concat(VTZ,["BEGIN:VEVENT","UID:park-"+i+"-"+Date.now()+"@selassiefest.com","DTSTAMP:"+utcStamp(new Date()),
+    "DTSTART;TZID=America/Chicago:"+wall(w.s),"DTEND;TZID=America/Chicago:"+wall(w.e),"SUMMARY:"+icsEsc(TITLE),"LOCATION:"+icsEsc(ADDR),"DESCRIPTION:"+icsEsc(desc()),
+    "ORGANIZER;CN="+ORGANIZER.n+":mailto:"+ORGANIZER.e]);
+  window.PARK_ATT.forEach(function(a){L.push('ATTENDEE;CN="'+a.n+'";ROLE=REQ-PARTICIPANT;PARTSTAT=NEEDS-ACTION;RSVP=TRUE:mailto:'+a.e)});
+  L.push("STATUS:TENTATIVE","END:VEVENT","END:VCALENDAR");
+  var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([L.map(fold).join("\r\n")+"\r\n"],{type:"text/calendar"}));a.download="meeting-option-"+i+".ics";a.click()}
+function outlook(i){var w=slotOf(i);if(!w){alert("Enter a date and a start time first.");return}
+  var to=window.PARK_ATT.map(function(a){return a.e}).join(";");
+  window.open("https://outlook.office.com/calendar/0/deeplink/compose?path=/calendar/action/compose&rru=addevent&subject="+encodeURIComponent(TITLE)+"&startdt="+encodeURIComponent(chicagoToUtc(w.s).toISOString())+"&enddt="+encodeURIComponent(chicagoToUtc(w.e).toISOString())+"&location="+encodeURIComponent(ADDR)+"&body="+encodeURIComponent(desc())+(to?"&to="+encodeURIComponent(to):""),"_blank")}
+$("mail").onclick=function(){var lines=[];for(var i=1;i<=3;i++){var w=slotOf(i);if(w)lines.push("Option "+i+": "+nice(w.s)+" to "+niceT(w.e)+" Central Time")}
   if(!lines.length){alert("Enter at least one date and time first.");return}
-  var v=document.getElementById("video").value;
-  location.href="mailto:stephen@selassiefest.com?subject="+encodeURIComponent("Meeting dates at the Rainbow Beach fieldhouse")+"&body="+encodeURIComponent("Greetings Stephen,\n\nHere are the dates that work at the fieldhouse:\n\n"+lines.join("\n")+(v?"\n\nVideo link: "+v:"")+"\n\nThank you,")};
+  var v=$("video").value, to=window.PARK_ATT.map(function(a){return a.e}).join(",")||ORGANIZER.e;
+  location.href="mailto:"+to+"?subject="+encodeURIComponent("Meeting dates at the Rainbow Beach fieldhouse")+"&body="+encodeURIComponent("Greetings,\n\nHere are the dates that work at the fieldhouse:\n\n"+lines.join("\n")+(v?"\n\nVideo link: "+v:"")+"\n\nThank you,")};
 
-
-/* ===== drag to reorder: grab the dotted handle left of a question and drop it where you want it (also between sections) ===== */
+/* ===== drag to reorder (also between sections) ===== */
 (function(){
-  function grips(){
-    document.querySelectorAll('.q').forEach(function(q){
-      if(q.querySelector(':scope>.grip')) return;
-      const g=document.createElement('span'); g.className='grip'; g.title='Drag to move this question'; g.textContent='\u22EE\u22EE'; g.draggable=true;
-      q.insertBefore(g,q.firstChild);
-    });
-  }
-  grips();
-  window.sfGrips=grips;
-  new MutationObserver(grips).observe(document.getElementById('doc'),{childList:true,subtree:true});
   let drag=null, from='';
   document.addEventListener('dragstart',function(e){
     const g=e.target.closest&&e.target.closest('.grip'); if(!g) return;
-    drag=g.closest('.q'); from=drag.closest('section.qs')?drag.closest('section.qs').id:'';
+    drag=g.closest('.q'); from=drag.closest('section.qs').dataset.sec;
     window.sfDragging=true; drag.classList.add('dragging');
     e.dataTransfer.effectAllowed='move'; e.dataTransfer.setData('text/plain','question');
     try{ e.dataTransfer.setDragImage(drag,12,12); }catch(_){}
@@ -419,108 +749,165 @@ document.getElementById("mail").onclick=function(){var lines=[];for(var i=1;i<=3
   document.addEventListener('dragend',function(){
     if(!drag) return;
     const q=drag; drag=null; window.sfDragging=false; q.classList.remove('dragging');
-    const to=q.closest('section.qs')?q.closest('section.qs').id:'';
-    [from,to].filter(function(x,i,a){return x&&a.indexOf(x)===i}).forEach(function(sec){
-      document.dispatchEvent(new CustomEvent('qorder',{detail:{sec:sec}}));
-    });
+    const to=q.closest('section.qs').dataset.sec;
+    [from,to].filter((x,i,a)=>x&&a.indexOf(x)===i).forEach(sec=>document.dispatchEvent(new CustomEvent('qorder',{detail:{sec:sec}})));
   });
-  document.addEventListener('qorder',function(){ if(typeof persist==='function') persist(); });
 })();
 
-/* ===== Shared live editing: everyone with the meeting link sees every edit within a few seconds ===== */
+/* ===== Shared live editing =====
+   Everyone with the meeting link sees every edit within a couple of seconds, and sees who is typing where.
+   A box someone else is typing in is locked for you (their colour and name show on it). If two people still save the
+   same box in the same instant, the second save is not allowed to overwrite: it is held and you choose Keep mine or Use theirs. */
 (function(){
-  const bar=document.getElementById('status');
-  if(!SYNC_KEY){ bar.textContent='Local copy only: open the meeting link (with ?k=) to share edits live.'; return; }
+  const bar=$('status');
+  if(!SYNC_KEY){ bar.textContent='Not connected: open the meeting link (the one with ?k=) so changes are saved and shared.'; return; }
   const API='https://xdjbgcqaynnzykrglgnf.supabase.co/functions/v1/park-agenda';
-  const doc=document.getElementById('doc'), root=document.body;   // root: the title and intro in the header and the dates are shared too
-  const rs=document.getElementById('reset'); if(rs) rs.style.display='none';
-  const known={}, dirty=new Set(), pend={adds:{},dels:{},order:{}};
-  const idsOf=sec=>[...doc.querySelectorAll('#'+sec+' .list > .q')].map(q=>q.dataset.i).filter(Boolean);
+  const doc=$('doc'), root=document.body;
+  const cid=rnd()+rnd();
+  const nameBox=$('me'); $('melabel').classList.remove('hidden');
+  let myName=''; try{ myName=(localStorage.getItem('park-agenda-name')||'').trim(); }catch(_){}
+  if(!myName) myName='Guest '+cid.slice(0,3);
+  nameBox.value=myName;
+  nameBox.addEventListener('change',()=>{ myName=nameBox.value.trim()||('Guest '+cid.slice(0,3)); nameBox.value=myName; try{localStorage.setItem('park-agenda-name',myName)}catch(_){} });
+  const color=n=>{let h=0;for(const c of String(n))h=(h*31+c.charCodeAt(0))%360;return 'hsl('+h+',60%,38%)'};
+
+  const known={}, dirty=new Set(), held={}, pend={adds:{},dels:{},order:{}};
+  let cur=null, lastPres=null, lastBeat=0, busy=false, applying=false, timer=null;
+  const find=k=>root.querySelector('[data-u="'+CSS.escape(k)+'"]');
+  const idsOf=sec=>[...doc.querySelectorAll('#s-'+sec+' .list > .q')].map(q=>q.dataset.i);
+
+  /* anything that comes from the shared copy is cleaned before it goes into the page */
+  function clean(html){
+    const t=document.createElement('template'); t.innerHTML=html;
+    t.content.querySelectorAll('script,style,iframe,object,embed,link,meta,form,base').forEach(n=>n.remove());
+    t.content.querySelectorAll('*').forEach(n=>{ [...n.attributes].forEach(a=>{
+      const nm=a.name.toLowerCase();
+      if(nm.startsWith('on')||nm==='style'||nm==='srcdoc'||(['href','src','xlink:href'].includes(nm)&&/^\s*(javascript|data|vbscript):/i.test(a.value))) n.removeAttribute(a.name);
+    }); });
+    return t.innerHTML;
+  }
+  function getVal(e){ return e.type==='checkbox' ? (e.checked?'1':'0') : ((e.tagName==='SELECT'||e.tagName==='INPUT') ? e.value : e.innerHTML); }
+  function setVal(e,v){
+    applying=true;
+    if(e.type==='checkbox'){ e.checked=(v==='1'); const q=e.closest('.q'); if(q) q.classList.toggle('done',e.checked); }
+    else if(e.tagName==='INPUT'){ if(e.value!==v) e.value=v; }
+    else if(e.tagName==='SELECT'){ e.value=v; const q=e.closest('.q'); if(q){ q.dataset.p=v; e.className='pri '+(v==='m'?'must':v==='s'?'should':''); } }
+    else { const c=clean(v); if(e.innerHTML!==c) e.innerHTML=c; }
+    applying=false;
+  }
+  function stamp(t){ bar.textContent='Live: shared with everyone. '+t+' '+new Date().toLocaleTimeString(); }
+
+  /* locks and name tags */
+  function lock(e,p){ e.classList.add('lk'); e.style.setProperty('--c',color(p.name)); e.dataset.by=p.name;
+    if(e.getAttribute('contenteditable')==='true'){ e.dataset.ce='1'; e.setAttribute('contenteditable','false'); }
+    if(e.tagName==='INPUT'||e.tagName==='SELECT') e.disabled=true; }
+  function unlock(e){ e.classList.remove('lk'); e.style.removeProperty('--c'); delete e.dataset.by;
+    if(e.dataset.ce){ e.setAttribute('contenteditable','true'); delete e.dataset.ce; }
+    if(e.tagName==='INPUT'||e.tagName==='SELECT') e.disabled=false; }
+  function paintLocks(pres){
+    const want={};
+    Object.keys(pres||{}).forEach(c=>{ const p=pres[c]; if(c!==cid&&p&&p.field&&p.field!==cur) want[p.field]=p; });
+    root.querySelectorAll('.lk').forEach(e=>{ if(!want[e.dataset.u]) unlock(e); });
+    const tags=$('tags'); tags.innerHTML='';
+    Object.keys(want).forEach(k=>{
+      const e=find(k); if(!e) return;
+      if(!e.classList.contains('lk')) lock(e,want[k]);
+      const r=e.getBoundingClientRect(), d=document.createElement('div');
+      d.className='tag'; d.style.background=color(want[k].name);
+      d.style.left=(r.left+window.scrollX)+'px'; d.style.top=(r.top+window.scrollY)+'px'; d.textContent=want[k].name+' is editing';
+      tags.appendChild(d);
+    });
+  }
+  window.addEventListener('resize',()=>paintLocks(lastPresence));
+  let lastPresence={};
+
   function reorder(sec,str){
-    const list=doc.querySelector('#'+sec+' .list'); if(!list) return;
+    const list=doc.querySelector('#s-'+sec+' .list'); if(!list) return;
     const ids=(str||'').split(',').filter(Boolean), have=new Set(ids);
     const rest=[...list.querySelectorAll(':scope > .q')].filter(q=>!have.has(q.dataset.i));
     ids.forEach(id=>{ const el=doc.querySelector('.q[data-i="'+id+'"]'); if(el) list.appendChild(el); });
     rest.forEach(q=>list.appendChild(q));
   }
-  let applying=false, started=false, timer=null, busy=false;
-  const rnd=()=>Math.random().toString(36).slice(2,9);
-  const units=r=>[...r.querySelectorAll('[contenteditable="true"], input, select')].filter(e=>e.id!=='filter');
-  const items=r=>r.querySelectorAll('.q, #actions tr:not(:first-child)');
-  let m=0; const cnt={};
-  units(root).forEach(e=>{ if(e.dataset.u) return; const sec=e.closest('section'), k=sec?sec.id:(e.closest('header')?'hd':'x'); cnt[k]=(cnt[k]||0)+1; e.dataset.u=k+'.'+cnt[k]; });
-  items(doc).forEach(e=>{ if(!e.dataset.i) e.dataset.i='i'+(++m); });
-  function getVal(e){ return e.type==='checkbox' ? (e.checked?'1':'0') : ((e.tagName==='SELECT'||e.tagName==='INPUT') ? e.value : e.innerHTML); }
-  function setVal(e,v){
-    if(e.type==='checkbox'){ e.checked=(v==='1'); const q=e.closest('.q'); if(q) q.classList.toggle('done',e.checked); }
-    else if(e.tagName==='INPUT'){ if(e.value!==v) e.value=v; }
-    else if(e.tagName==='SELECT'){ e.value=v; const q=e.closest('.q'); if(q){ q.dataset.p=v; e.className='pri '+(v==='m'?'must':v==='s'?'should':''); } }
-    else if(e.innerHTML!==v) e.innerHTML=v;
+  function addEl(id,a){
+    if(a.kind==='row'){ $('actions').insertAdjacentHTML('beforeend',rowHTML(id)); return; }
+    const l=doc.querySelector('#s-'+a.sec+' .list'); if(l) l.insertAdjacentHTML('beforeend',qHTML(id,'s','New question: click to type',false));
   }
-  function stamp(t){ bar.textContent='Live: shared with everyone. '+t+' '+new Date().toLocaleTimeString(); }
   function apply(s){
+    if(!s||s.error) return;
     applying=true;
-    Object.keys(s.dels||{}).forEach(i=>{ const el=doc.querySelector('[data-i="'+i+'"]'); if(el) el.remove(); });
-    Object.keys(s.adds||{}).forEach(i=>{
-      if((s.dels||{})[i] || doc.querySelector('[data-i="'+i+'"]')) return;
-      const a=s.adds[i]; const c=a.kind==='q' ? doc.querySelector('#'+a.sec+' .list') : doc.querySelector('#actions');
-      if(c) c.insertAdjacentHTML('beforeend',a.html);
-    });
-    if(!window.sfDragging) Object.keys(s.units||{}).forEach(u=>{ if(u.indexOf('order.')===0 && !dirty.has(u)){ known[u]=s.units[u]; reorder(u.slice(6),s.units[u]); } });
-    if(window.sfGrips) window.sfGrips();
+    Object.keys(s.dels||{}).forEach(id=>{ const el=doc.querySelector('.q[data-i="'+id+'"]'); if(el) el.remove(); });
+    Object.keys(s.adds||{}).forEach(id=>{ if((s.dels||{})[id]||doc.querySelector('[data-i="'+id+'"]')) return; addEl(id,s.adds[id]); });
+    const u=s.units||{};
+    Object.keys(u).forEach(k=>{ known[k]=u[k]; });
+    if(!window.sfDragging) Object.keys(u).forEach(k=>{ if(k.indexOf('order.')===0 && !dirty.has(k)) reorder(k.slice(6),u[k].v); });
     const ae=document.activeElement;
-    Object.keys(s.units||{}).forEach(u=>{
-      known[u]=s.units[u];
-      const el=root.querySelector('[data-u="'+u+'"]');
-      if(!el || el===ae || dirty.has(u)) return;
-      setVal(el,s.units[u]);
+    Object.keys(u).forEach(k=>{
+      if(k.indexOf('order.')===0) return;
+      const el=find(k); if(!el||el===ae||dirty.has(k)||held[k]) return;
+      if(getVal(el)!==u[k].v) setVal(el,u[k].v);
     });
     applying=false;
+    window.PARK_ATT=s.attendees||window.PARK_ATT;
+    lastPresence=s.presence||{}; paintLocks(lastPresence);
+    drawConflicts();
   }
+
+  /* held (conflicting) saves */
+  function drawConflicts(){
+    const box=$('conf'); box.innerHTML='';
+    Object.keys(held).forEach(k=>{
+      const el=find(k), q=el&&el.closest('.q'), what=q?q.querySelector('.qt').textContent.slice(0,70):k;
+      const d=document.createElement('div'); d.className='cf';
+      d.innerHTML='<b>'+esc((known[k]||{}).by||'Someone')+'</b> saved this box at the same moment you did, so nothing was overwritten.'
+        +' <button type="button" data-act="mine" data-k="'+esc(k)+'">Keep mine</button><button type="button" data-act="theirs" data-k="'+esc(k)+'">Use theirs</button><span class="m">'+esc(what)+'</span>';
+      box.appendChild(d);
+    });
+  }
+  $('conf').addEventListener('click',e=>{
+    const b=e.target.closest('button[data-act]'); if(!b) return; const k=b.dataset.k, el=find(k);
+    if(b.dataset.act==='mine'){ delete held[k]; dirty.add(k); queue(); }
+    else { delete held[k]; if(el&&known[k]) setVal(el,known[k].v); }
+    drawConflicts();
+  });
+
   async function call(body){
     const r=await fetch(API+(body?'':'?k='+encodeURIComponent(SYNC_KEY)),{method:body?'POST':'GET',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined});
+    if(r.status===409) throw new Error('reload');
     if(!r.ok) throw new Error('sync '+r.status);
     return r.json();
   }
   async function flush(){
     if(busy) return; busy=true;
+    const adds=pend.adds, dels=pend.dels, ords=pend.order; pend.adds={}; pend.dels={}; pend.order={};
     try{
-      const us={}; dirty.forEach(u=>{ const el=root.querySelector('[data-u="'+u+'"]'); if(el){ const v=getVal(el); if(v!==known[u]) us[u]=v; } });
-      const adds=pend.adds, dels=pend.dels, ords=pend.order; pend.adds={}; pend.dels={}; pend.order={};
-      Object.keys(ords).forEach(sec=>{ us['order.'+sec]=ords[sec]; });
-      if(Object.keys(us).length||Object.keys(adds).length||Object.keys(dels).length){
-        const s=await call({k:SYNC_KEY,units:us,adds:adds,dels:dels});
-        Object.keys(us).forEach(u=>{ known[u]=us[u]; dirty.delete(u); });
-        apply(s); stamp('Saved');
-      }
-    }catch(e){ stamp('Offline, will retry.'); }
+      const us={};
+      dirty.forEach(k=>{ const el=find(k); if(el) us[k]={v:getVal(el),base:(known[k]||{}).r||0}; });
+      Object.keys(ords).forEach(sec=>{ us['order.'+sec]={v:ords[sec],force:1}; });
+      const wantPres=(cur!==lastPres)||(cur&&Date.now()-lastBeat>5000);
+      let s;
+      if(Object.keys(us).length||Object.keys(adds).length||Object.keys(dels).length||wantPres){
+        s=await call({k:SYNC_KEY,name:myName,cid:cid,units:us,adds:adds,dels:dels,presence:{field:cur}});
+        lastPres=cur; lastBeat=Date.now();
+        const conf=new Set(s.conflicts||[]);
+        Object.keys(us).forEach(k=>{ dirty.delete(k); if(conf.has(k)) held[k]=true; });
+        apply(s); stamp(conf.size?'Held a conflicting save.':'Saved');
+      } else { s=await call(null); apply(s); stamp('Synced'); }
+    }catch(e){
+      Object.assign(pend.adds,adds); Object.assign(pend.dels,dels); Object.keys(ords).forEach(k=>{ if(!pend.order[k]) pend.order[k]=ords[k]; });
+      bar.textContent = e.message==='reload' ? 'This page is out of date. Please reload it (press F5).' : 'Offline, will retry.';
+    }
     busy=false;
   }
-  function queue(){ clearTimeout(timer); timer=setTimeout(flush,500); }
-  document.addEventListener('qorder',e=>{ const sec=e.detail.sec; pend.order[sec]=idsOf(sec).join(','); dirty.add('order.'+sec); queue(); });
-  function mark(e){ const el=e.target.closest&&e.target.closest('[data-u]'); if(el&&!applying){ dirty.add(el.dataset.u); queue(); } }
+  function queue(delay){ clearTimeout(timer); timer=setTimeout(flush,delay==null?400:delay); }
+  (async function poll(){ try{ await flush(); }catch(_){} setTimeout(poll,document.hidden?6000:1500); })();
+
+  function mark(e){ if(applying) return; const el=e.target.closest&&e.target.closest('[data-u]'); if(el&&!el.classList.contains('lk')){ dirty.add(el.dataset.u); queue(); } }
   root.addEventListener('input',mark); root.addEventListener('change',mark);
-  new MutationObserver(muts=>{
-    if(applying) return;
-    muts.forEach(mu=>{
-      mu.addedNodes.forEach(nd=>{
-        if(nd.nodeType!==1||!(nd.matches('.q')||nd.matches('#actions tr'))||nd.dataset.i) return;
-        const id='x'+rnd(); nd.dataset.i=id;
-        units(nd).forEach(e=>{ if(!e.dataset.u) e.dataset.u='a'+rnd(); });
-        const sec=nd.closest('section'); const kind=nd.matches('.q')?'q':'row';
-        pend.adds[id]={kind:kind,sec:sec?sec.id:'',html:nd.outerHTML};
-        units(nd).forEach(e=>dirty.add(e.dataset.u));
-        queue();
-      });
-      mu.removedNodes.forEach(nd=>{ if(nd.nodeType===1&&nd.dataset&&nd.dataset.i&&!nd.isConnected){ pend.dels[nd.dataset.i]=1; queue(); } });
-    });
-  }).observe(doc,{childList:true,subtree:true});
-  async function poll(){
-    try{ if(!dirty.size&&!busy){ const s=await call(null); apply(s); if(!started){started=true;} stamp('Synced'); } else if(dirty.size) await flush(); }
-    catch(e){ stamp('Cannot reach the shared copy, retrying.'); }
-    setTimeout(poll, document.hidden?8000:2500);
-  }
-  poll();
+  root.addEventListener('focusin',e=>{ const el=e.target.closest&&e.target.closest('[data-u]'); cur=el&&!el.classList.contains('lk')?el.dataset.u:null; queue(150); });
+  root.addEventListener('focusout',()=>{ cur=null; queue(150); });
+  document.addEventListener('qorder',e=>{ const sec=e.detail.sec; pend.order[sec]=idsOf(sec).join(','); queue(); });
+  document.addEventListener('qdel',e=>{ pend.dels[e.detail.id]={}; queue(); });
+  document.addEventListener('qadd',e=>{ const d=e.detail; pend.adds[d.id]={kind:d.kind,sec:d.sec}; if(d.kind==='q') pend.order[d.sec]=idsOf(d.sec).join(','); queue(); });
 })();
 </script>
 </body>
