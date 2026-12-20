@@ -68,3 +68,85 @@ begin
   return jsonb_build_object('conflicts', conflicts);
 end $$;
 revoke all on function park_agenda_apply(text, text, jsonb, jsonb, jsonb, jsonb) from public, anon, authenticated;
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- Sign-in for editing (added Dec 20, 2026). Reading needs only the meeting link; editing needs a sign-in.
+-- Who may sign in: the people in park_agenda.attendees (set out of band, never committed). They get an emailed
+-- 6-digit code and a one-click link. The pending row is valid 30 minutes (5 wrong code tries), then the session lasts 30 days.
+-- Every edit is recorded under the signed-in person's name. Private: RLS on, no policies, no anon access.
+-- ─────────────────────────────────────────────────────────────────────────
+create table if not exists park_agenda_logins (
+  token uuid primary key default gen_random_uuid(),
+  email text not null,
+  code text not null,
+  status text not null default 'pending' check (status in ('pending', 'active')),
+  attempts int not null default 0,
+  created_at timestamptz not null default now(),
+  expires_at timestamptz not null default (now() + interval '30 minutes')
+);
+alter table park_agenda_logins enable row level security;
+revoke all on park_agenda_logins from anon, authenticated;
+create index if not exists park_agenda_logins_email_idx on park_agenda_logins (lower(email));
+
+create or replace function park_agenda_member(p_email text) returns text
+language sql stable security definer set search_path = public as $$
+  select a ->> 'n' from park_agenda p, jsonb_array_elements(p.attendees) a
+   where p.id = 'park-supervisor-2026-12' and lower(a ->> 'e') = lower(p_email) limit 1
+$$;
+
+create or replace function park_agenda_login_new(p_email text)
+returns table (o_token uuid, o_code text, o_name text)
+language plpgsql security definer set search_path = public as $$
+declare v_name text; v_n int; v_code text; v_token uuid;
+begin
+  v_name := park_agenda_member(p_email);
+  if v_name is null then raise exception 'not_invited'; end if;
+  select count(*) into v_n from park_agenda_logins where lower(email) = lower(p_email) and created_at > now() - interval '1 hour';
+  if v_n >= 5 then raise exception 'rate'; end if;
+  delete from park_agenda_logins where expires_at < now() - interval '7 days';
+  v_code := lpad((('x' || substr(replace(gen_random_uuid()::text, '-', ''), 1, 8))::bit(32)::bigint % 1000000)::text, 6, '0');
+  insert into park_agenda_logins (email, code) values (lower(p_email), v_code) returning token into v_token;
+  return query select v_token, v_code, v_name;
+end $$;
+
+-- Either the emailed link (p_token) or the typed code (p_email + p_code). Returns the session on success, nothing otherwise.
+create or replace function park_agenda_login_verify(p_token uuid, p_email text, p_code text)
+returns table (o_session uuid, o_name text)
+language plpgsql security definer set search_path = public as $$
+declare r park_agenda_logins%rowtype; v_name text;
+begin
+  if p_token is not null then
+    update park_agenda_logins set status = 'active', expires_at = now() + interval '30 days'
+     where token = p_token and status = 'pending' and expires_at > now() returning * into r;
+    if not found then
+      select * into r from park_agenda_logins where token = p_token and status = 'active' and expires_at > now();
+    end if;
+  else
+    select * into r from park_agenda_logins
+     where lower(email) = lower(coalesce(p_email, '')) and status = 'pending' and expires_at > now()
+     order by created_at desc limit 1 for update;
+    if found then
+      if r.attempts >= 5 then return; end if;
+      if r.code = coalesce(p_code, '') then
+        update park_agenda_logins set status = 'active', expires_at = now() + interval '30 days' where token = r.token returning * into r;
+      else
+        update park_agenda_logins set attempts = attempts + 1 where token = r.token;
+        return;
+      end if;
+    end if;
+  end if;
+  if r.token is null then return; end if;
+  v_name := park_agenda_member(r.email);
+  if v_name is null then return; end if;
+  return query select r.token, v_name;
+end $$;
+
+create or replace function park_agenda_session(p_token uuid) returns text
+language sql stable security definer set search_path = public as $$
+  select park_agenda_member(l.email) from park_agenda_logins l
+   where l.token = p_token and l.status = 'active' and l.expires_at > now()
+$$;
+revoke all on function park_agenda_member(text) from public, anon, authenticated;
+revoke all on function park_agenda_login_new(text) from public, anon, authenticated;
+revoke all on function park_agenda_login_verify(uuid, text, text) from public, anon, authenticated;
+revoke all on function park_agenda_session(uuid) from public, anon, authenticated;
