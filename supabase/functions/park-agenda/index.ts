@@ -65,6 +65,7 @@ Deno.serve(async (req) => {
         body: JSON.stringify({
           from: FROM,
           to: email,
+          reply_to: "stephen@selassiefest.com",
           subject: "Your sign-in code for the meeting agenda",
           html: `<p>Greetings ${first},</p>
 <p>Your code is <b style="font-size:1.4rem;letter-spacing:4px">${esc(row.o_code)}</b></p>
