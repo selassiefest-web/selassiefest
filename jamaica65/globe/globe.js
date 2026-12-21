@@ -55,7 +55,7 @@
       var chain = [], cur = p, guard = 0;
       while (cur && guard++ < 6) { chain.push(cur); cur = byKey[cur.p]; }
       chain.forEach(function (c) {
-        var x = a(c.k); x.events++; x.score += WEIGHT[e.s] || 1; if (e.s === 'confirmed') x.confirmed++;
+        var x = a(c.k); x.events++; x.score += WEIGHT[e.s] || 1; x.best = Math.max(x.best || 0, WEIGHT[e.s] || 1); if (e.s === 'confirmed') x.confirmed++;
         if (e.u && now - Date.parse(e.u) < 14 * 864e5) x.recent = true;
         x.list.push(e);
       });
@@ -95,7 +95,18 @@
     var x = state.agg[key]; if (!x) return 0;
     return state.mode === 'events' ? x.score : x.orgs;
   }
-  function colorOfKey(key) { return heat(scoreOf(key), state.mode === 'events' ? state.max.events : state.max.network, state.mode); }
+  // Celebrations view: colour = the furthest-along celebration anywhere in that place.
+  //   no plans listed = near-black; idea = dark green; planned = green; confirmed or held = gold.
+  // Network view: colour = how many organizations are mapped there, relative to the busiest place.
+  var STEP = [rgb(NONE), '#0b3a1d', '#0a9a45', '#f5c400'];
+  function colorOfKey(key) {
+    var x = state.agg[key];
+    if (state.mode === 'events') {
+      if (!x || !x.best) return x && x.orgs ? '#18231d' : STEP[0];   // organizations mapped but no celebration yet: faint green-grey
+      return STEP[x.best];
+    }
+    return heat(x ? x.orgs : 0, state.max.network, 'network');
+  }
 
   function fetchJSON(u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); }); }
   function load() {
@@ -450,11 +461,13 @@
     var h1 = $('title'); h1.textContent = h1.dataset.t || 'JAMAICA 65'; searchBox.list.remove(); searchBox = null;
   }
 
+  var SUB = $('subtitle').textContent;
   window.switchMode = function (network) {
     state.mode = network ? 'network' : 'events';
     $('legend-title').textContent = network ? 'Legend (outreach network)' : 'Legend (celebrations)';
     $('legend-start').textContent = network ? 'No contacts yet' : 'No plans yet';
     $('legend-end').textContent = network ? 'Most mapped' : 'Confirmed';
+    $('subtitle').textContent = network ? 'Consulates, missions, tourist offices and community groups mapped so far.' : SUB;
     $('gradient').className = network ? 'network' : '';
     state.dirty = true;
   };
