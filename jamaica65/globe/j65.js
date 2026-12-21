@@ -185,9 +185,16 @@
     var NUMW = { one: 1, won: 1, two: 2, to: 2, too: 2, three: 3, four: 4, for: 4, five: 5, six: 6, seven: 7, eight: 8, ate: 8, nine: 9, ten: 10 };
     function spokenNumber(t) { var m = /\d+/.exec(t); if (m) return +m[0]; var w = t.toLowerCase().split(/\W+/); for (var k = 0; k < w.length; k++) if (NUMW[w[k]]) return NUMW[w[k]]; return 0; }
     function spokenEmail(t) {
-      t = ' ' + t.toLowerCase().replace(/[,]/g, ' ') + ' ';
-      t = t.replace(/ at the rate of /g, ' @ ').replace(/ at /g, ' @ ').replace(/ dot /g, ' . ').replace(/ period /g, ' . ').replace(/ underscore /g, ' _ ').replace(/ dash /g, ' - ').replace(/ hyphen /g, ' - ').replace(/ plus /g, ' + ');
-      return t.replace(/\s+/g, '').replace(/gmailcom$/, 'gmail.com');
+      t = ' ' + String(t).toLowerCase().replace(/[,;:!?]/g, ' ').replace(/\s+/g, ' ') + ' ';
+      t = t.replace(/ (at sign|at symbol|at the rate of|at the rate|arroba|ad sign) /g, ' @ ');
+      if (t.indexOf('@') < 0) { var k = t.lastIndexOf(' at '); if (k >= 0) t = t.slice(0, k) + ' @ ' + t.slice(k + 4); }
+      t = t.replace(/ (dot|period|point|punto|full stop) /g, ' . ').replace(/ (underscore|under score) /g, ' _ ').replace(/ (dash|hyphen|minus) /g, ' - ').replace(/ plus /g, ' + ');
+      var e = t.replace(/\s+/g, '');
+      var P = /(gmail|googlemail|yahoo|hotmail|outlook|icloud|aol|live|msn|protonmail|proton|selassiefest)/;
+      if (e.indexOf('@') < 0) { var m = P.exec(e); if (m && m.index > 0) e = e.slice(0, m.index) + '@' + e.slice(m.index); }
+      var at = e.indexOf('@');
+      if (at >= 0) { var dom = e.slice(at + 1); if (dom.indexOf('.') < 0) { dom = dom.replace(/(com|net|org|edu)$/, '.$1'); if (dom.indexOf('.') < 0 && P.test(dom)) dom += '.com'; e = e.slice(0, at + 1) + dom; } }
+      return e;
     }
     var PARISHES = ['Kingston', 'St. Andrew', 'St. Thomas', 'Portland', 'St. Mary', 'St. Ann', 'Trelawny', 'St. James', 'Hanover', 'Westmoreland', 'St. Elizabeth', 'Manchester', 'Clarendon', 'St. Catherine'];
     var bigbtn = 'display:inline-block;margin:4px 6px 4px 0;padding:.7rem 1.1rem;border-radius:10px;border:1px solid #555;background:#111;color:#fff;font:inherit;font-size:1rem;cursor:pointer';
@@ -259,7 +266,7 @@
             '<label style="display:flex;gap:8px;align-items:flex-start;margin:14px 0 0;font-size:.88rem"><input type="checkbox" id="pu-age" style="margin-top:3px"> <span>I am 13 or older, or a parent or guardian is signing up with me</span></label>' +
             '<label style="display:flex;gap:8px;align-items:flex-start;margin:8px 0 0;font-size:.88rem"><input type="checkbox" id="pu-show"' + (data.show ? ' checked' : '') + ' style="margin-top:3px"> <span>Show my first name on this celebration\'s page</span></label>' +
             '<label style="display:flex;gap:8px;align-items:flex-start;margin:8px 0 0;font-size:.88rem"><input type="checkbox" id="pu-remind" style="margin-top:3px"> <span>Remind me and send details as the date gets close</span></label>'; },
-          fill: function (t) { document.getElementById('pu-email').value = spokenEmail(t); },
+          fill: function (t) { var v = spokenEmail(t); document.getElementById('pu-email').value = v; var m = document.getElementById('pu-msg'); if (m) { m.style.color = '#c8c7c7'; m.textContent = 'I heard: "' + t + '"'; } },
           hint: 'Say it like "jane dot smith at gmail dot com", or type it. Your email is never shown to anyone.', back: s2,
           next: function (err) {
             var em = document.getElementById('pu-email').value.trim().toLowerCase();
