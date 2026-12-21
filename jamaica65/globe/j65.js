@@ -88,6 +88,22 @@
 
 
   /* ───────── Pull Up: "I'm pulling up" sign-ups, counts and the share card ───────── */
+
+  /* Add to calendar: a Google Calendar link and a .ics file (Apple, Outlook, phones) for one celebration. Needs a start date. */
+  function calLinks(e) {
+    if (!e || ('vf' in e && !e.vf) || !e.d || !/^\d{4}-\d{2}-\d{2}$/.test(e.d)) return '';
+    var d0 = e.d.replace(/-/g, ''), endIso = (e.de && /^\d{4}-\d{2}-\d{2}$/.test(e.de) ? e.de : e.d), dt = new Date(endIso + 'T12:00:00Z');
+    dt.setUTCDate(dt.getUTCDate() + 1);
+    var d1 = dt.toISOString().slice(0, 10).replace(/-/g, ''), where = [e.v, e.pn].filter(Boolean).join(', ');
+    var about = 'Jamaica 65: ' + (e.o ? e.o + '. ' : '') + 'See the plan at https://selassiefest.com/jamaica65/globe/';
+    var g = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(e.t) + '&dates=' + d0 + '/' + d1 + '&details=' + encodeURIComponent(about) + '&location=' + encodeURIComponent(where);
+    var esc2 = function (s) { return String(s || '').replace(/\\/g, '\\\\').replace(/[,;]/g, '\\$&').replace(/\n/g, '\\n'); };
+    var ics = 'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Jamaica 65//EN\r\nBEGIN:VEVENT\r\nUID:' + e.id + '@selassiefest.com\r\nDTSTAMP:' + new Date().toISOString().replace(/[-:]|\.\d+/g, '') +
+      '\r\nDTSTART;VALUE=DATE:' + d0 + '\r\nDTEND;VALUE=DATE:' + d1 + '\r\nSUMMARY:' + esc2(e.t) + '\r\nLOCATION:' + esc2(where) + '\r\nDESCRIPTION:' + esc2(about) + '\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n';
+    var st = 'color:#f5c400;text-decoration:underline;margin-right:10px';
+    return '<span class="cal" style="display:block;margin-top:3px;font-size:.85em">Add to calendar: <a style="' + st + '" target="_blank" rel="noopener" href="' + g + '">Google</a>' +
+      '<a style="' + st + '" download="jamaica65-' + e.d + '.ics" href="data:text/calendar;charset=utf-8,' + encodeURIComponent(ics) + '">Apple / Outlook</a></span>';
+  }
   var PULL = null, SITE = 'https://selassiefest.com';
   var pullTotal = function () { var t = 0; for (var k in (PULL || {})) t += (PULL[k] && PULL[k].n) || 0; return t; };
   function loadPull(force) {
@@ -398,5 +414,5 @@
     else pick();
   }
 
-  window.J65 = { pullTotal: pullTotal, drawBadge: drawBadge, openPullUp: openPullUp, loadPull: loadPull, pullN: pullN, myToken: myToken, pageUrl: pageUrl, openRequest: openRequest, selected: null, rpc: rpc, esc: esc, safeUrl: safeUrl, fmtDate: fmtDate, fmtRange: fmtRange, STATUS_LABEL: STATUS_LABEL, KIND_LABEL: KIND_LABEL, daysToIndependence: daysToIndependence };
+  window.J65 = { calLinks: calLinks, pullTotal: pullTotal, drawBadge: drawBadge, openPullUp: openPullUp, loadPull: loadPull, pullN: pullN, myToken: myToken, pageUrl: pageUrl, openRequest: openRequest, selected: null, rpc: rpc, esc: esc, safeUrl: safeUrl, fmtDate: fmtDate, fmtRange: fmtRange, STATUS_LABEL: STATUS_LABEL, KIND_LABEL: KIND_LABEL, daysToIndependence: daysToIndependence };
 })();
