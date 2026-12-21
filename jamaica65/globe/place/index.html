@@ -27,7 +27,7 @@
   .kids{display:flex;flex-wrap:wrap;gap:8px}
   .kids a{background:#111;border:1px solid #2a2a2a;border-radius:20px;padding:6px 14px;color:#fff;text-decoration:none;font-size:.9rem}
   .kids a:hover{border-color:#daa520}
-  .cta{display:inline-block;margin-top:8px;padding:12px 18px;border:1px solid rgba(255,255,255,.8);border-radius:10px;color:#fff;text-decoration:none;background:rgba(0,0,0,.6)}
+  .cta{font:inherit;cursor:pointer;display:inline-block;margin-top:8px;padding:12px 18px;border:1px solid rgba(255,255,255,.8);border-radius:10px;color:#fff;text-decoration:none;background:rgba(0,0,0,.6)}
   .cta:hover{background:#000}
   .center{text-align:center}
   #back{position:fixed}
@@ -40,7 +40,6 @@
 <script>
 (function(){
   var J=window.J65, esc=J.esc, q=new URLSearchParams(location.search), key=q.get('k')||'', app=document.getElementById('app');
-  var mail=function(sub,body){return 'mailto:stephen@selassiefest.com?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body);};
   function evBox(e,showPlace){
     return '<div class="box"><h3>'+esc(e.t)+'</h3><p><span class="badge b-'+esc(e.s)+'">'+esc(J.STATUS_LABEL[e.s]||e.s)+'</span>'+esc(J.fmtRange(e.d,e.de))+(e.vf?'':' <span class="unv">&middot; date or details not yet confirmed by the organizer</span>')+'</p>'+
       (e.o?'<p>Organized by '+esc(e.o)+'</p>':'')+(e.v?'<p>'+esc(e.v)+'</p>':'')+(showPlace&&e.pn&&e.pn!==e.v?'<p class="tiny">'+esc(e.pn)+'</p>':'')+(e.sm?'<p>'+esc(e.sm)+'</p>':'')+
@@ -51,7 +50,8 @@
     document.title=n+' | Jamaica 65 Globe';
     app.innerHTML='<h1>'+esc(n)+'</h1><div class="crumbs">Nobody has added this '+esc(lv)+' yet</div>'+
       '<div class="box center"><h3>Be the first</h3><p>No Jamaica 65 celebration is listed here yet. If you are planning one, or you can help bring people together, become the contact for '+esc(n)+'. You get a private link to add what is happening, and it appears on the globe for everyone.</p>'+
-      '<a class="cta" href="'+mail('Jamaica65 globe: I would like to represent '+n,'Greetings,\n\nMy name is \nPlace: '+n+' ('+key+')\nOrganization (if any): \nI would like to add our Jamaica 65 celebration to the globe.\n\nThank you')+'">Ask to represent '+esc(n)+'</a></div>';
+      '<button type="button" class="cta" id="rq">Ask to represent '+esc(n)+'</button></div>';
+    document.getElementById('rq').onclick=function(){J.openRequest({k:key,name:n,level:q.get('l'),lat:q.get('lat'),lng:q.get('lng'),parentKey:q.get('p')});};
   }
   if(!key){none();return;}
   J.rpc('j65_place_public',{p_geo_key:key}).then(function(d){
@@ -67,8 +67,9 @@
     if(d.children.length){
       h+='<h2>Places in '+esc(p.n)+'</h2><div class="kids">'+d.children.map(function(c){return '<a href="/jamaica65/globe/place/?k='+encodeURIComponent(c.k)+'">'+esc(c.n)+(c.ev?' <span class="tiny">&middot; '+c.ev+'</span>':'')+'</a>';}).join('')+'</div>';
     }
-    h+='<div class="center" style="margin-top:34px"><a class="cta" href="/jamaica65/globe/#'+encodeURIComponent(p.k)+'">Show on the globe</a> &nbsp; <a class="cta" href="'+mail('Jamaica65 globe: I would like to represent '+p.n,'Greetings,\n\nMy name is \nPlace: '+p.n+' ('+p.k+')\nOrganization (if any): \nI would like to add our Jamaica 65 celebration to the globe.\n\nThank you')+'">Represent this place</a></div>';
+    h+='<div class="center" style="margin-top:34px"><a class="cta" href="/jamaica65/globe/#'+encodeURIComponent(p.k)+'">Show on the globe</a> &nbsp; <button type="button" class="cta" id="rq">Represent this place</button></div>';
     app.innerHTML=h;
+    document.getElementById('rq').onclick=function(){J.openRequest({k:p.k,name:p.n,level:p.l,lat:p.la,lng:p.ln});};
   }).catch(function(e){app.innerHTML='<p class="center">This page could not load. Please refresh. ('+esc(e.message)+')</p>';});
 })();
 </script>

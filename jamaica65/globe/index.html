@@ -59,7 +59,7 @@
     </div>
 
     <div id="represent">
-        <a href="mailto:stephen@selassiefest.com?subject=Jamaica65%20globe%3A%20I%20would%20like%20to%20represent%20my%20place&amp;body=Greetings%2C%0A%0AMy%20name%20is%20%0APlace%20(country%2C%20state%2C%20city%20or%20town)%3A%20%0AOrganization%20(if%20any)%3A%20%0AI%20would%20like%20to%20add%20our%20Jamaica%2065%20celebration%20to%20the%20globe.%0A%0AThank%20you">Represent your place</a>
+        <a href="#" onclick="repReq(event)">Represent your place</a>
     </div>
     <div id="loader"></div>
 
@@ -107,7 +107,7 @@
                         country, every state, every city and every town.
                         <br /><br />
                         Click any place to see what is planned there. If you are planning something, or you want to
-                        be the contact for your city, state or country, <a href="mailto:stephen@selassiefest.com?subject=Jamaica65%20globe%3A%20I%20would%20like%20to%20represent%20my%20place">ask to be a representative</a>.
+                        be the contact for your city, state or country, <a href="#" onclick="repReq(event)">ask to be a representative</a>.
                         You receive a private link for your place. Whatever you enter there appears on the globe for everyone,
                         and you can only change your own place and the places under it.
                         <br /><br />
@@ -182,5 +182,9 @@
       };
     })();
     </script>
+<script>
+function repReq(e){e.preventDefault();var m=document.getElementById('more-info');if(m&&m.classList.contains('is-open')){m.classList.remove('is-open');m.setAttribute('aria-hidden','true');}
+  var p=window.J65.selected;window.J65.openRequest(p?{k:p.key,name:p.name,level:p.level,lat:p.lat,lng:p.lng,parentKey:p.parentKey}:{});}
+</script>
 </body>
 </html>
