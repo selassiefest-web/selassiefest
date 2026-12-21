@@ -12,7 +12,7 @@
   globeEl.appendChild(canvas);
   var ctx = canvas.getContext('2d');
 
-  var W = 0, H = 0, DPR = 1, baseR = 100;
+  var W = 0, H = 0, CY = 0, DPR = 1, baseR = 100;
   var projection = d3.geoOrthographic().clipAngle(90).precision(0.4);
   var path = d3.geoPath(projection, ctx);
   var sphere = { type: 'Sphere' };
@@ -130,12 +130,16 @@
     W = globeEl.clientWidth; H = globeEl.clientHeight;
     canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
     canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
-    baseR = Math.min(W, H) * 0.42;
+    // keep the whole globe in the clear space between the heading and the totals
+    var hd = $('header'), ft = $('footer'), top = hd && hd.style.display !== 'none' ? hd.offsetHeight : 0, bot = ft && ft.style.display !== 'none' ? ft.offsetHeight : 0;
+    var avail = Math.max(120, H - top - bot - 8);
+    baseR = Math.min(W * 0.46, avail / 2 * 0.97);
+    CY = top + 4 + avail / 2;
     state.dirty = true;
     positionCard();
   }
   function applyProjection() {
-    projection.scale(baseR * state.k).translate([W / 2, H / 2]).rotate([state.rot[0], state.rot[1], 0]);
+    projection.scale(baseR * state.k).translate([W / 2, CY]).rotate([state.rot[0], state.rot[1], 0]);
   }
   function loadStates() {
     if (state.states) return Promise.resolve();
@@ -145,7 +149,7 @@
     if (state.counties) return Promise.resolve();
     return fetchJSON(BASE + 'data/us-counties-10m.json').then(function (t) { state.counties = topojson.feature(t, t.objects.counties).features; state.dirty = true; });
   }
-  function centerLL() { var c = projection.invert([W / 2, H / 2]); return c; }
+  function centerLL() { var c = projection.invert([W / 2, CY]); return c; }
   function visible(lng, lat) {
     var c = [-state.rot[0], -state.rot[1]];
     return d3.geoDistance([lng, lat], c) < Math.PI / 2 - 0.02;
@@ -160,11 +164,11 @@
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.clearRect(0, 0, W, H);
     // glow
-    var R = baseR * state.k, g = ctx.createRadialGradient(W / 2, H / 2, R * 0.96, W / 2, H / 2, R * 1.12);
+    var R = baseR * state.k, g = ctx.createRadialGradient(W / 2, CY, R * 0.96, W / 2, CY, R * 1.12);
     g.addColorStop(0, 'rgba(20,160,80,.35)'); g.addColorStop(1, 'rgba(20,160,80,0)');
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(W / 2, H / 2, R * 1.12, 0, 7); ctx.fill();
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(W / 2, CY, R * 1.12, 0, 7); ctx.fill();
     // ocean
-    var og = ctx.createRadialGradient(W / 2 - R * 0.3, H / 2 - R * 0.3, R * 0.1, W / 2, H / 2, R);
+    var og = ctx.createRadialGradient(W / 2 - R * 0.3, CY - R * 0.3, R * 0.1, W / 2, CY, R);
     og.addColorStop(0, '#0e2a1c'); og.addColorStop(1, '#03100a');
     ctx.beginPath(); path(sphere); ctx.fillStyle = og; ctx.fill();
     ctx.beginPath(); path(graticule); ctx.strokeStyle = 'rgba(255,255,255,.05)'; ctx.lineWidth = 0.5; ctx.stroke();
@@ -479,7 +483,7 @@
     $('legend-title').textContent = net ? 'Legend (outreach network)' : 'Legend (celebrations)';
     $('legend-start').textContent = net ? 'No contacts yet' : 'No plans yet';
     $('legend-end').textContent = net ? 'Most mapped' : 'Confirmed';
-    $('subtitle').textContent = SUBS[mode];
+    $('subtitle').textContent = SUBS[mode]; setTimeout(resize, 0);
     $('gradient').className = net ? 'network' : '';
     $('legend').style.display = (mode === 'pride' || window.innerWidth < 680) ? 'none' : 'block';
     $('pride-list').style.display = mode === 'pride' ? 'block' : 'none';
@@ -616,6 +620,7 @@
   load().then(function () {
     $('loader').style.display = 'none';
     ['header', 'footer', 'legend', 'leaderboard', 'search', 'represent', 'zoomctl'].forEach(function (id) { var e = $(id); if (e) e.style.display = id === 'zoomctl' ? 'flex' : 'block'; });
+    resize(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(resize);
     $('header').style.display = 'block';
     if (window.innerWidth < 680) $('legend').style.display = 'none';
     var h = decodeURIComponent((location.hash || '').slice(1));
