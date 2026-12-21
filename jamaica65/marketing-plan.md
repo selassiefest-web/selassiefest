@@ -67,18 +67,9 @@ The [Country Club Hills Amphitheater](https://www.visitchicagosouthland.com/682/
 - **July:** heaviest push and restaurant trail. Target 3,800.
 - **August 1 to 7:** countdown, reminders and confirmations. Target 4,200.
 
-## Marketing budget: $42,000
-- Digital ads: $20,000
-- Radio and streaming: $7,000
-- Partner kits and street team: $6,000
-- DJs and creators: $3,000
-- Print and billboards: $3,000
-- Video and photography: $2,000
-- Travel and hospitality: $1,000
-
 ## Weekly scorecard
-- People signed up, by home place, channel and partner; cost per sign-up (ceiling $30); hotel nights; bus seats.
-- If a month misses by 15% or more, move money to the cheapest channel.
+- People signed up, by home place, channel and partner; hotel nights; bus seats.
+- If a month misses by 15% or more, shift effort to the channel bringing the most sign-ups.
 
 ## To confirm before launch
 - City approval, lineup, alcohol policy and parking count.
