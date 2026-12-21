@@ -484,10 +484,10 @@
     $('legend').style.display = (mode === 'pride' || window.innerWidth < 680) ? 'none' : 'block';
     $('pride-list').style.display = mode === 'pride' ? 'block' : 'none';
     if (mode === 'pride') { state.sel = null; J.selected = null; $('view-more').style.display = 'none'; if (!state.pride) loadPride(); else renderPrideList(); }
-    Array.prototype.forEach.call(document.querySelectorAll('#modes button'), function (b) { var on = b.getAttribute('data-mode') === mode; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+    Array.prototype.forEach.call(document.querySelectorAll('#zoomctl button.mode'), function (b) { var on = b.getAttribute('data-mode') === mode; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
     state.dirty = true;
   };
-  Array.prototype.forEach.call(document.querySelectorAll('#modes button'), function (b) { b.onclick = function () { window.switchMode(b.getAttribute('data-mode')); }; });
+  Array.prototype.forEach.call(document.querySelectorAll('#zoomctl button.mode'), function (b) { b.onclick = function () { window.switchMode(b.getAttribute('data-mode')); }; });
 
   /* ───────── Jamaican Pride: stories as lights that travel from Jamaica to the world ───────── */
   var catFilter = 'all';
@@ -603,6 +603,11 @@
     else if (e.key === '0' || e.key === 'Escape') fullGlobe();
   });
   setInterval(function () { $('full-globe').style.display = (state.sel || state.k > 1.15 || state.k < 0.85) && $('footer').style.display === 'block' ? 'block' : 'none'; }, 250);
+
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (ev) { document.addEventListener(ev, function (e) { e.preventDefault(); }, { passive: false }); });
+  document.addEventListener('touchmove', function (e) { if (e.target === canvas || e.touches.length > 1) e.preventDefault(); }, { passive: false });
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', function () { window.scrollTo(0, 0); resize(); });
+  addEventListener('orientationchange', function () { setTimeout(resize, 250); });
 
   /* ───────── start ───────── */
   addEventListener('resize', resize);

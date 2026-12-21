@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="globe-page">
 <head>
     <title>Jamaica 65 Global Outreach Globe | Ras Tafari Inc.</title>
     <!-- Meta -->
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
     <meta name="author" content="Ras Tafari Inc." />
     <meta name="description" content="An interactive globe connecting Jamaica's 65th Independence celebrations in every country, state, city and town. Click a place to see what is planned, or add yours." />
     <meta name="robots" content="index, follow" />
@@ -16,7 +16,7 @@
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content="Jamaica 65 Global Outreach Globe" />
     <link rel="canonical" href="https://selassiefest.com/jamaica65/globe/" />
-    <link href="/jamaica65/globe/globe.css" rel="stylesheet" />
+    <link href="/jamaica65/globe/globe.css?v=5" rel="stylesheet" />
 </head>
 
 <body>
@@ -35,11 +35,6 @@
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
             </button>
         </div>
-        <div id="modes" role="group" aria-label="Choose a view">
-            <button type="button" data-mode="events" class="on" aria-pressed="true">Celebrations</button>
-            <button type="button" data-mode="network" aria-pressed="false">Network</button>
-            <button type="button" data-mode="pride" aria-pressed="false">Pride</button>
-        </div>
         <h1 id="title">JAMAICA 65</h1>
         <p id="slogan" style="font-size:1.15em;letter-spacing:.14em;text-transform:uppercase;color:#f5c400;opacity:.95;margin:6px 0 0">From Jamaica to the World</p>
         <p id="subtitle" style="margin-top:6px">Click a place to see how Jamaica's 65th Independence is being celebrated there.</p>
@@ -52,6 +47,10 @@
         <button type="button" id="z-in" aria-label="Zoom in" title="Zoom in (+)">+</button>
         <button type="button" id="z-out" aria-label="Zoom out" title="Zoom out (-)">&minus;</button>
         <button type="button" id="z-home" aria-label="Back to the full globe" title="Back to the full globe (0)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></button>
+        <div class="zsep" aria-hidden="true"></div>
+        <button type="button" class="mode on" data-mode="events" aria-pressed="true" aria-label="Celebrations view" title="Celebrations view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.600 5.600 6.100.7-4.500 4.200 1.200 6L12 16.500 6.600 19.500l1.200-6L3.300 9.300l6.100-.7z"/></svg></button>
+        <button type="button" class="mode" data-mode="network" aria-pressed="false" aria-label="Organizations view" title="Organizations view"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="2.500"/><circle cx="18" cy="5.500" r="2.500"/><circle cx="18" cy="18.500" r="2.500"/><path d="M8.200 10.800l7.600-4M8.200 13.200l7.600 4"/></svg></button>
+        <button type="button" class="mode" data-mode="pride" aria-pressed="false" aria-label="Jamaican Pride view" title="Jamaican Pride view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.500s-7.500-4.600-7.500-10A4.300 4.300 0 0 1 12 7.800 4.300 4.300 0 0 1 19.500 10.500c0 5.400-7.500 10-7.500 10z"/></svg></button>
     </div>
     <button type="button" id="full-globe" style="display:none">&#171; Full globe</button>
 
@@ -69,29 +68,13 @@
 
     <div id="footer">
         <button class="view-more" id="view-more" type="button">View this place &#187;</button>
-        <p>
-            <span class="tiny">TOTALS (as of <span class="timestamp">now</span>)</span>
-            <br />
-            CELEBRATIONS:&nbsp;<span id="total-events">0</span>
-            <span id="total-confirmed" class="tiny"></span>
-            <span class="muted disappear">&nbsp;&#8226;</span>
-            &nbsp;
-            PLACES:&nbsp;<span id="total-places">0</span>
-            <span class="muted disappear">&#8226;</span>
-            &nbsp;
-            ORGANIZATIONS:&nbsp;<span id="total-orgs">0</span>
-            <span class="tooltip" tabindex="0">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2zm0-8h-2V7h2z"/></svg>
-                <span class="tooltiptext">Consulates, missions, tourist offices and diaspora groups mapped so far</span>
-            </span>
-            <span class="muted disappear">&nbsp;&#8226;</span>
-            &nbsp;
-            REPRESENTATIVES:&nbsp;<span id="total-reps">0</span>
-            <span class="tooltip" tabindex="0">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2zm0-8h-2V7h2z"/></svg>
-                <span class="tooltiptext">People who keep their own place up to date on the globe</span>
-            </span>
-        </p>
+        <p class="tiny" id="totals-line">Totals as of <span class="timestamp">now</span></p>
+        <div id="stats">
+            <div><b id="total-events">0</b><span>Celebrations</span><em id="total-confirmed"></em></div>
+            <div><b id="total-places">0</b><span>Places</span></div>
+            <div><b id="total-orgs">0</b><span>Organizations</span></div>
+            <div><b id="total-reps">0</b><span>Representatives</span></div>
+        </div>
         <button id="more-info-button" type="button" onclick="openModal('more-info')">MORE INFORMATION</button>
     </div>
 
@@ -172,8 +155,8 @@
     <script src="/jamaica65/globe/lib/d3-array.min.js"></script>
     <script src="/jamaica65/globe/lib/d3-geo.min.js"></script>
     <script src="/jamaica65/globe/lib/topojson-client.min.js"></script>
-    <script src="/jamaica65/globe/j65.js"></script>
-    <script src="/jamaica65/globe/globe.js"></script>
+    <script src="/jamaica65/globe/j65.js?v=5"></script>
+    <script src="/jamaica65/globe/globe.js?v=5"></script>
     <script>
     (function(){
       var url='https://selassiefest.com/jamaica65/globe/', title='Jamaica 65: From Jamaica to the World';
