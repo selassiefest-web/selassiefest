@@ -178,5 +178,16 @@
 function repReq(e){e.preventDefault();var m=document.getElementById('more-info');if(m&&m.classList.contains('is-open')){m.classList.remove('is-open');m.setAttribute('aria-hidden','true');}
   var p=window.J65.selected;window.J65.openRequest(p?{k:p.key,name:p.name,level:p.level,lat:p.lat,lng:p.lng,parentKey:p.parentKey}:{});}
 </script>
+<script>
+(function(){
+  var tips={'events':'Celebrations: parties and events around the world','network':'Organizations: groups connected to Jamaica 65','pride':'Jamaican Pride: stories of what Jamaica gave the world'};
+  var tm;
+  document.querySelectorAll('#zoomctl button').forEach(function(b){
+    var t=b.dataset.mode?tips[b.dataset.mode]:(b.getAttribute('title')||'').replace(/\s*\(.\)$/,'');
+    b.setAttribute('data-tip',t);b.removeAttribute('title');b.setAttribute('aria-label',t);
+    b.addEventListener('touchstart',function(){document.querySelectorAll('#zoomctl .tip-on').forEach(function(x){x.classList.remove('tip-on')});b.classList.add('tip-on');clearTimeout(tm);tm=setTimeout(function(){b.classList.remove('tip-on')},2200);},{passive:true});
+  });
+})();
+</script>
 </body>
 </html>
