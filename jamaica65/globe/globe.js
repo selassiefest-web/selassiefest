@@ -152,6 +152,11 @@
       var top = state.hdTop || 60, bottom = c.getBoundingClientRect().top - 8, free = bottom - top;
       if (free > 120) return { cy: top + free / 2, r: Math.min(baseR0, free / 2 * 0.97) };
     }
+    // narrower desktop windows: while a story is open the round globe shrinks to fit between the story list and the story card
+    if (W > 760 && W <= 1500 && state.mode === 'pride' && state.prideSel && c && c.style.display !== 'none') {
+      var pl = $('pride-list'), lr = pl ? pl.getBoundingClientRect().right : 0, cl = c.getBoundingClientRect().left, gap = cl - lr - 20;
+      if (cl > 200 && gap > 200 && gap / 2 * 0.97 < baseR0) return { cy: CY0, r: gap / 2 * 0.97 };
+    }
     return { cy: CY0, r: baseR0 };
   }
   function applyProjection() {
@@ -297,7 +302,7 @@
       state.rot[0] += dt * 0.005 / Math.max(1, state.k); state.dirty = true;
     }
     if (state.mode === 'pride' && !reduceMotion && (!state.lastPrideDraw || performance.now() - state.lastPrideDraw > 40)) { state.dirty = true; state.lastPrideDraw = performance.now(); }
-    if (!state.dirty && W <= 760 && state.prideSel) { var ft0 = phoneFit(); if (Math.abs(ft0.cy - CY) > .5 || Math.abs(ft0.r - baseR) > .5) state.dirty = true; }
+    if (!state.dirty && state.prideSel) { var ft0 = phoneFit(); if (Math.abs(ft0.cy - CY) > .5 || Math.abs(ft0.r - baseR) > .5) state.dirty = true; }
     if (state.dirty) { state.dirty = false; draw(); positionCard(); }
     requestAnimationFrame(frame);
   }
@@ -306,14 +311,14 @@
     // shortest way round
     var r0 = state.rot.slice(); var d = ((r1[0] - r0[0]) % 360 + 540) % 360 - 180; r1[0] = r0[0] + d;
     state.auto = false;
-    state.anim = { t0: performance.now(), dur: reduceMotion ? 1 : 1400, r0: r0, r1: r1, k0: state.k, k1: k, done: done };
+    state.anim = { t0: performance.now(), dur: reduceMotion ? 1 : 1400, r0: r0, r1: r1, k0: state.k, k1: k, log: true, done: done };
   }
 
   /* ───────── interaction ───────── */
   function clampRot() { state.rot[1] = Math.max(-85, Math.min(85, state.rot[1])); }
   canvas.addEventListener('pointerdown', function (e) {
     canvas.setPointerCapture(e.pointerId);
-    state.pointers[e.pointerId] = { x: e.clientX, y: e.clientY }; state.auto = false;
+    state.pointers[e.pointerId] = { x: e.clientX, y: e.clientY }; state.auto = false; state.touched = true;
     var ids = Object.keys(state.pointers);
     if (ids.length === 1) { state.drag = { x: e.clientX, y: e.clientY, moved: 0, rot: state.rot.slice() }; state.anim = null; }
     else if (ids.length === 2) { state.pinch = { d: pdist(), k: state.k }; state.drag = null; }
@@ -343,7 +348,7 @@
   }
   canvas.addEventListener('pointerup', endPointer);
   canvas.addEventListener('pointercancel', endPointer);
-  canvas.addEventListener('wheel', function (e) { e.preventDefault(); setZoom(state.k * Math.exp(-e.deltaY * 0.0012)); state.auto = false; }, { passive: false });
+  canvas.addEventListener('wheel', function (e) { e.preventDefault(); setZoom(state.k * Math.exp(-e.deltaY * 0.0012)); state.auto = false; state.touched = true; }, { passive: false });
   var MAXK = 150;   // deep enough to fill the screen with one Jamaican parish
   function setZoom(k) { state.k = Math.max(1, Math.min(MAXK, k)); state.dirty = true; if (state.k < 2.2 && state.sel && state.sel.level !== 'country') { /* keep card */ } }
 
@@ -418,7 +423,11 @@
     var targetK = p.parish ? Math.min(MAXK, 40 / Math.max(0.15, (function (b) { return Math.max(Math.abs(b[1][0] - b[0][0]), Math.abs(b[1][1] - b[0][1]) * 1.5); })(d3.geoBounds(p.feature)))) : p.level === 'country' ? countryZoom(p) : p.level === 'state' ? 6 : 12;
     if (p.iso2 === 'JM') loadParishes();
     var chain = p.iso2 === 'US' ? Promise.all([loadStates(), p.fips ? loadCounties() : Promise.resolve()]) : Promise.resolve();
-    function go(tk) { goTo(p.lng, p.lat, Math.max(state.k < tk ? tk : state.k, tk > 2 ? tk : 1.8), function () { showCard(p); }); }
+    function go(tk) {
+      // a place far from what is on screen starts from the whole globe; a place close by never zooms out
+      var far = d3.geoDistance([-state.rot[0], -state.rot[1]], [p.lng, p.lat]) > 0.2, cur = far ? 1 : state.k;
+      goTo(p.lng, p.lat, Math.max(cur < tk ? tk : cur, tk > 2 ? tk : 1.8), function () { showCard(p); });
+    }
     // A US state, county or city always zooms until its whole state fills the screen (never less).
     if (p.iso2 === 'US' && p.fips) {
       loadStates().then(function () {
@@ -706,7 +715,7 @@
     if (reduceMotion) return;
     state.k = homeK(); state.rot = HOME_ROT.slice(); state.dirty = true;
     setTimeout(function () {
-      if (state.drag || state.anim || Object.keys(state.pointers).length || state.sel || state.mode !== 'events' || Math.abs(state.k - homeK()) > 1) return;
+      if (state.touched || state.drag || state.anim || Object.keys(state.pointers).length || state.sel || state.mode !== 'events' || Math.abs(state.k - homeK()) > 1) return;
       state.auto = false;
       state.anim = { t0: performance.now(), dur: 4600, r0: state.rot.slice(), r1: [76.79, -17.97], k0: state.k, k1: 1, log: true, done: function () { state.auto = true; state.idleAt = 0; } };
     }, 1400);
