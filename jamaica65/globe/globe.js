@@ -518,7 +518,7 @@
     $('subtitle').textContent = SUBS[mode]; $('subtitle').style.display = SUBS[mode] ? 'block' : 'none'; setTimeout(resize, 0);
     $('gradient').className = net ? 'network' : '';
     $('legend').style.display = (mode === 'pride' || window.innerWidth < 680) ? 'none' : 'block';
-    $('pride-list').style.display = mode === 'pride' ? 'block' : 'none';
+    document.body.classList.toggle('pride-on', mode === 'pride');
     if (mode === 'pride') { state.sel = null; J.selected = null; $('view-more').style.display = 'none'; if (!state.pride) loadPride(); else renderPrideList(); }
     Array.prototype.forEach.call(document.querySelectorAll('#zoomctl button.mode'), function (b) { var on = b.getAttribute('data-mode') === mode; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
     state.dirty = true;
