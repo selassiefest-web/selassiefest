@@ -144,6 +144,15 @@
     if (state.states) return Promise.resolve();
     return fetchJSON(BASE + 'data/us-states-10m.json').then(function (t) { state.states = topojson.feature(t, t.objects.states).features; state.dirty = true; });
   }
+  function loadParishes() {
+    if (state.parishes) return Promise.resolve();
+    return fetchJSON(BASE + 'data/jamaica-parishes.json').then(function (g) { state.parishes = g.features; state.dirty = true; });
+  }
+  function parishSlug(f) { return 'JM-' + f.properties.name.toLowerCase().replace(/^saint /, 'st ').replace(/[^a-z]+/g, '-'); }
+  function parishPlace(f) {
+    var key = parishSlug(f), row = state.byKey[key], c = d3.geoCentroid(f);
+    return { key: key, name: (row && row.n) || (f.properties.name.replace(/^Saint /, 'St. ') + ' Parish'), level: 'region', lat: row ? row.la : c[1], lng: row ? row.ln : c[0], iso2: 'JM', feature: f, exists: !!row, parentKey: 'C-JM', parentIso: 'JM', parish: true };
+  }
   function loadCounties() {
     if (state.counties) return Promise.resolve();
     return fetchJSON(BASE + 'data/us-counties-10m.json').then(function (t) { state.counties = topojson.feature(t, t.objects.counties).features; state.dirty = true; });
@@ -175,6 +184,7 @@
     ctx.lineJoin = 'round';
     for (var i = 0; i < state.land.length; i++) {
       var f = state.land[i], c = f.__c;
+      if (c.iso2 === 'JM' && state.parishes && state.mode !== 'pride' && state.k >= 12) continue;   // parishes draw Jamaica's own shape
       ctx.beginPath(); path(f);
       ctx.fillStyle = c.iso2 ? colorOfKey('C-' + c.iso2) : rgb(NONE); ctx.fill();
       var ag = c.iso2 && state.agg['C-' + c.iso2];
@@ -200,8 +210,19 @@
         }
       }
     }
+    // Jamaica's 14 parishes appear when zoomed in close
+    if (state.parishes && state.mode !== 'pride' && state.k >= 12) {
+      var a14 = Math.min(1, (state.k - 12) / 8);
+      for (var pi = 0; pi < state.parishes.length; pi++) {
+        var pf = state.parishes[pi];
+        ctx.beginPath(); path(pf);
+        ctx.fillStyle = colorOfKey(parishSlug(pf)); ctx.globalAlpha = a14; ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 1; ctx.stroke(); ctx.globalAlpha = 1;
+        if (state.k >= 22) { var pc = d3.geoCentroid(pf); if (visible(pc[0], pc[1])) { var pxy = projection(pc); ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.font = '600 12px Rubik, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(pf.properties.name.replace(/^Saint /, 'St. '), pxy[0], pxy[1]); ctx.textAlign = 'left'; } }
+      }
+    }
     // selected outline
-    if (state.sel && state.sel.feature) {
+    if (state.sel && state.sel.feature && !(state.sel.level === 'country' && state.sel.iso2 === 'JM' && state.parishes && state.k >= 12)) {
       ctx.beginPath(); path(state.sel.feature); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6; ctx.stroke();
     }
     // pins: cities and other sub-places
@@ -289,7 +310,8 @@
   canvas.addEventListener('pointerup', endPointer);
   canvas.addEventListener('pointercancel', endPointer);
   canvas.addEventListener('wheel', function (e) { e.preventDefault(); setZoom(state.k * Math.exp(-e.deltaY * 0.0012)); state.auto = false; }, { passive: false });
-  function setZoom(k) { state.k = Math.max(0.6, Math.min(8, k)); state.dirty = true; if (state.k < 2.2 && state.sel && state.sel.level !== 'country') { /* keep card */ } }
+  var MAXK = 150;   // deep enough to fill the screen with one Jamaican parish
+  function setZoom(k) { state.k = Math.max(0.6, Math.min(MAXK, k)); state.dirty = true; if (state.k < 2.2 && state.sel && state.sel.level !== 'country') { /* keep card */ } }
 
   function clickAt(cx, cy) {
     var rect = canvas.getBoundingClientRect(), x = cx - rect.left, y = cy - rect.top;
@@ -311,6 +333,11 @@
       var d = Math.hypot(xy[0] - x, xy[1] - y); if (d < bd) { bd = d; best = p; }
     });
     if (best) { selectPlace(placeFromRow(best)); return; }
+    // a Jamaican parish when zoomed in close
+    if (state.parishes && state.k >= 10) {
+      var hitP = state.parishes.filter(function (f) { return d3.geoContains(f, ll); })[0];
+      if (hitP) { selectPlace(parishPlace(hitP)); return; }
+    }
     // county / state when zoomed in on the US
     if (state.states && state.k >= 2.2) {
       var hitS = state.states.filter(function (f) { return d3.geoContains(f, ll); })[0];
@@ -353,7 +380,8 @@
 
   function selectPlace(p) {
     state.sel = p; J.selected = p; state.auto = false; removeCard();
-    var targetK = p.level === 'country' ? countryZoom(p) : p.level === 'state' ? 3 : p.level === 'county' ? 5 : 4;
+    var targetK = p.parish ? Math.min(MAXK, 40 / Math.max(0.15, (function (b) { return Math.max(Math.abs(b[1][0] - b[0][0]), Math.abs(b[1][1] - b[0][1]) * 1.5); })(d3.geoBounds(p.feature)))) : p.level === 'country' ? countryZoom(p) : p.level === 'state' ? 3 : p.level === 'county' ? 5 : 4;
+    if (p.iso2 === 'JM') loadParishes();
     var chain = p.iso2 === 'US' ? Promise.all([loadStates(), p.fips ? loadCounties() : Promise.resolve()]) : Promise.resolve();
     goTo(p.lng, p.lat, Math.max(state.k < targetK ? targetK : state.k, targetK > 2 ? targetK : 1.8), function () { showCard(p); });
     chain.catch(function () { });
@@ -364,7 +392,7 @@
     if (!p.feature) return 2;
     var b = d3.geoBounds(p.feature), dx = Math.abs(b[1][0] - b[0][0]); if (dx > 180) dx = 360 - dx;
     var dy = Math.abs(b[1][1] - b[0][1]); var span = Math.max(dx, dy * 1.6, 2);
-    return Math.max(1.5, Math.min(7, 70 / span));
+    return Math.max(1.5, Math.min(span < 6 ? 60 : 7, (span < 6 ? 115 : 70) / span));
   }
   function clearSelection() { state.sel = null; J.selected = null; removeCard(); $('view-more').style.display = 'none'; state.dirty = true; history.replaceState(null, '', location.pathname + location.search); }
 
@@ -438,6 +466,10 @@
     if (key.indexOf('C-') === 0) {
       var c = state.countries.filter(function (x) { return x.k === key || ('C-' + x.iso2) === key; })[0];
       if (c) { selectPlace(countryPlace(c, state.land[state.countries.indexOf(c)])); return; }
+    }
+    if (key.indexOf('JM-') === 0) {
+      loadParishes().then(function () { var f = state.parishes.filter(function (x) { return parishSlug(x) === key; })[0]; if (f) selectPlace(parishPlace(f)); });
+      return;
     }
     if (key.indexOf('US-') === 0 && key.length === 5) {
       loadStates().then(function () { var f = state.states.filter(function (s) { return String(s.id).padStart(2, '0') === key.slice(3); })[0]; if (f) selectPlace(statePlace(f)); });
@@ -578,9 +610,10 @@
 
 
   /* ───────── zoom controls and "back to the full globe" ───────── */
+  setInterval(function () { if (state.k >= 8 && !state.parishes && !state.parishLoading) { state.parishLoading = true; loadParishes().catch(function () { state.parishLoading = false; }); } }, 1000);
   function zoomBy(f) {
     state.auto = false; state.idleAt = performance.now() + 8000;
-    var k1 = Math.max(0.6, Math.min(8, state.k * f));
+    var k1 = Math.max(0.6, Math.min(MAXK, state.k * f));
     state.anim = { t0: performance.now(), dur: reduceMotion ? 1 : 250, r0: state.rot.slice(), r1: state.rot.slice(), k0: state.k, k1: k1 };
   }
   function fullGlobe() {
@@ -628,7 +661,7 @@
     else {
       // An organization that is linked in starts on its own place: /jamaica65/globe/?from=<place key>
       var from = new URLSearchParams(location.search).get('from');
-      if (from && /^[A-Za-z0-9-]{2,60}$/.test(from) && (state.byKey[from] || /^US-\d{2,5}$/.test(from) || /^C-/.test(from))) flyToKey(from);
+      if (from && /^[A-Za-z0-9-]{2,60}$/.test(from) && (state.byKey[from] || /^US-\d{2,5}$/.test(from) || /^C-/.test(from) || /^JM-[a-z-]+$/.test(from))) flyToKey(from);
     }
     setInterval(refresh, 120000);
   }).catch(function (err) {
