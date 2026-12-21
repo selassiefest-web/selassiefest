@@ -224,3 +224,31 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #f5c4
 #pride-card .src a{color:#9bd1ff}
 #pride-card .x{position:absolute;top:8px;right:8px;z-index:3;background:rgba(0,0,0,.6);color:#fff;border:0;border-radius:50%;width:28px;height:28px;cursor:pointer}
 @media (max-width:760px){#pride-card{right:10px;left:10px;width:auto;top:auto;bottom:190px;max-height:48vh}}
+
+/* v5: right-hand control column holds zoom, home and the three views; calmer footer; phone fixes */
+html.globe-page,html.globe-page body{position:fixed;inset:0;width:100%;height:100%;overscroll-behavior:none;-webkit-text-size-adjust:100%}
+#modes{display:none!important}
+#zoomctl .zsep{height:1px;background:rgba(255,255,255,.25);margin:4px 6px}
+#zoomctl button.mode svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+#zoomctl button.mode.on{border-color:#25d22b;background:#0a7a35}
+#zoomctl button.mode[data-mode=network].on{border-color:#59a0f1;background:#14577d}
+#zoomctl button.mode[data-mode=pride].on{border-color:#f5c400;background:#f5c400}
+#zoomctl button.mode[data-mode=pride].on svg{stroke:#000;fill:#000}
+#zoomctl{top:70px}
+#footer{margin-left:0;width:100%;padding:0 12px 6px;box-sizing:border-box;pointer-events:none}
+#footer button,#footer a{pointer-events:auto}
+#totals-line{margin:0 0 4px;color:rgba(255,255,255,.45);font-size:.7rem}
+#stats{display:flex;justify-content:center;gap:34px;flex-wrap:wrap;margin-bottom:6px}
+#stats div{text-align:center;min-width:80px}
+#stats b{display:block;font:500 1.6rem/1.1 Rubik,sans-serif}
+#stats span{display:block;font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:#aaa;margin-top:2px}
+#stats em{display:block;font-style:normal;font-size:.62rem;color:#aaa}
+#legend{bottom:130px!important;right:20px}
+@media (max-width:560px){
+  #stats{gap:6px 16px;margin-bottom:4px}#stats div{min-width:64px}#stats b{font-size:1.2rem}#stats span{font-size:.55rem;letter-spacing:.06em}
+  #zoomctl{top:auto;bottom:150px;right:10px}
+  #zoomctl button{width:44px;height:44px}
+  #represent{display:none}
+  #pride-list{bottom:178px}
+  #pride-card{bottom:230px}
+}
