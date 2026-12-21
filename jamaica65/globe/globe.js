@@ -557,7 +557,7 @@
   /* ───────── Jamaican Pride: stories as lights that travel from Jamaica to the world ───────── */
   var catFilter = 'all';
   function loadPride() {
-    fetchJSON(BASE + 'data/pride.json?v=16').then(function (d) { state.pride = d; state.prideSel = null; renderPrideList(); state.dirty = true; })
+    fetchJSON(BASE + 'data/pride.json?v=18').then(function (d) { state.pride = d; state.prideSel = null; renderPrideList(); state.dirty = true; })
       .catch(function () { $('pride-list').innerHTML = '<h3>Jamaican Pride</h3><p class="tiny" style="padding:6px">The stories could not load. Please refresh.</p>'; });
   }
   function prideStories() { return (state.pride ? state.pride.stories : []).filter(function (x) { return catFilter === 'all' || x.cat === catFilter; }); }
