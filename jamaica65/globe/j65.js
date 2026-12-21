@@ -165,31 +165,114 @@
     function head(ev) {
       return '<div style="border:1px solid #3a3a3a;border-radius:8px;padding:10px 12px;margin-bottom:6px"><b>' + esc(ev.t) + '</b><br><span style="color:#aaa;font-size:.85rem">' + esc(ev.pn || '') + (ev.pn ? ' \u00b7 ' : '') + esc(fmtRange(ev.d, ev.de)) + '</span></div>';
     }
+    var VOICE = { on: false };
+    try { VOICE.on = sessionStorage.getItem('j65_voice') === '1'; } catch (e) { }
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition, rec = null;
+    function say(text, then) {
+      if (!VOICE.on || !window.speechSynthesis) { if (then) then(); return; }
+      try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(text); u.rate = .95; u.onend = function () { if (then) then(); }; u.onerror = function () { if (then) then(); }; speechSynthesis.speak(u); } catch (e) { if (then) then(); }
+    }
+    function stopVoice() { try { if (rec) rec.abort(); } catch (e) { } rec = null; try { speechSynthesis.cancel(); } catch (e) { } }
+    function listen(cb, doneCb) {
+      if (!SR) { if (doneCb) doneCb('nosupport'); return; }
+      try { if (rec) rec.abort(); } catch (e) { }
+      var r = rec = new SR(); r.lang = 'en-US'; r.interimResults = true; r.maxAlternatives = 1; r.continuous = false;
+      r.onresult = function (e) { var t = ''; for (var k = 0; k < e.results.length; k++) t += e.results[k][0].transcript; cb(t, e.results[e.results.length - 1].isFinal); };
+      r.onerror = function (e) { if (doneCb) doneCb(e.error || 'error'); };
+      r.onend = function () { if (rec === r) rec = null; if (doneCb) doneCb('end'); };
+      try { r.start(); } catch (e) { if (doneCb) doneCb('error'); }
+    }
+    var NUMW = { one: 1, won: 1, two: 2, to: 2, too: 2, three: 3, four: 4, for: 4, five: 5, six: 6, seven: 7, eight: 8, ate: 8, nine: 9, ten: 10 };
+    function spokenNumber(t) { var m = /\d+/.exec(t); if (m) return +m[0]; var w = t.toLowerCase().split(/\W+/); for (var k = 0; k < w.length; k++) if (NUMW[w[k]]) return NUMW[w[k]]; return 0; }
+    function spokenEmail(t) {
+      t = ' ' + t.toLowerCase().replace(/[,]/g, ' ') + ' ';
+      t = t.replace(/ at the rate of /g, ' @ ').replace(/ at /g, ' @ ').replace(/ dot /g, ' . ').replace(/ period /g, ' . ').replace(/ underscore /g, ' _ ').replace(/ dash /g, ' - ').replace(/ hyphen /g, ' - ').replace(/ plus /g, ' + ');
+      return t.replace(/\s+/g, '').replace(/gmailcom$/, 'gmail.com');
+    }
+    var PARISHES = ['Kingston', 'St. Andrew', 'St. Thomas', 'Portland', 'St. Mary', 'St. Ann', 'Trelawny', 'St. James', 'Hanover', 'Westmoreland', 'St. Elizabeth', 'Manchester', 'Clarendon', 'St. Catherine'];
+    var bigbtn = 'display:inline-block;margin:4px 6px 4px 0;padding:.7rem 1.1rem;border-radius:10px;border:1px solid #555;background:#111;color:#fff;font:inherit;font-size:1rem;cursor:pointer';
+    function micBtn() { return SR ? '<button type="button" id="pu-mic" aria-label="Answer by voice" style="width:56px;height:56px;border-radius:50%;border:2px solid #f5c400;background:#111;color:#f5c400;font-size:1.5rem;cursor:pointer;vertical-align:middle;margin-left:10px">&#127908;</button>' : ''; }
+    function voiceBar() {
+      if (!SR && !window.speechSynthesis) return '';
+      return '<label style="display:flex;gap:8px;align-items:center;font-size:.85rem;color:#ccc;margin:2px 0 10px"><input type="checkbox" id="pu-voice"' + (VOICE.on ? ' checked' : '') + '> <span>Talk to me: read each question aloud and listen for my answer</span></label>';
+    }
+    function bindVoice(onToggle) {
+      var vb = document.getElementById('pu-voice'); if (vb) vb.onchange = function () { VOICE.on = vb.checked; try { sessionStorage.setItem('j65_voice', VOICE.on ? '1' : '0'); } catch (e) { } if (!VOICE.on) stopVoice(); else if (onToggle) onToggle(); };
+    }
+    // One question at a time: spoken aloud if Talk-to-me is on, answered by voice or keyboard.
+    function ask(o) {   // o: {n, of, q, render(), fill(text), value(), next(v), back, hint}
+      stopVoice();
+      body.innerHTML = (o.head || '') + '<div style="color:#888;font-size:.78rem;margin:4px 0 6px">Question ' + o.n + ' of ' + o.of + '</div>' + voiceBar() +
+        '<h3 style="margin:6px 0 12px;font-size:1.3rem;line-height:1.3;color:#fff" id="pu-q">' + o.q + '</h3><div id="pu-in">' + o.render() + (o.noMic ? '' : micBtn()) + '</div>' +
+        (o.hint ? '<p style="font-size:.78rem;color:#999;margin:10px 0 0">' + o.hint + '</p>' : '') +
+        '<div id="pu-msg" role="status" style="margin-top:10px;min-height:1.2em;font-size:.9rem"></div>' +
+        '<div style="margin-top:8px"><button type="button" class="modal__btn" id="pu-next" style="padding:.7rem 1.4rem">' + (o.nextLabel || 'Next') + '</button>' +
+        (o.skip ? ' <button type="button" id="pu-skip" style="background:none;border:0;color:#aaa;text-decoration:underline;cursor:pointer;font:inherit;margin-left:10px">Skip</button>' : '') +
+        (o.back ? ' <button type="button" id="pu-back2" style="background:none;border:0;color:#aaa;text-decoration:underline;cursor:pointer;font:inherit;margin-left:10px">Back</button>' : '') + '</div>';
+      var box = document.getElementById('pu-msg'), mic = document.getElementById('pu-mic');
+      function err(m) { box.style.color = '#ff8c7a'; box.textContent = m; }
+      function go() { var r = o.next(err); }
+      document.getElementById('pu-next').onclick = go;
+      if (o.skip) document.getElementById('pu-skip').onclick = o.skip;
+      if (o.back) document.getElementById('pu-back2').onclick = function () { stopVoice(); o.back(); };
+      var first = body.querySelector('input[type=text],input[type=email],input[type=search]'); if (first && mic) first.parentNode.insertBefore(mic, first.nextSibling); if (first) { first.onkeydown = function (e) { if (e.key === 'Enter') go(); }; }
+      function hear() {
+        if (!mic) return; mic.style.background = '#f5c400'; mic.style.color = '#000'; box.style.color = '#c8c7c7'; box.textContent = 'Listening\u2026 say your answer';
+        listen(function (t, fin) { o.fill(t, fin); }, function (why) {
+          mic.style.background = '#111'; mic.style.color = '#f5c400';
+          if (why === 'not-allowed' || why === 'service-not-allowed') err('The microphone is blocked. Allow it in your browser, or just type.');
+          else if (why === 'nosupport') err('Voice is not available in this browser. Please type.');
+          else if (why === 'no-speech') { box.style.color = '#c8c7c7'; box.textContent = 'I did not hear anything. Tap the microphone to try again.'; }
+          else { box.textContent = ''; if (o.afterListen) o.afterListen(go); }
+        });
+      }
+      if (mic) mic.onclick = hear;
+      bindVoice(function () { say(o.q.replace(/<[^>]+>/g, ''), mic ? hear : null); });
+      if (VOICE.on) say(o.q.replace(/<[^>]+>/g, ''), mic ? hear : null);
+      else if (first) first.focus();
+    }
     function form(ev) {
       if (myToken(ev.id)) { done(ev, null, true); return; }
-      body.innerHTML = head(ev) + (evs.length > 1 ? '<p style="margin:4px 0"><button type="button" id="pu-back" style="background:none;border:0;color:#f5c400;cursor:pointer;padding:0;font:inherit">\u00ab Choose a different celebration</button></p>' : '') +
-        '<label for="pu-name" style="' + lab + '">What should friends see? First name or nickname</label><input id="pu-name" maxlength="40" autocomplete="given-name" style="' + inp + '">' +
-        '<label for="pu-party" style="' + lab + '">How many of you are pulling up? (counting yourself)</label><select id="pu-party" style="' + inp + '">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (n) { return '<option value="' + n + '">' + n + (n === 1 ? ' (just me)' : '') + '</option>'; }).join('') + '</select>' +
-        '<label style="display:flex;gap:8px;align-items:flex-start;margin:14px 0 0;font-size:.9rem"><input type="checkbox" id="pu-show" checked style="margin-top:3px"> <span>Show my name to other people on this celebration\'s page</span></label>' +
-        '<label for="pu-email" style="' + lab + '">Your email (we send a 6-digit code to confirm it)</label><input id="pu-email" type="email" maxlength="200" autocomplete="email" style="' + inp + '">' +
-        '<label style="display:flex;gap:8px;align-items:flex-start;margin:10px 0 0;font-size:.9rem"><input type="checkbox" id="pu-remind" style="margin-top:3px"> <span>Send me a reminder and the details as the date gets close</span></label>' +
-        '<label style="display:flex;gap:8px;align-items:flex-start;margin:10px 0 0;font-size:.9rem"><input type="checkbox" id="pu-age" style="margin-top:3px"> <span>I am 13 or older, or a parent or guardian is signing up with me</span></label>' +
-        '<p style="font-size:.78rem;color:#999;margin:12px 0 0">Your email is required, is never shown to anyone and is only used to confirm you and, if you ticked it, to remind you. Only the first name or nickname you choose can appear, and only if you leave the box ticked. Please do not use a child\'s name. You can change your mind afterwards.</p>' +
-        '<div id="pu-msg" role="status" style="margin-top:10px;min-height:1.2em;font-size:.9rem"></div><button type="button" class="modal__btn" id="pu-go" style="margin-top:8px;padding:.7rem 1.2rem">Email me my code</button>';
-      var back = document.getElementById('pu-back'); if (back) back.onclick = pick;
-      var nm = document.getElementById('pu-name'); nm.focus();
-      document.getElementById('pu-go').onclick = function () {
-        var box = document.getElementById('pu-msg'), btn = this, v = function (id) { return document.getElementById(id).value.trim(); };
-        box.style.color = '#ff8c7a';
-        if (!v('pu-name')) { box.textContent = 'Please add a first name or nickname.'; return; }
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('pu-email'))) { box.textContent = 'Please enter a valid email. We send a 6-digit code to confirm it.'; return; }
-        if (!document.getElementById('pu-age').checked) { box.textContent = 'Please confirm the age line to continue.'; return; }
-        var data = { name: v('pu-name'), party: +v('pu-party'), show: document.getElementById('pu-show').checked, email: v('pu-email').toLowerCase(), remind: document.getElementById('pu-remind').checked };
-        btn.disabled = true; box.style.color = '#c8c7c7'; box.textContent = 'Sending your code\u2026';
-        fn({ action: 'send', event_id: ev.id, name: data.name, party: data.party, show: data.show, email: data.email, remind: data.remind, age: true })
-          .then(function () { code(ev, data); })
-          .catch(function (e) { btn.disabled = false; box.style.color = '#ff8c7a'; box.textContent = e.message; });
-      };
+      var data = { name: '', party: 1, show: true, email: '', remind: false };
+      try { var sv = JSON.parse(localStorage.getItem('j65_pull_me') || '{}'); data.name = sv.n || ''; data.email = sv.e || ''; } catch (e) { }
+      var hd = head(ev) + (evs.length > 1 ? '<p style="margin:4px 0"><button type="button" id="pu-back" style="background:none;border:0;color:#f5c400;cursor:pointer;padding:0;font:inherit">\u00ab Choose a different celebration</button></p>' : '');
+      function s1() {
+        ask({ n: 1, of: 3, head: hd, q: 'What\'s your first name or nickname?', render: function () { return '<input id="pu-name" type="text" maxlength="40" autocomplete="given-name" value="' + esc(data.name) + '" style="' + inp + ';font-size:1.2rem;width:calc(100% - 76px)">'; },
+          fill: function (t) { var v = t.replace(/^(my name is|i am|i'm|it's|this is)\s+/i, '').trim(); document.getElementById('pu-name').value = v.replace(/\b\w/g, function (c) { return c.toUpperCase(); }); },
+          afterListen: function (go) { if (document.getElementById('pu-name').value.trim()) go(); },
+          next: function (err) { var v = document.getElementById('pu-name').value.trim(); if (!v) return err('Please add a first name or nickname.'); data.name = v.slice(0, 40); s2(); },
+          hint: 'Only your first name or a nickname. Please do not use a child\'s name.' });
+        var b = document.getElementById('pu-back'); if (b) b.onclick = pick;
+      }
+      function s2() {
+        ask({ n: 2, of: 3, head: hd, q: 'How many of you are pulling up? <span style="color:#aaa;font-size:.9rem">(count yourself)</span>',
+          render: function () { var h = ''; for (var k = 1; k <= 6; k++) h += '<button type="button" class="pu-num" data-n="' + k + '" style="' + bigbtn + ';min-width:52px' + (data.party === k ? ';border-color:#f5c400;color:#f5c400' : '') + '">' + k + '</button>'; return h + '<select id="pu-more" style="' + inp + ';width:auto;margin-left:4px"><option value="">7 to 10</option>' + [7, 8, 9, 10].map(function (n) { return '<option value="' + n + '"' + (data.party === n ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select>'; },
+          fill: function (t) { var n = spokenNumber(t); if (n >= 1 && n <= 10) { data.party = n; Array.prototype.forEach.call(body.querySelectorAll('.pu-num'), function (x) { var on = +x.getAttribute('data-n') === n; x.style.borderColor = on ? '#f5c400' : '#555'; x.style.color = on ? '#f5c400' : '#fff'; }); } },
+          afterListen: function (go) { go(); },
+          next: function () { s3(); }, back: s1 });
+        Array.prototype.forEach.call(body.querySelectorAll('.pu-num'), function (b) { b.onclick = function () { data.party = +b.getAttribute('data-n'); s3(); }; });
+        var mo = document.getElementById('pu-more'); if (mo) mo.onchange = function () { if (mo.value) { data.party = +mo.value; s3(); } };
+      }
+      function s3() {
+        ask({ n: 3, of: 3, head: hd, q: 'What\'s your email? We\'ll send a 6-digit code to confirm you.', nextLabel: 'Email me my code',
+          render: function () { return '<input id="pu-email" type="email" maxlength="200" autocomplete="email" inputmode="email" value="' + esc(data.email) + '" style="' + inp + ';font-size:1.1rem;width:calc(100% - 76px)">' +
+            '<label style="display:flex;gap:8px;align-items:flex-start;margin:14px 0 0;font-size:.88rem"><input type="checkbox" id="pu-age" style="margin-top:3px"> <span>I am 13 or older, or a parent or guardian is signing up with me</span></label>' +
+            '<label style="display:flex;gap:8px;align-items:flex-start;margin:8px 0 0;font-size:.88rem"><input type="checkbox" id="pu-show"' + (data.show ? ' checked' : '') + ' style="margin-top:3px"> <span>Show my first name on this celebration\'s page</span></label>' +
+            '<label style="display:flex;gap:8px;align-items:flex-start;margin:8px 0 0;font-size:.88rem"><input type="checkbox" id="pu-remind" style="margin-top:3px"> <span>Remind me and send details as the date gets close</span></label>'; },
+          fill: function (t) { document.getElementById('pu-email').value = spokenEmail(t); },
+          hint: 'Say it like "jane dot smith at gmail dot com", or type it. Your email is never shown to anyone.', back: s2,
+          next: function (err) {
+            var em = document.getElementById('pu-email').value.trim().toLowerCase();
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) return err('That email does not look right. Please check it.');
+            if (!document.getElementById('pu-age').checked) return err('Please tick the age line to continue.');
+            data.email = em; data.show = document.getElementById('pu-show').checked; data.remind = document.getElementById('pu-remind').checked;
+            try { localStorage.setItem('j65_pull_me', JSON.stringify({ n: data.name, e: data.email })); } catch (e) { }
+            var btn = document.getElementById('pu-next'); btn.disabled = true; err('Sending your code\u2026'); document.getElementById('pu-msg').style.color = '#c8c7c7';
+            fn({ action: 'send', event_id: ev.id, name: data.name, party: data.party, show: data.show, email: data.email, remind: data.remind, age: true })
+              .then(function () { code(ev, data); }).catch(function (e) { btn.disabled = false; err(e.message); });
+          } });
+      }
+      s1();
     }
     function fn(b) {
       return fetch(SUPABASE_URL + '/functions/v1/j65-pullup', { method: 'POST', headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(b) })
@@ -197,10 +280,12 @@
     }
     function code(ev, data) {
       body.innerHTML = head(ev) + '<p style="margin:12px 0 4px">We emailed a 6-digit code to <b>' + esc(data.email) + '</b>. It can take a minute. Check your spam folder too.</p>' +
-        '<label for="pu-code" style="' + lab + '">Your code</label><input id="pu-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" style="' + inp + ';font-size:1.4rem;letter-spacing:6px;text-align:center">' +
+        '<label for="pu-code" style="' + lab + '">Your code</label><div><input id="pu-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" style="' + inp + ';font-size:1.4rem;letter-spacing:6px;text-align:center;width:calc(100% - 76px)">' + micBtn() + '</div>' +
         '<div id="pu-msg" role="status" style="margin-top:10px;min-height:1.2em;font-size:.9rem"></div><button type="button" class="modal__btn" id="pu-ok" style="margin-top:8px;padding:.7rem 1.2rem">Confirm and pull up</button> ' +
         '<button type="button" id="pu-resend" style="background:none;border:0;color:#aaa;text-decoration:underline;cursor:pointer;font:inherit;margin-left:8px">Send a new code</button> <button type="button" id="pu-fix" style="background:none;border:0;color:#aaa;text-decoration:underline;cursor:pointer;font:inherit">Wrong email?</button>';
       var box = document.getElementById('pu-msg'); document.getElementById('pu-code').focus();
+      var cm = document.getElementById('pu-mic'); if (cm) cm.onclick = function () { cm.style.background = '#f5c400'; cm.style.color = '#000'; listen(function (t) { var dg = t.toLowerCase().replace(/\bzero\b|\boh\b/g, '0').replace(/\bone\b/g, '1').replace(/\btwo\b|\bto\b|\btoo\b/g, '2').replace(/\bthree\b/g, '3').replace(/\bfour\b|\bfor\b/g, '4').replace(/\bfive\b/g, '5').replace(/\bsix\b/g, '6').replace(/\bseven\b/g, '7').replace(/\beight\b/g, '8').replace(/\bnine\b/g, '9').replace(/\D/g, ''); document.getElementById('pu-code').value = dg.slice(0, 6); }, function () { cm.style.background = '#111'; cm.style.color = '#f5c400'; if (document.getElementById('pu-code').value.length === 6) go(); }); };
+      if (VOICE.on) say('We emailed you a six digit code. Tap the microphone and say the digits, or type them.');
       document.getElementById('pu-fix').onclick = function () { form(ev); };
       document.getElementById('pu-resend').onclick = function () { box.style.color = '#c8c7c7'; box.textContent = 'Sending\u2026'; fn({ action: 'send', event_id: ev.id, name: data.name, party: data.party, show: data.show, email: data.email, remind: data.remind, age: true }).then(function () { box.textContent = 'A new code is on its way.'; }).catch(function (e) { box.style.color = '#ff8c7a'; box.textContent = e.message; }); };
       var go = function () {
@@ -208,10 +293,58 @@
         var b = document.getElementById('pu-ok'); b.disabled = true; box.style.color = '#c8c7c7'; box.textContent = 'Checking\u2026';
         fn({ action: 'confirm', email: data.email, code: c }).then(function (r) {
           setToken(ev.id, r.token); try { localStorage.setItem('j65_pull_name_' + ev.id, JSON.stringify({ n: data.name, p: data.party, s: data.show })); } catch (e) { }
-          PULL = null; return loadPull(true).then(function () { if (opt.onChange) opt.onChange(); done(ev, r, false); });
+          PULL = null; return loadPull(true).then(function () { if (opt.onChange) opt.onChange(); extras(ev, r.token); });
         }).catch(function (e) { b.disabled = false; box.style.color = '#ff8c7a'; box.textContent = e.message; });
       };
       document.getElementById('pu-ok').onclick = go; document.getElementById('pu-code').onkeydown = function (e) { if (e.key === 'Enter') go(); };
+    }
+    // After the email is confirmed: three optional, skippable questions that tell us who pulled up and for whom.
+    function extras(ev, token) {
+      var X = { home: '', roots: '', schoolId: null, schoolName: '', schoolOther: '', role: '' };
+      var hd = '<p style="color:#25d22b;margin:0 0 2px">\u2713 You\'re pulling up to ' + esc(ev.t) + '</p>';
+      function save() {
+        stopVoice(); var has = X.home || X.roots || X.schoolId || X.schoolOther;
+        if (!has) { done(ev, null, true); return; }
+        body.innerHTML = '<p>Saving\u2026</p>';
+        rpc('j65_pullup_enrich', { p_token: token, p_home: X.home || null, p_roots: X.roots || null, p_school_id: X.schoolId, p_school_other: X.schoolOther || null, p_role: X.role || null })
+          .then(function () { try { localStorage.setItem('j65_pull_x_' + ev.id, '1'); } catch (e) { } done(ev, null, true); }).catch(function () { done(ev, null, true); });
+      }
+      function e1() {
+        ask({ n: 1, of: 3, head: hd, q: 'Where do you live now? <span style="color:#aaa;font-size:.9rem">(city and country)</span>', skip: e2,
+          render: function () { return '<input id="pu-home" type="text" maxlength="120" autocomplete="off" value="' + esc(X.home) + '" style="' + inp + ';font-size:1.1rem;width:calc(100% - 76px)">'; },
+          fill: function (t) { document.getElementById('pu-home').value = t.replace(/^(i live in|i'm in|i am in|in)\s+/i, '').trim(); },
+          afterListen: function (go) { if (document.getElementById('pu-home').value.trim()) go(); },
+          next: function () { X.home = document.getElementById('pu-home').value.trim(); e2(); }, hint: 'This puts you on the map with your neighbors. It is optional.' });
+      }
+      function e2() {
+        ask({ n: 2, of: 3, head: hd, q: 'Which parish is your family from in Jamaica?', skip: e3, noMic: false,
+          render: function () { return PARISHES.map(function (p) { return '<button type="button" class="pu-par" data-p="' + esc(p) + '" style="' + bigbtn + ';padding:.5rem .8rem;font-size:.9rem' + (X.roots === p ? ';border-color:#f5c400;color:#f5c400' : '') + '">' + esc(p) + '</button>'; }).join('') + '<button type="button" class="pu-par" data-p="" style="' + bigbtn + ';padding:.5rem .8rem;font-size:.9rem;color:#aaa">Not sure</button>'; },
+          fill: function (t, fin) { var l = t.toLowerCase().replace(/saint/g, 'st'); var hit = PARISHES.filter(function (p) { return l.indexOf(p.toLowerCase().replace('st. ', 'st ')) >= 0 || l.indexOf(p.toLowerCase()) >= 0; }); hit.sort(function (a, b) { return b.length - a.length; }); if (hit[0]) { X.roots = hit[0]; e3(); } },
+          next: function () { e3(); }, back: e1 });
+        Array.prototype.forEach.call(body.querySelectorAll('.pu-par'), function (b) { b.onclick = function () { X.roots = b.getAttribute('data-p'); e3(); }; });
+      }
+      var SCHOOLS = null;
+      function e3() {
+        ask({ n: 3, of: 3, head: hd, q: 'Which Jamaican school are you connected to?', skip: save, nextLabel: 'Done',
+          render: function () { return '<input id="pu-sch" type="search" maxlength="80" autocomplete="off" placeholder="Start typing a school name" value="' + esc(X.schoolName || X.schoolOther) + '" style="' + inp + ';font-size:1.05rem;width:calc(100% - 76px)"><div id="pu-sres" style="margin-top:8px"></div><div id="pu-role" style="margin-top:8px"></div>'; },
+          fill: function (t) { var i = document.getElementById('pu-sch'); i.value = t.trim(); list(); },
+          next: function (err) { var v = document.getElementById('pu-sch').value.trim(); if (v && !X.schoolId) X.schoolOther = v; if ((X.schoolId || X.schoolOther) && !X.role) return err('Tap how you are connected to the school.'); save(); },
+          hint: 'High schools, primary schools and colleges across the island are listed. Optional.', back: e2 });
+        var inpEl = document.getElementById('pu-sch');
+        function roles() { var R = [['alumni', 'I went there'], ['student', 'I go there now'], ['teacher', 'I teach there'], ['parent', 'My child goes there'], ['supporter', 'I support it']]; document.getElementById('pu-role').innerHTML = (X.schoolId || X.schoolOther || inpEl.value.trim()) ? R.map(function (r) { return '<button type="button" class="pu-r" data-r="' + r[0] + '" style="' + bigbtn + ';padding:.45rem .8rem;font-size:.88rem' + (X.role === r[0] ? ';border-color:#f5c400;color:#f5c400' : '') + '">' + r[1] + '</button>'; }).join('') : ''; Array.prototype.forEach.call(document.querySelectorAll('.pu-r'), function (b) { b.onclick = function () { X.role = b.getAttribute('data-r'); roles(); }; }); }
+        function list() {
+          var q = inpEl.value.trim().toLowerCase(); X.schoolId = null; X.schoolName = ''; X.schoolOther = '';
+          var out = document.getElementById('pu-sres'); if (!SCHOOLS) { out.innerHTML = '<span style="color:#aaa">Loading schools\u2026</span>'; return; }
+          if (q.length < 2) { out.innerHTML = ''; roles(); return; }
+          var words = q.split(/\s+/), hits = SCHOOLS.filter(function (s) { var n = (s.n + ' ' + s.p).toLowerCase(); return words.every(function (w) { return n.indexOf(w) >= 0; }); }).sort(function (a, b) { return (b.hs - a.hs) || (a.n < b.n ? -1 : 1); }).slice(0, 6);
+          out.innerHTML = hits.map(function (s, k) { return '<button type="button" class="pu-s" data-i="' + k + '" style="display:block;width:100%;text-align:left;' + bigbtn + ';margin:0 0 6px;padding:.5rem .8rem;font-size:.92rem"><b>' + esc(s.n) + '</b> <span style="color:#aaa">' + esc(s.p) + (s.hs ? ' \u00b7 high school' : '') + '</span></button>'; }).join('') + '<div style="color:#999;font-size:.8rem">Not listed? Just keep what you typed and tap Done.</div>';
+          Array.prototype.forEach.call(out.querySelectorAll('.pu-s'), function (b) { b.onclick = function () { var s = hits[+b.getAttribute('data-i')]; X.schoolId = s.id; X.schoolName = s.n; inpEl.value = s.n; out.innerHTML = '<div style="color:#25d22b">\u2713 ' + esc(s.n) + ' (' + esc(s.p) + ')</div>'; roles(); }; });
+          roles();
+        }
+        inpEl.oninput = list;
+        if (!SCHOOLS) rpc('j65_schools_public').then(function (r) { SCHOOLS = r || []; list(); }).catch(function () { });
+      }
+      e1();
     }
     function done(ev, r, again) {
       var saved = {}; try { saved = JSON.parse(localStorage.getItem('j65_pull_name_' + ev.id) || '{}'); } catch (e) { }
@@ -219,10 +352,11 @@
       var ics = icsFor(ev);
       var btn = 'display:inline-block;margin:4px 6px 4px 0;padding:.55rem .9rem;border-radius:8px;border:1px solid #555;background:#111;color:#fff;font:inherit;font-size:.9rem;cursor:pointer;text-decoration:none';
       body.innerHTML = '<p style="color:#25d22b;font-size:1.15rem;margin:0 0 4px">' + (again ? 'You\'re already pulling up.' : 'You\'re pulling up!') + '</p><p style="margin:0 0 10px;color:#ccc">' + esc(ev.t) + ' \u00b7 <span style="color:#f5c400">' + pullN(ev.id) + ' pulling up so far</span></p>' +
-        '<p style="margin:10px 0 4px;font-weight:600">Show your friends</p><canvas id="pu-badge" style="width:100%;max-width:300px;border-radius:10px;border:1px solid #333;display:block;margin-bottom:8px"></canvas>' +
+        (again && !(function () { try { return localStorage.getItem('j65_pull_x_' + ev.id); } catch (e) { return ''; } })() ? '<button type="button" id="pu-more2" style="' + btn + ';background:#f5c400;color:#000;font-weight:600;border-color:#f5c400;display:block;width:100%;margin:6px 0 10px">Add your parish and school (about 10 seconds)</button>' : '') + '<p style="margin:10px 0 4px;font-weight:600">Show your friends</p><canvas id="pu-badge" style="width:100%;max-width:300px;border-radius:10px;border:1px solid #333;display:block;margin-bottom:8px"></canvas>' +
         '<div><a style="' + btn + '" target="_blank" rel="noopener" href="https://wa.me/?text=' + enc(text + ' ' + url) + '">WhatsApp</a><a style="' + btn + '" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=' + enc(url) + '&quote=' + enc(text) + '">Facebook</a><a style="' + btn + '" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=' + enc(text) + '&url=' + enc(url) + '">X</a><a style="' + btn + '" target="_blank" rel="noopener" href="https://www.reddit.com/submit?url=' + enc(url) + '&title=' + enc(text) + '">Reddit</a>' +
         '<button type="button" style="' + btn + '" id="pu-copy">Copy link</button><button type="button" style="' + btn + '" id="pu-save">Save image (for Instagram, TikTok, Stories)</button>' + (navigator.share ? '<button type="button" style="' + btn + '" id="pu-native">Share\u2026</button>' : '') + (ics ? '<button type="button" style="' + btn + '" id="pu-ics">Add to my calendar</button>' : '') + '</div>' +
         '<p style="margin:14px 0 0"><a href="' + esc(url) + '" style="color:#f5c400" target="_blank" rel="noopener">See the celebration page</a> \u00b7 <button type="button" id="pu-undo" style="background:none;border:0;color:#aaa;text-decoration:underline;cursor:pointer;font:inherit;padding:0">Change my mind</button></p><div id="pu-msg2" role="status" style="margin-top:8px;font-size:.85rem;color:#c8c7c7;min-height:1.1em"></div>';
+      var mb = document.getElementById('pu-more2'); if (mb) mb.onclick = function () { extras(ev, myToken(ev.id)); };
       var cv = drawBadge(ev, saved.s ? saved.n : '', saved.p || 1); var shown = document.getElementById('pu-badge'); shown.width = 540; shown.height = 675; shown.getContext('2d').drawImage(cv, 0, 0, 540, 675);
       var note = function (m) { document.getElementById('pu-msg2').textContent = m; };
       document.getElementById('pu-copy').onclick = function () { (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { note('Link copied.'); }).catch(function () { note(url); }); };

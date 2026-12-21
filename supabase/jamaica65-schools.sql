@@ -35,7 +35,7 @@ revoke all on j65_schools from anon, authenticated;
 
 create or replace function j65_schools_public(p_parish_key text default null, p_high_only boolean default false)
 returns jsonb language sql stable security definer set search_path = public as $$
-  select coalesce(jsonb_agg(jsonb_build_object('c', code, 'n', name, 'l', level, 't', type_raw, 'o', ownership, 'p', parish, 'pk', parish_key, 'a', address, 'hs', is_high_school)
+  select coalesce(jsonb_agg(jsonb_build_object('id', id, 'c', code, 'n', name, 'l', level, 't', type_raw, 'o', ownership, 'p', parish, 'pk', parish_key, 'a', address, 'hs', is_high_school)
          order by parish, name), '[]'::jsonb)
   from j65_schools
   where (p_parish_key is null or parish_key = p_parish_key) and (not p_high_only or is_high_school);
