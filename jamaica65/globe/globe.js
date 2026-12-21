@@ -283,7 +283,7 @@
   canvas.addEventListener('pointerup', endPointer);
   canvas.addEventListener('pointercancel', endPointer);
   canvas.addEventListener('wheel', function (e) { e.preventDefault(); setZoom(state.k * Math.exp(-e.deltaY * 0.0012)); state.auto = false; }, { passive: false });
-  function setZoom(k) { state.k = Math.max(1, Math.min(8, k)); state.dirty = true; if (state.k < 2.2 && state.sel && state.sel.level !== 'country') { /* keep card */ } }
+  function setZoom(k) { state.k = Math.max(0.6, Math.min(8, k)); state.dirty = true; if (state.k < 2.2 && state.sel && state.sel.level !== 'country') { /* keep card */ } }
 
   function clickAt(cx, cy) {
     var rect = canvas.getBoundingClientRect(), x = cx - rect.left, y = cy - rect.top;
@@ -490,13 +490,44 @@
     })();
   })();
 
+
+  /* ───────── zoom controls and "back to the full globe" ───────── */
+  function zoomBy(f) {
+    state.auto = false; state.idleAt = performance.now() + 8000;
+    var k1 = Math.max(0.6, Math.min(8, state.k * f));
+    state.anim = { t0: performance.now(), dur: reduceMotion ? 1 : 250, r0: state.rot.slice(), r1: state.rot.slice(), k0: state.k, k1: k1 };
+  }
+  function fullGlobe() {
+    removeCard(); state.sel = null; $('view-more').style.display = 'none';
+    document.title = 'Jamaica 65 Global Outreach Globe | Ras Tafari Inc.';
+    history.replaceState(null, '', location.pathname + location.search);
+    var r1 = [state.rot[0], -15];
+    state.anim = { t0: performance.now(), dur: reduceMotion ? 1 : 1100, r0: state.rot.slice(), r1: r1, k0: state.k, k1: 1,
+      done: function () { state.auto = true; state.idleAt = performance.now() + 2000; } };
+    state.auto = false; state.dirty = true;
+  }
+  $('z-in').onclick = function () { zoomBy(1.5); };
+  $('z-out').onclick = function () { zoomBy(1 / 1.5); };
+  $('z-home').onclick = fullGlobe;
+  $('full-globe').onclick = fullGlobe;
+  $('title').addEventListener('click', function (e) { if (e.target.tagName !== 'INPUT') fullGlobe(); });
+  $('title').style.cursor = 'pointer';
+  canvas.addEventListener('dblclick', function (e) { e.preventDefault(); zoomBy(1.6); });
+  document.addEventListener('keydown', function (e) {
+    if (openEl || (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName))) return;
+    if (e.key === '+' || e.key === '=') zoomBy(1.5);
+    else if (e.key === '-' || e.key === '_') zoomBy(1 / 1.5);
+    else if (e.key === '0' || e.key === 'Escape') fullGlobe();
+  });
+  setInterval(function () { $('full-globe').style.display = (state.sel || state.k > 1.15 || state.k < 0.85) && $('footer').style.display === 'block' ? 'block' : 'none'; }, 250);
+
   /* ───────── start ───────── */
   addEventListener('resize', resize);
   resize();
   requestAnimationFrame(frame);
   load().then(function () {
     $('loader').style.display = 'none';
-    ['header', 'footer', 'legend', 'leaderboard', 'search', 'represent'].forEach(function (id) { var e = $(id); if (e) e.style.display = 'block'; });
+    ['header', 'footer', 'legend', 'leaderboard', 'search', 'represent', 'zoomctl'].forEach(function (id) { var e = $(id); if (e) e.style.display = id === 'zoomctl' ? 'flex' : 'block'; });
     $('header').style.display = 'block';
     if (window.innerWidth < 680) $('legend').style.display = 'none';
     var h = decodeURIComponent((location.hash || '').slice(1));
