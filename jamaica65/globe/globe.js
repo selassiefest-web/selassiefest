@@ -286,15 +286,15 @@
   /* ───────── animation loop ───────── */
   var last = performance.now();
   function frame(t) {
-    var dt = Math.min(64, t - last); last = t;
+    var dt = Math.min(250, t - last); last = t;
     if (state.anim) {
       var p = Math.min(1, (t - state.anim.t0) / state.anim.dur), e = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
       state.rot = [state.anim.r0[0] + (state.anim.r1[0] - state.anim.r0[0]) * e, state.anim.r0[1] + (state.anim.r1[1] - state.anim.r0[1]) * e];
-      state.k = state.anim.k0 + (state.anim.k1 - state.anim.k0) * e;
+      state.k = state.anim.log ? Math.exp(Math.log(state.anim.k0) + (Math.log(state.anim.k1) - Math.log(state.anim.k0)) * e) : state.anim.k0 + (state.anim.k1 - state.anim.k0) * e;
       if (p >= 1) { var done = state.anim.done; state.anim = null; if (done) done(); }
       state.dirty = true;
     } else if (state.auto && !reduceMotion && !state.drag && t > state.idleAt) {
-      state.rot[0] += dt * 0.006 / Math.max(1, state.k); state.dirty = true;
+      state.rot[0] += dt * 0.005 / Math.max(1, state.k); state.dirty = true;
     }
     if (state.mode === 'pride' && !reduceMotion && (!state.lastPrideDraw || performance.now() - state.lastPrideDraw > 40)) { state.dirty = true; state.lastPrideDraw = performance.now(); }
     if (!state.dirty && W <= 760 && state.prideSel) { var ft0 = phoneFit(); if (Math.abs(ft0.cy - CY) > .5 || Math.abs(ft0.r - baseR) > .5) state.dirty = true; }
@@ -313,7 +313,7 @@
   function clampRot() { state.rot[1] = Math.max(-85, Math.min(85, state.rot[1])); }
   canvas.addEventListener('pointerdown', function (e) {
     canvas.setPointerCapture(e.pointerId);
-    state.pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    state.pointers[e.pointerId] = { x: e.clientX, y: e.clientY }; state.auto = false;
     var ids = Object.keys(state.pointers);
     if (ids.length === 1) { state.drag = { x: e.clientX, y: e.clientY, moved: 0, rot: state.rot.slice() }; state.anim = null; }
     else if (ids.length === 2) { state.pinch = { d: pdist(), k: state.k }; state.drag = null; }
@@ -338,7 +338,7 @@
     if (Object.keys(state.pointers).length === 0) {
       state.drag = null;
       if (e.type === 'pointerup' && moved <= 4 && wasDrag) clickAt(e.clientX, e.clientY);
-      state.idleAt = performance.now() + 6000;
+      state.idleAt = performance.now() + 6000;   // (state.auto stays off once the user has clicked)
     }
   }
   canvas.addEventListener('pointerup', endPointer);
@@ -562,6 +562,7 @@
     $('gradient').className = net ? 'network' : '';
     $('legend').style.display = (mode === 'pride' || window.innerWidth < 680) ? 'none' : 'block';
     document.body.classList.toggle('pride-on', mode === 'pride');
+    state.auto = false;
     if (mode === 'pride') { if (state.k > 1.5 && !state.anim) goTo(-76.79, 17.97, 1); state.sel = null; J.selected = null; $('view-more').style.display = 'none'; if (!state.pride) loadPride(); else renderPrideList(); }
     Array.prototype.forEach.call(document.querySelectorAll('#zoomctl button.mode'), function (b) { var on = b.getAttribute('data-mode') === mode; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
     state.dirty = true;
@@ -700,6 +701,16 @@
       done: function () { state.auto = false; } };
     state.auto = false; state.dirty = true;
   }
+  // Opening animation: the page opens on an enlarged Jamaica, holds a moment, then pulls back to the whole globe.
+  function intro() {
+    if (reduceMotion) return;
+    state.k = homeK(); state.rot = HOME_ROT.slice(); state.dirty = true;
+    setTimeout(function () {
+      if (state.drag || state.anim || Object.keys(state.pointers).length || state.sel || state.mode !== 'events' || Math.abs(state.k - homeK()) > 1) return;
+      state.auto = false;
+      state.anim = { t0: performance.now(), dur: 4600, r0: state.rot.slice(), r1: [76.79, -17.97], k0: state.k, k1: 1, log: true, done: function () { state.auto = true; state.idleAt = 0; } };
+    }, 1400);
+  }
   function homeView() { viewTo(HOME_ROT, homeK()); }
   function fullGlobe() { viewTo([76.79, -17.97], 1); }
   $('z-in').onclick = function () { zoomBy(1.5); };
@@ -740,6 +751,7 @@
       // An organization that is linked in starts on its own place: /jamaica65/globe/?from=<place key>
       var from = new URLSearchParams(location.search).get('from');
       if (from && /^[A-Za-z0-9-]{2,60}$/.test(from) && (state.byKey[from] || /^US-\d{2,5}$/.test(from) || /^C-/.test(from) || /^JM-[a-z-]+$/.test(from))) flyToKey(from);
+      else intro();
     }
     setInterval(refresh, 120000);
   }).catch(function (err) {
