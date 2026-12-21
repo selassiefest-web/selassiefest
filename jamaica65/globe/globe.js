@@ -12,7 +12,7 @@
   globeEl.appendChild(canvas);
   var ctx = canvas.getContext('2d');
 
-  var W = 0, H = 0, CY = 0, CX = 0, DPR = 1, baseR = 100;
+  var W = 0, H = 0, CY = 0, CY0 = 0, CX = 0, DPR = 1, baseR = 100, baseR0 = 100;
   var projection = d3.geoOrthographic().clipAngle(90).precision(0.4);
   var path = d3.geoPath(projection, ctx);
   var sphere = { type: 'Sphere' };
@@ -132,8 +132,8 @@
     // keep the whole globe in the clear space between the heading and the totals
     var hd = $('header'), ft = $('footer'), top = hd && hd.style.display !== 'none' ? hd.offsetHeight : 0, bot = ft && ft.style.display !== 'none' ? ft.offsetHeight : 0;
     var avail = Math.max(120, H - top - bot - 8);
-    baseR = Math.min(W * 0.46, avail / 2 * 0.97);
-    CY = top + 4 + avail / 2;
+    baseR0 = baseR = Math.min(W * 0.46, avail / 2 * 0.97);
+    CY0 = CY = top + 4 + avail / 2; state.hdTop = top + 4;
     state.dirty = true;
     positionCard();
   }
@@ -145,7 +145,18 @@
     }
     return x;
   }
+  function phoneFit() {
+    // phones: while a story card is open, the globe sits in the clear space above the card and the strip
+    var c = $('pride-card');
+    if (W <= 760 && state.mode === 'pride' && state.prideSel && c && c.style.display !== 'none') {
+      var top = state.hdTop || 60, bottom = c.getBoundingClientRect().top - 8, free = bottom - top;
+      if (free > 120) return { cy: top + free / 2, r: Math.min(baseR0, free / 2 * 0.97) };
+    }
+    return { cy: CY0, r: baseR0 };
+  }
   function applyProjection() {
+    var ft = phoneFit();
+    if (Math.abs(ft.cy - CY) > .5 || Math.abs(ft.r - baseR) > .5) { CY += (ft.cy - CY) * .2; baseR += (ft.r - baseR) * .2; state.dirty = true; } else { CY = ft.cy; baseR = ft.r; }
     var tx = cxTarget(); if (!CX) CX = tx; if (Math.abs(tx - CX) > .5) { CX += (tx - CX) * .18; state.dirty = true; } else CX = tx;
     projection.scale(baseR * state.k).translate([CX, CY]).rotate([state.rot[0], state.rot[1], 0]);
   }
@@ -273,6 +284,7 @@
       state.rot[0] += dt * 0.006 / Math.max(1, state.k); state.dirty = true;
     }
     if (state.mode === 'pride' && !reduceMotion && (!state.lastPrideDraw || performance.now() - state.lastPrideDraw > 40)) { state.dirty = true; state.lastPrideDraw = performance.now(); }
+    if (!state.dirty && W <= 760 && state.prideSel) { var ft0 = phoneFit(); if (Math.abs(ft0.cy - CY) > .5 || Math.abs(ft0.r - baseR) > .5) state.dirty = true; }
     if (state.dirty) { state.dirty = false; draw(); positionCard(); }
     requestAnimationFrame(frame);
   }
@@ -566,7 +578,7 @@
   }
   function openStory(id) {
     var x = storyById(id); if (!x) return; var P = state.pride, col = P.cats[x.cat].color;
-    state.prideSel = id; state.auto = false; state.idleAt = performance.now() + 30000;
+    state.prideSel = id; document.body.classList.add('story-on'); state.auto = false; state.idleAt = performance.now() + 30000;
     var pts = [[x.origin.lng, x.origin.lat]].concat(x.landed.map(function (l) { return [l.lng, l.lat]; }));
     var c = d3.geoCentroid({ type: 'MultiPoint', coordinates: pts });
     var bb = d3.geoBounds({ type: 'MultiPoint', coordinates: pts }), dx = Math.abs(bb[1][0] - bb[0][0]); if (dx > 180) dx = 360 - dx;
@@ -580,7 +592,7 @@
     var it = $('pride-list').querySelectorAll('.item'); Array.prototype.forEach.call(it, function (i) { i.classList.toggle('on', i.getAttribute('data-id') === id); });
     state.dirty = true;
   }
-  function closeStory() { var c = $('pride-card'); if (c) c.style.display = 'none'; state.prideSel = null; state.dirty = true; Array.prototype.forEach.call(document.querySelectorAll('#pride-list .item.on'), function (i) { i.classList.remove('on'); }); }
+  function closeStory() { var c = $('pride-card'); if (c) c.style.display = 'none'; state.prideSel = null; document.body.classList.remove('story-on'); state.dirty = true; Array.prototype.forEach.call(document.querySelectorAll('#pride-list .item.on'), function (i) { i.classList.remove('on'); }); }
   function drawPride(t) {
     var P = state.pride; state.prideHits = []; if (!P) return;
     var list = prideStories(), HUB = [-76.79, 17.97], placed = [];
@@ -613,7 +625,7 @@
           ctx.beginPath(); ctx.arc(dp[0], dp[1], sel ? 5 : 3, 0, 7); ctx.fillStyle = sel ? '#fff' : col; ctx.globalAlpha = dim ? .3 : 1; ctx.fill();
           ctx.beginPath(); ctx.arc(dp[0], dp[1], (sel ? 5 : 3) + bl * 10, 0, 7); ctx.strokeStyle = col; ctx.globalAlpha = (dim ? .2 : .8) * (1 - bl); ctx.lineWidth = 1.2; ctx.stroke(); ctx.globalAlpha = 1;
           state.prideHits.push({ id: x.id, x: dp[0], y: dp[1] });
-          if (sel) putLabel(l.n, dp[0], dp[1], true);
+          if (sel) putLabel(W <= 760 ? l.n.split(':')[0] : l.n, dp[0], dp[1], true);
         }
       });
       // where it began: one shared Kingston bead; a story that began somewhere else has its own bead at that real place
