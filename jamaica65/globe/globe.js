@@ -1,0 +1,497 @@
+/* Jamaica65 globe. Original code (d3-geo orthographic on a canvas); the page layout follows covidvisualizer.com.
+   Data: j65_snapshot() (public, no people or contact details). */
+(function () {
+  'use strict';
+  var J = window.J65, esc = J.esc;
+  var BASE = '/jamaica65/globe/';
+  var reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var globeEl = $('globe');
+  var canvas = document.createElement('canvas');
+  globeEl.appendChild(canvas);
+  var ctx = canvas.getContext('2d');
+
+  var W = 0, H = 0, DPR = 1, baseR = 100;
+  var projection = d3.geoOrthographic().clipAngle(90).precision(0.4);
+  var path = d3.geoPath(projection, ctx);
+  var sphere = { type: 'Sphere' };
+  var graticule = d3.geoGraticule10();
+
+  var state = {
+    k: 1, rot: [20, -15], auto: true, idleAt: performance.now() + 3000,
+    mode: 'events',                 // 'events' or 'network'
+    sel: null,                      // selected place {key,name,level,lat,lng,iso2,...}
+    snap: null, countries: [], world: null, land: [], states: null, counties: null,
+    byIso: {}, byKey: {}, childrenOf: {}, agg: {}, max: { events: 1, network: 1 },
+    anim: null, drag: null, pointers: {}, pinch: null, dirty: true
+  };
+
+  /* ───────── colour ramps ───────── */
+  function hex(h) { return [parseInt(h.substr(1, 2), 16), parseInt(h.substr(3, 2), 16), parseInt(h.substr(5, 2), 16)]; }
+  function lerp(a, b, t) { return a.map(function (v, i) { return Math.round(v + (b[i] - v) * t); }); }
+  function rgb(c) { return 'rgb(' + c[0] + ',' + c[1] + ',' + c[2] + ')'; }
+  var NONE = hex('#131313');
+  var RAMPS = {
+    events: [hex('#0b3a1d'), hex('#0a7a35'), hex('#00b04a'), hex('#f5c400')],
+    network: [hex('#0b2a3d'), hex('#14577d'), hex('#2f7fb8'), hex('#59a0f1')]
+  };
+  function heat(v, max, mode) {
+    if (!v) return rgb(NONE);
+    var t = Math.min(1, Math.pow(v / max, 0.45)), r = RAMPS[mode], seg = t * (r.length - 1), i = Math.min(r.length - 2, Math.floor(seg));
+    return rgb(lerp(r[i], r[i + 1], seg - i));
+  }
+
+  /* ───────── data ───────── */
+  var WEIGHT = { idea: 1, planned: 2, confirmed: 3, held: 3 };
+  function build(snap) {
+    state.snap = snap;
+    var byKey = {}, children = {}, agg = {};
+    snap.places.forEach(function (p) { byKey[p.k] = p; (children[p.p || ''] = children[p.p || ''] || []).push(p); });
+    function a(k) { return agg[k] || (agg[k] = { events: 0, score: 0, confirmed: 0, places: 0, orgs: 0, reps: 0, recent: false, list: [] }); }
+    var now = Date.now();
+    snap.events.forEach(function (e) {
+      var p = byKey[e.pk]; if (!p) return;
+      var chain = [], cur = p, guard = 0;
+      while (cur && guard++ < 6) { chain.push(cur); cur = byKey[cur.p]; }
+      chain.forEach(function (c) {
+        var x = a(c.k); x.events++; x.score += WEIGHT[e.s] || 1; if (e.s === 'confirmed') x.confirmed++;
+        if (e.u && now - Date.parse(e.u) < 14 * 864e5) x.recent = true;
+        x.list.push(e);
+      });
+    });
+    snap.places.forEach(function (p) {
+      var chain = [], cur = p, guard = 0;
+      while (cur && guard++ < 6) { chain.push(cur); cur = byKey[cur.p]; }
+      chain.forEach(function (c) { var x = a(c.k); if (c.k !== p.k || p.l !== 'country') x.places += (c.k === p.k ? 0 : 1); x.orgs += (p.cn || 0); x.reps += (p.reps || 0); });
+    });
+    state.byKey = byKey; state.childrenOf = children; state.agg = agg;
+    var mx = { events: 1, network: 1 };
+    state.countries.forEach(function (c) {
+      var x = agg['C-' + c.iso2]; if (!x) return;
+      mx.events = Math.max(mx.events, x.score); mx.network = Math.max(mx.network, x.orgs);
+    });
+    state.max = mx;
+    // totals
+    var countriesWith = 0, allEvents = snap.events.length, confirmed = snap.events.filter(function (e) { return e.s === 'confirmed'; }).length;
+    state.countries.forEach(function (c) { var x = agg['C-' + c.iso2]; if (x && (x.events || x.orgs)) countriesWith++; });
+    var orgs = snap.places.reduce(function (s, p) { return s + (p.cn || 0); }, 0);
+    var reps = snap.places.reduce(function (s, p) { return s + (p.reps || 0); }, 0);
+    countTo($('total-events'), allEvents); countTo($('total-places'), snap.places.length); countTo($('total-orgs'), orgs); countTo($('total-reps'), reps);
+    $('total-confirmed').textContent = confirmed ? '(' + confirmed + ' confirmed)' : '';
+    var t = snap.ts ? new Date(snap.ts) : new Date();
+    Array.prototype.forEach.call(document.getElementsByClassName('timestamp'), function (el) { el.textContent = t.toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); });
+    state.dirty = true;
+  }
+  function countTo(el, n) {
+    var from = +el.textContent.replace(/,/g, '') || 0, t0 = performance.now(), dur = reduceMotion ? 0 : 900;
+    (function step(t) {
+      var p = dur ? Math.min(1, (t - t0) / dur) : 1;
+      el.textContent = Math.round(from + (n - from) * (1 - Math.pow(1 - p, 3))).toLocaleString();
+      if (p < 1) requestAnimationFrame(step);
+    })(performance.now());
+  }
+  function scoreOf(key) {
+    var x = state.agg[key]; if (!x) return 0;
+    return state.mode === 'events' ? x.score : x.orgs;
+  }
+  function colorOfKey(key) { return heat(scoreOf(key), state.mode === 'events' ? state.max.events : state.max.network, state.mode); }
+
+  function fetchJSON(u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); }); }
+  function load() {
+    var tasks = [fetchJSON(BASE + 'data/countries.json'), fetchJSON(BASE + 'data/world-50m.json'), J.rpc('j65_snapshot')];
+    return Promise.all(tasks).then(function (r) {
+      state.countries = r[0];
+      var feats = topojson.feature(r[1], r[1].objects.countries).features;
+      state.land = r[0].map(function (c) { var f = feats[c.i]; f.__c = c; return f; });
+      state.countries.forEach(function (c) { if (c.iso2) state.byIso[c.iso2] = c; });
+      build(r[2]);
+    });
+  }
+  function refresh() {
+    J.rpc('j65_snapshot').then(function (s) { build(s); }).catch(function () { /* keep showing the last data */ });
+  }
+
+  /* ───────── sizing and drawing ───────── */
+  function resize() {
+    DPR = Math.min(2, window.devicePixelRatio || 1);
+    W = globeEl.clientWidth; H = globeEl.clientHeight;
+    canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
+    canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+    baseR = Math.min(W, H) * 0.42;
+    state.dirty = true;
+    positionCard();
+  }
+  function applyProjection() {
+    projection.scale(baseR * state.k).translate([W / 2, H / 2]).rotate([state.rot[0], state.rot[1], 0]);
+  }
+  function loadStates() {
+    if (state.states) return Promise.resolve();
+    return fetchJSON(BASE + 'data/us-states-10m.json').then(function (t) { state.states = topojson.feature(t, t.objects.states).features; state.dirty = true; });
+  }
+  function loadCounties() {
+    if (state.counties) return Promise.resolve();
+    return fetchJSON(BASE + 'data/us-counties-10m.json').then(function (t) { state.counties = topojson.feature(t, t.objects.counties).features; state.dirty = true; });
+  }
+  function centerLL() { var c = projection.invert([W / 2, H / 2]); return c; }
+  function visible(lng, lat) {
+    var c = [-state.rot[0], -state.rot[1]];
+    return d3.geoDistance([lng, lat], c) < Math.PI / 2 - 0.02;
+  }
+  function usActive() {
+    var s = state.sel; if (!s) return false;
+    return s.iso2 === 'US' || (s.key && s.key.indexOf('US-') === 0) || (s.parentIso === 'US');
+  }
+
+  function draw() {
+    applyProjection();
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    // glow
+    var R = baseR * state.k, g = ctx.createRadialGradient(W / 2, H / 2, R * 0.96, W / 2, H / 2, R * 1.12);
+    g.addColorStop(0, 'rgba(20,160,80,.35)'); g.addColorStop(1, 'rgba(20,160,80,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(W / 2, H / 2, R * 1.12, 0, 7); ctx.fill();
+    // ocean
+    var og = ctx.createRadialGradient(W / 2 - R * 0.3, H / 2 - R * 0.3, R * 0.1, W / 2, H / 2, R);
+    og.addColorStop(0, '#0e2a1c'); og.addColorStop(1, '#03100a');
+    ctx.beginPath(); path(sphere); ctx.fillStyle = og; ctx.fill();
+    ctx.beginPath(); path(graticule); ctx.strokeStyle = 'rgba(255,255,255,.05)'; ctx.lineWidth = 0.5; ctx.stroke();
+    // countries
+    ctx.lineJoin = 'round';
+    for (var i = 0; i < state.land.length; i++) {
+      var f = state.land[i], c = f.__c;
+      ctx.beginPath(); path(f);
+      ctx.fillStyle = c.iso2 ? colorOfKey('C-' + c.iso2) : rgb(NONE); ctx.fill();
+      var ag = c.iso2 && state.agg['C-' + c.iso2];
+      if (ag && ag.recent) { ctx.strokeStyle = '#daa520'; ctx.lineWidth = 1.4; } else { ctx.strokeStyle = 'rgba(0,0,0,.65)'; ctx.lineWidth = 0.5; }
+      ctx.stroke();
+    }
+    // US states and counties
+    var showStates = state.states && state.k >= 2.2 && (usActive() || state.k >= 4);
+    if (showStates) {
+      for (var s = 0; s < state.states.length; s++) {
+        var st = state.states[s], fips = String(st.id).padStart(2, '0');
+        ctx.beginPath(); path(st);
+        ctx.fillStyle = colorOfKey('US-' + fips); ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 0.7; ctx.stroke();
+      }
+      var selFips = state.sel && state.sel.fips;
+      if (selFips && state.counties && state.k >= 4) {
+        ctx.lineWidth = 0.4; ctx.strokeStyle = 'rgba(255,255,255,.3)';
+        for (var q = 0; q < state.counties.length; q++) {
+          var co = state.counties[q]; if (String(co.id).padStart(5, '0').slice(0, 2) !== selFips) continue;
+          ctx.beginPath(); path(co);
+          ctx.fillStyle = colorOfKey('US-' + String(co.id).padStart(5, '0')); ctx.fill(); ctx.stroke();
+        }
+      }
+    }
+    // selected outline
+    if (state.sel && state.sel.feature) {
+      ctx.beginPath(); path(state.sel.feature); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6; ctx.stroke();
+    }
+    // pins: cities and other sub-places
+    var pinK = state.k >= 1.6 || state.sel;
+    state.snap && state.snap.places.forEach(function (p) {
+      if (p.l === 'country' || p.l === 'state') return;
+      if (!pinK && !(state.agg[p.k] && state.agg[p.k].events)) return;
+      if (!visible(p.ln, p.la)) return;
+      var xy = projection([p.ln, p.la]); if (!xy) return;
+      var a = state.agg[p.k], has = a && a.events, r = has ? 3.6 : 2.4;
+      ctx.beginPath(); ctx.arc(xy[0], xy[1], r, 0, 7);
+      ctx.fillStyle = has ? (a.confirmed ? '#f5c400' : '#25d22b') : (state.mode === 'network' ? '#59a0f1' : 'rgba(255,255,255,.55)');
+      ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.lineWidth = 0.8; ctx.stroke();
+      if (state.k >= 3.2) {
+        ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.font = '11px Rubik, sans-serif'; ctx.fillText(p.n, xy[0] + 6, xy[1] + 3);
+      }
+    });
+    // selected marker
+    if (state.sel && state.sel.lat != null && visible(state.sel.lng, state.sel.lat)) {
+      var m = projection([state.sel.lng, state.sel.lat]);
+      ctx.beginPath(); ctx.arc(m[0], m[1], 5, 0, 7); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+    }
+    // sphere edge
+    ctx.beginPath(); path(sphere); ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.lineWidth = 1; ctx.stroke();
+  }
+
+  /* ───────── animation loop ───────── */
+  var last = performance.now();
+  function frame(t) {
+    var dt = Math.min(64, t - last); last = t;
+    if (state.anim) {
+      var p = Math.min(1, (t - state.anim.t0) / state.anim.dur), e = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+      state.rot = [state.anim.r0[0] + (state.anim.r1[0] - state.anim.r0[0]) * e, state.anim.r0[1] + (state.anim.r1[1] - state.anim.r0[1]) * e];
+      state.k = state.anim.k0 + (state.anim.k1 - state.anim.k0) * e;
+      if (p >= 1) { var done = state.anim.done; state.anim = null; if (done) done(); }
+      state.dirty = true;
+    } else if (state.auto && !reduceMotion && !state.drag && t > state.idleAt) {
+      state.rot[0] += dt * 0.006 / Math.max(1, state.k); state.dirty = true;
+    }
+    if (state.dirty) { state.dirty = false; draw(); positionCard(); }
+    requestAnimationFrame(frame);
+  }
+  function goTo(lng, lat, k, done) {
+    var r1 = [-lng, -lat];
+    // shortest way round
+    var r0 = state.rot.slice(); var d = ((r1[0] - r0[0]) % 360 + 540) % 360 - 180; r1[0] = r0[0] + d;
+    state.auto = false;
+    state.anim = { t0: performance.now(), dur: reduceMotion ? 1 : 1400, r0: r0, r1: r1, k0: state.k, k1: k, done: done };
+  }
+
+  /* ───────── interaction ───────── */
+  function clampRot() { state.rot[1] = Math.max(-85, Math.min(85, state.rot[1])); }
+  canvas.addEventListener('pointerdown', function (e) {
+    canvas.setPointerCapture(e.pointerId);
+    state.pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    var ids = Object.keys(state.pointers);
+    if (ids.length === 1) { state.drag = { x: e.clientX, y: e.clientY, moved: 0, rot: state.rot.slice() }; state.anim = null; }
+    else if (ids.length === 2) { state.pinch = { d: pdist(), k: state.k }; state.drag = null; }
+  });
+  function pdist() { var p = Object.keys(state.pointers).map(function (i) { return state.pointers[i]; }); return Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y); }
+  canvas.addEventListener('pointermove', function (e) {
+    if (!state.pointers[e.pointerId]) return;
+    state.pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    if (state.pinch && Object.keys(state.pointers).length === 2) { setZoom(state.pinch.k * pdist() / state.pinch.d); return; }
+    if (!state.drag) return;
+    var dx = e.clientX - state.drag.x, dy = e.clientY - state.drag.y;
+    state.drag.moved = Math.max(state.drag.moved, Math.hypot(dx, dy));
+    if (state.drag.moved > 4) {
+      state.auto = false; removeCard();
+      state.rot = [state.drag.rot[0] + dx * 0.3 / state.k, state.drag.rot[1] - dy * 0.3 / state.k]; clampRot(); state.dirty = true;
+    }
+  });
+  function endPointer(e) {
+    var wasDrag = state.drag, moved = wasDrag ? wasDrag.moved : 99;
+    delete state.pointers[e.pointerId];
+    if (Object.keys(state.pointers).length < 2) state.pinch = null;
+    if (Object.keys(state.pointers).length === 0) {
+      state.drag = null;
+      if (e.type === 'pointerup' && moved <= 4 && wasDrag) clickAt(e.clientX, e.clientY);
+      state.idleAt = performance.now() + 6000;
+    }
+  }
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('wheel', function (e) { e.preventDefault(); setZoom(state.k * Math.exp(-e.deltaY * 0.0012)); state.auto = false; }, { passive: false });
+  function setZoom(k) { state.k = Math.max(1, Math.min(8, k)); state.dirty = true; if (state.k < 2.2 && state.sel && state.sel.level !== 'country') { /* keep card */ } }
+
+  function clickAt(cx, cy) {
+    var rect = canvas.getBoundingClientRect(), x = cx - rect.left, y = cy - rect.top;
+    applyProjection();
+    var ll = projection.invert([x, y]);
+    if (!ll || !isFinite(ll[0])) { clearSelection(); return; }
+    if (d3.geoDistance(ll, [-state.rot[0], -state.rot[1]]) > Math.PI / 2) { clearSelection(); return; }
+    // nearest pin within 12px
+    var best = null, bd = 12;
+    state.snap.places.forEach(function (p) {
+      if (p.l === 'country' || p.l === 'state' || !visible(p.ln, p.la)) return;
+      var xy = projection([p.ln, p.la]); if (!xy) return;
+      var d = Math.hypot(xy[0] - x, xy[1] - y); if (d < bd) { bd = d; best = p; }
+    });
+    if (best) { selectPlace(placeFromRow(best)); return; }
+    // county / state when zoomed in on the US
+    if (state.states && state.k >= 2.2) {
+      var hitS = state.states.filter(function (f) { return d3.geoContains(f, ll); })[0];
+      if (hitS) {
+        var fips = String(hitS.id).padStart(2, '0');
+        if (state.sel && state.sel.fips === fips && state.counties && state.k >= 3.5) {
+          var hitC = state.counties.filter(function (f) { return String(f.id).padStart(5, '0').slice(0, 2) === fips && d3.geoContains(f, ll); })[0];
+          if (hitC) { selectPlace(countyPlace(hitC, hitS)); return; }
+        }
+        selectPlace(statePlace(hitS)); return;
+      }
+    }
+    var hit = state.land.filter(function (f) { return d3.geoContains(f, ll); })[0];
+    if (hit) selectPlace(countryPlace(hit.__c, hit)); else clearSelection();
+  }
+
+  /* ───────── places ───────── */
+  var STATE_NAMES = null;
+  function countryPlace(c, feature) {
+    var key = c.iso2 ? 'C-' + c.iso2 : c.k, row = state.byKey[key];
+    return { key: key, name: nameOverride(c), level: 'country', lat: row ? row.la : c.lat, lng: row ? row.ln : c.lng, iso2: c.iso2, feature: feature, exists: !!row };
+  }
+  var NAMEFIX = { US: 'United States', KY: 'Cayman Islands', VG: 'British Virgin Islands', VC: 'St. Vincent & the Grenadines', TC: 'Turks & Caicos', CZ: 'Czech Republic', DO: 'Dominican Republic', SZ: 'Eswatini', AG: 'Antigua and Barbuda', TT: 'Trinidad & Tobago', TR: 'Türkiye' };
+  function nameOverride(c) { return (c.iso2 && NAMEFIX[c.iso2]) || c.name; }
+  function statePlace(f) {
+    var fips = String(f.id).padStart(2, '0'), key = 'US-' + fips, row = state.byKey[key];
+    var c = d3.geoCentroid(f);
+    return { key: key, name: (row && row.n) || f.properties.name, level: 'state', lat: row ? row.la : c[1], lng: row ? row.ln : c[0], iso2: 'US', fips: fips, feature: f, exists: !!row, parentKey: 'C-US' };
+  }
+  function countyPlace(f, st) {
+    var id = String(f.id).padStart(5, '0'), key = 'US-' + id, row = state.byKey[key], c = d3.geoCentroid(f);
+    return { key: key, name: (row && row.n) || f.properties.name, level: 'county', lat: c[1], lng: c[0], iso2: 'US', fips: id.slice(0, 2), feature: f, exists: !!row, parentKey: 'US-' + id.slice(0, 2), parentIso: 'US' };
+  }
+  function placeFromRow(p) {
+    var par = state.byKey[p.p];
+    var out = { key: p.k, name: p.n, level: p.l, lat: p.la, lng: p.ln, iso2: p.c, exists: true, parentKey: p.p, parentIso: p.c };
+    if (par && par.k && par.k.indexOf('US-') === 0) out.fips = par.k.slice(3, 5);
+    return out;
+  }
+
+  function selectPlace(p) {
+    state.sel = p; state.auto = false; removeCard();
+    var targetK = p.level === 'country' ? countryZoom(p) : p.level === 'state' ? 3 : p.level === 'county' ? 5 : 4;
+    var chain = p.iso2 === 'US' ? Promise.all([loadStates(), p.fips ? loadCounties() : Promise.resolve()]) : Promise.resolve();
+    goTo(p.lng, p.lat, Math.max(state.k < targetK ? targetK : state.k, targetK > 2 ? targetK : 1.8), function () { showCard(p); });
+    chain.catch(function () { });
+    $('view-more').style.display = 'none';
+    history.replaceState(null, '', '#' + encodeURIComponent(p.key));
+  }
+  function countryZoom(p) {
+    if (!p.feature) return 2;
+    var b = d3.geoBounds(p.feature), dx = Math.abs(b[1][0] - b[0][0]); if (dx > 180) dx = 360 - dx;
+    var dy = Math.abs(b[1][1] - b[0][1]); var span = Math.max(dx, dy * 1.6, 2);
+    return Math.max(1.5, Math.min(7, 70 / span));
+  }
+  function clearSelection() { state.sel = null; removeCard(); $('view-more').style.display = 'none'; state.dirty = true; history.replaceState(null, '', location.pathname + location.search); }
+
+  /* ───────── the card ───────── */
+  var card = null;
+  function removeCard() { if (card) { card.remove(); card = null; } }
+  function flagUrl(p) { return p.iso2 && p.level === 'country' ? 'https://flagcdn.com/w160/' + p.iso2.toLowerCase() + '.png' : (p.iso2 ? 'https://flagcdn.com/w160/' + p.iso2.toLowerCase() + '.png' : ''); }
+  function showCard(p) {
+    removeCard();
+    var a = state.agg[p.key] || { events: 0, confirmed: 0, orgs: 0, places: 0, list: [] };
+    var col = a.events ? (a.confirmed ? '#f5c400' : '#25d22b') : '#131313';
+    card = document.createElement('div'); card.className = 'earth-overlay';
+    var evs = a.list.slice().sort(function (x, y) { return (x.d || '9') < (y.d || '9') ? -1 : 1; }).slice(0, 2);
+    var evHtml = evs.map(function (e) { return '<div class="evline"><b>' + esc(J.STATUS_LABEL[e.s] || e.s) + '</b> ' + esc(e.t) + '<br>' + esc(J.fmtRange(e.d, e.de)) + '</div>'; }).join('');
+    var summary = a.events ? '<span class="color-cases">' + a.events + '</span> celebration' + (a.events === 1 ? '' : 's') : '<span class="tiny">No celebration listed yet</span>';
+    card.innerHTML =
+      (flagUrl(p) ? '<img alt="" src="' + flagUrl(p) + '" onerror="this.style.display=\'none\'">' : '') +
+      '<div class="title" style="background-color:' + col + ';color:' + (a.confirmed ? '#000' : '#fff') + '">' + esc(p.name) + '</div>' +
+      '<div class="info">' + summary + '<div class="changed"><span class="time">' + (a.orgs ? a.orgs + ' organization' + (a.orgs === 1 ? '' : 's') + ' mapped' : '&nbsp;') + '</span></div>' + evHtml + '</div>';
+    document.body.appendChild(card);
+    positionCard();
+    var vm = $('view-more');
+    vm.style.display = 'inline-block';
+    vm.textContent = (p.level === 'country' ? 'View this country' : 'View this place') + ' \u00bb';
+    vm.onclick = function () { location.href = BASE + 'place/?k=' + encodeURIComponent(p.key) + (p.exists ? '' : '&n=' + encodeURIComponent(p.name) + '&l=' + p.level + '&lat=' + (+p.lat).toFixed(3) + '&lng=' + (+p.lng).toFixed(3) + (p.parentKey ? '&p=' + encodeURIComponent(p.parentKey) : '')); };
+    document.title = p.name + ' | Jamaica 65 Globe';
+    state.dirty = true;
+  }
+  function positionCard() {
+    if (!card || !state.sel) return;
+    var s = state.sel; if (s.lat == null) return;
+    if (!visible(s.lng, s.lat)) { card.style.display = 'none'; return; }
+    var xy = projection([s.lng, s.lat]); if (!xy) return;
+    card.style.display = 'block';
+    var r = canvas.getBoundingClientRect();
+    card.style.left = Math.max(95, Math.min(W - 95, xy[0] + r.left)) + 'px'; card.style.top = Math.max(150, xy[1] + r.top) + 'px';
+  }
+
+  /* ───────── modals, search, list ───────── */
+  var openEl = null, lastFocus = null;
+  window.openModal = function (id) {
+    lastFocus = document.activeElement; openEl = $(id); openEl.classList.add('is-open'); openEl.setAttribute('aria-hidden', 'false');
+    var c = openEl.querySelector('.modal__close'); if (c) c.focus();
+    if (id === 'more-info') { var d = J.daysToIndependence(); $('days-left').textContent = d > 0 ? d + ' days from today' : d === 0 ? 'today!' : 'celebrated'; }
+  };
+  function closeModal() { if (!openEl) return; openEl.classList.remove('is-open'); openEl.setAttribute('aria-hidden', 'true'); openEl = null; if (lastFocus) lastFocus.focus(); }
+  document.addEventListener('click', function (e) {
+    if (!openEl) return;
+    var t = e.target;
+    if (t.hasAttribute && t.hasAttribute('data-close')) closeModal();
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { if (openEl) closeModal(); else closeSearch(); } });
+
+  window.openLeaderboard = function () {
+    var rows = state.snap.places.map(function (p) { return { p: p, s: state.agg[p.k] || { events: 0, score: 0, orgs: 0 } }; });
+    state.countries.forEach(function (c) { if (c.iso2 && !state.byKey['C-' + c.iso2] && state.agg['C-' + c.iso2]) rows.push({ p: { k: 'C-' + c.iso2, n: nameOverride(c), l: 'country', c: c.iso2, la: c.lat, ln: c.lng }, s: state.agg['C-' + c.iso2] }); });
+    rows.sort(function (a, b) { return b.s.score - a.s.score || b.s.orgs - a.s.orgs || a.p.n.localeCompare(b.p.n); });
+    $('place-list').innerHTML = rows.map(function (r, i) {
+      var p = r.p, f = p.c ? 'https://flagcdn.com/w80/' + p.c.toLowerCase() + '.png' : '';
+      return '<div class="country" role="button" tabindex="0" data-k="' + esc(p.k) + '"><div class="country-flag" style="background-image:url(' + f + ')"></div><div class="country-info"><div class="country-name">' + (i + 1) + '. ' + esc(p.n) + ' <span class="tiny">' + esc(p.l) + '</span></div><div class="country-cases">' + (r.s.events || 0) + ' celebration' + (r.s.events === 1 ? '' : 's') + ' <span class="tiny">&middot; ' + (r.s.orgs || 0) + ' orgs</span></div></div></div>';
+    }).join('');
+    openModal('all-places');
+  };
+  $('place-list').addEventListener('click', function (e) {
+    var el = e.target.closest('.country'); if (!el) return; flyToKey(el.getAttribute('data-k')); closeModal();
+  });
+  $('place-list').addEventListener('keydown', function (e) { if (e.key === 'Enter') { var el = e.target.closest('.country'); if (el) { flyToKey(el.getAttribute('data-k')); closeModal(); } } });
+
+  function flyToKey(key) {
+    var row = state.byKey[key];
+    if (key.indexOf('C-') === 0) {
+      var c = state.countries.filter(function (x) { return x.k === key || ('C-' + x.iso2) === key; })[0];
+      if (c) { selectPlace(countryPlace(c, state.land[state.countries.indexOf(c)])); return; }
+    }
+    if (key.indexOf('US-') === 0 && key.length === 5) {
+      loadStates().then(function () { var f = state.states.filter(function (s) { return String(s.id).padStart(2, '0') === key.slice(3); })[0]; if (f) selectPlace(statePlace(f)); });
+      return;
+    }
+    if (row) selectPlace(placeFromRow(row));
+  }
+
+  var searchBox = null;
+  window.openSearch = function () {
+    if (searchBox) { searchBox.input.focus(); return; }
+    var h1 = $('title'); h1.dataset.t = h1.textContent;
+    h1.innerHTML = '<input type="text" id="search-input" placeholder="SEARCH A PLACE" autocomplete="off" aria-label="Search for a country, state or city">';
+    var list = document.createElement('div'); list.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);top:70px;background:#111;border:1px solid #daa520;border-radius:8px;min-width:260px;max-width:90vw;display:none;text-align:left;z-index:30;overflow:hidden';
+    $('header').appendChild(list);
+    var input = $('search-input'); searchBox = { input: input, list: list }; input.focus();
+    input.addEventListener('input', function () {
+      var q = input.value.trim().toLowerCase(); if (!q) { list.style.display = 'none'; return; }
+      var pool = [];
+      state.countries.forEach(function (c) { pool.push({ k: c.iso2 ? 'C-' + c.iso2 : c.k, n: nameOverride(c), l: 'country', w: 3, extra: c.iso2 || '' }); });
+      state.snap.places.forEach(function (p) { if (p.l !== 'country') pool.push({ k: p.k, n: p.n, l: p.l, w: 2, extra: p.c }); });
+      var res = pool.map(function (x) { var n = x.n.toLowerCase(), s = n.indexOf(q); return { x: x, s: s === 0 ? 0 : s > 0 ? 1 : (x.extra.toLowerCase() === q ? 2 : 9) }; })
+        .filter(function (r) { return r.s < 9; }).sort(function (a, b) { return a.s - b.s || b.x.w - a.x.w || a.x.n.localeCompare(b.x.n); }).slice(0, 8);
+      list.innerHTML = res.map(function (r) { return '<div role="option" tabindex="0" data-k="' + esc(r.x.k) + '" style="padding:10px 14px;color:#fff;cursor:pointer;border-bottom:1px solid #222">' + esc(r.x.n) + ' <span class="tiny">' + esc(r.x.l) + '</span></div>'; }).join('') || '<div style="padding:10px 14px;color:#999">No match</div>';
+      list.style.display = 'block';
+    });
+    list.addEventListener('click', function (e) { var el = e.target.closest('[data-k]'); if (el) { flyToKey(el.getAttribute('data-k')); closeSearch(); } });
+    list.addEventListener('keydown', function (e) { if (e.key === 'Enter') { var el = e.target.closest('[data-k]'); if (el) { flyToKey(el.getAttribute('data-k')); closeSearch(); } } });
+    input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { var first = list.querySelector('[data-k]'); if (first) { flyToKey(first.getAttribute('data-k')); closeSearch(); } } });
+  };
+  function closeSearch() {
+    if (!searchBox) return;
+    var h1 = $('title'); h1.textContent = h1.dataset.t || 'JAMAICA 65'; searchBox.list.remove(); searchBox = null;
+  }
+
+  window.switchMode = function (network) {
+    state.mode = network ? 'network' : 'events';
+    $('legend-title').textContent = network ? 'Legend (outreach network)' : 'Legend (celebrations)';
+    $('legend-start').textContent = network ? 'No contacts yet' : 'No plans yet';
+    $('legend-end').textContent = network ? 'Most mapped' : 'Confirmed';
+    $('gradient').className = network ? 'network' : '';
+    state.dirty = true;
+  };
+
+  /* ───────── particles (original, small) ───────── */
+  (function particles() {
+    if (reduceMotion) return;
+    var pc = document.createElement('canvas'), pctx = pc.getContext('2d'); $('particles').appendChild(pc);
+    var pts = [], cols = ['#fdcf58', '#757676', '#0a7a35', '#00b04a', '#f5c400'];
+    function size() { pc.width = innerWidth; pc.height = innerHeight; }
+    size(); addEventListener('resize', size);
+    for (var i = 0; i < 70; i++) pts.push({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, r: 1 + Math.random() * 2.2, a: 0.15 + Math.random() * 0.4, c: cols[i % cols.length], vx: (Math.random() - .5) * 0.25, vy: (Math.random() - .5) * 0.25 });
+    (function tick() {
+      pctx.clearRect(0, 0, pc.width, pc.height);
+      pts.forEach(function (p) {
+        p.x += p.vx; p.y += p.vy; if (p.x < 0) p.x = pc.width; if (p.x > pc.width) p.x = 0; if (p.y < 0) p.y = pc.height; if (p.y > pc.height) p.y = 0;
+        pctx.globalAlpha = p.a; pctx.fillStyle = p.c; pctx.beginPath(); pctx.arc(p.x, p.y, p.r, 0, 7); pctx.fill();
+      });
+      requestAnimationFrame(tick);
+    })();
+  })();
+
+  /* ───────── start ───────── */
+  addEventListener('resize', resize);
+  resize();
+  requestAnimationFrame(frame);
+  load().then(function () {
+    $('loader').style.display = 'none';
+    ['header', 'footer', 'legend', 'leaderboard', 'search', 'represent'].forEach(function (id) { var e = $(id); if (e) e.style.display = 'block'; });
+    $('header').style.display = 'block';
+    if (window.innerWidth < 680) $('legend').style.display = 'none';
+    var h = decodeURIComponent((location.hash || '').slice(1));
+    if (h) flyToKey(h); else state.idleAt = performance.now() + 3000;
+    setInterval(refresh, 120000);
+  }).catch(function (err) {
+    $('loader').style.display = 'none';
+    $('subtitle').textContent = 'The globe could not load its data. Please refresh. (' + err.message + ')';
+    $('header').style.display = 'block';
+  });
+})();

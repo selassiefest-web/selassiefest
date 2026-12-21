@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Jamaica 65 Globe: representative page</title>
+<meta name="robots" content="noindex, nofollow" />
+<meta name="referrer" content="no-referrer" />
+<link href="/jamaica65/globe/globe.css" rel="stylesheet" />
+<style>
+  html,body{overflow:auto;height:auto;min-height:100vh}
+  .wrap{max-width:820px;margin:0 auto;padding:70px 20px 90px;color:#fff;text-align:left}
+  h1{text-align:center;opacity:.9;margin:0 0 4px}.sub{text-align:center;color:rgba(255,255,255,.6);margin:10px 0 26px!important}
+  h2{color:#daa520;font-size:1.05rem;margin:30px 0 10px;opacity:1}
+  .box{background:#111;border:1px solid #2a2a2a;border-radius:8px;padding:14px 16px;margin-bottom:10px}
+  .box h3{margin:0 0 4px;font-size:1.05rem;font-weight:500}.box p{margin:4px 0;color:#ddd;font-size:.92rem;opacity:.9}
+  label{display:block;font-size:.8rem;color:#aaa;margin:10px 0 3px}
+  input,select,textarea{width:100%;box-sizing:border-box;background:#0a0a0a;color:#fff;border:1px solid #3a3a3a;border-radius:6px;padding:9px 10px;font:inherit;font-size:.95rem}
+  textarea{min-height:80px;resize:vertical}
+  input:focus,select:focus,textarea:focus{border-color:#daa520;outline:0}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media(max-width:560px){.row{grid-template-columns:1fr}}
+  button.go,.btn{background:#0a6b30;color:#fff;border:0;border-radius:6px;padding:10px 16px;cursor:pointer;font:inherit;font-size:.9rem;margin-top:12px;margin-right:8px}
+  button.go:hover{background:#08572a}
+  button.ghost{background:#222;color:#ddd}button.danger{background:#7a1c1c}
+  .msg{margin-top:10px;font-size:.9rem;min-height:1.2em}.ok{color:#25d22b}.err{color:#ff8c7a}
+  .badge{display:inline-block;font-size:.7rem;padding:2px 8px;border-radius:10px;margin-right:6px;text-transform:uppercase;letter-spacing:.04em}
+  .b-confirmed{background:#f5c400;color:#000}.b-planned{background:#0a7a35}.b-idea{background:#333}.b-held{background:#59a0f1;color:#000}
+  #mini{width:100%;height:auto;border:1px solid #3a3a3a;border-radius:6px;cursor:crosshair;background:#04140b;display:block;margin-top:6px;touch-action:none}
+  .tiny{color:#999;font-size:.8rem}
+  .contact{border-bottom:1px solid #222;padding:8px 0;font-size:.9rem}
+</style>
+</head>
+<body>
+<a id="back" href="/jamaica65/globe/">&#171; Globe</a>
+<div class="wrap" id="app"><p class="sub">Loading&hellip;</p></div>
+<script src="/jamaica65/globe/lib/d3-array.min.js"></script>
+<script src="/jamaica65/globe/lib/d3-geo.min.js"></script>
+<script src="/jamaica65/globe/lib/topojson-client.min.js"></script>
+<script src="/jamaica65/globe/j65.js"></script>
+<script>
+(function(){
+  var J=window.J65, esc=J.esc, app=document.getElementById('app');
+  var KEY=(new URLSearchParams(location.search)).get('k')||'';
+  var data=null, cur=null, world=null;
+  function say(id,msg,ok){var el=document.getElementById(id);if(el){el.className='msg '+(ok?'ok':'err');el.textContent=msg;}}
+  function find(k){return data.places.filter(function(p){return p.k===k;})[0];}
+  function depth(p){var d=0,x=p,g=0;while(x&&x.p&&g++<8){x=find(x.p);d++;}return d;}
+  function load(){
+    return J.rpc('j65_rep_load',{p_key:KEY}).then(function(d){
+      if(!d){app.innerHTML='<h1>This link is not active</h1><p class="sub">It may have expired or been replaced. Please contact Ras Tafari Inc. at <a href="mailto:stephen@selassiefest.com">stephen@selassiefest.com</a> for a new one.</p>';return false;}
+      data=d; if(!cur||!find(cur))cur=d.root.k; return true;
+    });
+  }
+  function render(){
+    var p=find(cur), evs=data.events.filter(function(e){return e.pk===cur;}), note=data.notes.filter(function(n){return n.pk===cur;})[0]||{};
+    var opts=data.places.slice().sort(function(a,b){return depth(a)-depth(b)||a.n.localeCompare(b.n);}).map(function(x){return '<option value="'+esc(x.k)+'"'+(x.k===cur?' selected':'')+'>'+'\u00a0\u00a0'.repeat(depth(x))+esc(x.n)+' ('+esc(x.l)+')</option>';}).join('');
+    var h='<h1>'+esc(data.root.n)+'</h1><p class="sub">Welcome, '+esc(data.rep.name)+(data.rep.org?' ('+esc(data.rep.org)+')':'')+'. What you enter here appears on the Jamaica 65 globe for everyone. You can change only '+esc(data.root.n)+' and the places under it.</p>';
+    h+='<label for="pick">Working on</label><select id="pick">'+opts+'</select>';
+    h+='<h2>Greeting and needs for '+esc(p.n)+'</h2><div class="box"><label for="n-g">A greeting to visitors (what is special about Jamaica 65 here)</label><textarea id="n-g" maxlength="800">'+esc(note.greeting||'')+'</textarea>'+
+       '<label for="n-n">What would help (volunteers, venue, sponsors, performers)</label><textarea id="n-n" maxlength="800">'+esc(note.needs||'')+'</textarea>'+
+       '<label for="n-w">Website (optional, starts with https://)</label><input id="n-w" value="'+esc(note.website||'')+'" maxlength="300"><button class="go" id="n-save">Save</button><div id="n-msg" class="msg"></div></div>';
+    h+='<h2>Celebrations in '+esc(p.n)+'</h2><div id="evs">'+(evs.length?evs.map(function(e){return '<div class="box"><h3>'+esc(e.t)+'</h3><p><span class="badge b-'+esc(e.s)+'">'+esc(J.STATUS_LABEL[e.s]||e.s)+'</span>'+esc(J.fmtRange(e.d,e.de))+(e.vis===false?' <span class="tiny">(hidden)</span>':'')+'</p>'+(e.v?'<p>'+esc(e.v)+'</p>':'')+'<button class="go ghost" data-edit="'+esc(e.id)+'">Edit</button>'+(e.vis===false?'':'<button class="go danger" data-del="'+esc(e.id)+'">Remove from globe</button>')+'</div>';}).join(''):'<div class="box"><p>None yet. Add the first below.</p></div>')+'</div>';
+    h+='<div class="box" id="ev-form"><h3 id="ev-title">Add a celebration</h3><input type="hidden" id="e-id"><label for="e-t">Name of the celebration</label><input id="e-t" maxlength="160">'+
+       '<div class="row"><div><label for="e-o">Organized by</label><input id="e-o" maxlength="160"></div><div><label for="e-k">Kind</label><select id="e-k">'+Object.keys(J.KIND_LABEL).map(function(k){return '<option value="'+k+'">'+J.KIND_LABEL[k]+'</option>';}).join('')+'</select></div></div>'+
+       '<div class="row"><div><label for="e-s">Status</label><select id="e-s"><option value="idea">Idea (thinking about it)</option><option value="planned">Planned (organizing it)</option><option value="confirmed">Confirmed (date and place are set)</option><option value="held">Held (already happened)</option></select></div><div><label for="e-v">Venue or place</label><input id="e-v" maxlength="200"></div></div>'+
+       '<div class="row"><div><label for="e-d">Starts</label><input id="e-d" type="date"></div><div><label for="e-de">Ends (optional)</label><input id="e-de" type="date"></div></div>'+
+       '<label for="e-w">Website (optional)</label><input id="e-w" maxlength="300" placeholder="https://"><label for="e-m">Short description</label><textarea id="e-m" maxlength="1200"></textarea>'+
+       '<button class="go" id="e-save">Save celebration</button><button class="go ghost" id="e-clear">Clear</button><div id="e-msg" class="msg"></div></div>';
+    h+='<h2>Add a place under '+esc(p.n)+'</h2><div class="box"><p class="tiny">A state, county, region, city or town. Click the map to set where it is, or type the numbers.</p><div class="row"><div><label for="a-n">Name</label><input id="a-n" maxlength="120"></div><div><label for="a-l">Kind of place</label><select id="a-l"><option value="city">City</option><option value="town">Town</option><option value="county">County</option><option value="region">Region</option><option value="state">State</option></select></div></div>'+
+       '<canvas id="mini" width="760" height="380" aria-label="World map. Click to set the location."></canvas><div class="row"><div><label for="a-la">Latitude</label><input id="a-la" inputmode="decimal"></div><div><label for="a-ln">Longitude</label><input id="a-ln" inputmode="decimal"></div></div>'+
+       '<button class="go" id="a-save">Add place</button><div id="a-msg" class="msg"></div></div>';
+    h+='<h2>Contacts shared with you</h2>'+(data.contacts.length?data.contacts.map(function(c){return '<div class="contact"><b>'+esc(c.org)+'</b>'+(c.type?' <span class="tiny">'+esc(c.type)+'</span>':'')+'<br>'+[c.person,c.role,c.phone,c.email].filter(Boolean).map(esc).join(' &middot; ')+(c.address?'<br>'+esc(c.address):'')+(c.note?'<br><span class="tiny">'+esc(c.note)+'</span>':'')+'</div>';}).join(''):'<div class="box"><p>Ras Tafari Inc. has not shared any contacts for this area yet. When it does, they appear here and nowhere on the public globe.</p></div>');
+    app.innerHTML=h; wire();
+  }
+  function wire(){
+    document.getElementById('pick').onchange=function(){cur=this.value;render();};
+    document.getElementById('n-save').onclick=function(){
+      J.rpc('j65_rep_save_place_note',{p_key:KEY,p_place_key:cur,p:{greeting:v('n-g'),needs:v('n-n'),website:v('n-w')}}).then(function(){say('n-msg','Saved. It is on the globe now.',1);return load();}).catch(function(e){say('n-msg',e.message);});
+    };
+    Array.prototype.forEach.call(document.querySelectorAll('[data-edit]'),function(b){b.onclick=function(){
+      var e=data.events.filter(function(x){return x.id===b.getAttribute('data-edit');})[0]; if(!e)return;
+      set('e-id',e.id);set('e-t',e.t);set('e-o',e.o||'');set('e-k',e.kd||'celebration');set('e-s',e.s);set('e-v',e.v||'');set('e-d',(e.d||'').slice(0,10));set('e-de',(e.de||'').slice(0,10));set('e-w',e.w||'');set('e-m',e.sm||'');
+      document.getElementById('ev-title').textContent='Edit celebration';document.getElementById('ev-form').scrollIntoView({behavior:'smooth'});};});
+    Array.prototype.forEach.call(document.querySelectorAll('[data-del]'),function(b){b.onclick=function(){
+      if(!confirm('Remove this celebration from the globe?'))return;
+      J.rpc('j65_rep_delete_event',{p_key:KEY,p_event_id:b.getAttribute('data-del')}).then(load).then(render).catch(function(e){alert(e.message);});};});
+    document.getElementById('e-clear').onclick=render;
+    document.getElementById('e-save').onclick=function(){
+      J.rpc('j65_rep_save_event',{p_key:KEY,p_place_key:cur,p:{id:v('e-id'),title:v('e-t'),org_name:v('e-o'),kind:v('e-k'),status:v('e-s'),venue:v('e-v'),starts_on:v('e-d'),ends_on:v('e-de'),website:v('e-w'),summary:v('e-m')}})
+        .then(load).then(function(){render();say('e-msg','Saved. It is on the globe now.',1);}).catch(function(e){say('e-msg',e.message);});
+    };
+    document.getElementById('a-save').onclick=function(){
+      var la=parseFloat(v('a-la')),ln=parseFloat(v('a-ln'));
+      if(isNaN(la)||isNaN(ln)){say('a-msg','Click the map or type the latitude and longitude.');return;}
+      J.rpc('j65_rep_add_place',{p_key:KEY,p_parent_key:cur,p_geo_key:null,p_level:v('a-l'),p_name:v('a-n'),p_lat:la,p_lng:ln})
+        .then(function(r){cur=r.k;return load();}).then(function(){render();}).catch(function(e){say('a-msg',e.message);});
+    };
+    mini();
+  }
+  function v(id){return document.getElementById(id).value.trim();}
+  function set(id,x){document.getElementById(id).value=x;}
+  function mini(){
+    var c=document.getElementById('mini'),x=c.getContext('2d'),pr=d3.geoEquirectangular().fitSize([c.width,c.height],{type:'Sphere'}),pa=d3.geoPath(pr,x),pin=null;
+    function paint(){
+      x.clearRect(0,0,c.width,c.height);
+      if(world){x.beginPath();pa(world);x.fillStyle='#0a7a35';x.fill();x.strokeStyle='#04140b';x.lineWidth=.5;x.stroke();}
+      data.places.forEach(function(p){var s=pr([p.ln,p.la]);if(!s)return;x.beginPath();x.arc(s[0],s[1],3,0,7);x.fillStyle='#f5c400';x.fill();});
+      if(pin){x.beginPath();x.arc(pin[0],pin[1],6,0,7);x.strokeStyle='#fff';x.lineWidth=2;x.stroke();}
+    }
+    function pick(e){var r=c.getBoundingClientRect(),px=(e.clientX-r.left)*c.width/r.width,py=(e.clientY-r.top)*c.height/r.height,ll=pr.invert([px,py]);if(!ll)return;pin=[px,py];set('a-la',ll[1].toFixed(3));set('a-ln',ll[0].toFixed(3));paint();}
+    c.onpointerdown=pick;
+    if(world)paint();else fetch('/jamaica65/globe/data/world-50m.json').then(function(r){return r.json();}).then(function(t){world=topojson.mesh(t,t.objects.countries,function(){return true;});
+      world=topojson.feature(t,t.objects.land);paint();});
+  }
+  if(!KEY){app.innerHTML='<h1>Representative page</h1><p class="sub">Open the private link Ras Tafari Inc. sent you.</p>';return;}
+  load().then(function(ok){if(ok){render();}}).catch(function(e){app.innerHTML='<p class="sub">This page could not load. Please refresh. ('+esc(e.message)+')</p>';});
+})();
+</script>
+</body>
+</html>
