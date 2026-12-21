@@ -241,7 +241,7 @@
           fill: function (t) { var v = t.replace(/^(my name is|i am|i'm|it's|this is)\s+/i, '').trim(); document.getElementById('pu-name').value = v.replace(/\b\w/g, function (c) { return c.toUpperCase(); }); },
           afterListen: function (go) { if (document.getElementById('pu-name').value.trim()) go(); },
           next: function (err) { var v = document.getElementById('pu-name').value.trim(); if (!v) return err('Please add a first name or nickname.'); data.name = v.slice(0, 40); s2(); },
-          hint: 'Only your first name or a nickname. Please do not use a child\'s name.' });
+          hint: 'Only your first name or a nickname.' });
         var b = document.getElementById('pu-back'); if (b) b.onclick = pick;
       }
       function s2() {
