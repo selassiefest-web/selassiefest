@@ -188,3 +188,39 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #f5c4
 #full-globe{position:absolute;left:20px;top:70px;z-index:15;font-family:Rubik,sans-serif;font-size:1em;color:#fff;background:rgba(0,0,0,.7);border:1px solid rgba(255,255,255,.5);border-radius:8px;padding:10px 14px;cursor:pointer}
 #full-globe:hover{background:#000;border-color:#fff}
 @media (max-width:560px){#zoomctl{top:auto;bottom:130px;right:10px}#full-globe{top:62px;left:10px}}
+
+/* three views */
+#modes{position:absolute;top:20px;right:70px;z-index:15;display:flex;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.25);border-radius:20px;padding:3px;gap:2px}
+#modes button{background:transparent;color:#bbb;border:0;border-radius:16px;padding:7px 13px;font:500 .85rem Rubik,sans-serif;cursor:pointer;transition:all .2s}
+#modes button:hover{color:#fff}
+#modes button.on{background:#0a7a35;color:#fff}
+#modes button[data-mode=network].on{background:#14577d}
+#modes button[data-mode=pride].on{background:#f5c400;color:#000;font-weight:700}
+@media (max-width:760px){#modes{top:96px;right:auto;left:50%;transform:translateX(-50%)}}
+
+/* Jamaican Pride */
+#pride-list{position:absolute;left:20px;top:120px;width:250px;max-height:58vh;overflow-y:auto;z-index:14;background:rgba(0,0,0,.72);border:1px solid rgba(245,196,0,.45);border-radius:10px;padding:8px;color:#fff;backdrop-filter:blur(6px)}
+#pride-list h3{margin:4px 6px 8px;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:#f5c400;font-weight:500}
+#pride-list .chips{display:flex;flex-wrap:wrap;gap:4px;margin:0 4px 8px}
+#pride-list .chip{border:1px solid rgba(255,255,255,.3);background:transparent;color:#ddd;border-radius:12px;padding:3px 9px;font:.72rem Rubik,sans-serif;cursor:pointer}
+#pride-list .chip.on{background:#fff;color:#000}
+#pride-list .item{display:flex;gap:9px;align-items:center;width:100%;text-align:left;background:transparent;border:0;border-radius:8px;padding:7px 6px;color:#fff;cursor:pointer;font:.86rem Rubik,sans-serif}
+#pride-list .item:hover,#pride-list .item.on{background:rgba(255,255,255,.1)}
+#pride-list .dot{width:11px;height:11px;border-radius:50%;flex:none;box-shadow:0 0 8px currentColor;background:currentColor}
+#pride-list .item small{display:block;color:#999;font-size:.72rem}
+@media (max-width:760px){#pride-list{top:auto;bottom:140px;left:0;right:0;width:auto;max-height:none;border-radius:0;display:flex;overflow-x:auto;overflow-y:hidden;padding:6px}#pride-list h3,#pride-list .chips{display:none}#pride-list .item{flex:none;width:auto;white-space:nowrap}}
+#pride-card{position:absolute;z-index:16;right:20px;top:140px;width:340px;max-width:calc(100vw - 40px);max-height:70vh;overflow-y:auto;background:rgba(10,10,10,.92);border:1px solid #f5c400;border-radius:12px;color:#fff;box-shadow:0 10px 40px rgba(0,0,0,.7);animation:mmslideIn .3s}
+#pride-card .art{height:150px;position:relative;overflow:hidden;border-radius:11px 11px 0 0;background:#000}
+#pride-card .art img{width:100%;height:100%;object-fit:cover;display:block;position:relative;z-index:2}
+#pride-card .art svg{position:absolute;inset:0;width:100%;height:100%}
+#pride-card .body{padding:14px 16px 16px}
+#pride-card h2{margin:0 0 2px;font-size:1.25rem;color:#fff;opacity:1}
+#pride-card .when{font-size:.78rem;color:#f5c400;letter-spacing:.08em;text-transform:uppercase}
+#pride-card p{margin:10px 0 0;font-size:.92rem;line-height:1.5;color:#d6d6d6;opacity:1}
+#pride-card .line{font-size:1rem;color:#fff;font-weight:500}
+#pride-card .landed{margin-top:12px;font-size:.78rem;color:#aaa}
+#pride-card .landed span{display:inline-block;margin:3px 4px 0 0;padding:2px 9px;border:1px solid rgba(245,196,0,.5);border-radius:10px;color:#f5c400}
+#pride-card .src{margin-top:12px;font-size:.78rem}
+#pride-card .src a{color:#9bd1ff}
+#pride-card .x{position:absolute;top:8px;right:8px;z-index:3;background:rgba(0,0,0,.6);color:#fff;border:0;border-radius:50%;width:28px;height:28px;cursor:pointer}
+@media (max-width:760px){#pride-card{right:10px;left:10px;width:auto;top:auto;bottom:190px;max-height:48vh}}
