@@ -89,6 +89,7 @@
 
   /* ───────── Pull Up: "I'm pulling up" sign-ups, counts and the share card ───────── */
   var PULL = null, SITE = 'https://selassiefest.com';
+  var pullTotal = function () { var t = 0; for (var k in (PULL || {})) t += (PULL[k] && PULL[k].n) || 0; return t; };
   function loadPull(force) {
     if (PULL && !force) return Promise.resolve(PULL);
     return rpc('j65_pullup_counts').then(function (m) { PULL = m || {}; return PULL; }).catch(function () { PULL = PULL || {}; return PULL; });
@@ -397,5 +398,5 @@
     else pick();
   }
 
-  window.J65 = { drawBadge: drawBadge, openPullUp: openPullUp, loadPull: loadPull, pullN: pullN, myToken: myToken, pageUrl: pageUrl, openRequest: openRequest, selected: null, rpc: rpc, esc: esc, safeUrl: safeUrl, fmtDate: fmtDate, fmtRange: fmtRange, STATUS_LABEL: STATUS_LABEL, KIND_LABEL: KIND_LABEL, daysToIndependence: daysToIndependence };
+  window.J65 = { pullTotal: pullTotal, drawBadge: drawBadge, openPullUp: openPullUp, loadPull: loadPull, pullN: pullN, myToken: myToken, pageUrl: pageUrl, openRequest: openRequest, selected: null, rpc: rpc, esc: esc, safeUrl: safeUrl, fmtDate: fmtDate, fmtRange: fmtRange, STATUS_LABEL: STATUS_LABEL, KIND_LABEL: KIND_LABEL, daysToIndependence: daysToIndependence };
 })();

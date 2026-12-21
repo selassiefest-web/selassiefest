@@ -96,6 +96,23 @@ Deno.serve(async (req) => {
     const { data, error } = await db.rpc("j65_pullup_add_verified", { p_event_id: row.event_id, p_name: p.name, p_party: p.party, p_show: p.show, p_email: email, p_remind: p.remind });
     if (error) return reply({ error: error.message }, 400);
     await db.from("j65_pullup_pending").delete().eq("email", email);
+    // "You're in" note, in Patois with the English line beneath. Sent after the sign-up is saved; a failure here never blocks the sign-up.
+    try {
+      const { data: ev } = await db.from("j65_events").select("title").eq("id", row.event_id).maybeSingle();
+      const title = esc(ev?.title || "Jamaica 65"), nm = esc(p.name), n = Number(p.party) || 1;
+      await fetch("https://api.resend.com/emails", {
+        method: "POST", headers: { Authorization: `Bearer ${RESEND_API_KEY}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          from: FROM, to: [email], reply_to: "stephen@selassiefest.com", subject: "Yuh a pull up! Jamaica 65",
+          html: `<p>Greetings ${nm},</p>
+                 <p style="font-size:22px;font-weight:700;margin:14px 0">Yuh a pull up!</p>
+                 <p>Wi have yuh down fi <b>${title}</b>${n > 1 ? `, party of ${n}` : ""}. Nuff respect fi stepping up fi Jamaica 65. One love.</p>
+                 <p style="color:#555">(You're confirmed for ${title}${n > 1 ? `, party of ${n}` : ""}. Thank you for stepping up for Jamaica 65.)</p>
+                 <p>Tell yuh friend dem, and keep di globe going: <a href="https://selassiefest.com/jamaica65/globe/">selassiefest.com/jamaica65/globe</a></p>
+                 <p style="color:#888;font-size:0.85rem;margin-top:22px">Jamaica 65 | Ras Tafari Inc. To change your plans, return to the globe on the device you signed up from.</p>`,
+        }),
+      }).catch(() => null);
+    } catch (_) { /* ignore */ }
     return reply(data);
   }
   return reply({ error: "Unknown action." }, 400);
