@@ -299,3 +299,8 @@ body.pride-on #pride-list{display:block}
   body.story-on #pride-card{bottom:150px!important;right:58px!important;max-height:38vh!important}
 }
 #pride-card .art .ai{position:absolute;right:8px;bottom:6px;z-index:3;font-size:.62rem;color:rgba(255,255,255,.85);background:rgba(0,0,0,.55);padding:2px 7px;border-radius:8px;letter-spacing:.03em}
+
+/* control-column hover labels (also shown on keyboard focus and briefly on tap) */
+#zoomctl button[data-tip]{position:relative}
+#zoomctl button[data-tip]::after{content:attr(data-tip);position:absolute;right:calc(100% + 10px);top:50%;transform:translateY(-50%);white-space:nowrap;background:rgba(0,0,0,.88);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:6px;padding:6px 10px;font-size:.85rem;line-height:1.2;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .15s}
+#zoomctl button[data-tip]:hover::after,#zoomctl button[data-tip]:focus-visible::after,#zoomctl button[data-tip].tip-on::after{opacity:1;visibility:visible}
