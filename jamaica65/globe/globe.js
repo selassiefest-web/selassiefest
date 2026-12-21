@@ -527,7 +527,7 @@
   /* ───────── Jamaican Pride: stories as lights that travel from Jamaica to the world ───────── */
   var catFilter = 'all';
   function loadPride() {
-    fetchJSON(BASE + 'data/pride.json?v=11').then(function (d) { state.pride = d; state.prideSel = null; renderPrideList(); state.dirty = true; })
+    fetchJSON(BASE + 'data/pride.json?v=14').then(function (d) { state.pride = d; state.prideSel = null; renderPrideList(); state.dirty = true; })
       .catch(function () { $('pride-list').innerHTML = '<h3>Jamaican Pride</h3><p class="tiny" style="padding:6px">The stories could not load. Please refresh.</p>'; });
   }
   function prideStories() { return (state.pride ? state.pride.stories : []).filter(function (x) { return catFilter === 'all' || x.cat === catFilter; }); }
@@ -551,7 +551,9 @@
     state.prideSel = id; state.auto = false; state.idleAt = performance.now() + 30000;
     var pts = [[x.origin.lng, x.origin.lat]].concat(x.landed.map(function (l) { return [l.lng, l.lat]; }));
     var c = d3.geoCentroid({ type: 'MultiPoint', coordinates: pts });
-    goTo(c[0], c[1], x.landed.length ? 0.9 : 2.2);
+    var bb = d3.geoBounds({ type: 'MultiPoint', coordinates: pts }), dx = Math.abs(bb[1][0] - bb[0][0]); if (dx > 180) dx = 360 - dx;
+    var span = Math.max(dx, Math.abs(bb[1][1] - bb[0][1]) * 1.6);
+    goTo(c[0], c[1], x.landed.length ? Math.max(0.9, Math.min(8, 80 / Math.max(span, 10))) : 13);
     var card = $('pride-card'), seed = id.length * 7;
     var src = x.src && /^https?:\/\//.test(x.src.u) ? '<div class="src">Source: <a href="' + esc(x.src.u) + '" target="_blank" rel="noopener">' + esc(x.src.t) + '</a></div>' : (x.src && x.src.u ? '<div class="src">Learn more: <a href="' + esc(x.src.u) + '">' + esc(x.src.t) + '</a></div>' : '');
     card.innerHTML = '<button class="x" aria-label="Close story">\u2715</button><div class="art">' + artSvg(col, seed) + '<img alt="" src="' + BASE + 'pride/' + id + '.jpg" onerror="this.remove()"></div><div class="body"><div class="when">' + esc(x.when) + ' \u00b7 ' + esc(P.cats[x.cat].name) + '</div><h2>' + esc(x.title) + '</h2><p class="line">' + esc(x.line) + '</p><p>' + esc(x.story) + '</p>' +
@@ -564,6 +566,9 @@
   function drawPride(t) {
     var P = state.pride; state.prideHits = []; if (!P) return;
     var list = prideStories();
+    // stories that start at Kingston fan out around it, so every one can be seen and tapped
+    var cl = list.filter(function (x) { return Math.abs(x.origin.lat - 17.97) < 0.3 && Math.abs(x.origin.lng + 76.79) < 0.3; }), off = {};
+    cl.forEach(function (x, i) { var ring = i < 10 ? 0 : i < 24 ? 1 : 2, base = ring === 0 ? 0 : ring === 1 ? 10 : 24, cnt = ring === 0 ? Math.min(10, cl.length) : ring === 1 ? Math.min(14, cl.length - 10) : cl.length - 24, a = (i - base) / Math.max(1, cnt) * 2 * Math.PI + ring * 0.4, r = 30 + ring * 27; off[x.id] = [Math.cos(a) * r, Math.sin(a) * r]; });
     list.forEach(function (x, si) {
       var col = P.cats[x.cat].color, sel = state.prideSel === x.id, dim = state.prideSel && !sel;
       var o = [x.origin.lng, x.origin.lat];
@@ -582,11 +587,16 @@
         if (visible(d[0], d[1])) { var dp = projection(d), bl = ((t / 1800 + li * .4 + si * .2) % 1); ctx.beginPath(); ctx.arc(dp[0], dp[1], 3, 0, 7); ctx.fillStyle = col; ctx.globalAlpha = dim ? .3 : 1; ctx.fill(); ctx.beginPath(); ctx.arc(dp[0], dp[1], 3 + bl * 10, 0, 7); ctx.strokeStyle = col; ctx.globalAlpha = (dim ? .2 : .8) * (1 - bl); ctx.lineWidth = 1.2; ctx.stroke(); ctx.globalAlpha = 1; state.prideHits.push({ id: x.id, x: dp[0], y: dp[1] }); }
       });
       if (visible(o[0], o[1])) {
-        var op = projection(o), pulse = (t / 1400 + si * .21) % 1;
-        ctx.beginPath(); ctx.arc(op[0], op[1], 4.5, 0, 7); ctx.fillStyle = '#fff'; ctx.globalAlpha = dim ? .35 : 1; ctx.fill();
+        var op = projection(o), pulse = (t / 1400 + si * .21) % 1, of = off[x.id];
+        if (of) {
+          ctx.beginPath(); ctx.moveTo(op[0], op[1]); ctx.lineTo(op[0] + of[0], op[1] + of[1]); ctx.strokeStyle = col; ctx.globalAlpha = dim ? .08 : .35; ctx.lineWidth = 1; ctx.stroke(); ctx.globalAlpha = 1;
+          op = [op[0] + of[0], op[1] + of[1]];
+        }
+        ctx.beginPath(); ctx.arc(op[0], op[1], sel ? 6 : 4.5, 0, 7); ctx.fillStyle = '#fff'; ctx.globalAlpha = dim ? .35 : 1; ctx.fill();
+        ctx.beginPath(); ctx.arc(op[0], op[1], sel ? 6 : 4.5, 0, 7); ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.stroke();
         ctx.beginPath(); ctx.arc(op[0], op[1], 4.5 + pulse * 14, 0, 7); ctx.strokeStyle = col; ctx.globalAlpha = (dim ? .2 : .9) * (1 - pulse); ctx.lineWidth = 1.6; ctx.stroke(); ctx.globalAlpha = 1;
         state.prideHits.push({ id: x.id, x: op[0], y: op[1] });
-        if (state.k >= 1.4 || sel) { ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.font = '11px Rubik, sans-serif'; ctx.fillText(x.title, op[0] + 9, op[1] + 4 + (si % 3) * 11); }
+        if (sel || (!of && state.k >= 1.4)) { ctx.fillStyle = 'rgba(255,255,255,.95)'; ctx.font = '600 12px Rubik, sans-serif'; ctx.textAlign = of && of[0] < 0 ? 'right' : 'left'; ctx.fillText(x.title, op[0] + (of && of[0] < 0 ? -11 : 11), op[1] + 4); ctx.textAlign = 'left'; }
       }
     });
   }
