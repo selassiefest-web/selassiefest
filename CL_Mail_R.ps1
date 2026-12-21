@@ -45,7 +45,7 @@ param(
     [string]$PreviewId = '',
     [switch]$DirectApproval,
     [switch]$Scheduled,
-    [ValidateSet('Sort', 'Export', 'Integrity', 'File', 'MarkRead', 'Ledger', 'Drafts')][string[]]$Stage,
+    [ValidateSet('Sort', 'Export', 'Gmail', 'Triage', 'Clear', 'Integrity', 'File', 'MarkRead', 'Ledger', 'Drafts')][string[]]$Stage,
     [string[]]$Skip = @(),
     [int]$Days = 0,
     [switch]$InstallSchedule,
@@ -257,13 +257,13 @@ if ($CutoverSchedule -or $RollbackSchedule) {
 }
 
 # ---------------------------------------------------------------- stage selection and the one-run-at-a-time lock
-$all = @('Sort', 'Export', 'Integrity', 'File', 'MarkRead', 'Ledger', 'Drafts')
-$want = if ($Stage) { @($Stage) } elseif ($Scheduled) { @('Sort', 'Export') } else { $all }
+$all = @('Sort', 'Export', 'Gmail', 'Triage', 'Clear', 'Integrity', 'File', 'MarkRead', 'Ledger', 'Drafts')
+$want = if ($Stage) { @($Stage) } elseif ($Scheduled) { @('Sort', 'Export', 'Gmail', 'Triage', 'Clear') } else { $all }
 $Skip = @($Skip | ForEach-Object { "$_" -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })     # pwsh -File may deliver 'A,B' as one string
 $badSkip = @($Skip | Where-Object { $_ -notin $all })
 if ($badSkip.Count) { Write-Host ("-Skip names a stage that does not exist: {0}. Valid stages: {1}. Nothing was done." -f ($badSkip -join ', '), ($all -join ', ')) -ForegroundColor Red; exit 1 }
 $want = @($want | Where-Object { $_ -notin $Skip })
-if ($Scheduled) { $want = @($want | Where-Object { $_ -in @('Sort', 'Export') }) }
+if ($Scheduled) { $want = @($want | Where-Object { $_ -in @('Sort', 'Export', 'Gmail', 'Triage', 'Clear') }) }
 if ($want.Count -eq 0) { Write-Host 'The -Stage / -Skip / -Scheduled combination leaves no stage to run. Nothing was done.' -ForegroundColor Red; exit 1 }
 
 function Get-Lock([string]$Path, [datetime]$Deadline) {
@@ -556,6 +556,33 @@ function Get-UnkeyedMessageIds {      # older saved mail without a [key] in its 
         }
     }
     $map
+}
+function Stage-Clear {      # Dec 21, 2026 (Stephen): Partnered must not pile up. Logged or automated mail (3+ hours old) moves to the Outlook folder "Partnered - Done" (never deleted); real unlogged mail stays.
+    $clr = Join-Path $Scripts 'partnered-clear.ps1'
+    if (-not (Test-Path -LiteralPath $clr)) { return (New-Result 'failed' "the clear script is missing: $clr") }
+    $r = Invoke-Child $PwshExe @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $clr, '-Move') 600
+    $line = (($r.Out -split "`n" | Where-Object { $_ -match 'PARTNERED-CLEAR' }) -join ' | ')
+    if ($r.TimedOut -or $r.Code -ne 0 -or -not $line) { return (New-Result 'warn' ('Partnered clear problem: ' + (Get-Short $r.Out 400))) }
+    New-Result 'ok' $line
+}
+function Stage-Triage {      # Dec 21, 2026 (Stephen): every run sorts incoming mail into LOGGED / AUTOMATED / OWN_SENT / REAL and writes the work queue (read-only script, moves nothing)
+    $tri = Join-Path $Scripts 'mail-triage.py'
+    if (-not (Test-Path -LiteralPath $tri)) { return (New-Result 'failed' "the triage script is missing: $tri") }
+    $r = Invoke-Py @($tri)
+    $line = (($r.Out -split "`n" | Where-Object { $_ -match '^TRIAGE:|UNREACHABLE' }) -join ' | ')
+    if ($r.Code -ne 0) { return (New-Result 'warn' ('Triage problem: ' + (Get-Short ($line + ' ' + $r.Err) 400))) }
+    New-Result 'ok' ($line + ' | queue: ' + (Join-Path $Pre 'mail-queue.md'))
+}
+function Stage-Gmail {      # Dec 21, 2026 (Stephen): CODE downloads new Gmail as .eml into mail-store\incoming (read-only IMAP, BODY.PEEK, marks nothing read); Claude only processes the saved files.
+    $settings = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'gmail-imap-settings.json'
+    $reader = Join-Path $Scripts 'gmail-imap-read.py'
+    if (-not (Test-Path -LiteralPath $reader)) { return (New-Result 'failed' "the reader script is missing: $reader") }
+    if (-not (Test-Path -LiteralPath $settings)) { return (New-Result 'warn' "GMAIL NOT DOWNLOADED: $settings does not exist yet (needs one app password per account, steps in $Pre\GMAIL-STEP-SHEET.md). Gmail mail is not being saved until it does.") }
+    $days = if ($Days -gt 0) { $Days } else { 7 }
+    $r = Invoke-Py @($reader, '--settings', $settings, '--days', "$days", '--save')
+    $tail = (($r.Out -split "`n" | Where-Object { $_ -match 'TOTAL NEW|LOGIN FAILED|REFUSED|cannot open' }) -join ' | ')
+    if ($r.Code -ne 0 -or $tail -match 'LOGIN FAILED') { return (New-Result 'warn' ('Gmail download problem: ' + (Get-Short ($tail + ' ' + $r.Err) 400))) }
+    New-Result 'ok' ('Gmail downloaded (read-only, nothing marked read): ' + $tail)
 }
 function Stage-Export {
     Initialize-Graph
@@ -1278,6 +1305,9 @@ try {
     }
     Invoke-EngineStage 'Sort'      { Stage-Sort }
     Invoke-EngineStage 'Export'    { Stage-Export }
+    Invoke-EngineStage 'Gmail'     { Stage-Gmail }
+    Invoke-EngineStage 'Triage'    { Stage-Triage }
+    Invoke-EngineStage 'Clear'     { Stage-Clear }
     Invoke-EngineStage 'Integrity' { Stage-Integrity }
     $rest = [ordered]@{ File = { Stage-File }; MarkRead = { Stage-MarkRead }; Ledger = { Stage-Ledger }; Drafts = { Stage-Drafts } }
     foreach ($n in $rest.Keys) {
