@@ -78,7 +78,6 @@
     var orgs = snap.places.reduce(function (s, p) { return s + (p.cn || 0); }, 0);
     var reps = snap.places.reduce(function (s, p) { return s + (p.reps || 0); }, 0);
     countTo($('total-events'), allEvents); countTo($('total-places'), snap.places.length); countTo($('total-orgs'), orgs); countTo($('total-reps'), reps);
-    $('total-confirmed').textContent = confirmed ? '(' + confirmed + ' confirmed)' : '';
     var t = snap.ts ? new Date(snap.ts) : new Date();
     Array.prototype.forEach.call(document.getElementsByClassName('timestamp'), function (el) { el.textContent = t.toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); });
     state.dirty = true;
@@ -474,16 +473,16 @@
     var h1 = $('title'); h1.textContent = h1.dataset.t || 'JAMAICA 65'; searchBox.list.remove(); searchBox = null;
   }
 
-  var SUB = $('subtitle').textContent;
+  var SUB = '';
   var SUBS = { events: SUB, network: 'Consulates, missions, tourist offices and community groups mapped so far.', pride: 'Jamaican Pride: one island of 2.8 million, and the world it moved. Click a light.' };
   window.switchMode = function (mode) {
     if (mode === true) mode = 'network'; else if (mode === false) mode = 'events';
     state.mode = mode; closeStory(); removeCard();
     var net = mode === 'network';
-    $('legend-title').textContent = net ? 'Legend (outreach network)' : 'Legend (celebrations)';
+    $('legend-title').textContent = net ? 'Organizations' : 'Celebrations';
     $('legend-start').textContent = net ? 'No contacts yet' : 'No plans yet';
     $('legend-end').textContent = net ? 'Most mapped' : 'Confirmed';
-    $('subtitle').textContent = SUBS[mode]; setTimeout(resize, 0);
+    $('subtitle').textContent = SUBS[mode]; $('subtitle').style.display = SUBS[mode] ? 'block' : 'none'; setTimeout(resize, 0);
     $('gradient').className = net ? 'network' : '';
     $('legend').style.display = (mode === 'pride' || window.innerWidth < 680) ? 'none' : 'block';
     $('pride-list').style.display = mode === 'pride' ? 'block' : 'none';
