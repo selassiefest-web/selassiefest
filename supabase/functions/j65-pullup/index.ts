@@ -9,7 +9,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY") ?? "";
 const FROM = "Jamaica 65 <hello@selassiefest.com>";
-const TTL_MIN = 10, COOLDOWN_S = 60, MAX_ATTEMPTS = 6, IP_MAX = 8, IP_WINDOW_MIN = 15;
+const TTL_MIN = 10, COOLDOWN_S = 60, MAX_ATTEMPTS = 6, IP_MAX = 30, IP_WINDOW_MIN = 15;
 const ORIGINS = ["https://selassiefest.com", "https://www.selassiefest.com"];
 
 function cors(req: Request) {

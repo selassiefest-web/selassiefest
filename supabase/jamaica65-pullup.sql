@@ -39,7 +39,7 @@ begin
   v_email := lower(j65_clean(p_email, 200));
   if v_email is not null and v_email !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' then raise exception 'That email does not look right.'; end if;
   if p_remind and v_email is null then raise exception 'Add your email if you would like a reminder.'; end if;
-  if (select count(*) from j65_pullups where created_at > now() - interval '1 hour') >= 400 then
+  if (select count(*) from j65_pullups where created_at > now() - interval '1 hour') >= 20000 then
     raise exception 'Many people are signing up right now. Please try again in a few minutes.';
   end if;
   if v_email is not null and (select count(*) from j65_pullups where lower(email) = v_email and created_at > now() - interval '1 day') >= 12 then
@@ -126,4 +126,35 @@ revoke all on function j65_pullup_add_verified(uuid, text, int, boolean, text, b
 grant execute on function j65_pullup_add_verified(uuid, text, int, boolean, text, boolean) to service_role;
 grant execute on function j65_pullup_add(uuid, text, int, boolean, text, boolean) to service_role;
 alter table j65_pullups alter column email set not null;
+notify pgrst, 'reload schema';
+
+-- ═══ v3: what each pull-up tells us (all optional, added after the email is confirmed) ═══
+-- home_place: where they live now (free text). roots_parish: where the family is from in Jamaica.
+-- school_*: the Jamaican school they are connected to, and how (links to j65_schools).
+alter table j65_pullups add column if not exists home_place   text;
+alter table j65_pullups add column if not exists roots_parish text;
+alter table j65_pullups add column if not exists school_id    uuid references j65_schools(id) on delete set null;
+alter table j65_pullups add column if not exists school_other text;
+alter table j65_pullups add column if not exists school_role  text check (school_role in ('alumni','student','teacher','parent','supporter'));
+create index if not exists j65_pullups_school on j65_pullups (school_id) where school_id is not null;
+
+-- Add more about myself, using the private token from the browser that signed up.
+create or replace function j65_pullup_enrich(p_token text, p_home text, p_roots text, p_school_id uuid, p_school_other text, p_role text)
+returns boolean language plpgsql security definer set search_path = public, extensions as $$
+declare c int; v_role text := nullif(btrim(coalesce(p_role,'')), '');
+begin
+  if p_token is null or char_length(p_token) < 16 then return false; end if;
+  if v_role is not null and v_role not in ('alumni','student','teacher','parent','supporter') then raise exception 'Choose how you are connected to the school.'; end if;
+  if p_school_id is not null and not exists (select 1 from j65_schools where id = p_school_id) then raise exception 'That school could not be found.'; end if;
+  update j65_pullups set
+      home_place   = coalesce(j65_clean(p_home, 120), home_place),
+      roots_parish = coalesce(j65_clean(p_roots, 40), roots_parish),
+      school_id    = coalesce(p_school_id, school_id),
+      school_other = coalesce(j65_clean(p_school_other, 120), school_other),
+      school_role  = coalesce(v_role, school_role)
+   where token_hash = encode(digest(p_token, 'sha256'), 'hex') and cancelled_at is null;
+  get diagnostics c = row_count;
+  return c > 0;
+end $$;
+grant execute on function j65_pullup_enrich(text, text, text, uuid, text, text) to anon, authenticated;
 notify pgrst, 'reload schema';
