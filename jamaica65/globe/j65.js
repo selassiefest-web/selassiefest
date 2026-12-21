@@ -171,23 +171,47 @@
         '<label for="pu-name" style="' + lab + '">What should friends see? First name or nickname</label><input id="pu-name" maxlength="40" autocomplete="given-name" style="' + inp + '">' +
         '<label for="pu-party" style="' + lab + '">How many of you are pulling up? (counting yourself)</label><select id="pu-party" style="' + inp + '">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (n) { return '<option value="' + n + '">' + n + (n === 1 ? ' (just me)' : '') + '</option>'; }).join('') + '</select>' +
         '<label style="display:flex;gap:8px;align-items:flex-start;margin:14px 0 0;font-size:.9rem"><input type="checkbox" id="pu-show" checked style="margin-top:3px"> <span>Show my name to other people on this celebration\'s page</span></label>' +
-        '<label for="pu-email" style="' + lab + '">Email (optional)</label><input id="pu-email" type="email" maxlength="200" autocomplete="email" style="' + inp + '">' +
-        '<label style="display:flex;gap:8px;align-items:flex-start;margin:10px 0 0;font-size:.9rem"><input type="checkbox" id="pu-remind" style="margin-top:3px"> <span>Send me a reminder and the details (needs an email)</span></label>' +
+        '<label for="pu-email" style="' + lab + '">Your email (we send a 6-digit code to confirm it)</label><input id="pu-email" type="email" maxlength="200" autocomplete="email" style="' + inp + '">' +
+        '<label style="display:flex;gap:8px;align-items:flex-start;margin:10px 0 0;font-size:.9rem"><input type="checkbox" id="pu-remind" style="margin-top:3px"> <span>Send me a reminder and the details as the date gets close</span></label>' +
         '<label style="display:flex;gap:8px;align-items:flex-start;margin:10px 0 0;font-size:.9rem"><input type="checkbox" id="pu-age" style="margin-top:3px"> <span>I am 13 or older, or a parent or guardian is signing up with me</span></label>' +
-        '<p style="font-size:.78rem;color:#999;margin:12px 0 0">Your email is never shown to anyone. Only the first name or nickname you choose can appear, and only if you leave the box ticked. Please do not use a child\'s name. You can change your mind afterwards.</p>' +
-        '<div id="pu-msg" role="status" style="margin-top:10px;min-height:1.2em;font-size:.9rem"></div><button type="button" class="modal__btn" id="pu-go" style="margin-top:8px;padding:.7rem 1.2rem">Pull up</button>';
+        '<p style="font-size:.78rem;color:#999;margin:12px 0 0">Your email is required, is never shown to anyone and is only used to confirm you and, if you ticked it, to remind you. Only the first name or nickname you choose can appear, and only if you leave the box ticked. Please do not use a child\'s name. You can change your mind afterwards.</p>' +
+        '<div id="pu-msg" role="status" style="margin-top:10px;min-height:1.2em;font-size:.9rem"></div><button type="button" class="modal__btn" id="pu-go" style="margin-top:8px;padding:.7rem 1.2rem">Email me my code</button>';
       var back = document.getElementById('pu-back'); if (back) back.onclick = pick;
       var nm = document.getElementById('pu-name'); nm.focus();
       document.getElementById('pu-go').onclick = function () {
         var box = document.getElementById('pu-msg'), btn = this, v = function (id) { return document.getElementById(id).value.trim(); };
         box.style.color = '#ff8c7a';
         if (!v('pu-name')) { box.textContent = 'Please add a first name or nickname.'; return; }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('pu-email'))) { box.textContent = 'Please enter a valid email. We send a 6-digit code to confirm it.'; return; }
         if (!document.getElementById('pu-age').checked) { box.textContent = 'Please confirm the age line to continue.'; return; }
-        btn.disabled = true; box.style.color = '#c8c7c7'; box.textContent = 'Saving\u2026';
-        rpc('j65_pullup_add', { p_event_id: ev.id, p_name: v('pu-name'), p_party: +v('pu-party'), p_show: document.getElementById('pu-show').checked, p_email: v('pu-email') || null, p_remind: document.getElementById('pu-remind').checked })
-          .then(function (r) { setToken(ev.id, r.token); try { localStorage.setItem('j65_pull_name_' + ev.id, JSON.stringify({ n: v('pu-name'), p: +v('pu-party'), s: document.getElementById('pu-show').checked })); } catch (e) { } PULL = null; return loadPull(true).then(function () { if (opt.onChange) opt.onChange(); done(ev, r, false); }); })
+        var data = { name: v('pu-name'), party: +v('pu-party'), show: document.getElementById('pu-show').checked, email: v('pu-email').toLowerCase(), remind: document.getElementById('pu-remind').checked };
+        btn.disabled = true; box.style.color = '#c8c7c7'; box.textContent = 'Sending your code\u2026';
+        fn({ action: 'send', event_id: ev.id, name: data.name, party: data.party, show: data.show, email: data.email, remind: data.remind, age: true })
+          .then(function () { code(ev, data); })
           .catch(function (e) { btn.disabled = false; box.style.color = '#ff8c7a'; box.textContent = e.message; });
       };
+    }
+    function fn(b) {
+      return fetch(SUPABASE_URL + '/functions/v1/j65-pullup', { method: 'POST', headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(b) })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || j.error) throw new Error(j.error || 'Something went wrong. Please try again.'); return j; }); });
+    }
+    function code(ev, data) {
+      body.innerHTML = head(ev) + '<p style="margin:12px 0 4px">We emailed a 6-digit code to <b>' + esc(data.email) + '</b>. It can take a minute. Check your spam folder too.</p>' +
+        '<label for="pu-code" style="' + lab + '">Your code</label><input id="pu-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" style="' + inp + ';font-size:1.4rem;letter-spacing:6px;text-align:center">' +
+        '<div id="pu-msg" role="status" style="margin-top:10px;min-height:1.2em;font-size:.9rem"></div><button type="button" class="modal__btn" id="pu-ok" style="margin-top:8px;padding:.7rem 1.2rem">Confirm and pull up</button> ' +
+        '<button type="button" id="pu-resend" style="background:none;border:0;color:#aaa;text-decoration:underline;cursor:pointer;font:inherit;margin-left:8px">Send a new code</button> <button type="button" id="pu-fix" style="background:none;border:0;color:#aaa;text-decoration:underline;cursor:pointer;font:inherit">Wrong email?</button>';
+      var box = document.getElementById('pu-msg'); document.getElementById('pu-code').focus();
+      document.getElementById('pu-fix').onclick = function () { form(ev); };
+      document.getElementById('pu-resend').onclick = function () { box.style.color = '#c8c7c7'; box.textContent = 'Sending\u2026'; fn({ action: 'send', event_id: ev.id, name: data.name, party: data.party, show: data.show, email: data.email, remind: data.remind, age: true }).then(function () { box.textContent = 'A new code is on its way.'; }).catch(function (e) { box.style.color = '#ff8c7a'; box.textContent = e.message; }); };
+      var go = function () {
+        var c = document.getElementById('pu-code').value.replace(/\D/g, ''); if (c.length !== 6) { box.style.color = '#ff8c7a'; box.textContent = 'Enter the 6 digits from the email.'; return; }
+        var b = document.getElementById('pu-ok'); b.disabled = true; box.style.color = '#c8c7c7'; box.textContent = 'Checking\u2026';
+        fn({ action: 'confirm', email: data.email, code: c }).then(function (r) {
+          setToken(ev.id, r.token); try { localStorage.setItem('j65_pull_name_' + ev.id, JSON.stringify({ n: data.name, p: data.party, s: data.show })); } catch (e) { }
+          PULL = null; return loadPull(true).then(function () { if (opt.onChange) opt.onChange(); done(ev, r, false); });
+        }).catch(function (e) { b.disabled = false; box.style.color = '#ff8c7a'; box.textContent = e.message; });
+      };
+      document.getElementById('pu-ok').onclick = go; document.getElementById('pu-code').onkeydown = function (e) { if (e.key === 'Enter') go(); };
     }
     function done(ev, r, again) {
       var saved = {}; try { saved = JSON.parse(localStorage.getItem('j65_pull_name_' + ev.id) || '{}'); } catch (e) { }

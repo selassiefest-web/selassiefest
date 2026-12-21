@@ -380,10 +380,18 @@
 
   function selectPlace(p) {
     state.sel = p; J.selected = p; state.auto = false; removeCard();
-    var targetK = p.parish ? Math.min(MAXK, 40 / Math.max(0.15, (function (b) { return Math.max(Math.abs(b[1][0] - b[0][0]), Math.abs(b[1][1] - b[0][1]) * 1.5); })(d3.geoBounds(p.feature)))) : p.level === 'country' ? countryZoom(p) : p.level === 'state' ? 3 : p.level === 'county' ? 5 : 4;
+    var targetK = p.parish ? Math.min(MAXK, 40 / Math.max(0.15, (function (b) { return Math.max(Math.abs(b[1][0] - b[0][0]), Math.abs(b[1][1] - b[0][1]) * 1.5); })(d3.geoBounds(p.feature)))) : p.level === 'country' ? countryZoom(p) : p.level === 'state' ? 6 : 12;
     if (p.iso2 === 'JM') loadParishes();
     var chain = p.iso2 === 'US' ? Promise.all([loadStates(), p.fips ? loadCounties() : Promise.resolve()]) : Promise.resolve();
-    goTo(p.lng, p.lat, Math.max(state.k < targetK ? targetK : state.k, targetK > 2 ? targetK : 1.8), function () { showCard(p); });
+    function go(tk) { goTo(p.lng, p.lat, Math.max(state.k < tk ? tk : state.k, tk > 2 ? tk : 1.8), function () { showCard(p); }); }
+    // A US state, county or city always zooms until its whole state fills the screen (never less).
+    if (p.iso2 === 'US' && p.fips) {
+      loadStates().then(function () {
+        var sf = state.states.filter(function (f) { return String(f.id).padStart(2, '0') === p.fips; })[0], tk = targetK;
+        if (sf) { var b = d3.geoBounds(sf), dx = Math.abs(b[1][0] - b[0][0]); if (dx > 180) dx = 360 - dx; var span = Math.max(dx, Math.abs(b[1][1] - b[0][1]) * 1.6, 2); tk = Math.max(tk, Math.min(40, 70 / span)); }
+        go(tk);
+      }).catch(function () { go(targetK); });
+    } else go(targetK);
     chain.catch(function () { });
     $('view-more').style.display = 'none';
     history.replaceState(null, '', '#' + encodeURIComponent(p.key));
