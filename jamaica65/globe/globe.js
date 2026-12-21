@@ -603,13 +603,13 @@
   var catFilter = 'all';
   function loadPride() {
     fetchJSON(BASE + 'data/pride.json?v=18').then(function (d) { state.pride = d; state.prideSel = null; renderPrideList(); state.dirty = true; })
-      .catch(function () { $('pride-list').innerHTML = '<h3>Jamaican Pride</h3><p class="tiny" style="padding:6px">The stories could not load. Please refresh.</p>'; });
+      .catch(function () { $('pride-list').innerHTML = '<h3>Jamaican Proud</h3><p class="tiny" style="padding:6px">The stories could not load. Please refresh.</p>'; });
   }
   function prideStories() { return (state.pride ? state.pride.stories : []).filter(function (x) { return catFilter === 'all' || x.cat === catFilter; }); }
   function renderPrideList() {
     var P = state.pride; if (!P) return;
     var chips = '<button class="chip' + (catFilter === 'all' ? ' on' : '') + '" data-c="all">All</button>' + Object.keys(P.cats).map(function (k) { return '<button class="chip' + (catFilter === k ? ' on' : '') + '" data-c="' + k + '">' + esc(P.cats[k].name) + '</button>'; }).join('');
-    $('pride-list').innerHTML = '<h3>Jamaican Pride</h3><div class="chips">' + chips + '</div>' + prideStories().map(function (x) {
+    $('pride-list').innerHTML = '<h3>Jamaican Proud</h3><div class="chips">' + chips + '</div>' + prideStories().map(function (x) {
       return '<button class="item' + (state.prideSel === x.id ? ' on' : '') + '" data-id="' + x.id + '"><span class="dot" style="color:' + P.cats[x.cat].color + '"></span><span>' + esc(x.title) + '<small>' + esc(x.when) + '</small></span></button>'; }).join('');
     Array.prototype.forEach.call($('pride-list').querySelectorAll('.chip'), function (c) { c.onclick = function () { catFilter = c.getAttribute('data-c'); renderPrideList(); state.dirty = true; }; });
     Array.prototype.forEach.call($('pride-list').querySelectorAll('.item'), function (i) { i.onclick = function () { openStory(i.getAttribute('data-id')); }; });
