@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Jamaica 65 Global Outreach Globe | Ras Tafari Inc.</title>
+    <!-- Meta -->
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="author" content="Ras Tafari Inc." />
+    <meta name="description" content="An interactive globe connecting Jamaica's 65th Independence celebrations in every country, state, city and town. Click a place to see what is planned, or add yours." />
+    <meta name="robots" content="index, follow" />
+    <!-- Open Graph -->
+    <meta property="og:title" content="Jamaica 65 Global Outreach Globe" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://selassiefest.com/jamaica65/globe/" />
+    <meta property="og:description" content="Jamaica's 65th, celebrated together: one globe, every country, state, city and town." />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Jamaica 65 Global Outreach Globe" />
+    <link rel="canonical" href="https://selassiefest.com/jamaica65/globe/" />
+    <link href="/jamaica65/globe/globe.css" rel="stylesheet" />
+</head>
+
+<body>
+    <div id="particles"></div>
+    <div id="blackout"></div>
+    <div id="globe" aria-label="Rotating globe. Drag to turn it, scroll to zoom, click a place."></div>
+
+    <div id="header">
+        <div id="search">
+            <button type="button" aria-label="Search for a country, state or city" onclick="openSearch()">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+            </button>
+        </div>
+        <div id="leaderboard">
+            <button type="button" aria-label="List every place" onclick="openLeaderboard()">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+            </button>
+        </div>
+        <label class="switch" title="Switch between celebrations and the outreach network">
+            <input type="checkbox" id="mode-switch" aria-label="Show the outreach network instead of celebrations" onclick="switchMode(this.checked)">
+            <span class="slider round"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2c.9 1.2 1.6 2.9 1.9 5H10c.3-2.1 1-3.8 2-5zM4.3 11h3.6c.1 1 .1 2 0 3H4.3a8 8 0 0 1 0-3zm5.7 3c-.1-1-.1-2 0-3h4c.1 1 .1 2 0 3zm-2.1 2c.4 1.5 1 2.8 1.9 4-3-.6-5.3-2.3-6.4-4zm4.1 4c.9-1.2 1.5-2.5 1.9-4h4.5c-1.1 1.7-3.4 3.4-6.4 4zm2.6-6c.1-1 .1-2 0-3h3.6a8 8 0 0 1 0 3zM14.1 9c-.3-2.1-1-3.8-2-5 3 .6 5.300 2.300 6.400 5z"/></svg></span>
+        </label>
+        <h1 id="title">JAMAICA 65</h1>
+        <p id="subtitle">Click a place to see how Jamaica's 65th Independence is being celebrated there.</p>
+    </div>
+
+    <div id="legend">
+        <p id="legend-title">Legend (celebrations)</p>
+        <div class="legend-marker" id="legend-start">No plans yet</div>
+        <div class="legend-marker" id="legend-end">Confirmed</div>
+        <div id="gradient"></div>
+    </div>
+
+    <div id="represent">
+        <a href="mailto:stephen@selassiefest.com?subject=Jamaica65%20globe%3A%20I%20would%20like%20to%20represent%20my%20place&amp;body=Greetings%2C%0A%0AMy%20name%20is%20%0APlace%20(country%2C%20state%2C%20city%20or%20town)%3A%20%0AOrganization%20(if%20any)%3A%20%0AI%20would%20like%20to%20add%20our%20Jamaica%2065%20celebration%20to%20the%20globe.%0A%0AThank%20you">Represent your place</a>
+    </div>
+    <div id="loader"></div>
+
+    <div id="footer">
+        <button class="view-more" id="view-more" type="button">View this place &#187;</button>
+        <p>
+            <span class="tiny">TOTALS (as of <span class="timestamp">now</span>)</span>
+            <br />
+            CELEBRATIONS:&nbsp;<span id="total-events">0</span>
+            <span id="total-confirmed" class="tiny"></span>
+            <span class="muted disappear">&nbsp;&#8226;</span>
+            &nbsp;
+            PLACES:&nbsp;<span id="total-places">0</span>
+            <span class="muted disappear">&#8226;</span>
+            &nbsp;
+            ORGANIZATIONS:&nbsp;<span id="total-orgs">0</span>
+            <span class="tooltip" tabindex="0">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2zm0-8h-2V7h2z"/></svg>
+                <span class="tooltiptext">Consulates, missions, tourist offices and diaspora groups mapped so far</span>
+            </span>
+            <span class="muted disappear">&nbsp;&#8226;</span>
+            &nbsp;
+            REPRESENTATIVES:&nbsp;<span id="total-reps">0</span>
+            <span class="tooltip" tabindex="0">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2zm0-8h-2V7h2z"/></svg>
+                <span class="tooltiptext">People who keep their own place up to date on the globe</span>
+            </span>
+        </p>
+        <button id="more-info-button" type="button" onclick="openModal('more-info')">MORE INFORMATION</button>
+    </div>
+
+    <div class="modal micromodal-slide" id="more-info" aria-hidden="true">
+        <div class="modal__overlay" tabindex="-1" data-close>
+            <div class="modal__container" role="dialog" aria-modal="true" aria-labelledby="more-info-title">
+                <header class="modal__header">
+                    <h2 class="modal__title" id="more-info-title">More Information</h2>
+                    <button class="modal__close" aria-label="Close" data-close></button>
+                </header>
+                <main class="modal__content">
+                    <p class="muted">Data last updated <span class="timestamp">now</span>, from the people who keep each place up to date.</p>
+                    <br />
+                    <p>
+                        Jamaica's 65th Independence Day is <b>Friday, August 6, 2027</b>
+                        (<span id="days-left">&nbsp;</span>). This globe is how we connect the celebrations in every
+                        country, every state, every city and every town.
+                        <br /><br />
+                        Click any place to see what is planned there. If you are planning something, or you want to
+                        be the contact for your city, state or country, <a href="mailto:stephen@selassiefest.com?subject=Jamaica65%20globe%3A%20I%20would%20like%20to%20represent%20my%20place">ask to be a representative</a>.
+                        You receive a private link for your place. Whatever you enter there appears on the globe for everyone,
+                        and you can only change your own place and the places under it.
+                        <br /><br />
+                        Celebrations are marked <b>Confirmed</b> only when the organizer's own page shows them. Dates that are not yet
+                        published say so. Contact details are never shown on this public globe.
+                        <br /><br />
+                        Presented by <a href="/jamaica65/" target="_blank">Ras Tafari Inc. Jamaica65</a>.
+                        The layout and feel of this globe follow the
+                        <a href="https://www.covidvisualizer.com/" target="_blank" rel="noopener">COVID-19 Visualizer</a> by Navid Mamoon and Gabriel Rasskin.
+                        Map outlines: Natural Earth and US Census, via the open-source world-atlas and us-atlas packages.
+                    </p>
+                    <span>Share this website:</span>
+                    <a class="resp-sharing-button__link" href="https://facebook.com/sharer/sharer.php?u=https%3A%2F%2Fselassiefest.com%2Fjamaica65%2Fglobe%2F" target="_blank" rel="noopener" aria-label="Share on Facebook">
+                        <div class="resp-sharing-button resp-sharing-button--facebook resp-sharing-button--small"><div aria-hidden="true" class="resp-sharing-button__icon resp-sharing-button__icon--solid"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18.77 7.46H14.5v-1.9c0-.9.6-1.1 1-1.1h3V.5h-4.33C10.24.5 9.5 3.44 9.5 5.32v2.15h-3v4h3v12h5v-12h3.85l.42-4z"/></svg></div></div>
+                    </a>
+                    <a class="resp-sharing-button__link" href="https://wa.me/?text=Jamaica%2065%20Global%20Outreach%20Globe%20https%3A%2F%2Fselassiefest.com%2Fjamaica65%2Fglobe%2F" target="_blank" rel="noopener" aria-label="Share on WhatsApp">
+                        <div class="resp-sharing-button resp-sharing-button--whatsapp resp-sharing-button--small"><div aria-hidden="true" class="resp-sharing-button__icon resp-sharing-button__icon--solid"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20.1 3.9C17.9 1.7 15 .5 12 .5 5.8.5.7 5.6.7 11.9c0 2 .5 3.9 1.5 5.6L.6 23.4l6-1.6c1.6.9 3.5 1.3 5.4 1.3 6.3 0 11.4-5.1 11.4-11.4-.1-2.8-1.2-5.7-3.3-7.8zM12 21.4c-1.7 0-3.3-.5-4.8-1.3l-.4-.2-3.5 1 1-3.4L4 17c-1-1.5-1.4-3.2-1.4-5.1 0-5.2 4.2-9.4 9.4-9.4 2.5 0 4.9 1 6.7 2.8 1.8 1.8 2.8 4.2 2.8 6.7-.1 5.2-4.3 9.4-9.5 9.4zm5.1-7.1c-.3-.1-1.7-.9-1.9-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.1-.2.2-.3.2-.6.1s-1.2-.5-2.3-1.4c-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6s.3-.3.4-.5c.2-.1.3-.3.4-.5.1-.2 0-.4 0-.5C10 9 9.3 7.6 9 7c-.1-.4-.4-.3-.5-.3h-.6s-.4.1-.7.3c-.3.3-1 1-1 2.4s1 2.8 1.1 3c.1.2 2 3.1 4.9 4.3.7.3 1.2.5 1.6.6.7.2 1.3.2 1.8.1.6-.1 1.7-.7 1.9-1.3.2-.7.2-1.2.2-1.3-.1-.3-.3-.4-.6-.5z"/></svg></div></div>
+                    </a>
+                    <a class="resp-sharing-button__link" href="https://twitter.com/intent/tweet/?text=Jamaica%2065%20Global%20Outreach%20Globe&amp;url=https%3A%2F%2Fselassiefest.com%2Fjamaica65%2Fglobe%2F" target="_blank" rel="noopener" aria-label="Share on X">
+                        <div class="resp-sharing-button resp-sharing-button--twitter resp-sharing-button--small"><div aria-hidden="true" class="resp-sharing-button__icon resp-sharing-button__icon--solid"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M23.44 4.83c-.8.37-1.5.38-2.22.02.93-.56.98-.96 1.32-2.02-.88.52-1.86.9-2.9 1.1-.82-.88-2-1.43-3.3-1.43-2.5 0-4.55 2.04-4.55 4.54 0 .36.03.7.1 1.04-3.77-.2-7.12-2-9.36-4.75-.4.67-.6 1.45-.6 2.3 0 1.56.8 2.95 2 3.77-.74-.03-1.44-.23-2.05-.57v.06c0 2.2 1.56 4.03 3.64 4.44-.67.2-1.37.2-2.06.08.58 1.8 2.26 3.12 4.25 3.16C5.78 18.1 3.37 18.74 1 18.46c2 1.3 4.4 2.04 6.97 2.04 8.35 0 12.92-6.92 12.92-12.93 0-.2 0-.4-.02-.6.9-.63 1.96-1.22 2.56-2.14z"/></svg></div></div>
+                    </a>
+                    <a class="resp-sharing-button__link" href="mailto:?subject=Jamaica%2065%20Global%20Outreach%20Globe&amp;body=Greetings%2C%20here%20is%20the%20Jamaica%2065%20globe%3A%20https%3A%2F%2Fselassiefest.com%2Fjamaica65%2Fglobe%2F" aria-label="Share by email">
+                        <div class="resp-sharing-button resp-sharing-button--email resp-sharing-button--small"><div aria-hidden="true" class="resp-sharing-button__icon resp-sharing-button__icon--solid"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M22 4H2C.9 4 0 4.9 0 6v12c0 1.1.9 2 2 2h20c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4.2-10 6.3L2 8.2V6l10 6.3L22 6z"/></svg></div></div>
+                    </a>
+                    <a class="resp-sharing-button__link" href="https://www.linkedin.com/shareArticle?mini=true&amp;url=https%3A%2F%2Fselassiefest.com%2Fjamaica65%2Fglobe%2F" target="_blank" rel="noopener" aria-label="Share on LinkedIn">
+                        <div class="resp-sharing-button resp-sharing-button--linkedin resp-sharing-button--small"><div aria-hidden="true" class="resp-sharing-button__icon resp-sharing-button__icon--solid"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M6.5 21.5h-5v-13h5v13zM4 6.5C2.5 6.5 1.5 5.3 1.5 4s1-2.4 2.5-2.4c1.6 0 2.5 1 2.6 2.5 0 1.4-1 2.5-2.6 2.5zm11.5 6c-1 0-2 1-2 2v7h-5v-13h5V10s1.6-1.5 4-1.5c3 0 5 2.2 5 6.3v6.7h-5v-7c0-1-1-2-2-2z"/></svg></div></div>
+                    </a>
+                    <br /><br />
+                    <p class="tiny">Ras Tafari Inc. | 501(c)(3) | EIN 42-3036705 | (872) 255-9333</p>
+                </main>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal micromodal-slide" id="all-places" aria-hidden="true">
+        <div class="modal__overlay" tabindex="-1" data-close>
+            <div class="modal__container" role="dialog" aria-modal="true" aria-labelledby="all-places-title">
+                <header class="modal__header">
+                    <h2 class="modal__title" id="all-places-title">All Places (by celebrations)</h2>
+                    <button class="modal__close" aria-label="Close" data-close></button>
+                </header>
+                <main class="modal__content">
+                    <p class="muted">Data last updated <span class="timestamp">now</span>. Click a place to fly there.</p>
+                    <div id="place-list"></div>
+                </main>
+            </div>
+        </div>
+    </div>
+
+    <script src="/jamaica65/globe/lib/d3-array.min.js"></script>
+    <script src="/jamaica65/globe/lib/d3-geo.min.js"></script>
+    <script src="/jamaica65/globe/lib/topojson-client.min.js"></script>
+    <script src="/jamaica65/globe/j65.js"></script>
+    <script src="/jamaica65/globe/globe.js"></script>
+</body>
+</html>

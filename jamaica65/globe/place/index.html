@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Jamaica 65 Globe: place</title>
+<meta name="description" content="Jamaica's 65th Independence celebrations in this place." />
+<meta name="robots" content="index, follow" />
+<link rel="canonical" href="https://selassiefest.com/jamaica65/globe/place/" />
+<link href="/jamaica65/globe/globe.css" rel="stylesheet" />
+<style>
+  html,body{overflow:auto;height:auto;min-height:100vh}
+  .wrap{max-width:760px;margin:0 auto;padding:70px 20px 80px;color:#fff;text-align:left}
+  .wrap h1{text-align:center;opacity:.9;margin-bottom:4px}
+  .crumbs{text-align:center;font-size:.85em;color:rgba(255,255,255,.55);margin-bottom:26px}
+  .crumbs a{color:rgba(255,255,255,.75);text-decoration:none}.crumbs a:hover{text-decoration:underline}
+  .stats{display:flex;justify-content:center;gap:28px;flex-wrap:wrap;margin:10px 0 28px;text-align:center}
+  .stats b{display:block;font-size:1.8em;font-weight:400}
+  .stats span{font-size:.75em;color:rgba(255,255,255,.55);text-transform:uppercase;letter-spacing:.06em}
+  h2{color:#daa520;font-size:1.05rem;margin:30px 0 10px;opacity:1}
+  .box{background:#111;border:1px solid #2a2a2a;border-radius:8px;padding:14px 16px;margin-bottom:10px}
+  .box h3{margin:0 0 4px;font-size:1.05rem;font-weight:500;color:#fff}
+  .box p{margin:4px 0;opacity:.85;color:#ddd;font-size:.95rem}
+  .badge{display:inline-block;font-size:.7rem;padding:2px 8px;border-radius:10px;margin-right:6px;vertical-align:middle;letter-spacing:.04em;text-transform:uppercase}
+  .b-confirmed{background:#f5c400;color:#000}.b-planned{background:#0a7a35;color:#fff}.b-idea{background:#333;color:#ddd}.b-held{background:#59a0f1;color:#000}
+  .unv{font-size:.75rem;color:#c9a24a}
+  .kids{display:flex;flex-wrap:wrap;gap:8px}
+  .kids a{background:#111;border:1px solid #2a2a2a;border-radius:20px;padding:6px 14px;color:#fff;text-decoration:none;font-size:.9rem}
+  .kids a:hover{border-color:#daa520}
+  .cta{display:inline-block;margin-top:8px;padding:12px 18px;border:1px solid rgba(255,255,255,.8);border-radius:10px;color:#fff;text-decoration:none;background:rgba(0,0,0,.6)}
+  .cta:hover{background:#000}
+  .center{text-align:center}
+  #back{position:fixed}
+</style>
+</head>
+<body>
+<a id="back" href="/jamaica65/globe/">&#171; Globe</a>
+<div class="wrap" id="app"><p class="center" style="opacity:.6">Loading&hellip;</p></div>
+<script src="/jamaica65/globe/j65.js"></script>
+<script>
+(function(){
+  var J=window.J65, esc=J.esc, q=new URLSearchParams(location.search), key=q.get('k')||'', app=document.getElementById('app');
+  var mail=function(sub,body){return 'mailto:stephen@selassiefest.com?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body);};
+  function evBox(e,showPlace){
+    return '<div class="box"><h3>'+esc(e.t)+'</h3><p><span class="badge b-'+esc(e.s)+'">'+esc(J.STATUS_LABEL[e.s]||e.s)+'</span>'+esc(J.fmtRange(e.d,e.de))+(e.vf?'':' <span class="unv">&middot; date or details not yet confirmed by the organizer</span>')+'</p>'+
+      (e.o?'<p>Organized by '+esc(e.o)+'</p>':'')+(e.v?'<p>'+esc(e.v)+'</p>':'')+(showPlace&&e.pn&&e.pn!==e.v?'<p class="tiny">'+esc(e.pn)+'</p>':'')+(e.sm?'<p>'+esc(e.sm)+'</p>':'')+
+      (J.safeUrl(e.w)?'<p><a href="'+esc(J.safeUrl(e.w))+'" target="_blank" rel="noopener">Organizer\'s page</a></p>':'')+'</div>';
+  }
+  function none(){
+    var n=q.get('n')||'this place', lv=q.get('l')||'place';
+    document.title=n+' | Jamaica 65 Globe';
+    app.innerHTML='<h1>'+esc(n)+'</h1><div class="crumbs">Nobody has added this '+esc(lv)+' yet</div>'+
+      '<div class="box center"><h3>Be the first</h3><p>No Jamaica 65 celebration is listed here yet. If you are planning one, or you can help bring people together, become the contact for '+esc(n)+'. You get a private link to add what is happening, and it appears on the globe for everyone.</p>'+
+      '<a class="cta" href="'+mail('Jamaica65 globe: I would like to represent '+n,'Greetings,\n\nMy name is \nPlace: '+n+' ('+key+')\nOrganization (if any): \nI would like to add our Jamaica 65 celebration to the globe.\n\nThank you')+'">Ask to represent '+esc(n)+'</a></div>';
+  }
+  if(!key){none();return;}
+  J.rpc('j65_place_public',{p_geo_key:key}).then(function(d){
+    if(!d){none();return;}
+    var p=d.place; document.title=p.n+' | Jamaica 65 Globe';
+    var crumbs=!d.parents.length?'&nbsp;':d.parents.map(function(x){return '<a href="/jamaica65/globe/place/?k='+encodeURIComponent(x.k)+'">'+esc(x.n)+'</a>';}).concat([esc(p.n)]).join(' &#8250; ');
+    var h='<h1>'+esc(p.n)+'</h1><div class="crumbs">'+crumbs+'</div>';
+    h+='<div class="stats"><div><b class="color-cases">'+d.events.length+'</b><span>Celebrations</span></div><div><b class="color-places">'+d.children.length+'</b><span>Places below</span></div><div><b class="color-orgs">'+d.orgs_mapped+'</b><span>Organizations mapped</span></div><div><b class="color-reps">'+d.reps+'</b><span>Representatives</span></div></div>';
+    if(d.note&&(d.note.greeting||d.note.needs||d.note.website)){
+      h+='<h2>From the people here</h2><div class="box">'+(d.note.greeting?'<p>'+esc(d.note.greeting)+'</p>':'')+(d.note.needs?'<p><b>What would help:</b> '+esc(d.note.needs)+'</p>':'')+(J.safeUrl(d.note.website)?'<p><a href="'+esc(J.safeUrl(d.note.website))+'" target="_blank" rel="noopener">Their website</a></p>':'')+'</div>';
+    }
+    h+='<h2>Celebrations</h2>'+(d.events.length?d.events.map(function(e){return evBox(e,e.pk!==p.k);}).join(''):'<div class="box"><p>No celebration is listed here yet.</p></div>');
+    if(d.children.length){
+      h+='<h2>Places in '+esc(p.n)+'</h2><div class="kids">'+d.children.map(function(c){return '<a href="/jamaica65/globe/place/?k='+encodeURIComponent(c.k)+'">'+esc(c.n)+(c.ev?' <span class="tiny">&middot; '+c.ev+'</span>':'')+'</a>';}).join('')+'</div>';
+    }
+    h+='<div class="center" style="margin-top:34px"><a class="cta" href="/jamaica65/globe/#'+encodeURIComponent(p.k)+'">Show on the globe</a> &nbsp; <a class="cta" href="'+mail('Jamaica65 globe: I would like to represent '+p.n,'Greetings,\n\nMy name is \nPlace: '+p.n+' ('+p.k+')\nOrganization (if any): \nI would like to add our Jamaica 65 celebration to the globe.\n\nThank you')+'">Represent this place</a></div>';
+    app.innerHTML=h;
+  }).catch(function(e){app.innerHTML='<p class="center">This page could not load. Please refresh. ('+esc(e.message)+')</p>';});
+})();
+</script>
+</body>
+</html>
