@@ -583,7 +583,7 @@
     var c = d3.geoCentroid({ type: 'MultiPoint', coordinates: pts });
     var bb = d3.geoBounds({ type: 'MultiPoint', coordinates: pts }), dx = Math.abs(bb[1][0] - bb[0][0]); if (dx > 180) dx = 360 - dx;
     var span = Math.max(dx, Math.abs(bb[1][1] - bb[0][1]) * 1.6);
-    goTo(c[0], c[1], x.landed.length ? Math.max(0.9, Math.min(8, 70 / Math.max(span, 10))) : 13);
+    goTo(c[0], c[1], x.landed.length ? Math.max(0.9, Math.min(8, 70 / Math.max(span, 10))) : 9);
     var card = $('pride-card'), seed = id.length * 7;
     var src = x.src && /^https?:\/\//.test(x.src.u) ? '<div class="src">Source: <a href="' + esc(x.src.u) + '" target="_blank" rel="noopener">' + esc(x.src.t) + '</a></div>' : (x.src && x.src.u ? '<div class="src">Learn more: <a href="' + esc(x.src.u) + '">' + esc(x.src.t) + '</a></div>' : '');
     card.innerHTML = '<button class="x" aria-label="Close story">\u2715</button><div class="art">' + artSvg(col, seed) + '<img alt="" src="' + BASE + 'pride/' + id + '.jpg" onerror="this.remove()"></div><div class="body"><div class="when">' + esc(x.when) + ' \u00b7 ' + esc(P.cats[x.cat].name) + '</div><h2>' + esc(x.title) + '</h2><p class="line">' + esc(x.line) + '</p><p>' + esc(x.story) + '</p>' +
@@ -608,6 +608,7 @@
     }
     list.forEach(function (x, si) {
       var col = P.cats[x.cat].color, sel = state.prideSel === x.id, dim = state.prideSel && !sel;
+      if (dim && state.k > 3) return;
       var o = [x.origin.lng, x.origin.lat], atHub = Math.abs(o[0] - HUB[0]) < 0.08 && Math.abs(o[1] - HUB[1]) < 0.08;
       x.landed.forEach(function (l, li) {
         var d = [l.lng, l.lat], interp = d3.geoInterpolate(o, d), N = 36, pts = [], k;
