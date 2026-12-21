@@ -74,8 +74,10 @@
     (d.name ? document.getElementById('rq-name') : document.getElementById('rq-place')).focus();
     btn.onclick = function () {
       btn.disabled = true; box.style.color = '#c8c7c7'; box.textContent = 'Sending\u2026';
-      rpc('j65_request_rep', { p_place_key: d.k || null, p_place_name: g('rq-place'), p_level: d.level || null, p_lat: d.lat == null ? null : +d.lat, p_lng: d.lng == null ? null : +d.lng,
-        p_parent_key: d.parentKey || null, p_name: g('rq-name'), p_org: g('rq-org'), p_email: g('rq-email'), p_message: g('rq-msg') })
+      var RQ = { place_key: d.k || null, place_name: g('rq-place'), level: d.level || null, lat: d.lat == null ? null : +d.lat, lng: d.lng == null ? null : +d.lng, parent_key: d.parentKey || null, name: g('rq-name'), org: g('rq-org'), email: g('rq-email'), message: g('rq-msg') };
+      fetch(SUPABASE_URL + '/functions/v1/j65-request', { method: 'POST', headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(RQ) })
+        .then(function (r) { return r.json().then(function (j) { if (!r.ok) { var e = new Error(j.error || 'Please try again.'); e.final = true; throw e; } return j; }); })
+        .catch(function (e) { if (e && e.final) throw e; return rpc('j65_request_rep', { p_place_key: RQ.place_key, p_place_name: RQ.place_name, p_level: RQ.level, p_lat: RQ.lat, p_lng: RQ.lng, p_parent_key: RQ.parent_key, p_name: RQ.name, p_org: RQ.org, p_email: RQ.email, p_message: RQ.message }); })
         .then(function () { w.querySelector('.modal__content').innerHTML = '<p style="color:#25d22b;font-size:1.05rem">Thank you. Your request is in.</p><p>We will write to the email you gave with your private link. Please check your spam folder if you do not see it.</p><button type="button" class="modal__btn" id="rq-done">Close</button>'; document.getElementById('rq-done').onclick = close; })
         .catch(function (e) { btn.disabled = false; box.style.color = '#ff8c7a'; box.textContent = e.message; });
     };
