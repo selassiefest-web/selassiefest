@@ -27,6 +27,7 @@
   h2{color:#daa520;font-size:1.05rem;margin:30px 0 10px;opacity:1}
   .box{background:#111;border:1px solid #2a2a2a;border-radius:8px;padding:14px 16px;margin-bottom:10px}
   .box h3{margin:0 0 4px;font-size:1.05rem;font-weight:500;color:#fff}
+  .box h3 a,.box p a{color:#fff;text-decoration:underline;text-underline-offset:3px}
   .box p{margin:4px 0;opacity:.85;color:#ddd;font-size:.95rem}
   .badge{display:inline-block;font-size:.7rem;padding:2px 8px;border-radius:10px;margin-right:6px;vertical-align:middle;letter-spacing:.04em;text-transform:uppercase}
   .b-confirmed{background:#f5c400;color:#000}.b-planned{background:#0a7a35;color:#fff}.b-idea{background:#333;color:#ddd}.b-held{background:#59a0f1;color:#000}
@@ -48,8 +49,9 @@
 (function(){
   var J=window.J65, esc=J.esc, q=new URLSearchParams(location.search), key=q.get('k')||'', app=document.getElementById('app');
   function evBox(e,showPlace){
-    return '<div class="box"><h3>'+esc(e.t)+'</h3><p><span class="badge b-'+esc(e.s)+'">'+esc(J.STATUS_LABEL[e.s]||e.s)+'</span>'+esc(J.fmtRange(e.d,e.de))+(e.vf?'':' <span class="unv">&middot; date or details not yet confirmed by the organizer</span>')+'</p>'+
-      (e.o?'<p>Organized by '+esc(e.o)+'</p>':'')+(e.v?'<p>'+esc(e.v)+'</p>':'')+(showPlace&&e.pn&&e.pn!==e.v?'<p class="tiny">'+esc(e.pn)+'</p>':'')+(e.sm?'<p>'+esc(e.sm)+'</p>':'')+
+    var wu=J.safeUrl(e.w),lk=function(t){return wu?'<a href="'+esc(wu)+'" target="_blank" rel="noopener">'+esc(t)+'</a>':esc(t);};
+    return '<div class="box"><h3>'+lk(e.t)+'</h3><p><span class="badge b-'+esc(e.s)+'">'+esc(J.STATUS_LABEL[e.s]||e.s)+'</span>'+esc(J.fmtRange(e.d,e.de))+(e.vf?'':' <span class="unv">&middot; date or details not yet confirmed by the organizer</span>')+'</p>'+
+      (e.o?'<p>Organized by '+lk(e.o)+'</p>':'')+(e.v?'<p>'+esc(e.v)+'</p>':'')+(showPlace&&e.pn&&e.pn!==e.v?'<p class="tiny">'+esc(e.pn)+'</p>':'')+(e.sm?'<p>'+esc(e.sm)+'</p>':'')+
       (J.safeUrl(e.w)?'<p><a href="'+esc(J.safeUrl(e.w))+'" target="_blank" rel="noopener">Organizer\'s page</a></p>':'')+'<p>'+J.calLinks(e)+'</p>'+
       '<div class="pu" data-id="'+esc(e.id)+'"><button type="button" class="cta pu-go" data-id="'+esc(e.id)+'">I\'m pulling up</button> <span class="pu-count" data-id="'+esc(e.id)+'"></span><div class="pu-names" data-id="'+esc(e.id)+'"></div></div></div>';
   }
