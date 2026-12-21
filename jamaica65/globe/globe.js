@@ -340,7 +340,7 @@
   }
 
   function selectPlace(p) {
-    state.sel = p; state.auto = false; removeCard();
+    state.sel = p; J.selected = p; state.auto = false; removeCard();
     var targetK = p.level === 'country' ? countryZoom(p) : p.level === 'state' ? 3 : p.level === 'county' ? 5 : 4;
     var chain = p.iso2 === 'US' ? Promise.all([loadStates(), p.fips ? loadCounties() : Promise.resolve()]) : Promise.resolve();
     goTo(p.lng, p.lat, Math.max(state.k < targetK ? targetK : state.k, targetK > 2 ? targetK : 1.8), function () { showCard(p); });
@@ -354,7 +354,7 @@
     var dy = Math.abs(b[1][1] - b[0][1]); var span = Math.max(dx, dy * 1.6, 2);
     return Math.max(1.5, Math.min(7, 70 / span));
   }
-  function clearSelection() { state.sel = null; removeCard(); $('view-more').style.display = 'none'; state.dirty = true; history.replaceState(null, '', location.pathname + location.search); }
+  function clearSelection() { state.sel = null; J.selected = null; removeCard(); $('view-more').style.display = 'none'; state.dirty = true; history.replaceState(null, '', location.pathname + location.search); }
 
   /* ───────── the card ───────── */
   var card = null;
@@ -498,7 +498,7 @@
     state.anim = { t0: performance.now(), dur: reduceMotion ? 1 : 250, r0: state.rot.slice(), r1: state.rot.slice(), k0: state.k, k1: k1 };
   }
   function fullGlobe() {
-    removeCard(); state.sel = null; $('view-more').style.display = 'none';
+    removeCard(); state.sel = null; J.selected = null; $('view-more').style.display = 'none';
     document.title = 'Jamaica 65 Global Outreach Globe | Ras Tafari Inc.';
     history.replaceState(null, '', location.pathname + location.search);
     var r1 = [state.rot[0], -15];
