@@ -19,7 +19,7 @@
   var graticule = d3.geoGraticule10();
 
   var state = {
-    k: 1, rot: [20, -15], auto: true, idleAt: performance.now() + 3000,
+    k: 1, rot: [76.79, -17.97], auto: false, idleAt: 0,   // always opens centred on Kingston, Jamaica
     mode: 'events',                 // 'events' or 'network'
     sel: null,                      // selected place {key,name,level,lat,lng,iso2,...}
     snap: null, countries: [], world: null, land: [], states: null, counties: null,
@@ -100,6 +100,7 @@
   // Network view: colour = how many organizations are mapped there, relative to the busiest place.
   var STEP = [rgb(NONE), '#0b3a1d', '#0a9a45', '#f5c400'];
   function colorOfKey(key) {
+    if (state.mode === 'pride') return key === 'C-JM' ? '#c99a00' : '#0f2418';
     var x = state.agg[key];
     if (state.mode === 'events') {
       if (!x || !x.best) return x && x.orgs ? '#18231d' : STEP[0];   // organizations mapped but no celebration yet: faint green-grey
@@ -202,7 +203,7 @@
     }
     // pins: cities and other sub-places
     var pinK = state.k >= 1.6 || state.sel;
-    state.snap && state.snap.places.forEach(function (p) {
+    state.snap && state.mode !== 'pride' && state.snap.places.forEach(function (p) {
       if (p.l === 'country' || p.l === 'state') return;
       if (!pinK && !(state.agg[p.k] && state.agg[p.k].events)) return;
       if (!visible(p.ln, p.la)) return;
@@ -216,7 +217,8 @@
       }
     });
     // selected marker
-    if (state.sel && state.sel.lat != null && visible(state.sel.lng, state.sel.lat)) {
+    if (state.mode === 'pride') drawPride(performance.now());
+    if (state.mode !== 'pride' && state.sel && state.sel.lat != null && visible(state.sel.lng, state.sel.lat)) {
       var m = projection([state.sel.lng, state.sel.lat]);
       ctx.beginPath(); ctx.arc(m[0], m[1], 5, 0, 7); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
     }
@@ -237,6 +239,7 @@
     } else if (state.auto && !reduceMotion && !state.drag && t > state.idleAt) {
       state.rot[0] += dt * 0.006 / Math.max(1, state.k); state.dirty = true;
     }
+    if (state.mode === 'pride' && !reduceMotion) state.dirty = true;
     if (state.dirty) { state.dirty = false; draw(); positionCard(); }
     requestAnimationFrame(frame);
   }
@@ -288,6 +291,12 @@
   function clickAt(cx, cy) {
     var rect = canvas.getBoundingClientRect(), x = cx - rect.left, y = cy - rect.top;
     applyProjection();
+    if (state.mode === 'pride') {
+      var bh = null, bdist = 18;
+      (state.prideHits || []).forEach(function (h) { var d = Math.hypot(h.x - x, h.y - y); if (d < bdist) { bdist = d; bh = h; } });
+      if (bh) openStory(bh.id); else closeStory();
+      return;
+    }
     var ll = projection.invert([x, y]);
     if (!ll || !isFinite(ll[0])) { clearSelection(); return; }
     if (d3.geoDistance(ll, [-state.rot[0], -state.rot[1]]) > Math.PI / 2) { clearSelection(); return; }
@@ -462,15 +471,89 @@
   }
 
   var SUB = $('subtitle').textContent;
-  window.switchMode = function (network) {
-    state.mode = network ? 'network' : 'events';
-    $('legend-title').textContent = network ? 'Legend (outreach network)' : 'Legend (celebrations)';
-    $('legend-start').textContent = network ? 'No contacts yet' : 'No plans yet';
-    $('legend-end').textContent = network ? 'Most mapped' : 'Confirmed';
-    $('subtitle').textContent = network ? 'Consulates, missions, tourist offices and community groups mapped so far.' : SUB;
-    $('gradient').className = network ? 'network' : '';
+  var SUBS = { events: SUB, network: 'Consulates, missions, tourist offices and community groups mapped so far.', pride: 'Jamaican Pride: one island of 2.8 million, and the world it moved. Click a light.' };
+  window.switchMode = function (mode) {
+    if (mode === true) mode = 'network'; else if (mode === false) mode = 'events';
+    state.mode = mode; closeStory(); removeCard();
+    var net = mode === 'network';
+    $('legend-title').textContent = net ? 'Legend (outreach network)' : 'Legend (celebrations)';
+    $('legend-start').textContent = net ? 'No contacts yet' : 'No plans yet';
+    $('legend-end').textContent = net ? 'Most mapped' : 'Confirmed';
+    $('subtitle').textContent = SUBS[mode];
+    $('gradient').className = net ? 'network' : '';
+    $('legend').style.display = (mode === 'pride' || window.innerWidth < 680) ? 'none' : 'block';
+    $('pride-list').style.display = mode === 'pride' ? 'block' : 'none';
+    if (mode === 'pride') { state.sel = null; J.selected = null; $('view-more').style.display = 'none'; if (!state.pride) loadPride(); else renderPrideList(); }
+    Array.prototype.forEach.call(document.querySelectorAll('#modes button'), function (b) { var on = b.getAttribute('data-mode') === mode; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
     state.dirty = true;
   };
+  Array.prototype.forEach.call(document.querySelectorAll('#modes button'), function (b) { b.onclick = function () { window.switchMode(b.getAttribute('data-mode')); }; });
+
+  /* ───────── Jamaican Pride: stories as lights that travel from Jamaica to the world ───────── */
+  var catFilter = 'all';
+  function loadPride() {
+    fetchJSON(BASE + 'data/pride.json').then(function (d) { state.pride = d; state.prideSel = null; renderPrideList(); state.dirty = true; })
+      .catch(function () { $('pride-list').innerHTML = '<h3>Jamaican Pride</h3><p class="tiny" style="padding:6px">The stories could not load. Please refresh.</p>'; });
+  }
+  function prideStories() { return (state.pride ? state.pride.stories : []).filter(function (x) { return catFilter === 'all' || x.cat === catFilter; }); }
+  function renderPrideList() {
+    var P = state.pride; if (!P) return;
+    var chips = '<button class="chip' + (catFilter === 'all' ? ' on' : '') + '" data-c="all">All</button>' + Object.keys(P.cats).map(function (k) { return '<button class="chip' + (catFilter === k ? ' on' : '') + '" data-c="' + k + '">' + esc(P.cats[k].name) + '</button>'; }).join('');
+    $('pride-list').innerHTML = '<h3>Jamaican Pride</h3><div class="chips">' + chips + '</div>' + prideStories().map(function (x) {
+      return '<button class="item' + (state.prideSel === x.id ? ' on' : '') + '" data-id="' + x.id + '"><span class="dot" style="color:' + P.cats[x.cat].color + '"></span><span>' + esc(x.title) + '<small>' + esc(x.when) + '</small></span></button>'; }).join('');
+    Array.prototype.forEach.call($('pride-list').querySelectorAll('.chip'), function (c) { c.onclick = function () { catFilter = c.getAttribute('data-c'); renderPrideList(); state.dirty = true; }; });
+    Array.prototype.forEach.call($('pride-list').querySelectorAll('.item'), function (i) { i.onclick = function () { openStory(i.getAttribute('data-id')); }; });
+  }
+  function storyById(id) { return state.pride.stories.filter(function (x) { return x.id === id; })[0]; }
+  function artSvg(color, seed) {
+    var rays = '', i; for (i = 0; i < 24; i++) { var a = i * 15 * Math.PI / 180, l = 180 + ((i * 37 + seed) % 5) * 22; rays += '<line x1="170" y1="75" x2="' + (170 + Math.cos(a) * l).toFixed(1) + '" y2="' + (75 + Math.sin(a) * l).toFixed(1) + '" stroke="' + color + '" stroke-opacity="' + (i % 2 ? '.22' : '.4') + '" stroke-width="' + (i % 3 ? 1 : 2.4) + '"/>'; }
+    return '<svg viewBox="0 0 340 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="pg" cx="50%" cy="50%" r="70%"><stop offset="0" stop-color="' + color + '" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity="1"/></radialGradient></defs><rect width="340" height="150" fill="url(#pg)"/>' + rays +
+      '<circle cx="170" cy="75" r="22" fill="none" stroke="' + color + '" stroke-width="2"/><circle cx="170" cy="75" r="40" fill="none" stroke="' + color + '" stroke-opacity=".6"/><circle cx="170" cy="75" r="62" fill="none" stroke="' + color + '" stroke-opacity=".35"/><circle cx="170" cy="75" r="7" fill="#fff"/>' +
+      '<rect y="140" width="340" height="10" fill="#000"/><rect y="140" width="100" height="10" fill="#009b3a"/><rect x="100" y="140" width="140" height="10" fill="#fed100"/><rect x="240" y="140" width="100" height="10" fill="#009b3a"/></svg>';
+  }
+  function openStory(id) {
+    var x = storyById(id); if (!x) return; var P = state.pride, col = P.cats[x.cat].color;
+    state.prideSel = id; state.auto = false; state.idleAt = performance.now() + 30000;
+    var pts = [[x.origin.lng, x.origin.lat]].concat(x.landed.map(function (l) { return [l.lng, l.lat]; }));
+    var c = d3.geoCentroid({ type: 'MultiPoint', coordinates: pts });
+    goTo(c[0], c[1], x.landed.length ? 0.9 : 2.2);
+    var card = $('pride-card'), seed = id.length * 7;
+    var src = x.src && /^https?:\/\//.test(x.src.u) ? '<div class="src">Source: <a href="' + esc(x.src.u) + '" target="_blank" rel="noopener">' + esc(x.src.t) + '</a></div>' : (x.src && x.src.u ? '<div class="src">Learn more: <a href="' + esc(x.src.u) + '">' + esc(x.src.t) + '</a></div>' : '');
+    card.innerHTML = '<button class="x" aria-label="Close story">\u2715</button><div class="art">' + artSvg(col, seed) + '<img alt="" src="' + BASE + 'pride/' + id + '.jpg" onerror="this.remove()"></div><div class="body"><div class="when">' + esc(x.when) + ' \u00b7 ' + esc(P.cats[x.cat].name) + '</div><h2>' + esc(x.title) + '</h2><p class="line">' + esc(x.line) + '</p><p>' + esc(x.story) + '</p>' +
+      (x.landed.length ? '<div class="landed">Where it landed:<br>' + x.landed.map(function (l) { return '<span>' + esc(l.n) + '</span>'; }).join('') + '</div>' : '<div class="landed">Starts and stays here, at home in Jamaica.</div>') + src + '</div>';
+    card.style.display = 'block'; card.querySelector('.x').onclick = closeStory;
+    var it = $('pride-list').querySelectorAll('.item'); Array.prototype.forEach.call(it, function (i) { i.classList.toggle('on', i.getAttribute('data-id') === id); });
+    state.dirty = true;
+  }
+  function closeStory() { var c = $('pride-card'); if (c) c.style.display = 'none'; state.prideSel = null; state.dirty = true; Array.prototype.forEach.call(document.querySelectorAll('#pride-list .item.on'), function (i) { i.classList.remove('on'); }); }
+  function drawPride(t) {
+    var P = state.pride; state.prideHits = []; if (!P) return;
+    var list = prideStories();
+    list.forEach(function (x, si) {
+      var col = P.cats[x.cat].color, sel = state.prideSel === x.id, dim = state.prideSel && !sel;
+      var o = [x.origin.lng, x.origin.lat];
+      x.landed.forEach(function (l, li) {
+        var d = [l.lng, l.lat], interp = d3.geoInterpolate(o, d), N = 56, pts = [], k;
+        for (k = 0; k <= N; k++) { var q = interp(k / N); pts.push(q); }
+        function trace(from, to) { var open = false; ctx.beginPath(); for (var j = from; j <= to; j++) { var q2 = pts[j]; if (!visible(q2[0], q2[1])) { open = false; continue; } var xy = projection(q2); if (open) ctx.lineTo(xy[0], xy[1]); else { ctx.moveTo(xy[0], xy[1]); open = true; } } }
+        trace(0, N); ctx.strokeStyle = col; ctx.globalAlpha = dim ? .06 : (sel ? .28 : .14); ctx.lineWidth = sel ? 7 : 4; ctx.stroke();
+        ctx.globalAlpha = dim ? .18 : (sel ? 1 : .6); ctx.lineWidth = sel ? 2 : 1.2; trace(0, N); ctx.stroke(); ctx.globalAlpha = 1;
+        // travelling light
+        var u = ((t / (3400 + li * 400) + si * .137 + li * .31) % 1), idx = Math.floor(u * N);
+        for (var tail = 0; tail < 9; tail++) { var qi = idx - tail; if (qi < 0) break; var qp = pts[qi]; if (!visible(qp[0], qp[1])) continue; var pp = projection(qp); ctx.beginPath(); ctx.arc(pp[0], pp[1], (sel ? 3.6 : 2.6) * (1 - tail / 10), 0, 7); ctx.fillStyle = col; ctx.globalAlpha = (dim ? .25 : 1) * (1 - tail / 9); ctx.fill(); }
+        ctx.globalAlpha = 1;
+        // landing bloom
+        if (visible(d[0], d[1])) { var dp = projection(d), bl = ((t / 1800 + li * .4 + si * .2) % 1); ctx.beginPath(); ctx.arc(dp[0], dp[1], 3, 0, 7); ctx.fillStyle = col; ctx.globalAlpha = dim ? .3 : 1; ctx.fill(); ctx.beginPath(); ctx.arc(dp[0], dp[1], 3 + bl * 10, 0, 7); ctx.strokeStyle = col; ctx.globalAlpha = (dim ? .2 : .8) * (1 - bl); ctx.lineWidth = 1.2; ctx.stroke(); ctx.globalAlpha = 1; state.prideHits.push({ id: x.id, x: dp[0], y: dp[1] }); }
+      });
+      if (visible(o[0], o[1])) {
+        var op = projection(o), pulse = (t / 1400 + si * .21) % 1;
+        ctx.beginPath(); ctx.arc(op[0], op[1], 4.5, 0, 7); ctx.fillStyle = '#fff'; ctx.globalAlpha = dim ? .35 : 1; ctx.fill();
+        ctx.beginPath(); ctx.arc(op[0], op[1], 4.5 + pulse * 14, 0, 7); ctx.strokeStyle = col; ctx.globalAlpha = (dim ? .2 : .9) * (1 - pulse); ctx.lineWidth = 1.6; ctx.stroke(); ctx.globalAlpha = 1;
+        state.prideHits.push({ id: x.id, x: op[0], y: op[1] });
+        if (state.k >= 1.4 || sel) { ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.font = '11px Rubik, sans-serif'; ctx.fillText(x.title, op[0] + 9, op[1] + 4 + (si % 3) * 11); }
+      }
+    });
+  }
 
   /* ───────── particles (original, small) ───────── */
   (function particles() {
@@ -501,9 +584,9 @@
     removeCard(); state.sel = null; J.selected = null; $('view-more').style.display = 'none';
     document.title = 'Jamaica 65 Global Outreach Globe | Ras Tafari Inc.';
     history.replaceState(null, '', location.pathname + location.search);
-    var r1 = [state.rot[0], -15];
+    var r1 = [76.79, -17.97];   // back to Kingston
     state.anim = { t0: performance.now(), dur: reduceMotion ? 1 : 1100, r0: state.rot.slice(), r1: r1, k0: state.k, k1: 1,
-      done: function () { state.auto = true; state.idleAt = performance.now() + 2000; } };
+      done: function () { state.auto = false; } };
     state.auto = false; state.dirty = true;
   }
   $('z-in').onclick = function () { zoomBy(1.5); };
@@ -531,7 +614,13 @@
     $('header').style.display = 'block';
     if (window.innerWidth < 680) $('legend').style.display = 'none';
     var h = decodeURIComponent((location.hash || '').slice(1));
-    if (h) flyToKey(h); else state.idleAt = performance.now() + 3000;
+    if (h.indexOf('pride') === 0) { window.switchMode('pride'); var sid = h.split(':')[1]; if (sid) { var t0 = setInterval(function () { if (state.pride) { clearInterval(t0); openStory(sid); } }, 100); } }
+    else if (h) flyToKey(h);
+    else {
+      // An organization that is linked in starts on its own place: /jamaica65/globe/?from=<place key>
+      var from = new URLSearchParams(location.search).get('from');
+      if (from && /^[A-Za-z0-9-]{2,60}$/.test(from) && (state.byKey[from] || /^US-\d{2,5}$/.test(from) || /^C-/.test(from))) flyToKey(from);
+    }
     setInterval(refresh, 120000);
   }).catch(function (err) {
     $('loader').style.display = 'none';
