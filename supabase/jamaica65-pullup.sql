@@ -98,3 +98,32 @@ $$;
 grant execute on function j65_pullup_event(uuid) to anon, authenticated;
 
 notify pgrst, 'reload schema';
+
+-- ═══ v2: the email must be confirmed by a 6-digit code (the site's standard) before a sign-up is saved ═══
+-- The Edge Function j65-pullup (supabase/functions/j65-pullup/index.ts) emails the code and, once it is entered,
+-- calls j65_pullup_add_verified with the service role. Visitors can no longer call j65_pullup_add directly.
+create table if not exists j65_pullup_pending (
+  email      text primary key,
+  event_id   uuid not null,
+  payload    jsonb not null,
+  code_hash  text not null,
+  attempts   int  not null default 0,
+  expires_at timestamptz not null,
+  created_at timestamptz not null default now()
+);
+alter table j65_pullup_pending enable row level security;
+revoke all on j65_pullup_pending from anon, authenticated;
+
+revoke execute on function j65_pullup_add(uuid, text, int, boolean, text, boolean) from anon, authenticated, public;
+create or replace function j65_pullup_add_verified(p_event_id uuid, p_name text, p_party int, p_show boolean, p_email text, p_remind boolean)
+returns jsonb language plpgsql security definer set search_path = public, extensions as $$
+declare v_email text := lower(j65_clean(p_email, 200));
+begin
+  if v_email is null then raise exception 'An email is required.'; end if;
+  return j65_pullup_add(p_event_id, p_name, p_party, p_show, v_email, p_remind);
+end $$;
+revoke all on function j65_pullup_add_verified(uuid, text, int, boolean, text, boolean) from public, anon, authenticated;
+grant execute on function j65_pullup_add_verified(uuid, text, int, boolean, text, boolean) to service_role;
+grant execute on function j65_pullup_add(uuid, text, int, boolean, text, boolean) to service_role;
+alter table j65_pullups alter column email set not null;
+notify pgrst, 'reload schema';
