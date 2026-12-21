@@ -153,6 +153,34 @@
   }
   function download(name, blob) { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
 
+  /* Places list suggestions for "where do you live": forgiving of spelling and local names (Chi-town, Mo Bay, Chicgo). */
+  var GAZ = null;
+  function gazNorm(t) { var x = String(t || '').toLowerCase(); try { x = x.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); } catch (e) { } return x.replace(/[^a-z0-9]+/g, ' ').replace(/\s+/g, ' ').trim(); }
+  function lev(a, b, max) {
+    if (Math.abs(a.length - b.length) > max) return max + 1;
+    var prev = [], i, j; for (j = 0; j <= b.length; j++) prev[j] = j;
+    for (i = 1; i <= a.length; i++) { var cur = [i], best = i; for (j = 1; j <= b.length; j++) { cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1)); if (cur[j] < best) best = cur[j]; } if (best > max) return max + 1; prev = cur; }
+    return prev[b.length];
+  }
+  var CN = { US: 'USA', GB: 'UK', JM: 'Jamaica', CA: 'Canada', TT: 'Trinidad and Tobago', BS: 'Bahamas', BB: 'Barbados', DO: 'Dominican Republic', CU: 'Cuba', KY: 'Cayman Islands', GY: 'Guyana', PA: 'Panama', CR: 'Costa Rica', GH: 'Ghana', NG: 'Nigeria', ET: 'Ethiopia', ZA: 'South Africa', KE: 'Kenya', AU: 'Australia', NZ: 'New Zealand', JP: 'Japan', AE: 'UAE', FR: 'France', DE: 'Germany', NL: 'Netherlands' };
+  function gazLabel(g) { var base = g[1].replace(/ \((state|parish)\)$/, ''), isP = / \(parish\)$/.test(g[1]), out = base + (isP ? ' parish' : ''); if (g[4] === 'country') return base; if (g[2] && g[2] !== base && g[2] !== 'Jamaica') out += ', ' + g[2]; return out + ', ' + (CN[g[3]] || g[3]); }
+  function gazSuggest(text) {
+    var n = gazNorm(text), L = n.length, scored = [];
+    (GAZ || []).forEach(function (g) {
+      var best = 0, names = g[5].concat([gazNorm(g[1])]);
+      for (var i = 0; i < names.length; i++) {
+        var a = names[i], sc = 0;
+        if (a === n) sc = 100; else if (a.indexOf(n) === 0) sc = 80 - Math.min(20, a.length - L); else if (L >= 3 && a.indexOf(n) > 0) sc = 40;
+        else if (L >= 4) { var d = lev(a.substr(0, Math.max(L, 4) + 1), n, L <= 5 ? 1 : 2); if (d <= (L <= 5 ? 1 : 2)) sc = 62 - d * 6; if (!sc) { var d2 = lev(a, n, L <= 5 ? 1 : 2); if (d2 <= (L <= 5 ? 1 : 2)) sc = 60 - d2 * 6; } }
+        if (sc > best) best = sc;
+      }
+      if (best) scored.push([best + (g[4] === 'city' || g[4] === 'parish' ? 3 : 0), g]);
+    });
+    var strong = scored.filter(function (x) { return x[0] >= 78; }).length; if (strong >= 3) scored = scored.filter(function (x) { return x[0] >= 62; });
+    scored.sort(function (x, y) { return y[0] - x[0] || x[1][1].localeCompare(y[1][1]); });
+    return scored.slice(0, 5).map(function (x) { return x[1]; });
+  }
+
   function openPullUp(opt) {
     opt = opt || {};
     var evs = (opt.events || []).slice().sort(function (a, b) { return (a.d || '9') < (b.d || '9') ? -1 : 1; });
@@ -339,21 +367,32 @@
     }
     // After the email is confirmed: three optional, skippable questions that tell us who pulled up and for whom.
     function extras(ev, token) {
-      var X = { home: '', roots: '', schoolId: null, schoolName: '', schoolOther: '', role: '' };
+      var X = { home: '', homeKey: '', roots: '', schoolId: null, schoolName: '', schoolOther: '', role: '' };
       var hd = '<p style="color:#25d22b;margin:0 0 2px">\u2713 You\'re pulling up to ' + esc(ev.t) + '</p>';
       function save() {
         stopVoice(); var has = X.home || X.roots || X.schoolId || X.schoolOther;
         if (!has) { done(ev, null, true); return; }
         body.innerHTML = '<p>Saving\u2026</p>';
-        rpc('j65_pullup_enrich', { p_token: token, p_home: X.home || null, p_roots: X.roots || null, p_school_id: X.schoolId, p_school_other: X.schoolOther || null, p_role: X.role || null })
+        rpc('j65_pullup_enrich', { p_token: token, p_home: X.home || null, p_roots: X.roots || null, p_school_id: X.schoolId, p_school_other: X.schoolOther || null, p_role: X.role || null, p_home_key: X.homeKey || null })
           .then(function () { try { localStorage.setItem('j65_pull_x_' + ev.id, '1'); } catch (e) { } done(ev, null, true); }).catch(function () { done(ev, null, true); });
       }
       function e1() {
         ask({ key: 'e-home', n: 1, of: 3, head: hd, q: 'Where do you live now? <span style="color:#aaa;font-size:.9rem">(city and country)</span>', skip: e2,
-          render: function () { return '<input id="pu-home" type="text" maxlength="120" autocomplete="off" value="' + esc(X.home) + '" style="' + inp + ';font-size:1.1rem;width:calc(100% - 76px)">'; },
+          render: function () { return '<input id="pu-home" type="text" maxlength="120" autocomplete="off" placeholder="Start typing your city, town or country" value="' + esc(X.home) + '" style="' + inp + ';font-size:1.1rem;width:calc(100% - 76px)"><div id="pu-hres" style="margin-top:8px"></div>'; },
           fill: function (t) { document.getElementById('pu-home').value = t.replace(/^(i live in|i'm in|i am in|in)\s+/i, '').trim(); },
           afterListen: function (go) { if (document.getElementById('pu-home').value.trim()) go(); },
-          next: function () { X.home = document.getElementById('pu-home').value.trim(); e2(); }, hint: 'This puts you on the map with your neighbors. It is optional.' });
+          next: function () { X.home = document.getElementById('pu-home').value.trim(); e2(); }, hint: 'Pick from the list, or type it your own way. We match it to the right place. Optional.' });
+        var hi = document.getElementById('pu-home'), hout = document.getElementById('pu-hres');
+        if (!GAZ) rpc('j65_gazetteer_public').then(function (r) { GAZ = r || []; hlist(); }).catch(function () { GAZ = []; });
+        function hlist() {
+          var q = hi.value.trim();
+          if (q.length < 2 || !GAZ) { hout.innerHTML = ''; return; }
+          var hits = gazSuggest(q);
+          hout.innerHTML = hits.map(function (g, k) { return '<button type="button" class="pu-h" data-i="' + k + '" style="display:block;width:100%;text-align:left;' + bigbtn + ';margin:0 0 6px;padding:.5rem .8rem;font-size:.95rem">' + esc(gazLabel(g)) + '</button>'; }).join('');
+          Array.prototype.forEach.call(hout.querySelectorAll('.pu-h'), function (b) { b.onclick = function () { var g = hits[+b.getAttribute('data-i')]; hi.value = gazLabel(g); X.homeKey = g[0]; hout.innerHTML = '<span style="color:#25d22b">Got it.</span>'; }; });
+        }
+        hi.addEventListener('input', function () { X.homeKey = ''; hlist(); });
+        if (X.home) hlist();
       }
       function e2() {
         ask({ key: 'e-roots', n: 2, of: 3, head: hd, q: 'Which parish is your family from in Jamaica?', skip: e3, noMic: false,
@@ -414,5 +453,5 @@
     else pick();
   }
 
-  window.J65 = { calLinks: calLinks, pullTotal: pullTotal, drawBadge: drawBadge, openPullUp: openPullUp, loadPull: loadPull, pullN: pullN, myToken: myToken, pageUrl: pageUrl, openRequest: openRequest, selected: null, rpc: rpc, esc: esc, safeUrl: safeUrl, fmtDate: fmtDate, fmtRange: fmtRange, STATUS_LABEL: STATUS_LABEL, KIND_LABEL: KIND_LABEL, daysToIndependence: daysToIndependence };
+  window.J65 = { gazSuggest: gazSuggest, calLinks: calLinks, pullTotal: pullTotal, drawBadge: drawBadge, openPullUp: openPullUp, loadPull: loadPull, pullN: pullN, myToken: myToken, pageUrl: pageUrl, openRequest: openRequest, selected: null, rpc: rpc, esc: esc, safeUrl: safeUrl, fmtDate: fmtDate, fmtRange: fmtRange, STATUS_LABEL: STATUS_LABEL, KIND_LABEL: KIND_LABEL, daysToIndependence: daysToIndependence };
 })();
