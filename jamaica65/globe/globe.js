@@ -506,7 +506,7 @@
   }
 
   var SUB = '';
-  var SUBS = { events: SUB, network: 'Consulates, missions, tourist offices and community groups mapped so far.', pride: 'Jamaican Pride: one island of 2.8 million, and the world it moved. Click a light.' };
+  var SUBS = { events: '', network: '', pride: '' };
   window.switchMode = function (mode) {
     if (mode === true) mode = 'network'; else if (mode === false) mode = 'events';
     state.mode = mode; closeStory(); removeCard();
