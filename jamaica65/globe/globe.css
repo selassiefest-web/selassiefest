@@ -248,7 +248,8 @@ html.globe-page,html.globe-page body{position:fixed;inset:0;width:100%;height:10
   #stats{gap:6px 16px;margin-bottom:4px}#stats div{min-width:64px}#stats b{font-size:1.2rem}#stats span{font-size:.55rem;letter-spacing:.06em}
   #zoomctl{top:auto;bottom:150px;right:10px}
   #zoomctl button{width:44px;height:44px}
-  #represent{display:none}
+  #represent{left:50%!important;right:auto;transform:translateX(-50%);white-space:nowrap}
+  #footer{padding-bottom:34px!important}
   #pride-list{bottom:178px}
   #pride-card{bottom:230px}
 }
@@ -290,4 +291,10 @@ body.pride-on #pride-list{display:block}
   #pride-card .art{height:46px}
   #pride-card .body{padding:10px 12px 12px}
   #pride-card h2{font-size:1.05rem}
+}
+
+/* phones: while a story is open the strip steps aside so the globe and the card both have room */
+@media (max-width:760px){
+  body.story-on #pride-list{display:none!important}
+  body.story-on #pride-card{bottom:150px!important;right:58px!important;max-height:38vh!important}
 }
