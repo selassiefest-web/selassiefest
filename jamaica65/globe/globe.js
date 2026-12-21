@@ -19,7 +19,7 @@
   var graticule = d3.geoGraticule10();
 
   var state = {
-    k: 1, rot: [76.79, -17.97], auto: false, idleAt: 0,   // always opens centred on Kingston, Jamaica
+    k: 46, rot: [77.3, -18.15], auto: false, idleAt: 0,   // always opens on an enlarged Jamaica, inside the fixed round globe
     mode: 'events',                 // 'events' or 'network'
     sel: null,                      // selected place {key,name,level,lat,lng,iso2,...}
     snap: null, countries: [], world: null, land: [], states: null, counties: null,
@@ -187,14 +187,18 @@
     return s.iso2 === 'US' || (s.key && s.key.indexOf('US-') === 0) || (s.parentIso === 'US');
   }
 
+  // The globe is a fixed round window: its size never changes. Zoom happens inside it; everything is clipped to the circle.
+  var labelQ = [];
+  function inC(x, y, pad) { var dx = x - CX, dy = y - CY, r = baseR - (pad || 0); return dx * dx + dy * dy <= r * r; }
   function draw() {
-    applyProjection();
+    applyProjection(); labelQ = [];
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.clearRect(0, 0, W, H);
     // glow
-    var R = baseR * state.k, g = ctx.createRadialGradient(CX, CY, R * 0.96, CX, CY, R * 1.12);
+    var R = baseR, g = ctx.createRadialGradient(CX, CY, R * 0.96, CX, CY, R * 1.12);
     g.addColorStop(0, 'rgba(20,160,80,.35)'); g.addColorStop(1, 'rgba(20,160,80,0)');
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(CX, CY, R * 1.12, 0, 7); ctx.fill();
+    ctx.save(); ctx.beginPath(); ctx.arc(CX, CY, R, 0, 7); ctx.clip();
     // ocean
     var og = ctx.createRadialGradient(CX - R * 0.3, CY - R * 0.3, R * 0.1, CX, CY, R);
     og.addColorStop(0, '#0e2a1c'); og.addColorStop(1, '#03100a');
@@ -238,7 +242,7 @@
         ctx.beginPath(); path(pf);
         ctx.fillStyle = colorOfKey(parishSlug(pf)); ctx.globalAlpha = a14; ctx.fill();
         ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 1; ctx.stroke(); ctx.globalAlpha = 1;
-        if (state.k >= 22) { var pc = d3.geoCentroid(pf); if (visible(pc[0], pc[1])) { var pxy = projection(pc); ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.font = '600 12px Rubik, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(pf.properties.name.replace(/^Saint /, 'St. '), pxy[0], pxy[1]); ctx.textAlign = 'left'; } }
+        if (state.k >= 60) { var pc = d3.geoCentroid(pf); if (visible(pc[0], pc[1])) { var pxy = projection(pc); if (inC(pxy[0], pxy[1], 30)) (function (tx, x, y) { labelQ.push(function () { ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.font = '600 12px Rubik, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(tx, x, y); ctx.textAlign = 'left'; }); })(pf.properties.name.replace(/^Saint /, 'St. '), pxy[0], pxy[1]); } }
       }
     }
     // selected outline
@@ -251,13 +255,13 @@
       if (p.l === 'country' || p.l === 'state') return;
       if (!pinK && !(state.agg[p.k] && state.agg[p.k].events)) return;
       if (!visible(p.ln, p.la)) return;
-      var xy = projection([p.ln, p.la]); if (!xy) return;
+      var xy = projection([p.ln, p.la]); if (!xy || !inC(xy[0], xy[1], 3)) return;
       var a = state.agg[p.k], has = a && a.events, r = has ? 3.6 : 2.4;
       ctx.beginPath(); ctx.arc(xy[0], xy[1], r, 0, 7);
       ctx.fillStyle = has ? (a.confirmed ? '#f5c400' : '#25d22b') : (state.mode === 'network' ? '#59a0f1' : 'rgba(255,255,255,.55)');
       ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.lineWidth = 0.8; ctx.stroke();
       if (state.k >= 3.2) {
-        ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.font = '11px Rubik, sans-serif'; ctx.fillText(p.n, xy[0] + 6, xy[1] + 3);
+        (function (tx, x, y) { labelQ.push(function () { ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.font = '11px Rubik, sans-serif'; ctx.fillText(tx, x + 6, y + 3); }); })(p.n, xy[0], xy[1]);
       }
     });
     // selected marker
@@ -266,8 +270,17 @@
       var m = projection([state.sel.lng, state.sel.lat]);
       ctx.beginPath(); ctx.arc(m[0], m[1], 5, 0, 7); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
     }
-    // sphere edge
-    ctx.beginPath(); path(sphere); ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.lineWidth = 1; ctx.stroke();
+    // lens shading so the zoomed map reads as a window into the globe
+    var lens = Math.min(1, Math.max(0, (state.k - 1) / 2));
+    if (lens > 0) {
+      var vg = ctx.createRadialGradient(CX, CY, R * 0.78, CX, CY, R);
+      vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,' + (0.45 * lens).toFixed(2) + ')');
+      ctx.fillStyle = vg; ctx.beginPath(); ctx.arc(CX, CY, R, 0, 7); ctx.fill();
+    }
+    ctx.restore();
+    for (var lq = 0; lq < labelQ.length; lq++) labelQ[lq]();
+    // the fixed edge of the globe
+    ctx.beginPath(); ctx.arc(CX, CY, R, 0, 7); ctx.strokeStyle = 'rgba(255,255,255,' + (0.14 + 0.2 * lens).toFixed(2) + ')'; ctx.lineWidth = 1 + lens; ctx.stroke();
   }
 
   /* ───────── animation loop ───────── */
@@ -332,7 +345,7 @@
   canvas.addEventListener('pointercancel', endPointer);
   canvas.addEventListener('wheel', function (e) { e.preventDefault(); setZoom(state.k * Math.exp(-e.deltaY * 0.0012)); state.auto = false; }, { passive: false });
   var MAXK = 150;   // deep enough to fill the screen with one Jamaican parish
-  function setZoom(k) { state.k = Math.max(0.6, Math.min(MAXK, k)); state.dirty = true; if (state.k < 2.2 && state.sel && state.sel.level !== 'country') { /* keep card */ } }
+  function setZoom(k) { state.k = Math.max(1, Math.min(MAXK, k)); state.dirty = true; if (state.k < 2.2 && state.sel && state.sel.level !== 'country') { /* keep card */ } }
 
   function clickAt(cx, cy) {
     var rect = canvas.getBoundingClientRect(), x = cx - rect.left, y = cy - rect.top;
@@ -343,6 +356,7 @@
       if (bh) openStory(bh.id); else closeStory();
       return;
     }
+    if (!inC(x, y)) { clearSelection(); return; }
     var ll = projection.invert([x, y]);
     if (!ll || !isFinite(ll[0])) { clearSelection(); return; }
     if (d3.geoDistance(ll, [-state.rot[0], -state.rot[1]]) > Math.PI / 2) { clearSelection(); return; }
@@ -548,7 +562,7 @@
     $('gradient').className = net ? 'network' : '';
     $('legend').style.display = (mode === 'pride' || window.innerWidth < 680) ? 'none' : 'block';
     document.body.classList.toggle('pride-on', mode === 'pride');
-    if (mode === 'pride') { state.sel = null; J.selected = null; $('view-more').style.display = 'none'; if (!state.pride) loadPride(); else renderPrideList(); }
+    if (mode === 'pride') { if (state.k > 1.5 && !state.anim) goTo(-76.79, 17.97, 1); state.sel = null; J.selected = null; $('view-more').style.display = 'none'; if (!state.pride) loadPride(); else renderPrideList(); }
     Array.prototype.forEach.call(document.querySelectorAll('#zoomctl button.mode'), function (b) { var on = b.getAttribute('data-mode') === mode; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
     state.dirty = true;
   };
@@ -583,7 +597,7 @@
     var c = d3.geoCentroid({ type: 'MultiPoint', coordinates: pts });
     var bb = d3.geoBounds({ type: 'MultiPoint', coordinates: pts }), dx = Math.abs(bb[1][0] - bb[0][0]); if (dx > 180) dx = 360 - dx;
     var span = Math.max(dx, Math.abs(bb[1][1] - bb[0][1]) * 1.6);
-    goTo(c[0], c[1], x.landed.length ? Math.max(0.9, Math.min(8, 70 / Math.max(span, 10))) : 9);
+    goTo(c[0], c[1], x.landed.length ? Math.max(1, Math.min(8, 70 / Math.max(span, 10))) : 9);
     var card = $('pride-card'), seed = id.length * 7;
     var src = x.src && /^https?:\/\//.test(x.src.u) ? '<div class="src">Source: <a href="' + esc(x.src.u) + '" target="_blank" rel="noopener">' + esc(x.src.t) + '</a></div>' : (x.src && x.src.u ? '<div class="src">Learn more: <a href="' + esc(x.src.u) + '">' + esc(x.src.t) + '</a></div>' : '');
     card.innerHTML = '<button class="x" aria-label="Close story">\u2715</button><div class="art">' + artSvg(col, seed) + '<img alt="AI-made illustration" src="' + BASE + 'pride/' + id + '.jpg" onload="this.nextSibling.style.display=\'block\'" onerror="this.remove()"><span class="ai" style="display:none">AI-made illustration</span></div><div class="body"><div class="when">' + esc(x.when) + ' \u00b7 ' + esc(P.cats[x.cat].name) + '</div><h2>' + esc(x.title) + '</h2><p class="line">' + esc(x.line) + '</p><p>' + esc(x.story) + '</p>' +
@@ -604,7 +618,7 @@
       function hit() { for (var q = 0; q < placed.length; q++) { var r = placed[q]; if (x0 < r[2] && x0 + w > r[0] && y0 - 12 < r[3] && y0 + 4 > r[1]) return true; } return false; }
       while (hit() && tries++ < 8) y0 += 15;
       placed.push([x0, y0 - 12, x0 + w, y0 + 4]);
-      ctx.textAlign = 'left'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.85)'; ctx.strokeText(text, x0, y0); ctx.fillStyle = bold ? '#fff' : 'rgba(255,255,255,.95)'; ctx.fillText(text, x0, y0);
+      labelQ.push(function () { ctx.font = '600 12px Rubik, sans-serif'; ctx.textAlign = 'left'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.85)'; ctx.strokeText(text, x0, y0); ctx.fillStyle = bold ? '#fff' : 'rgba(255,255,255,.95)'; ctx.fillText(text, x0, y0); });
     }
     list.forEach(function (x, si) {
       var col = P.cats[x.cat].color, sel = state.prideSel === x.id, dim = state.prideSel && !sel;
@@ -621,7 +635,7 @@
         for (var tail = 0; tail < 9; tail++) { var qi = idx - tail; if (qi < 0) break; var qp = pts[qi]; if (!visible(qp[0], qp[1])) continue; var pp = projection(qp); ctx.beginPath(); ctx.arc(pp[0], pp[1], (sel ? 3.6 : 2.6) * (1 - tail / 10), 0, 7); ctx.fillStyle = col; ctx.globalAlpha = (dim ? .25 : 1) * (1 - tail / 9); ctx.fill(); }
         ctx.globalAlpha = 1;
         // the place where it happened: a real bead at the real spot, labelled when its story is open
-        if (visible(d[0], d[1])) {
+        if (visible(d[0], d[1]) && inC.apply(null, projection(d).concat([4]))) {
           var dp = projection(d), bl = ((t / 1800 + li * .4 + si * .2) % 1);
           ctx.beginPath(); ctx.arc(dp[0], dp[1], sel ? 5 : 3, 0, 7); ctx.fillStyle = sel ? '#fff' : col; ctx.globalAlpha = dim ? .3 : 1; ctx.fill();
           ctx.beginPath(); ctx.arc(dp[0], dp[1], (sel ? 5 : 3) + bl * 10, 0, 7); ctx.strokeStyle = col; ctx.globalAlpha = (dim ? .2 : .8) * (1 - bl); ctx.lineWidth = 1.2; ctx.stroke(); ctx.globalAlpha = 1;
@@ -630,7 +644,7 @@
         }
       });
       // where it began: one shared Kingston bead; a story that began somewhere else has its own bead at that real place
-      if (visible(o[0], o[1])) {
+      if (visible(o[0], o[1]) && inC.apply(null, projection(o).concat([4]))) {
         if (!atHub || sel || !x.landed.length) {
           var op = projection(o), pulse = (t / 1400 + si * .21) % 1, r0 = sel ? 6 : (x.landed.length ? 3.2 : 4.5);
           ctx.beginPath(); ctx.arc(op[0], op[1], r0, 0, 7); ctx.fillStyle = '#fff'; ctx.globalAlpha = dim ? .35 : 1; ctx.fill();
@@ -640,7 +654,7 @@
         }
       }
     });
-    if (visible(HUB[0], HUB[1])) {
+    if (visible(HUB[0], HUB[1]) && inC.apply(null, projection(HUB).concat([4]))) {
       var hp = projection(HUB), hpulse = (t / 1600) % 1;
       ctx.beginPath(); ctx.arc(hp[0], hp[1], 4.5, 0, 7); ctx.fillStyle = '#fff'; ctx.globalAlpha = state.prideSel ? .6 : 1; ctx.fill();
       ctx.beginPath(); ctx.arc(hp[0], hp[1], 4.5 + hpulse * 16, 0, 7); ctx.strokeStyle = '#f5c400'; ctx.globalAlpha = .8 * (1 - hpulse); ctx.lineWidth = 1.6; ctx.stroke(); ctx.globalAlpha = 1;
@@ -668,35 +682,40 @@
 
 
   /* ───────── zoom controls and "back to the full globe" ───────── */
+  loadParishes().catch(function () { });
   setInterval(function () { if (state.k >= 8 && !state.parishes && !state.parishLoading) { state.parishLoading = true; loadParishes().catch(function () { state.parishLoading = false; }); } }, 1000);
   function zoomBy(f) {
     state.auto = false; state.idleAt = performance.now() + 8000;
-    var k1 = Math.max(0.6, Math.min(MAXK, state.k * f));
+    var k1 = Math.max(1, Math.min(MAXK, state.k * f));
     state.anim = { t0: performance.now(), dur: reduceMotion ? 1 : 250, r0: state.rot.slice(), r1: state.rot.slice(), k0: state.k, k1: k1 };
   }
-  function fullGlobe() {
+  function homeK() { return W <= 760 ? 39 : 46; }
+  var HOME_ROT = [77.3, -18.15];   // Jamaica, enlarged to fill the round globe
+  function viewTo(r1, k1) {
     removeCard(); state.sel = null; J.selected = null; $('view-more').style.display = 'none';
     document.title = 'Jamaica 65 Global Outreach Globe | Ras Tafari Inc.';
     history.replaceState(null, '', location.pathname + location.search);
-    var r1 = [76.79, -17.97];   // back to Kingston
-    state.anim = { t0: performance.now(), dur: reduceMotion ? 1 : 1100, r0: state.rot.slice(), r1: r1, k0: state.k, k1: 1,
+    var r0 = state.rot.slice(), d = ((r1[0] - r0[0]) % 360 + 540) % 360 - 180; r1 = [r0[0] + d, r1[1]];
+    state.anim = { t0: performance.now(), dur: reduceMotion ? 1 : 1100, r0: r0, r1: r1, k0: state.k, k1: k1,
       done: function () { state.auto = false; } };
     state.auto = false; state.dirty = true;
   }
+  function homeView() { viewTo(HOME_ROT, homeK()); }
+  function fullGlobe() { viewTo([76.79, -17.97], 1); }
   $('z-in').onclick = function () { zoomBy(1.5); };
   $('z-out').onclick = function () { zoomBy(1 / 1.5); };
-  $('z-home').onclick = fullGlobe;
+  $('z-home').onclick = homeView;
   $('full-globe').onclick = fullGlobe;
-  $('title').addEventListener('click', function (e) { if (e.target.tagName !== 'INPUT') fullGlobe(); });
+  $('title').addEventListener('click', function (e) { if (e.target.tagName !== 'INPUT') homeView(); });
   $('title').style.cursor = 'pointer';
   canvas.addEventListener('dblclick', function (e) { e.preventDefault(); zoomBy(1.6); });
   document.addEventListener('keydown', function (e) {
     if (openEl || (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName))) return;
     if (e.key === '+' || e.key === '=') zoomBy(1.5);
     else if (e.key === '-' || e.key === '_') zoomBy(1 / 1.5);
-    else if (e.key === '0' || e.key === 'Escape') fullGlobe();
+    else if (e.key === '0' || e.key === 'Escape') homeView();
   });
-  setInterval(function () { $('full-globe').style.display = (state.sel || state.k > 1.15 || state.k < 0.85) && $('footer').style.display === 'block' ? 'block' : 'none'; }, 250);
+  setInterval(function () { $('full-globe').style.display = (state.k > 1.15) && $('footer').style.display === 'block' ? 'block' : 'none'; }, 250);
 
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (ev) { document.addEventListener(ev, function (e) { e.preventDefault(); }, { passive: false }); });
   document.addEventListener('touchmove', function (e) { if (e.target === canvas || e.touches.length > 1) e.preventDefault(); }, { passive: false });
@@ -711,6 +730,7 @@
     $('loader').style.display = 'none';
     ['header', 'footer', 'legend', 'leaderboard', 'search', 'represent', 'zoomctl'].forEach(function (id) { var e = $(id); if (e) e.style.display = id === 'zoomctl' ? 'flex' : 'block'; });
     resize(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(resize);
+    if (W <= 760 && !state.anim) state.k = homeK();
     $('header').style.display = 'block';
     if (window.innerWidth < 680) $('legend').style.display = 'none';
     var h = decodeURIComponent((location.hash || '').slice(1));
