@@ -263,7 +263,7 @@
     } else if (state.auto && !reduceMotion && !state.drag && t > state.idleAt) {
       state.rot[0] += dt * 0.006 / Math.max(1, state.k); state.dirty = true;
     }
-    if (state.mode === 'pride' && !reduceMotion) state.dirty = true;
+    if (state.mode === 'pride' && !reduceMotion && (!state.lastPrideDraw || performance.now() - state.lastPrideDraw > 40)) { state.dirty = true; state.lastPrideDraw = performance.now(); }
     if (state.dirty) { state.dirty = false; draw(); positionCard(); }
     requestAnimationFrame(frame);
   }
@@ -527,7 +527,7 @@
   /* ───────── Jamaican Pride: stories as lights that travel from Jamaica to the world ───────── */
   var catFilter = 'all';
   function loadPride() {
-    fetchJSON(BASE + 'data/pride.json?v=10').then(function (d) { state.pride = d; state.prideSel = null; renderPrideList(); state.dirty = true; })
+    fetchJSON(BASE + 'data/pride.json?v=11').then(function (d) { state.pride = d; state.prideSel = null; renderPrideList(); state.dirty = true; })
       .catch(function () { $('pride-list').innerHTML = '<h3>Jamaican Pride</h3><p class="tiny" style="padding:6px">The stories could not load. Please refresh.</p>'; });
   }
   function prideStories() { return (state.pride ? state.pride.stories : []).filter(function (x) { return catFilter === 'all' || x.cat === catFilter; }); }
@@ -555,7 +555,7 @@
     var card = $('pride-card'), seed = id.length * 7;
     var src = x.src && /^https?:\/\//.test(x.src.u) ? '<div class="src">Source: <a href="' + esc(x.src.u) + '" target="_blank" rel="noopener">' + esc(x.src.t) + '</a></div>' : (x.src && x.src.u ? '<div class="src">Learn more: <a href="' + esc(x.src.u) + '">' + esc(x.src.t) + '</a></div>' : '');
     card.innerHTML = '<button class="x" aria-label="Close story">\u2715</button><div class="art">' + artSvg(col, seed) + '<img alt="" src="' + BASE + 'pride/' + id + '.jpg" onerror="this.remove()"></div><div class="body"><div class="when">' + esc(x.when) + ' \u00b7 ' + esc(P.cats[x.cat].name) + '</div><h2>' + esc(x.title) + '</h2><p class="line">' + esc(x.line) + '</p><p>' + esc(x.story) + '</p>' +
-      (x.landed.length ? '<div class="landed">Where it landed:<br>' + x.landed.map(function (l) { return '<span>' + esc(l.n) + '</span>'; }).join('') + '</div>' : '<div class="landed">Starts and stays here, at home in Jamaica.</div>') + src + '</div>';
+      (x.landed.length ? '<div class="landed">Where it landed:<br>' + x.landed.map(function (l) { return '<span>' + esc(l.n) + '</span>'; }).join('') + '</div>' : (x.nohome ? '' : '<div class="landed">Starts and stays here, at home in Jamaica.</div>')) + src + '</div>';
     card.style.display = 'block'; card.querySelector('.x').onclick = closeStory;
     var it = $('pride-list').querySelectorAll('.item'); Array.prototype.forEach.call(it, function (i) { i.classList.toggle('on', i.getAttribute('data-id') === id); });
     state.dirty = true;
@@ -568,7 +568,8 @@
       var col = P.cats[x.cat].color, sel = state.prideSel === x.id, dim = state.prideSel && !sel;
       var o = [x.origin.lng, x.origin.lat];
       x.landed.forEach(function (l, li) {
-        var d = [l.lng, l.lat], interp = d3.geoInterpolate(o, d), N = 56, pts = [], k;
+        var d = [l.lng, l.lat], interp = d3.geoInterpolate(o, d), N = 36, pts = [], k;
+        if (!(visible(o[0], o[1]) || visible(d[0], d[1]) || (function (m) { return visible(m[0], m[1]); })(interp(0.5)))) return;
         for (k = 0; k <= N; k++) { var q = interp(k / N); pts.push(q); }
         function trace(from, to) { var open = false; ctx.beginPath(); for (var j = from; j <= to; j++) { var q2 = pts[j]; if (!visible(q2[0], q2[1])) { open = false; continue; } var xy = projection(q2); if (open) ctx.lineTo(xy[0], xy[1]); else { ctx.moveTo(xy[0], xy[1]); open = true; } } }
         trace(0, N); ctx.strokeStyle = col; ctx.globalAlpha = dim ? .06 : (sel ? .28 : .14); ctx.lineWidth = sel ? 7 : 4; ctx.stroke();
