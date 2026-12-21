@@ -77,7 +77,7 @@
     state.countries.forEach(function (c) { var x = agg['C-' + c.iso2]; if (x && (x.events || x.orgs)) countriesWith++; });
     var orgs = snap.places.reduce(function (s, p) { return s + (p.cn || 0); }, 0);
     var reps = snap.places.reduce(function (s, p) { return s + (p.reps || 0); }, 0);
-    countTo($('total-events'), allEvents); countTo($('total-places'), snap.places.length); countTo($('total-orgs'), orgs); countTo($('total-reps'), reps);
+    countTo($('total-events'), allEvents); countTo($('total-places'), snap.places.length); countTo($('total-orgs'), orgs); countTo($('total-reps'), reps); countTo($('total-pull'), J.pullTotal ? J.pullTotal() : 0);
     var t = snap.ts ? new Date(snap.ts) : new Date();
     Array.prototype.forEach.call(document.getElementsByClassName('timestamp'), function (el) { el.textContent = t.toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); });
     state.dirty = true;
