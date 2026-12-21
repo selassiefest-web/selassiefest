@@ -36,14 +36,15 @@
 <body>
 <a id="back" href="/jamaica65/globe/">&#171; Globe</a>
 <div class="wrap" id="app"><p class="center" style="opacity:.6">Loading&hellip;</p></div>
-<script src="/jamaica65/globe/j65.js"></script>
+<script src="/jamaica65/globe/j65.js?v=7"></script>
 <script>
 (function(){
   var J=window.J65, esc=J.esc, q=new URLSearchParams(location.search), key=q.get('k')||'', app=document.getElementById('app');
   function evBox(e,showPlace){
     return '<div class="box"><h3>'+esc(e.t)+'</h3><p><span class="badge b-'+esc(e.s)+'">'+esc(J.STATUS_LABEL[e.s]||e.s)+'</span>'+esc(J.fmtRange(e.d,e.de))+(e.vf?'':' <span class="unv">&middot; date or details not yet confirmed by the organizer</span>')+'</p>'+
       (e.o?'<p>Organized by '+esc(e.o)+'</p>':'')+(e.v?'<p>'+esc(e.v)+'</p>':'')+(showPlace&&e.pn&&e.pn!==e.v?'<p class="tiny">'+esc(e.pn)+'</p>':'')+(e.sm?'<p>'+esc(e.sm)+'</p>':'')+
-      (J.safeUrl(e.w)?'<p><a href="'+esc(J.safeUrl(e.w))+'" target="_blank" rel="noopener">Organizer\'s page</a></p>':'')+'</div>';
+      (J.safeUrl(e.w)?'<p><a href="'+esc(J.safeUrl(e.w))+'" target="_blank" rel="noopener">Organizer\'s page</a></p>':'')+
+      '<div class="pu" data-id="'+esc(e.id)+'"><button type="button" class="cta pu-go" data-id="'+esc(e.id)+'">I\'m pulling up</button> <span class="pu-count" data-id="'+esc(e.id)+'"></span><div class="pu-names" data-id="'+esc(e.id)+'"></div></div></div>';
   }
   function none(){
     var n=q.get('n')||'this place', lv=q.get('l')||'place';
@@ -69,6 +70,18 @@
     }
     h+='<div class="center" style="margin-top:34px"><a class="cta" href="/jamaica65/globe/#'+encodeURIComponent(p.k)+'">Show on the globe</a> &nbsp; <button type="button" class="cta" id="rq">Represent this place</button></div>';
     app.innerHTML=h;
+    function refreshPull(){
+      J.loadPull(true).then(function(){
+        d.events.forEach(function(e){
+          var n=J.pullN(e.id), c=app.querySelector('.pu-count[data-id="'+e.id+'"]'); if(c) c.innerHTML=n?'<b style="color:#25d22b">'+n+'</b> pulling up':'Be the first to pull up';
+          if(n){J.rpc('j65_pullup_event',{p_event_id:e.id}).then(function(r){var nm=app.querySelector('.pu-names[data-id="'+e.id+'"]'); if(nm&&r&&r.names&&r.names.length) nm.innerHTML='<p class="tiny" style="margin:8px 0 0">'+r.names.map(esc).join(' &middot; ')+(r.p>r.names.length?' &middot; and others':'')+'</p>';}).catch(function(){});}
+        });
+      });
+    }
+    refreshPull();
+    function openPull(pre){J.openPullUp({events:d.events,preId:pre,onChange:refreshPull});}
+    Array.prototype.forEach.call(app.querySelectorAll('.pu-go'),function(b){b.onclick=function(){openPull(b.getAttribute('data-id'));};});
+    var want=q.get('e'); if(want&&d.events.some(function(e){return e.id===want;})){var tgt=app.querySelector('.pu[data-id="'+want+'"]'); if(tgt) tgt.scrollIntoView({block:'center'}); if(q.get('pull')==='1') openPull(want);}
     document.getElementById('rq').onclick=function(){J.openRequest({k:p.k,name:p.n,level:p.l,lat:p.la,lng:p.ln});};
   }).catch(function(e){app.innerHTML='<p class="center">This page could not load. Please refresh. ('+esc(e.message)+')</p>';});
 })();

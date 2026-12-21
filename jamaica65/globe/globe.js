@@ -110,7 +110,7 @@
 
   function fetchJSON(u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); }); }
   function load() {
-    var tasks = [fetchJSON(BASE + 'data/countries.json'), fetchJSON(BASE + 'data/world-50m.json'), J.rpc('j65_snapshot')];
+    var tasks = [fetchJSON(BASE + 'data/countries.json'), fetchJSON(BASE + 'data/world-50m.json'), J.rpc('j65_snapshot'), J.loadPull()];
     return Promise.all(tasks).then(function (r) {
       state.countries = r[0];
       var feats = topojson.feature(r[1], r[1].objects.countries).features;
@@ -120,7 +120,7 @@
     });
   }
   function refresh() {
-    J.rpc('j65_snapshot').then(function (s) { build(s); }).catch(function () { /* keep showing the last data */ });
+    J.rpc('j65_snapshot').then(function (s) { return J.loadPull(true).then(function () { build(s); }); }).catch(function () { /* keep showing the last data */ });
   }
 
   /* ───────── sizing and drawing ───────── */
@@ -406,13 +406,14 @@
     var col = a.events ? (a.confirmed ? '#f5c400' : '#25d22b') : '#131313';
     card = document.createElement('div'); card.className = 'earth-overlay';
     var evs = a.list.slice().sort(function (x, y) { return (x.d || '9') < (y.d || '9') ? -1 : 1; }).slice(0, 2);
-    var evHtml = evs.map(function (e) { return '<div class="evline"><b>' + esc(J.STATUS_LABEL[e.s] || e.s) + '</b> ' + esc(e.t) + '<br>' + esc(J.fmtRange(e.d, e.de)) + '</div>'; }).join('');
+    var evHtml = evs.map(function (e) { return '<div class="evline"><b>' + esc(J.STATUS_LABEL[e.s] || e.s) + '</b> ' + esc(e.t) + '<br>' + esc(J.fmtRange(e.d, e.de)) + (J.pullN(e.id) ? ' \u00b7 <span class="pu-n">' + J.pullN(e.id) + ' pulling up</span>' : '') + '</div>'; }).join('') + (a.events ? '<button type="button" class="pu-btn" id="pu-open">I\'m pulling up</button>' : '');
     var summary = a.events ? '<span class="color-cases">' + a.events + '</span> celebration' + (a.events === 1 ? '' : 's') : '<span class="tiny">No celebration listed yet</span>';
     card.innerHTML =
       (flagUrl(p) ? '<img alt="" src="' + flagUrl(p) + '" onerror="this.style.display=\'none\'">' : '') +
       '<div class="title" style="background-color:' + col + ';color:' + (a.confirmed ? '#000' : '#fff') + '">' + esc(p.name) + '</div>' +
       '<div class="info">' + summary + '<div class="changed"><span class="time">' + (a.orgs ? a.orgs + ' organization' + (a.orgs === 1 ? '' : 's') + ' mapped' : '&nbsp;') + '</span></div>' + evHtml + '</div>';
     document.body.appendChild(card);
+    var pb = card.querySelector('#pu-open'); if (pb) pb.onclick = function (ev) { ev.stopPropagation(); J.openPullUp({ events: a.list.map(function (e) { var pl = state.byKey[e.pk]; return Object.assign({}, e, { pn: pl ? pl.n : '' }); }), onChange: function () { state.dirty = true; showCard(p); } }); };
     positionCard();
     var vm = $('view-more');
     vm.style.display = 'inline-block';
