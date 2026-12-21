@@ -12,7 +12,7 @@
   globeEl.appendChild(canvas);
   var ctx = canvas.getContext('2d');
 
-  var W = 0, H = 0, CY = 0, DPR = 1, baseR = 100;
+  var W = 0, H = 0, CY = 0, CX = 0, DPR = 1, baseR = 100;
   var projection = d3.geoOrthographic().clipAngle(90).precision(0.4);
   var path = d3.geoPath(projection, ctx);
   var sphere = { type: 'Sphere' };
@@ -137,8 +137,17 @@
     state.dirty = true;
     positionCard();
   }
+  function cxTarget() {
+    var x = W / 2, c = $('pride-card');
+    if (state.mode === 'pride' && state.prideSel && c && c.style.display !== 'none' && W > 900) {
+      var cr = c.getBoundingClientRect(), pl = $('pride-list'), lr = pl ? pl.getBoundingClientRect().right : 0;
+      if (cr.left > 200) x = (lr + cr.left) / 2;
+    }
+    return x;
+  }
   function applyProjection() {
-    projection.scale(baseR * state.k).translate([W / 2, CY]).rotate([state.rot[0], state.rot[1], 0]);
+    var tx = cxTarget(); if (!CX) CX = tx; if (Math.abs(tx - CX) > .5) { CX += (tx - CX) * .18; state.dirty = true; } else CX = tx;
+    projection.scale(baseR * state.k).translate([CX, CY]).rotate([state.rot[0], state.rot[1], 0]);
   }
   function loadStates() {
     if (state.states) return Promise.resolve();
@@ -157,7 +166,7 @@
     if (state.counties) return Promise.resolve();
     return fetchJSON(BASE + 'data/us-counties-10m.json').then(function (t) { state.counties = topojson.feature(t, t.objects.counties).features; state.dirty = true; });
   }
-  function centerLL() { var c = projection.invert([W / 2, CY]); return c; }
+  function centerLL() { var c = projection.invert([CX || W / 2, CY]); return c; }
   function visible(lng, lat) {
     var c = [-state.rot[0], -state.rot[1]];
     return d3.geoDistance([lng, lat], c) < Math.PI / 2 - 0.02;
@@ -172,11 +181,11 @@
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.clearRect(0, 0, W, H);
     // glow
-    var R = baseR * state.k, g = ctx.createRadialGradient(W / 2, CY, R * 0.96, W / 2, CY, R * 1.12);
+    var R = baseR * state.k, g = ctx.createRadialGradient(CX, CY, R * 0.96, CX, CY, R * 1.12);
     g.addColorStop(0, 'rgba(20,160,80,.35)'); g.addColorStop(1, 'rgba(20,160,80,0)');
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(W / 2, CY, R * 1.12, 0, 7); ctx.fill();
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(CX, CY, R * 1.12, 0, 7); ctx.fill();
     // ocean
-    var og = ctx.createRadialGradient(W / 2 - R * 0.3, CY - R * 0.3, R * 0.1, W / 2, CY, R);
+    var og = ctx.createRadialGradient(CX - R * 0.3, CY - R * 0.3, R * 0.1, CX, CY, R);
     og.addColorStop(0, '#0e2a1c'); og.addColorStop(1, '#03100a');
     ctx.beginPath(); path(sphere); ctx.fillStyle = og; ctx.fill();
     ctx.beginPath(); path(graticule); ctx.strokeStyle = 'rgba(255,255,255,.05)'; ctx.lineWidth = 0.5; ctx.stroke();
@@ -536,7 +545,7 @@
   /* ───────── Jamaican Pride: stories as lights that travel from Jamaica to the world ───────── */
   var catFilter = 'all';
   function loadPride() {
-    fetchJSON(BASE + 'data/pride.json?v=14').then(function (d) { state.pride = d; state.prideSel = null; renderPrideList(); state.dirty = true; })
+    fetchJSON(BASE + 'data/pride.json?v=16').then(function (d) { state.pride = d; state.prideSel = null; renderPrideList(); state.dirty = true; })
       .catch(function () { $('pride-list').innerHTML = '<h3>Jamaican Pride</h3><p class="tiny" style="padding:6px">The stories could not load. Please refresh.</p>'; });
   }
   function prideStories() { return (state.pride ? state.pride.stories : []).filter(function (x) { return catFilter === 'all' || x.cat === catFilter; }); }
@@ -562,7 +571,7 @@
     var c = d3.geoCentroid({ type: 'MultiPoint', coordinates: pts });
     var bb = d3.geoBounds({ type: 'MultiPoint', coordinates: pts }), dx = Math.abs(bb[1][0] - bb[0][0]); if (dx > 180) dx = 360 - dx;
     var span = Math.max(dx, Math.abs(bb[1][1] - bb[0][1]) * 1.6);
-    goTo(c[0], c[1], x.landed.length ? Math.max(0.9, Math.min(8, 80 / Math.max(span, 10))) : 13);
+    goTo(c[0], c[1], x.landed.length ? Math.max(0.9, Math.min(8, 70 / Math.max(span, 10))) : 13);
     var card = $('pride-card'), seed = id.length * 7;
     var src = x.src && /^https?:\/\//.test(x.src.u) ? '<div class="src">Source: <a href="' + esc(x.src.u) + '" target="_blank" rel="noopener">' + esc(x.src.t) + '</a></div>' : (x.src && x.src.u ? '<div class="src">Learn more: <a href="' + esc(x.src.u) + '">' + esc(x.src.t) + '</a></div>' : '');
     card.innerHTML = '<button class="x" aria-label="Close story">\u2715</button><div class="art">' + artSvg(col, seed) + '<img alt="" src="' + BASE + 'pride/' + id + '.jpg" onerror="this.remove()"></div><div class="body"><div class="when">' + esc(x.when) + ' \u00b7 ' + esc(P.cats[x.cat].name) + '</div><h2>' + esc(x.title) + '</h2><p class="line">' + esc(x.line) + '</p><p>' + esc(x.story) + '</p>' +
@@ -574,13 +583,20 @@
   function closeStory() { var c = $('pride-card'); if (c) c.style.display = 'none'; state.prideSel = null; state.dirty = true; Array.prototype.forEach.call(document.querySelectorAll('#pride-list .item.on'), function (i) { i.classList.remove('on'); }); }
   function drawPride(t) {
     var P = state.pride; state.prideHits = []; if (!P) return;
-    var list = prideStories();
-    // stories that start at Kingston fan out around it, so every one can be seen and tapped
-    var cl = list.filter(function (x) { return Math.abs(x.origin.lat - 17.97) < 0.3 && Math.abs(x.origin.lng + 76.79) < 0.3; }), off = {};
-    cl.forEach(function (x, i) { var ring = i < 10 ? 0 : i < 24 ? 1 : 2, base = ring === 0 ? 0 : ring === 1 ? 10 : 24, cnt = ring === 0 ? Math.min(10, cl.length) : ring === 1 ? Math.min(14, cl.length - 10) : cl.length - 24, a = (i - base) / Math.max(1, cnt) * 2 * Math.PI + ring * 0.4, r = 30 + ring * 27; off[x.id] = [Math.cos(a) * r, Math.sin(a) * r]; });
+    var list = prideStories(), HUB = [-76.79, 17.97], placed = [];
+    var cardEl = $('pride-card'), LIM = W - 20, LEFT = 8, plEl = $('pride-list');
+    if (plEl && W > 760 && plEl.offsetWidth) LEFT = plEl.getBoundingClientRect().right + 6;
+    if (state.prideSel && cardEl && cardEl.style.display !== 'none') { var cr = cardEl.getBoundingClientRect(); if (cr.left > 200) LIM = cr.left - 10; }
+    function putLabel(text, px, py, bold) {
+      ctx.font = '600 12px Rubik, sans-serif'; var w = ctx.measureText(text).width, right = px + 11 + w > LIM, x0 = right ? px - 11 - w : px + 11, y0 = py + 4, tries = 0; if (x0 < LEFT) x0 = LEFT;
+      function hit() { for (var q = 0; q < placed.length; q++) { var r = placed[q]; if (x0 < r[2] && x0 + w > r[0] && y0 - 12 < r[3] && y0 + 4 > r[1]) return true; } return false; }
+      while (hit() && tries++ < 8) y0 += 15;
+      placed.push([x0, y0 - 12, x0 + w, y0 + 4]);
+      ctx.textAlign = 'left'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.85)'; ctx.strokeText(text, x0, y0); ctx.fillStyle = bold ? '#fff' : 'rgba(255,255,255,.95)'; ctx.fillText(text, x0, y0);
+    }
     list.forEach(function (x, si) {
       var col = P.cats[x.cat].color, sel = state.prideSel === x.id, dim = state.prideSel && !sel;
-      var o = [x.origin.lng, x.origin.lat];
+      var o = [x.origin.lng, x.origin.lat], atHub = Math.abs(o[0] - HUB[0]) < 0.08 && Math.abs(o[1] - HUB[1]) < 0.08;
       x.landed.forEach(function (l, li) {
         var d = [l.lng, l.lat], interp = d3.geoInterpolate(o, d), N = 36, pts = [], k;
         if (!(visible(o[0], o[1]) || visible(d[0], d[1]) || (function (m) { return visible(m[0], m[1]); })(interp(0.5)))) return;
@@ -588,26 +604,35 @@
         function trace(from, to) { var open = false; ctx.beginPath(); for (var j = from; j <= to; j++) { var q2 = pts[j]; if (!visible(q2[0], q2[1])) { open = false; continue; } var xy = projection(q2); if (open) ctx.lineTo(xy[0], xy[1]); else { ctx.moveTo(xy[0], xy[1]); open = true; } } }
         trace(0, N); ctx.strokeStyle = col; ctx.globalAlpha = dim ? .06 : (sel ? .28 : .14); ctx.lineWidth = sel ? 7 : 4; ctx.stroke();
         ctx.globalAlpha = dim ? .18 : (sel ? 1 : .6); ctx.lineWidth = sel ? 2 : 1.2; trace(0, N); ctx.stroke(); ctx.globalAlpha = 1;
-        // travelling light
         var u = ((t / (3400 + li * 400) + si * .137 + li * .31) % 1), idx = Math.floor(u * N);
         for (var tail = 0; tail < 9; tail++) { var qi = idx - tail; if (qi < 0) break; var qp = pts[qi]; if (!visible(qp[0], qp[1])) continue; var pp = projection(qp); ctx.beginPath(); ctx.arc(pp[0], pp[1], (sel ? 3.6 : 2.6) * (1 - tail / 10), 0, 7); ctx.fillStyle = col; ctx.globalAlpha = (dim ? .25 : 1) * (1 - tail / 9); ctx.fill(); }
         ctx.globalAlpha = 1;
-        // landing bloom
-        if (visible(d[0], d[1])) { var dp = projection(d), bl = ((t / 1800 + li * .4 + si * .2) % 1); ctx.beginPath(); ctx.arc(dp[0], dp[1], 3, 0, 7); ctx.fillStyle = col; ctx.globalAlpha = dim ? .3 : 1; ctx.fill(); ctx.beginPath(); ctx.arc(dp[0], dp[1], 3 + bl * 10, 0, 7); ctx.strokeStyle = col; ctx.globalAlpha = (dim ? .2 : .8) * (1 - bl); ctx.lineWidth = 1.2; ctx.stroke(); ctx.globalAlpha = 1; state.prideHits.push({ id: x.id, x: dp[0], y: dp[1] }); }
-      });
-      if (visible(o[0], o[1])) {
-        var op = projection(o), pulse = (t / 1400 + si * .21) % 1, of = off[x.id];
-        if (of) {
-          ctx.beginPath(); ctx.moveTo(op[0], op[1]); ctx.lineTo(op[0] + of[0], op[1] + of[1]); ctx.strokeStyle = col; ctx.globalAlpha = dim ? .08 : .35; ctx.lineWidth = 1; ctx.stroke(); ctx.globalAlpha = 1;
-          op = [op[0] + of[0], op[1] + of[1]];
+        // the place where it happened: a real bead at the real spot, labelled when its story is open
+        if (visible(d[0], d[1])) {
+          var dp = projection(d), bl = ((t / 1800 + li * .4 + si * .2) % 1);
+          ctx.beginPath(); ctx.arc(dp[0], dp[1], sel ? 5 : 3, 0, 7); ctx.fillStyle = sel ? '#fff' : col; ctx.globalAlpha = dim ? .3 : 1; ctx.fill();
+          ctx.beginPath(); ctx.arc(dp[0], dp[1], (sel ? 5 : 3) + bl * 10, 0, 7); ctx.strokeStyle = col; ctx.globalAlpha = (dim ? .2 : .8) * (1 - bl); ctx.lineWidth = 1.2; ctx.stroke(); ctx.globalAlpha = 1;
+          state.prideHits.push({ id: x.id, x: dp[0], y: dp[1] });
+          if (sel) putLabel(l.n, dp[0], dp[1], true);
         }
-        ctx.beginPath(); ctx.arc(op[0], op[1], sel ? 6 : 4.5, 0, 7); ctx.fillStyle = '#fff'; ctx.globalAlpha = dim ? .35 : 1; ctx.fill();
-        ctx.beginPath(); ctx.arc(op[0], op[1], sel ? 6 : 4.5, 0, 7); ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.stroke();
-        ctx.beginPath(); ctx.arc(op[0], op[1], 4.5 + pulse * 14, 0, 7); ctx.strokeStyle = col; ctx.globalAlpha = (dim ? .2 : .9) * (1 - pulse); ctx.lineWidth = 1.6; ctx.stroke(); ctx.globalAlpha = 1;
-        state.prideHits.push({ id: x.id, x: op[0], y: op[1] });
-        if (sel || (!of && state.k >= 1.4)) { ctx.fillStyle = 'rgba(255,255,255,.95)'; ctx.font = '600 12px Rubik, sans-serif'; ctx.textAlign = of && of[0] < 0 ? 'right' : 'left'; ctx.fillText(x.title, op[0] + (of && of[0] < 0 ? -11 : 11), op[1] + 4); ctx.textAlign = 'left'; }
+      });
+      // where it began: one shared Kingston bead; a story that began somewhere else has its own bead at that real place
+      if (visible(o[0], o[1])) {
+        if (!atHub || sel || !x.landed.length) {
+          var op = projection(o), pulse = (t / 1400 + si * .21) % 1, r0 = sel ? 6 : (x.landed.length ? 3.2 : 4.5);
+          ctx.beginPath(); ctx.arc(op[0], op[1], r0, 0, 7); ctx.fillStyle = '#fff'; ctx.globalAlpha = dim ? .35 : 1; ctx.fill();
+          ctx.beginPath(); ctx.arc(op[0], op[1], r0 + pulse * 12, 0, 7); ctx.strokeStyle = col; ctx.globalAlpha = (dim ? .2 : .9) * (1 - pulse); ctx.lineWidth = 1.6; ctx.stroke(); ctx.globalAlpha = 1;
+          if (!x.landed.length) state.prideHits.push({ id: x.id, x: op[0], y: op[1] });
+          if (sel || (!x.landed.length && state.k >= 14)) putLabel(sel ? x.origin.n : x.title, op[0], op[1], sel);
+        }
       }
     });
+    if (visible(HUB[0], HUB[1])) {
+      var hp = projection(HUB), hpulse = (t / 1600) % 1;
+      ctx.beginPath(); ctx.arc(hp[0], hp[1], 4.5, 0, 7); ctx.fillStyle = '#fff'; ctx.globalAlpha = state.prideSel ? .6 : 1; ctx.fill();
+      ctx.beginPath(); ctx.arc(hp[0], hp[1], 4.5 + hpulse * 16, 0, 7); ctx.strokeStyle = '#f5c400'; ctx.globalAlpha = .8 * (1 - hpulse); ctx.lineWidth = 1.6; ctx.stroke(); ctx.globalAlpha = 1;
+      if (!state.prideSel) putLabel('Kingston, Jamaica', hp[0], hp[1], true);
+    }
   }
 
   /* ───────── particles (original, small) ───────── */
