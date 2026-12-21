@@ -267,3 +267,27 @@ html.globe-page,html.globe-page body{position:fixed;inset:0;width:100%;height:10
 .earth-overlay .pu-btn{display:block;width:calc(100% - 16px);margin:8px 8px 10px;padding:.5rem .6rem;border:0;border-radius:8px;background:#f5c400;color:#000;font:600 .8rem Rubik,sans-serif;cursor:pointer}
 .earth-overlay .pu-btn:hover{background:#ffd633}
 .earth-overlay .pu-n{color:#25d22b}
+
+/* v11: Pride drawer shown by a body class so the phone layout (a thin strip) is not overridden */
+#pride-list{display:none}
+body.pride-on #pride-list{display:block}
+@media (max-width:760px){
+  body.pride-on #pride-list{display:flex;gap:6px;max-height:64px;bottom:178px;left:8px;right:8px;border-radius:12px;-webkit-overflow-scrolling:touch}
+  #pride-list .item{align-items:center;border:1px solid rgba(255,255,255,.18);border-radius:20px;padding:6px 12px;white-space:nowrap;font-size:.8rem;background:rgba(0,0,0,.5)}
+  #pride-list .item small{display:none}
+}
+/* v11b: phone controls compact at top right, strip never under them */
+@media (max-width:760px){
+  #zoomctl{top:96px!important;bottom:auto!important;right:8px;gap:4px}
+  #zoomctl button{width:38px!important;height:38px!important}
+  #zoomctl button svg,#zoomctl button img{width:18px;height:18px}
+  body.pride-on #pride-list{right:8px;scrollbar-width:none}
+  #pride-list::-webkit-scrollbar{display:none}
+  #pride-card{bottom:250px!important;max-height:42vh!important}
+}
+@media (max-width:760px){
+  #pride-card{right:54px!important;left:8px!important;max-height:30vh!important;bottom:244px!important}
+  #pride-card .art{height:46px}
+  #pride-card .body{padding:10px 12px 12px}
+  #pride-card h2{font-size:1.05rem}
+}
