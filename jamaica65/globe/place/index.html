@@ -43,14 +43,14 @@
 <body>
 <a id="back" href="/jamaica65/globe/">&#171; Globe</a>
 <div class="wrap" id="app"><p class="center" style="opacity:.6">Loading&hellip;</p></div>
-<script src="/jamaica65/globe/j65.js?v=16"></script>
+<script src="/jamaica65/globe/j65.js?v=17"></script>
 <script>
 (function(){
   var J=window.J65, esc=J.esc, q=new URLSearchParams(location.search), key=q.get('k')||'', app=document.getElementById('app');
   function evBox(e,showPlace){
     return '<div class="box"><h3>'+esc(e.t)+'</h3><p><span class="badge b-'+esc(e.s)+'">'+esc(J.STATUS_LABEL[e.s]||e.s)+'</span>'+esc(J.fmtRange(e.d,e.de))+(e.vf?'':' <span class="unv">&middot; date or details not yet confirmed by the organizer</span>')+'</p>'+
       (e.o?'<p>Organized by '+esc(e.o)+'</p>':'')+(e.v?'<p>'+esc(e.v)+'</p>':'')+(showPlace&&e.pn&&e.pn!==e.v?'<p class="tiny">'+esc(e.pn)+'</p>':'')+(e.sm?'<p>'+esc(e.sm)+'</p>':'')+
-      (J.safeUrl(e.w)?'<p><a href="'+esc(J.safeUrl(e.w))+'" target="_blank" rel="noopener">Organizer\'s page</a></p>':'')+
+      (J.safeUrl(e.w)?'<p><a href="'+esc(J.safeUrl(e.w))+'" target="_blank" rel="noopener">Organizer\'s page</a></p>':'')+'<p>'+J.calLinks(e)+'</p>'+
       '<div class="pu" data-id="'+esc(e.id)+'"><button type="button" class="cta pu-go" data-id="'+esc(e.id)+'">I\'m pulling up</button> <span class="pu-count" data-id="'+esc(e.id)+'"></span><div class="pu-names" data-id="'+esc(e.id)+'"></div></div></div>';
   }
   function none(){

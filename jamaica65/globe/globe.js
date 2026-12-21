@@ -194,6 +194,11 @@
 
   // The globe is a fixed round window: its size never changes. Zoom happens inside it; everything is clipped to the circle.
   var labelQ = [];
+  function pullPlaces() {
+    var out = {};
+    ((state.snap && state.snap.events) || []).forEach(function (e) { var n = J.pullN ? J.pullN(e.id) : 0; if (n > 0) out[e.pk] = (out[e.pk] || 0) + n; });
+    return out;
+  }
   function inC(x, y, pad) { var dx = x - CX, dy = y - CY, r = baseR - (pad || 0); return dx * dx + dy * dy <= r * r; }
   function draw() {
     applyProjection(); labelQ = [];
@@ -269,6 +274,21 @@
         (function (tx, x, y) { labelQ.push(function () { ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.font = '11px Rubik, sans-serif'; ctx.fillText(tx, x + 6, y + 3); }); })(p.n, xy[0], xy[1]);
       }
     });
+    // Pull-ups: a pulsing glow at every place where people have pulled up, sized by headcount (no names, no emails)
+    if (state.mode === 'events' && state.snap) {
+      var pp = pullPlaces(), tnow = performance.now() / 900;
+      Object.keys(pp).forEach(function (pk) {
+        var p = state.byKey[pk]; if (!p || p.ln == null || p.la == null || !visible(p.ln, p.la)) return;
+        var xy = projection([p.ln, p.la]); if (!xy || !inC(xy[0], xy[1], 2)) return;
+        var n = pp[pk], r = Math.min(26, 6 + Math.sqrt(n) * 2.2), ph = (((tnow + (p.ln + p.la) * 0.05) % 1) + 1) % 1;
+        var g = ctx.createRadialGradient(xy[0], xy[1], 0, xy[0], xy[1], r * 2.2);
+        g.addColorStop(0, 'rgba(255,140,40,.85)'); g.addColorStop(.45, 'rgba(255,140,40,.28)'); g.addColorStop(1, 'rgba(255,140,40,0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(xy[0], xy[1], r * 2.2, 0, 7); ctx.fill();
+        ctx.beginPath(); ctx.arc(xy[0], xy[1], r * (0.7 + ph * 1.5), 0, 7); ctx.strokeStyle = 'rgba(255,170,70,' + (0.7 * (1 - ph)).toFixed(2) + ')'; ctx.lineWidth = 1.6; ctx.stroke();
+        ctx.beginPath(); ctx.arc(xy[0], xy[1], 4.2, 0, 7); ctx.fillStyle = '#fff'; ctx.fill(); ctx.strokeStyle = '#ff8c28'; ctx.lineWidth = 1.6; ctx.stroke();
+        if (state.k >= 2.2) (function (tx, x, y) { labelQ.push(function () { ctx.fillStyle = '#ffd9a8'; ctx.font = '600 11px Rubik, sans-serif'; ctx.fillText(tx, x + 8, y - 8); }); })(n + ' pulling up', xy[0], xy[1]);
+      });
+    }
     // selected marker
     if (state.mode === 'pride') drawPride(performance.now());
     if (state.mode !== 'pride' && state.sel && state.sel.lat != null && visible(state.sel.lng, state.sel.lat)) {
@@ -301,6 +321,7 @@
     } else if (state.auto && !reduceMotion && !state.drag && t > state.idleAt) {
       state.rot[0] += dt * 0.005 / Math.max(1, state.k); state.dirty = true;
     }
+    if (state.mode === 'events' && !reduceMotion && state.snap && Object.keys(pullPlaces()).length && (!state.lastPrideDraw || performance.now() - state.lastPrideDraw > 50)) { state.dirty = true; state.lastPrideDraw = performance.now(); }
     if (state.mode === 'pride' && !reduceMotion && (!state.lastPrideDraw || performance.now() - state.lastPrideDraw > 40)) { state.dirty = true; state.lastPrideDraw = performance.now(); }
     if (!state.dirty && state.prideSel) { var ft0 = phoneFit(); if (Math.abs(ft0.cy - CY) > .5 || Math.abs(ft0.r - baseR) > .5) state.dirty = true; }
     if (state.dirty) { state.dirty = false; draw(); positionCard(); }
@@ -458,7 +479,7 @@
     var col = a.events ? (a.confirmed ? '#f5c400' : '#25d22b') : '#131313';
     card = document.createElement('div'); card.className = 'earth-overlay';
     var evs = a.list.slice().sort(function (x, y) { return (x.d || '9') < (y.d || '9') ? -1 : 1; }).slice(0, 2);
-    var evHtml = evs.map(function (e) { return '<div class="evline"><b>' + esc(J.STATUS_LABEL[e.s] || e.s) + '</b> ' + esc(e.t) + '<br>' + esc(J.fmtRange(e.d, e.de)) + (J.pullN(e.id) ? ' \u00b7 <span class="pu-n">' + J.pullN(e.id) + ' pulling up</span>' : '') + '</div>'; }).join('') + (a.events ? '<button type="button" class="pu-btn" id="pu-open">I\'m pulling up</button>' : '');
+    var evHtml = evs.map(function (e) { return '<div class="evline"><b>' + esc(J.STATUS_LABEL[e.s] || e.s) + '</b> ' + esc(e.t) + '<br>' + esc(J.fmtRange(e.d, e.de)) + (J.pullN(e.id) ? ' \u00b7 <span class="pu-n">' + J.pullN(e.id) + ' pulling up</span>' : '') + J.calLinks(e) + '</div>'; }).join('') + (a.events ? '<button type="button" class="pu-btn" id="pu-open">I\'m pulling up</button>' : '');
     var summary = a.events ? '<span class="color-cases">' + a.events + '</span> celebration' + (a.events === 1 ? '' : 's') : '<span class="tiny">No celebration listed yet</span>';
     card.innerHTML =
       (flagUrl(p) ? '<img alt="" src="' + flagUrl(p) + '" onerror="this.style.display=\'none\'">' : '') +
