@@ -52,6 +52,39 @@ The [Country Club Hills Amphitheater](https://www.visitchicagosouthland.com/682/
 13. **Barbers, salons, dance and fitness studios.**
 14. **Sponsors:** banks, money transfer, telecom and auto dealers.
 
+## Flyers, posters and street promotion
+Every printed piece carries the date, venue, "Free", "first come, first seated" and a QR code to **I'm pulling up**.
+
+### What to print
+- **Palm cards, 40,000:** hand to hand.
+- **Posters, 1,500:** shop windows and community boards.
+- **Restaurant table cards and counter signs, 500 sets.**
+- **Yard signs, 300:** on private property, with the owner's permission.
+- **Church and employer bulletin inserts:** sent as ready-to-print files.
+- **Street banners and billboards:** near the venue and on main routes, where the City and the owner allow.
+
+### Where it goes
+- **Southland:** grocery stores, barbers, salons, laundromats, libraries, gyms and Metra station areas where permitted.
+- **Chicago and suburbs:** Jamaican and Caribbean restaurants and grocers, record shops, reggae nights and campus boards.
+- **Northwest Indiana, Milwaukee, Indianapolis, Detroit and St. Louis:** partner kits with print files and a local drop list.
+
+### Street team
+- 30 volunteers in five crews of six, each with a captain and a set route.
+- Weekends from May to August 7, at summer festivals, parades, markets, concerts, soccer and cricket matches and church picnics, with the organizer's permission.
+- Each volunteer wears the Jamaica 65 shirt, carries a QR lanyard and helps people sign up on the spot.
+- A sound system pop-up once a month in June and July, where permitted.
+
+### When
+- **April:** design, proofread and print the first run.
+- **May:** posters up and partner kits shipped.
+- **June:** street team out every weekend.
+- **July:** refresh posters with the lineup, add yard signs and banners.
+- **August 1 to 7:** last hand-out round, then collect signs after the event.
+
+### How we count it
+- A separate QR code for each crew, area and printed piece.
+- No posters on poles, parked cars or public property without permission.
+
 ## Travel and hospitality: make it a weekend
 - **Friday, August 6:** an Independence Day welcome gathering at a partner restaurant.
 - **Saturday:** the festival.
