@@ -899,6 +899,8 @@
     if (e.net < 0) out.push('The projected budget loses ' + fmt(-e.net) + ' a Friday (' + fmt(-e.net * e.n) + ' a year).');
     if (e.gaps && /^(Conditional|Approve)/.test(rec)) out.push(e.gaps + ' budget line(s) are not priced yet.');
     if (s.area && exposure(s.area)[0] === "High" && val(s.id, "C3").status !== "pass") out.push('Neighbor exposure is High and the bass-heavy sound test (C3) is not a verified pass.');
+    // Findings specific to this venue, one per line, kept in the private record.
+    val(s.id, "meta.blockers").note.split("\n").forEach(function(x){ if (x.trim()) out.unshift(esc(x.trim())); });
     return out;
   }
   function guardsHtml(s, sc){
