@@ -1,17 +1,17 @@
 // Supabase Edge Function: rti-board-package
 // The "Download agreement package" button on /rti/board/budget/.
 //
-//   { token, series_id, check: true }   Is there a package for this series?
-//   { token, series_id }                One PDF: the proposed agreement
-//       (<series_id>/agreement.txt) followed by the certificate of insurance
-//       (<series_id>/coi.pdf), both in the private bucket rti-board-files.
+//   { token, series_id }   One PDF: the proposed agreement, built from the
+//       private template templates/agreement.txt and the venue's own meta.*
+//       fields, followed by the certificate of insurance (<series_id>/coi.pdf)
+//       when one is on file. Both files are in the private bucket rti-board-files.
 //
 // Same personal director link as rti-board-budget. Neither file is ever in the
 // repository. Deploy with --no-verify-jwt.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import * as pdfLib from "npm:pdf-lib@1.17.1";
 import { encodeBase64 } from "jsr:@std/encoding@1/base64";
-import { buildPackage } from "./package.js";
+import { buildPackage, fillTemplate } from "./package.js";
 
 const FILES = "rti-board-files";
 const ALLOWED_ORIGINS = ["https://selassiefest.com", "https://www.selassiefest.com"];
@@ -50,20 +50,18 @@ Deno.serve(async (req) => {
   const { data: s } = await supabase.from("rti_bb_series").select("id").eq("id", String(body.series_id ?? "")).maybeSingle();
   if (!s) return reply({ ok: false, error: "Unknown venue." }, 400);
 
-  if (body.check) {
-    const { data: files } = await supabase.storage.from(FILES).list(s.id);
-    const names = (files ?? []).map((f) => f.name);
-    return reply({ ok: true, has: names.includes("agreement.txt") && names.includes("coi.pdf") });
-  }
-
-  const [text, coi] = await Promise.all([
-    supabase.storage.from(FILES).download(`${s.id}/agreement.txt`),
-    supabase.storage.from(FILES).download(`${s.id}/coi.pdf`),
+  const [template, coi, items] = await Promise.all([
+    supabase.storage.from(FILES).download("templates/agreement.txt"),
+    supabase.storage.from(FILES).download(`${s.id}/coi.pdf`), // optional
+    supabase.from("rti_bb_items").select("key, note").eq("series_id", s.id).like("key", "meta.%"),
   ]);
-  if (text.error || coi.error) return reply({ ok: false, error: "This venue doesn't have both an agreement and a certificate on file yet." }, 404);
+  if (template.error || items.error) return reply({ ok: false, error: "Couldn't load the agreement. Try again." }, 500);
+  const fields = Object.fromEntries((items.data ?? []).map((r) => [r.key.slice(5), r.note]));
+  const certificate = coi.error ? null : new Uint8Array(await coi.data.arrayBuffer());
   try {
-    const pdf = await buildPackage(pdfLib, await text.data.text(), new Uint8Array(await coi.data.arrayBuffer()));
-    return reply({ ok: true, filename: `RTI_proposed_agreement_and_COI_${s.id}.pdf`, data: encodeBase64(pdf) });
+    const pdf = await buildPackage(pdfLib, fillTemplate(await template.data.text(), fields), certificate);
+    const name = certificate ? "proposed_agreement_and_COI" : "proposed_agreement";
+    return reply({ ok: true, coi: !!certificate, filename: `RTI_${name}_${s.id}.pdf`, data: encodeBase64(pdf) });
   } catch (e) {
     console.error("rti-board-package", String(e));
     return reply({ ok: false, error: "Couldn't build the PDF." }, 500);

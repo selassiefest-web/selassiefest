@@ -4,7 +4,7 @@
 // Markup, one paragraph per line: "^ " centred bold, "## " heading, "- " bullet,
 // "| label | value" table row, "@@page" page break, anything else body text.
 // Every blank (four or more underscores) is shaded so it is easy to spot.
-export async function buildPackage(lib, markup, coiBytes) {
+export async function buildPackage(lib, markup, coiBytes = null) {
   const { PDFDocument, StandardFonts, rgb } = lib;
   const doc = await PDFDocument.create();
   const regular = await doc.embedFont(StandardFonts.TimesRoman);
@@ -68,7 +68,28 @@ export async function buildPackage(lib, markup, coiBytes) {
     p.drawText(n, { x: W - M - regular.widthOfTextAtSize(n, 8), y: 32, size: 8, font: regular, color: grey });
   });
 
-  const coi = await PDFDocument.load(coiBytes);
-  for (const p of await doc.copyPages(coi, coi.getPageIndices())) doc.addPage(p);
+  if (coiBytes) {
+    const coi = await PDFDocument.load(coiBytes);
+    for (const p of await doc.copyPages(coi, coi.getPageIndices())) doc.addPage(p);
+  }
   return await doc.save();
+}
+
+// Fills the agreement template from a venue's own fields. An empty field becomes
+// a blank line, which the PDF shades.
+export function fillTemplate(template, fields) {
+  const BLANK = "______________";
+  const clean = (v) => String(v ?? "").replace(/\s+/g, " ").replace(/\|/g, "/").trim();
+  // "Village of Dolton (Cook County), ..." and the Census form "Dolton village, Cook County" both work.
+  const muni = clean(fields.municipality);
+  const head = muni.split(/[,(]/)[0].trim();
+  const census = head.match(/^(.+) (village|city|town)$/i);
+  const title = (t) => t.charAt(0).toUpperCase() + t.slice(1).toLowerCase();
+  const values = {
+    ...fields,
+    municipality_name: census ? `${title(census[2])} of ${census[1]}` : head,
+    county: (muni.match(/([A-Z][A-Za-z.]*(?: [A-Z][a-z]+)? County)/) || [])[1] || "",
+  };
+  values.LEGAL_NAME = clean(values.legal_name).toUpperCase();
+  return template.replace(/\{\{(\w+)\}\}/g, (_, k) => clean(values[k]) || BLANK).replace(/Inc\.\./g, "Inc.");
 }
