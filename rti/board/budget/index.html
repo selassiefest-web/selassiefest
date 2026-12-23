@@ -19,6 +19,7 @@
   button{font:inherit; color:inherit; cursor:pointer;}
   .big{display:block; width:100%; border:0; border-radius:12px; padding:1rem; font-weight:700; background:var(--go); color:#fff; margin-bottom:.75rem;}
   .big.plain{background:transparent; color:var(--ink); border:2px solid var(--line);}
+  a.mail{text-align:center; text-decoration:none; margin-bottom:1.5rem;}
   .link{background:none; border:0; padding:.5rem 0; color:var(--soft); text-decoration:underline;}
   .row{display:flex; justify-content:space-between; gap:1rem; width:100%; text-align:left; background:none; border:0; border-bottom:1px solid var(--line); padding:.9rem 0;}
   .row span:last-child{color:var(--soft);}
@@ -72,6 +73,64 @@
   }
   var states = function(){ return JOBS.map(jobState); };
 
+  // ---- One email: every open question for one reader, numbered. ----
+  var ASK = {
+    venue: {
+      A1:"What is the exact legal name of the operator, and which rooms and floors would we use?",
+      A2:"Please send your current amusement or entertainment license.",
+      A6:"Please send your current state and local liquor licenses.",
+      A7:"Do you agree that alcohol service ends at the legal closing time?",
+      A11:"Will you hold the licenses that belong to the premises?",
+      H1:"Who has authority to sign for you? Please send proof.",
+      B1:"What is the legal occupancy? Please send a photo of the posted placard.",
+      B2:"Please send the certificate of occupancy and the latest inspection reports.",
+      B3:"When can we walk the building with you, including every exit and stair?",
+      B4:"When were the fire alarm, sprinklers and extinguishers last inspected?",
+      B5:"Which entrance and restroom are wheelchair accessible?",
+      B7:"Where may speakers and lights safely hang or stand?",
+      B8:"What power is available for sound equipment, and where is the panel?",
+      C3:"When may we run a sound test with our speakers?",
+      C11:"Is there any mortgage, lease or other rule that limits amplified music or hours?",
+      D7:"Where may guests line up and equipment load in, off the public sidewalk?",
+      H2:"Will the agreement name DJs, dancing, live music and how alcohol is handled?",
+      H3:"Will you agree that we may cancel with a refund if a license or approval is refused?",
+      H4:"Please tell us every limit on occupancy, access, sound and closing time.",
+      H5:"What happens to our deposit and rent if a license lapses or the venue is closed?",
+      H6:"Who supplies bar staff, restroom supplies, medical cover and utilities?"
+    },
+    broker: {
+      F7:"Please add the liquor liability coverage the venue agreement requires, and correct the event hours on the certificate.",
+      H7:"Please send an updated certificate naming the venue as additional insured, matching the agreement."
+    },
+    town: {
+      A1:"Who is the licensed operator at this address?",
+      A3:"Which license does a weekly event with a DJ, dancing and a cover charge need?",
+      A4:"What is the zoning district, and may we hold dancing there?",
+      A5:"Does any distance rule block a license at this address?",
+      A8:"Are there violations, moratoriums or closure orders on this address?",
+      A10:"How many special events are allowed before a full license is needed?",
+      B2:"Please send the certificate of occupancy and inspection reports."
+    }
+  };
+  var READER = {owner:"venue", visit:"venue", agreement:"venue", plan:"venue", money:"venue", insurance:"broker", town:"town"};
+  var LABEL = {venue:"the venue", broker:"our insurance broker", town:"the town"};
+  function overrides(reader){ var o = {}; item("meta.ask_" + reader).note.split("\n").forEach(function(l){ var i = l.indexOf("|"); if (i > 0) o[l.slice(0, i)] = l.slice(i + 1); }); return o; }
+  // jobKey "" means every open question for that reader, across all jobs.
+  function emailLink(reader, jobKey, label){
+    var over = overrides(reader), keys = [];
+    states().forEach(function(j){ if (!jobKey || j.id === jobKey) j.open.forEach(function(k){ if (ASK[reader][k]) keys.push(k); }); });
+    if (!keys.length) return "";
+    var meta = function(k){ return item("meta." + k).note.trim(); };
+    var where = meta("address") || "the venue", event = meta("event_name") || "our event";
+    var name = reader === "venue" ? meta("representative").split(" ")[0] : "";
+    var body = "Greetings" + (name ? " " + name : "") + ",\n\nRas Tafari Inc. is planning " + event + " at " + where + ". Before anything is signed, please answer these in one reply and attach what you can:\n\n" +
+      keys.map(function(k, i){ return (i + 1) + ". " + (over[k] || ASK[reader][k]); }).join("\n") +
+      "\n\nThank you,\n" + D.me.full_name + ", " + D.me.title + ", Ras Tafari Inc.\n(872) 255-9333";
+    var url = "https://outlook.cloud.microsoft/mail/deeplink/compose?to=" + encodeURIComponent(meta(reader === "venue" ? "contact_email" : reader + "_email")) +
+      "&subject=" + encodeURIComponent("Questions before we sign: " + where) + "&body=" + encodeURIComponent(body);
+    return '<a class="big plain mail" target="_blank" rel="noopener" href="' + esc(url) + '">' + esc(label || "Draft one email to " + LABEL[reader]) + ' (' + keys.length + ' question' + (keys.length > 1 ? "s" : "") + ')</a>';
+  }
+
   function home(){
     var s = D.series.filter(function(x){ return x.id === sid; })[0];
     var st = states(), left = st.reduce(function(n, j){ return n + j.open.length; }, 0), total = st.reduce(function(n, j){ return n + j.total; }, 0);
@@ -87,6 +146,7 @@
              : '<div class="card"><h2>Nothing for you right now.</h2></div>') +
       (todo.length > 1 ? '<details><summary>Later</summary>' + todo.slice(1).map(function(j){ return row(j, j.now.length); }).join("") + '</details>' : "") +
       (waits.length ? '<details><summary>Waiting on someone else</summary>' + waits.map(function(j){ return row(j, j.open.length); }).join("") + '</details>' : "") +
+      emailLink("venue", "", "Draft one email to the venue") +
       '<p><a class="small" href="/rti/board/budget/full/#' + esc(sid) + '/overview">Everything else: budget, vote, agreement, all details</a></p>';
   }
 
@@ -103,6 +163,7 @@
       (waiting ? '<button class="big plain" data-wait="' + k + '">Not waiting anymore</button>' : '<button class="big" data-wait="' + k + '">I asked. Now waiting.</button>') +
       '<button class="big plain" data-done="' + k + '">I have proof. Done.</button>' +
       (list.length > 1 ? '<button class="big plain" data-next="1">Show me another</button>' : "") + '</div>' +
+      emailLink(READER[jobId], jobId) +
       (it.note ? '<details><summary>Why?</summary><p>' + esc(it.note.replace(/^Dec \d+ assessment \([^)]*\):\s*/, "")) + '</p></details>' : "");
   }
 
