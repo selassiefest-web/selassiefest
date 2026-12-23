@@ -100,6 +100,21 @@
   .ck .rule,.sheet .rule{margin-top:6px; padding:6px 9px; border-left:3px solid var(--accent); background:var(--surface-2); border-radius:0 7px 7px 0;}
   .rule.none{border-left-color:var(--gold); background:var(--blank-bg);}
   .redlink{border:0; background:none; padding:4px 10px; margin:-4px -10px; font:inherit; font-weight:700; color:inherit; text-decoration:underline; cursor:pointer;}
+  .tiles{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px;}
+  .tile{font:inherit; color:var(--ink, inherit); background:var(--surface-2); border:0; border-left:6px solid var(--gold); border-radius:10px; padding:12px; text-align:left; cursor:pointer;}
+  .tile.stop,.fixcard.stop{border-left-color:#B3261E;}
+  .tile b{display:block; font-size:2rem; line-height:1.1;}
+  .tile span{display:block; font-weight:600;}
+  .tile em{display:inline-block; margin-top:6px; font-style:normal; font-size:.75rem; font-weight:700; color:#fff; background:#B3261E; border-radius:6px; padding:2px 7px;}
+  .fix{max-width:560px; margin:0 auto;}
+  .fix h2{margin:18px 0 0;}
+  .fixcount{margin:4px 0 16px; font-size:1.05rem;}
+  .fixcard{background:var(--surface-2); border-left:8px solid var(--gold); border-radius:12px; padding:18px; margin-bottom:16px;}
+  .fixcard .tag{font-size:.75rem; font-weight:700; letter-spacing:.05em; opacity:.7;}
+  .fixcard h3{margin:4px 0 8px; font-size:1.35rem;}
+  .fixcard .do{margin:0; font-size:1.1rem; line-height:1.45;}
+  .fixcard details{margin-top:12px; font-size:.9rem;}
+  .fixcard summary{cursor:pointer; font-weight:600;}
   .by{display:block; font-size:.7rem; color:var(--ink-faint); margin-top:3px; min-height:1em;}
   .thread{display:grid; gap:10px; margin:0 0 12px;}
   .cm{background:var(--surface-2); border-radius:10px; padding:10px 12px;}
@@ -322,9 +337,10 @@
   function readHash(){
     var p = location.hash.slice(1).split("/");
     if (p[0] && D && D.series.some(function(s){ return s.id === p[0]; })) cur = p[0];
-    if (p[1] && ["overview","area","checklist","budget","sheet","packet","changes"].indexOf(p[1]) >= 0) view = p[1];
+    if (p[1] && ["overview","area","checklist","budget","sheet","packet","changes","fix"].indexOf(p[1]) >= 0) view = p[1];
+    if (p[1] === "fix" && /^[A-I]$/.test(p[2] || "")) fixSec = p[2];
   }
-  function writeHash(){ try { history.replaceState(null, "", "#" + cur + "/" + view); } catch (e) {} }
+  function writeHash(){ try { history.replaceState(null, "", "#" + cur + "/" + view + (view === "fix" ? "/" + fixSec : "")); } catch (e) {} }
 
   function load(){
     return call({action:"load", token:token}).then(function(r){
@@ -384,6 +400,38 @@
     return '<div class="card warn"><h3>' + esc(R.name) + ': what governs here' + (R.checked ? ' (code read ' + esc(R.checked) + ')' : '') + '</h3><ul style="margin:0;padding-left:18px;font-size:.88rem">' + R.alerts.map(function(a){ return '<li>' + esc(a) + '</li>'; }).join("") + '</ul></div>';
   }
 
+  // ---- Focus view: one category, only its red items, one short card each ----
+  var fixSec = "A";
+  var SECNAME = {A:"Licenses & zoning", B:"Building & fire", C:"Neighbors & sound", D:"Parking & street", E:"Security & safety", F:"Money & insurance", G:"Sound & stage", H:"The agreement", I:"Neighborhood & name"};
+  var SHORT = {A1:"Who really runs it", A2:"Entertainment license", A3:"Exception in writing", A4:"Zoning", A5:"Distance rules", A6:"Liquor license", A7:"Closing time", A8:"Violations or bans", A9:"Private club claim", A10:"Special event permit", A11:"Who gets which permit", A12:"Which town", B1:"Occupancy limit", B2:"Building records", B3:"Exits", B4:"Fire safety", B5:"Accessibility", B7:"What can hang", B8:"Power", B10:"Counting the door", C1:"Homes nearby", C3:"Bass test", C4:"Noise plan", C7:"Outside the door", C11:"Landlord limits", D7:"Sidewalk and street", E1:"Security plan", E2:"Age and ID", E4:"Incidents", E5:"Who is in charge", E8:"Emergencies", F1:"Full rental price", F2:"Who keeps the money", F4:"Break-even", F5:"Amusement tax", F7:"Insurance", F8:"Who pays for harm", H1:"Who can sign", H2:"What we may do there", H3:"Way out if refused", H4:"Limits in writing", H5:"Cancel and refunds", H6:"Who does what", H7:"Insurance terms", H12:"No announcing yet"};
+  function redItems(sid, sec){
+    return ITEMS.filter(function(x){ var st = val(sid, x.id).status; return x.gate && x.sec === sec && (st === "issue" || st === "fail"); })
+      .sort(function(a, b){ return (val(sid, b.id).status === "fail") - (val(sid, a.id).status === "fail"); });
+  }
+  function tilesHtml(sid){
+    var tiles = DEFS.map(function(d){
+      var list = redItems(sid, d[0]); if (!list.length) return "";
+      var stops = list.filter(function(x){ return val(sid, x.id).status === "fail"; }).length;
+      return '<button type="button" class="tile' + (stops ? ' stop' : '') + '" data-red="' + d[0] + '"><b>' + list.length + '</b><span>' + esc(SECNAME[d[0]]) + '</span>' + (stops ? '<em>' + stops + ' stop</em>' : '') + '</button>';
+    }).join("");
+    return '<div class="card noprint"><h3>Tap one category</h3>' + (tiles ? '<div class="tiles">' + tiles + '</div>' : '<p class="note" style="margin:0">Nothing red. Every critical item is cleared.</p>') + '</div>';
+  }
+  function fixView(s){
+    var steps = {};
+    val(s.id, "meta.next_steps").note.split("\n").forEach(function(l){ var i = l.indexOf("|"); if (i > 0) steps[l.slice(0, i)] = l.slice(i + 1); });
+    var list = redItems(s.id, fixSec), R = rulesFor(s.id);
+    return '<div class="fix"><button type="button" class="btn ghost" data-v="overview">&larr; All categories</button>' +
+      '<h2>' + esc(SECNAME[fixSec] || "") + '</h2><p class="fixcount">' + (list.length ? list.length + ' to fix. Start at the top.' : 'All clear.') + '</p>' +
+      list.map(function(x, i){
+        var c = val(s.id, x.id), r = R && R.items[x.id], stop = c.status === "fail";
+        return '<div class="fixcard' + (stop ? ' stop' : '') + '"><div class="tag">' + (i + 1) + ' of ' + list.length + ' &middot; ' + (stop ? 'STOP' : 'TO DO') + '</div>' +
+          '<h3>' + esc(SHORT[x.id] || x.title) + '</h3><p class="do">' + esc(steps[x.id] || "Open the details and decide the next step.") + '</p>' +
+          '<details><summary>Details</summary><p>' + esc(x.title) + '</p>' + (c.note ? '<p>' + esc(c.note) + '</p>' : '') +
+          (r ? '<p>' + esc(r.rule) + ' <a href="' + esc(safeUrl(r.url)) + '" target="_blank" rel="noopener">' + esc(r.cite) + '</a></p>' : '') +
+          '<label class="fl">Finding</label><select class="f" data-status="' + x.id + '">' + FIND.map(function(f){ return '<option value="' + f[0] + '"' + (c.status === f[0] ? ' selected' : '') + '>' + f[1] + '</option>'; }).join("") + '</select></details></div>';
+      }).join("") + '</div>';
+  }
+
   // ---- Render ----
   function render(){
     document.getElementById("gate").hidden = true;
@@ -400,7 +448,8 @@
       var hn = (D.history || []).filter(function(h){ return h.series_id === s.id; }).length;
       var ex = s.area ? exposure(s.area) : null;
       var sub = [["overview","Overview",""],["area","Area",ex ? ex[0] : "not run"],["checklist","Checklist",sc.ev + "/" + ITEMS.length],["budget","Budget",""],["sheet","Owner meeting sheet",openN + " open"],["packet","Board packet",""],["changes","Changes",hn || ""]];
-      main.innerHTML = '<h2>' + esc(s.title) + ' <span class="pill st-' + esc(s.status) + '">' + esc(STATUS[s.status] || s.status) + '</span></h2>' +
+      if (view === "fix") main.innerHTML = fixView(s);
+      else main.innerHTML = '<h2>' + esc(s.title) + ' <span class="pill st-' + esc(s.status) + '">' + esc(STATUS[s.status] || s.status) + '</span></h2>' +
         '<p class="note" style="margin:2px 0 0">' + esc(val(s.id, "meta.address").note || s.venue) + '</p>' +
         '<div class="noprint" style="margin-top:10px"><button class="btn" id="pkgBtn">Download agreement package (PDF)</button> <span class="msg" id="pkgMsg">Proposed agreement, with our certificate of insurance if one is on file.</span></div>' +
         '<p class="note noprint" style="margin:10px 0 0"><span class="key"></span>Shaded fields are not filled in yet.</p>' +
@@ -595,14 +644,13 @@
     var v = verdict(sc), b = s.budget || {}, R = rulesFor(s.id);
     var inc = sumLines(b.income), exp = sumLines(b.expense), net = inc - exp;
     return '<div class="grid2"><div>' +
-      '<div class="verdict ' + v[0] + '"><b>' + v[1] + '</b>' + esc(v[2]) + '</div>' + guardsHtml(s, sc) + townCard(s.id) +
+      '<div class="verdict ' + v[0] + '"><b>' + v[1] + '</b>' + esc(v[2]) + '</div>' + tilesHtml(s.id) + guardsHtml(s, sc) + townCard(s.id) +
       '<div class="kpis">' +
         '<div class="kpi"><div class="l">Evaluated</div><div class="v">' + sc.ev + ' / ' + ITEMS.length + '</div></div>' +
         '<div class="kpi"><div class="l">Verified pass</div><div class="v pos">' + sc.pass + '</div></div>' +
         '<div class="kpi"><div class="l">Critical fail / issue</div><div class="v ' + (sc.issues ? 'neg' : '') + '">' + sc.issues + '</div></div>' +
         '<div class="kpi"><div class="l">Gates unassessed</div><div class="v">' + sc.open + '</div></div>' +
-      '</div><div class="meter"><span style="width:' + (sc.ev / ITEMS.length * 100).toFixed(1) + '%"></span></div>' + matrixHtml(s.id) +
-      '<div class="card gold"><h3>Operating principle</h3><p class="note" style="margin:0">Do not sign, pay a nonrefundable deposit, announce ticket sales, or treat a venue as approved until all critical gates have written verification. A landlord&rsquo;s promise, a liquor license, or the phrase “private event” is not proof that DJs, dancing, public ticket sales, late hours, or the proposed occupancy are permitted.</p></div>' +
+      '</div><div class="meter"><span style="width:' + (sc.ev / ITEMS.length * 100).toFixed(1) + '%"></span></div>' + '<div class="card gold"><h3>Operating principle</h3><p class="note" style="margin:0">Do not sign, pay a nonrefundable deposit, announce ticket sales, or treat a venue as approved until all critical gates have written verification. A landlord&rsquo;s promise, a liquor license, or the phrase “private event” is not proof that DJs, dancing, public ticket sales, late hours, or the proposed occupancy are permitted.</p></div>' +
       '<div class="card"><h3>Venue evaluation record</h3><div class="fields">' + META.map(function(m){
         var k = "meta." + m[0], x = val(s.id, k).note;
         var input = m[2] === "full" ? '<textarea data-key="' + k + '" maxlength="4000">' + esc(x) + '</textarea>' : '<input class="f" data-key="' + k + '" maxlength="400" value="' + esc(x) + '">';
@@ -649,12 +697,11 @@
 
   function showItem(sid, x){
     var s = val(sid, x.id).status;
-    return filter === "all" || (filter === "open" && (!s || s === "issue")) || (filter === "gates" && x.gate) || (filter === "issues" && (s === "issue" || s === "fail")) || (filter === "unassessed" && !s) || (filter === "red:" + x.sec && x.gate && (s === "issue" || s === "fail"));
+    return filter === "all" || (filter === "open" && (!s || s === "issue")) || (filter === "gates" && x.gate) || (filter === "issues" && (s === "issue" || s === "fail")) || (filter === "unassessed" && !s);
   }
   function checklistView(s){
     var sc = score(s.id), v = verdict(sc);
     var opts = [["all","All checks"],["open","Open / unresolved"],["unassessed","Not assessed yet"],["gates","Critical gates"],["issues","Issues & failures"]];
-    if (filter.indexOf("red:") === 0) opts.push([filter, "Red items in section " + filter.slice(4)]);
     var body = DEFS.map(function(sec){
       var rows = ITEMS.filter(function(x){ return x.sec === sec[0]; });
       var shown = rows.filter(function(x){ return showItem(s.id, x); });
@@ -1019,7 +1066,7 @@
     var b = e.target.closest("button"); if (!b) return;
     var s = D.series.filter(function(x){ return x.id === cur; })[0];
     if (b.id === "pkgBtn") { downloadPackage(cur, b); return; }
-    if (b.dataset.red) { filter = "red:" + b.dataset.red; view = "checklist"; writeHash(); render(); window.scrollTo(0, 0); return; }
+    if (b.dataset.red) { fixSec = b.dataset.red; view = "fix"; writeHash(); render(); window.scrollTo(0, 0); return; }
     if (b.id === "json") { exportJson(s); return; }
     if (b.dataset.v) { view = b.dataset.v; writeHash(); render(); window.scrollTo(0, 0); return; }
     if (b.id === "csv") { csv(s); return; }
