@@ -73,3 +73,10 @@ alter table public.rti_bb_series   enable row level security;
 alter table public.rti_bb_comments enable row level security;
 alter table public.rti_bb_votes    enable row level security;
 alter table public.rti_bb_history  enable row level security;
+
+-- Agreement text and certificates behind the "Download agreement package" button.
+-- Private bucket with no storage policies: only the rti-board-package function
+-- (service role) reads it, and only for a signed-in director.
+insert into storage.buckets (id, name, public)
+values ('rti-board-files', 'rti-board-files', false)
+on conflict (id) do nothing;

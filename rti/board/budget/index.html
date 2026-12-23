@@ -13,19 +13,19 @@
   :root{
     --bg:#F6F4EF; --surface:#FFFFFF; --surface-2:#EFEBE3; --ink:#15192A; --ink-soft:#464B60; --ink-faint:#7A7F92;
     --line:#E2DDD2; --green:#1F7A4D; --red:#B9382F; --gold:#A86A06; --accent:#1F5B3A;
-    --pass-bg:#EEF8F1; --issue-bg:#FFF4E2; --fail-bg:#FDEEEE;
+    --pass-bg:#EEF8F1; --issue-bg:#FFF4E2; --fail-bg:#FDEEEE; --blank-bg:#FFF0B3;
   }
   @media (prefers-color-scheme: dark){
     :root:not([data-theme="light"]){
       --bg:#0E1117; --surface:#161B24; --surface-2:#1D2330; --ink:#ECEFF5; --ink-soft:#B3B9C8; --ink-faint:#868D9E;
       --line:#2A3140; --green:#4CC48A; --red:#F07A70; --gold:#F0B44A; --accent:#5BC78F;
-      --pass-bg:#14271E; --issue-bg:#2A2414; --fail-bg:#2C1A1A;
+      --pass-bg:#14271E; --issue-bg:#2A2414; --fail-bg:#2C1A1A; --blank-bg:#4A3D10;
     }
   }
   :root[data-theme="dark"]{
     --bg:#0E1117; --surface:#161B24; --surface-2:#1D2330; --ink:#ECEFF5; --ink-soft:#B3B9C8; --ink-faint:#868D9E;
     --line:#2A3140; --green:#4CC48A; --red:#F07A70; --gold:#F0B44A; --accent:#5BC78F;
-    --pass-bg:#14271E; --issue-bg:#2A2414; --fail-bg:#2C1A1A;
+    --pass-bg:#14271E; --issue-bg:#2A2414; --fail-bg:#2C1A1A; --blank-bg:#4A3D10;
   }
   *{box-sizing:border-box}
   body{margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 "Inter",-apple-system,"Segoe UI",Roboto,sans-serif; overflow-x:hidden;}
@@ -92,6 +92,8 @@
   .vbtns button.on{outline:2px solid var(--accent); outline-offset:1px;}
   textarea,input.f,select.f{width:100%; font:500 .9rem "Inter",sans-serif; padding:9px 10px; border-radius:9px; border:1px solid var(--line); background:var(--bg); color:var(--ink);}
   textarea{min-height:70px; resize:vertical;}
+  #main textarea.blank,#main input.blank,#main select.blank{background:var(--blank-bg); -webkit-print-color-adjust:exact; print-color-adjust:exact;}
+  .key{display:inline-block; width:12px; height:12px; border-radius:3px; border:1px solid var(--line); background:var(--blank-bg); vertical-align:-1px; margin-right:5px;}
   .fields{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px;}
   .fields .full{grid-column:1/-1;} .fields .two{grid-column:span 2;}
   .fl{display:block; font-size:.72rem; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-faint); margin-bottom:4px;}
@@ -146,6 +148,7 @@
     .grid2{grid-template-columns:1fr;} .tw{overflow:visible;}
     .card,.sec,.ck{break-inside:avoid;}
     textarea,input.f,select.f{border:0; background:none; padding:0; appearance:none; resize:none;}
+    #main textarea.blank,#main input.blank,#main select.blank{background:var(--blank-bg); min-height:18px;}
   }
 </style>
 </head>
@@ -383,6 +386,8 @@
       var sub = [["overview","Overview",""],["area","Area",ex ? ex[0] : "not run"],["checklist","Checklist",sc.ev + "/" + ITEMS.length],["budget","Budget",""],["sheet","Owner meeting sheet",openN + " open"],["packet","Board packet",""],["changes","Changes",hn || ""]];
       main.innerHTML = '<h2>' + esc(s.title) + ' <span class="pill st-' + esc(s.status) + '">' + esc(STATUS[s.status] || s.status) + '</span></h2>' +
         '<p class="note" style="margin:2px 0 0">' + esc(val(s.id, "meta.address").note || s.venue) + '</p>' +
+        '<div id="pkgBar" class="noprint"' + (hasPkg[s.id] ? '' : ' hidden') + ' style="margin-top:10px"><button class="btn" id="pkgBtn">Download agreement package (PDF)</button> <span class="msg" id="pkgMsg">Proposed agreement and our certificate of insurance.</span></div>' +
+        '<p class="note noprint" style="margin:10px 0 0"><span class="key"></span>Shaded fields are not filled in yet.</p>' +
         '<div class="subnav noprint">' + sub.map(function(t){ return '<button data-v="' + t[0] + '"' + (view === t[0] ? ' class="on"' : '') + '>' + t[1] + (t[2] !== "" ? '<span class="c">' + t[2] + '</span>' : '') + '</button>'; }).join("") + '</div>' +
         (view === "checklist" ? checklistView(s) : view === "area" ? areaView(s) : view === "budget" ? budgetView(s) : view === "sheet" ? sheetView(s) : view === "packet" ? packetView(s) : view === "changes" ? changesView(s) : overviewView(s, sc));
       Object.keys(dirty).forEach(function(k){
@@ -390,9 +395,42 @@
         var el = main.querySelector('[data-key="' + p[1] + '"]'); if (el) el.value = dirty[k].note;
       });
     }
+    main.querySelectorAll("input,textarea,select").forEach(markBlank);
+    if (!editing && !comparing && cur) checkPackage(cur);
     document.getElementById("app").hidden = false;
     saveState();
     if (!editing && cur && view === "area") { var sa = D.series.filter(function(x){ return x.id === cur; })[0]; if (sa && sa.area) drawMap(sa.area); }
+  }
+
+  // Shade every field that still needs an answer. Comment, vote, search and filter boxes are not fields to fill.
+  function markBlank(el){
+    if (el.type === "file" || /^(cmBody|voteNote|nvAddr|filter)$/.test(el.id)) return;
+    var v = String(el.value).trim();
+    el.classList.toggle("blank", !v || (el.dataset.key === "decision.rec" && v === "Pending"));
+  }
+
+  // ---- Agreement package (proposed agreement + certificate of insurance) ----
+  var PKG = SUPABASE_URL + "/functions/v1/rti-board-package";
+  var hasPkg = {};
+  function pkgCall(body){ return fetch(PKG, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)}).then(function(r){ return r.json(); }); }
+  function checkPackage(sid){
+    if (sid in hasPkg) return;
+    hasPkg[sid] = false;
+    pkgCall({token:token, series_id:sid, check:true}).then(function(r){
+      if (r.ok && r.has) { hasPkg[sid] = true; var bar = document.getElementById("pkgBar"); if (bar && cur === sid) bar.hidden = false; }
+    }).catch(function(){ delete hasPkg[sid]; });
+  }
+  function downloadPackage(sid, btn){
+    var m = document.getElementById("pkgMsg"); m.textContent = "Building the package…"; btn.disabled = true;
+    pkgCall({token:token, series_id:sid}).then(function(r){
+      btn.disabled = false;
+      if (!r.ok) { m.textContent = r.error || "Couldn't build the package."; return; }
+      var bin = atob(r.data), bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([bytes], {type:"application/pdf"})); a.download = r.filename; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(a.href); }, 5000);
+      m.textContent = "Downloaded " + r.filename;
+    }).catch(function(){ btn.disabled = false; m.textContent = "Couldn't reach the server. Try again."; });
   }
 
   // ---- Area analysis: who could complain ----
@@ -971,6 +1009,7 @@
   main.addEventListener("keydown", function(e){ if (e.key === "Enter" && e.target.id === "nvAddr") { e.preventDefault(); nvLookup(); } });
   main.addEventListener("input", function(e){
     var t = e.target;
+    markBlank(t);
     if (editing && t.dataset.k) {
       var l = draft.budget[t.dataset.k][+t.dataset.i];
       if (t.dataset.f === "amount") { var v = t.value.replace(/[$,\s]/g, ""); l.amount = v === "" || isNaN(+v) ? null : +v; }
@@ -981,6 +1020,7 @@
   });
   main.addEventListener("change", function(e){
     var t = e.target;
+    if (t.id !== "impFile") markBlank(t);
     if (t.id === "nvTpl") { nv.tpl = t.value; nv.title = document.getElementById("nvTitle").value; nv.id = document.getElementById("nvId").value; render(); return; }
     if (t.id === "impFile") { if (t.files && t.files[0]) importJson(t.files[0]); t.value = ""; return; }
     if (t.id === "filter") { filter = t.value; try { localStorage.setItem("rtiBbFilter", filter); } catch (x) {} render(); return; }
@@ -991,6 +1031,7 @@
     var b = e.target.closest("button"); if (!b) return;
     if (b.dataset.open) { comparing = false; cur = b.dataset.open; view = "overview"; writeHash(); render(); window.scrollTo(0, 0); return; }
     var s = D.series.filter(function(x){ return x.id === cur; })[0];
+    if (b.id === "pkgBtn") { downloadPackage(cur, b); return; }
     if (b.id === "json") { exportJson(s); return; }
     if (b.dataset.v) { view = b.dataset.v; writeHash(); render(); window.scrollTo(0, 0); return; }
     if (b.id === "csv") { csv(s); return; }
