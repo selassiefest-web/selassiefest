@@ -99,6 +99,7 @@
   .fl{display:block; font-size:.72rem; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-faint); margin-bottom:4px;}
   .ck .rule,.sheet .rule{margin-top:6px; padding:6px 9px; border-left:3px solid var(--accent); background:var(--surface-2); border-radius:0 7px 7px 0;}
   .rule.none{border-left-color:var(--gold); background:var(--blank-bg);}
+  .redlink{border:0; background:none; padding:4px 10px; margin:-4px -10px; font:inherit; font-weight:700; color:inherit; text-decoration:underline; cursor:pointer;}
   .by{display:block; font-size:.7rem; color:var(--ink-faint); margin-top:3px; min-height:1em;}
   .thread{display:grid; gap:10px; margin:0 0 12px;}
   .cm{background:var(--surface-2); border-radius:10px; padding:10px 12px;}
@@ -648,11 +649,12 @@
 
   function showItem(sid, x){
     var s = val(sid, x.id).status;
-    return filter === "all" || (filter === "open" && (!s || s === "issue")) || (filter === "gates" && x.gate) || (filter === "issues" && (s === "issue" || s === "fail")) || (filter === "unassessed" && !s);
+    return filter === "all" || (filter === "open" && (!s || s === "issue")) || (filter === "gates" && x.gate) || (filter === "issues" && (s === "issue" || s === "fail")) || (filter === "unassessed" && !s) || (filter === "red:" + x.sec && x.gate && (s === "issue" || s === "fail"));
   }
   function checklistView(s){
     var sc = score(s.id), v = verdict(sc);
     var opts = [["all","All checks"],["open","Open / unresolved"],["unassessed","Not assessed yet"],["gates","Critical gates"],["issues","Issues & failures"]];
+    if (filter.indexOf("red:") === 0) opts.push([filter, "Red items in section " + filter.slice(4)]);
     var body = DEFS.map(function(sec){
       var rows = ITEMS.filter(function(x){ return x.sec === sec[0]; });
       var shown = rows.filter(function(x){ return showItem(s.id, x); });
@@ -861,7 +863,7 @@
   }
   function matrixHtml(sid){
     return '<div class="tw"><table><thead><tr><th>Section</th><th class="n">Assessed</th><th class="n">Critical gates verified</th><th class="n">Issues / fails</th><th class="n">Gates open</th></tr></thead><tbody>' +
-      secStats(sid).map(function(o){ return '<tr><td>' + o.sec + '. ' + esc(o.title) + '</td><td class="n">' + o.ev + '/' + o.total + '</td><td class="n">' + o.gatesOk + '/' + o.gates + '</td><td class="n ' + (o.gatesBad ? 'neg' : '') + '">' + o.gatesBad + '</td><td class="n">' + o.gatesOpen + '</td></tr>'; }).join("") + '</tbody></table></div>';
+      secStats(sid).map(function(o){ return '<tr><td>' + o.sec + '. ' + esc(o.title) + '</td><td class="n">' + o.ev + '/' + o.total + '</td><td class="n">' + o.gatesOk + '/' + o.gates + '</td><td class="n ' + (o.gatesBad ? 'neg' : '') + '">' + (o.gatesBad ? '<button type="button" class="redlink" data-red="' + o.sec + '" title="Show these ' + o.gatesBad + ' items">' + o.gatesBad + '</button>' : '0') + '</td><td class="n">' + o.gatesOpen + '</td></tr>'; }).join("") + '</tbody></table></div>';
   }
   function econ(s){
     var b = s.budget || {}, inc = sumLines(b.income), exp = sumLines(b.expense), once = sumLines(b.one_time), n = +s.fridays_per_year || 0;
@@ -1017,6 +1019,7 @@
     var b = e.target.closest("button"); if (!b) return;
     var s = D.series.filter(function(x){ return x.id === cur; })[0];
     if (b.id === "pkgBtn") { downloadPackage(cur, b); return; }
+    if (b.dataset.red) { filter = "red:" + b.dataset.red; view = "checklist"; writeHash(); render(); window.scrollTo(0, 0); return; }
     if (b.id === "json") { exportJson(s); return; }
     if (b.dataset.v) { view = b.dataset.v; writeHash(); render(); window.scrollTo(0, 0); return; }
     if (b.id === "csv") { csv(s); return; }
