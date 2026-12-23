@@ -97,6 +97,8 @@
   .fields{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px;}
   .fields .full{grid-column:1/-1;} .fields .two{grid-column:span 2;}
   .fl{display:block; font-size:.72rem; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-faint); margin-bottom:4px;}
+  .ck .rule,.sheet .rule{margin-top:6px; padding:6px 9px; border-left:3px solid var(--accent); background:var(--surface-2); border-radius:0 7px 7px 0;}
+  .rule.none{border-left-color:var(--gold); background:var(--blank-bg);}
   .by{display:block; font-size:.7rem; color:var(--ink-faint); margin-top:3px; min-height:1em;}
   .thread{display:grid; gap:10px; margin:0 0 12px;}
   .cm{background:var(--surface-2); border-radius:10px; padding:10px 12px;}
@@ -195,21 +197,21 @@
   var FIND = [["","Not assessed"],["pass","Verified pass"],["issue","Issue / mitigate"],["fail","Fail / no-go"],["na","Not applicable"]];
   var FINDL = {}; FIND.forEach(function(f){ FINDL[f[0]] = f[1]; });
 
-  // ---- The checklist (RTI Chicago Nightlife Venue Viability & Contracting) ----
+  // ---- The checklist (RTI Nightlife Venue Viability & Contracting). Town-neutral: each town's rules are in rules/<town>.json ----
   var DEFS = [
   ['A','Legal authority, licenses & zoning',[
-  ['Confirm the exact legal operator, licensed business name, address, unit, floors and permitted areas.','Obtain city license records; check the contracting party is the actual licensed operator.',1],
-  ['Verify an active PPA license expressly covers the proposed DJ, dancing, live performance and/or ticketed amusement.','Review activity on license, address, capacity, exceptions, restrictions and validity; liquor license alone is insufficient.',1],
-  ['For an alternate license or PPA exception, obtain a written, event-specific BACP determination.','A “private party”, “club night”, complimentary admission or venue rental is not self-proving.',1],
-  ['Confirm Chicago zoning permits the proposed entertainment use at this property.','Request BACP zoning consultation; do not rely on former tenant or landlord claims.',1],
-  ['Check §17-3-0301 proximity: PPA establishment in B/C district vs RS1/RS2/RS3 boundary within 125 feet.','Measure property line to zoning district boundary; verify whether statutory exceptions or grandfathering apply.',1],
+  ['Confirm the exact legal operator, licensed business name, address, unit, floors and permitted areas.','Obtain the municipality\'s license records; check the contracting party is the actual licensed operator.',1],
+  ['Verify an active amusement or entertainment license covers the proposed DJ, dancing, live performance and ticketed entry.','Review the license, address, capacity, exceptions, restrictions and validity; a liquor license alone is not enough.',1],
+  ['Get the municipality\'s written answer on any license exception or alternative license.','A “private party”, “club night”, complimentary admission or venue rental does not prove an exemption.',1],
+  ['Confirm local zoning permits the proposed entertainment use at this property.','Ask the municipality for the property\'s zoning district and any special use approval; do not rely on a former tenant or landlord.',1],
+  ['Check distance and location restrictions for entertainment and liquor uses.','Measure to residential zones, schools, places of worship and other licensed venues as the local code requires.',1],
   ['Check liquor license type, current status, legal licensee, licensed premises and permitted sales.','Tavern / consumption-on-premises / not-for-profit club / special event may differ; verify whether liquor is planned.',1],
   ['Verify after-hours privilege matches proposed service and close times.','Confirm late-hour license where relevant; distinguish bar sales, patron occupancy and entertainment hours.',1],
   ['Check dry precinct, license moratorium, special use restrictions and any conditions or disciplinary orders.','Request venue disclosure and verify at BACP; account for local restrictions.',1],
-  ['Evaluate genuine private club status separately from public ticket sales and promotion.','Membership, bylaws, admission rules, nonprofit status, invitation process and actual practice matter; obtain counsel/BACP view.',1],
-  ['Determine whether indoor special event, industrial private event venue, PAV or other authorization is needed.','Temporary event licensing is restricted; a weekly Friday series should not assume a six-event exception.',1],
+  ['Evaluate genuine private club status separately from public ticket sales and promotion.','Membership, bylaws, admission rules, nonprofit status, invitation process and actual practice matter; get counsel and municipal views.',1],
+  ['Determine whether a special event or other temporary authorization is needed.','Temporary event allowances are limited; a weekly series should not assume an exception.',1],
   ['Identify whether RTI, venue, caterer, promoter or bar operator needs each license/permit.','Map each legally responsible party in writing, including food vendors and outside bars.',1],
-  ['Confirm City of Chicago location vs separate suburban municipality.','Do not apply Chicago ordinances to a non-Chicago address; request local rules.',1]]],
+  ['Confirm which municipality and county have jurisdiction.','Apply only that municipality\'s rules, plus county and Illinois requirements.',1]]],
   ['B','Building, fire, occupancy & ADA',[
   ['Obtain official occupancy placard and approved maximum for exact event configuration.','Count patrons, artists, security, staff and vendors; seated vs dance-floor arrangements may differ.',1],
   ['Review approved use, certificate of occupancy / building records and inspection history.','Confirm event-space use is lawful, including mezzanine, basement and rooftop.',1],
@@ -225,12 +227,12 @@
   ['Map adjacent and nearby homes, apartments, balconies, hotels and sensitive uses.','Include upper-floor residences over commercial stores and rear alley neighbors.',1],
   ['Perform site visits at event time, including late Friday / early Saturday exit period.','Listen in adjacent streets and courtyards; inspect prior/nextdoor nightlife.',0],
   ['Conduct a bass-heavy sound test with proposed PA, subwoofers and realistic levels.','Measure at property line and nearby receptors; evaluate vibration and structure-borne bass, not only speech volume.',1],
-  ['Confirm compliance plan for MCC §8-32-080 and other applicable sound restrictions.','Amplified sound above average conversation level at 100 feet from property line is restricted for covered businesses; test context.',1],
+  ['Confirm the compliance plan for the local noise and amplified sound rules.','Record the limit, hours and measurement method the municipality applies.',1],
   ['Inspect acoustic isolation, roof, doors, windows and shared walls.','Document subwoofer placement, limiters, decoupling, sealed doors and sound lobby.',0],
   ['Agree enforceable on-site decibel/bass targets and measurement method.','Specify meters, sampling locations, measurement times, monitoring owner and corrective action.',0],
   ['Control exterior queue noise, music bleed, smoking and patio behavior.','Use marshals, no outdoor speakers, designated waiting areas and quiet-exit messaging.',1],
   ['Review 311 complaints, liquor/entertainment citations and prior neighbor conflicts.','Request disclosure and obtain available public records; track repeated issues.',0],
-  ['Identify aldermanic / neighborhood engagement requirements and reputational risk.','Neighborhood notice may be implicated by licensing; plan respectful early outreach.',0],
+  ['Identify local official and neighborhood engagement requirements and reputational risk.','Neighborhood notice may be implicated by licensing; plan respectful early outreach.',0],
   ['Assess late-night trash, glass, bottles, idling vehicles, horns and rideshare departure.','Include cleanup and closing sweep extending beyond venue doorway.',0],
   ['Examine landlord or condo rules that restrict amplified music, occupancy or hours.','Obtain lease/association restrictions and tenant consent if needed.',1]]],
   ['D','Parking, transport & public way',[
@@ -258,7 +260,7 @@
   ['Assign bar sales, ticket revenue, tips, food sales, merchandise and settlements.','Define gross vs net, comps, refunds, chargebacks and settlement reporting.',1],
   ['Estimate attendance at conservative, base and upside cases.','Use realistic capacity (including staff), demand, ticket conversion and no-show rates.',0],
   ['Calculate true break-even attendance and cash exposure.','Include rental, artist fees, travel, security, production, promotion, ticketing, taxes, contingency.',1],
-  ['Determine Chicago amusement tax applicability / exemption and reporting responsibility.','Do not assume a nonprofit status or cultural theme automatically removes tax.',1],
+  ['Determine municipal and county amusement tax, exemptions and reporting duties.','Do not assume nonprofit status or a cultural theme removes tax.',1],
   ['Verify sales tax, food/beverage tax, payroll and other applicable obligations.','Assign accountant and tax documentation.',0],
   ['Review general liability, liquor liability, property, workers compensation and event coverage.','Require certificates, endorsements, additional insured where appropriate, limits and cancellation notices.',1],
   ['Review indemnity, damage, guest injury, liquor liability and security allocation.','No unlimited RTI exposure for venue negligence or licensed alcohol operations.',1],
@@ -298,20 +300,10 @@
   var META = [["venue","Venue / trade name",""],["address","Full street address",""],["municipality","Municipality (Chicago or suburb)",""],["contact","Owner / licensing entity / contact","two"],["event","Event / series",""],["date","Site visit / evaluation date",""],["capacity","Proposed attendance (guests)",""],["occupancy","Posted occupancy (placard maximum)",""],["staff","Staff, artists & security on site",""],["doors","Doors / music / closing hours","two"],["rent","Proposed venue hire ($)",""],["reviewer","RTI reviewer / decision owner",""],["overview","Scope, event format & special conditions","full"]];
   var DEC = [["rec","RTI recommendation"],["approver","Contract approver"],["deadline","Conditions deadline"],["terms","Non-negotiable contract conditions / exceptions / mitigation owners"],["resolution","Board resolution / counsel review / decision log reference"]];
   var RECS = ["Pending","Reject / no-go","Hold — corrections required","Conditional approval — written conditions","Approve for signature (after review)"];
-  var SOURCES = [
-    ["https://chicago.gov/SmallBusiness","Chicago BACP / Small Business Center — license lookup and consultation"],
-    ["https://chicago.gov/city/en/depts/bacp/supp_info/zoning.html","BACP zoning review — official instructions"],
-    ["https://codelibrary.amlegal.com/codes/chicago/latest/chicagozoning_il/0-0-0-49177","Chicago Zoning Ordinance §17-3-0301 — PPA / 125-foot boundary restriction"],
-    ["https://codelibrary.amlegal.com/codes/chicago/latest/chicago_il/0-0-0-2634196","MCC §4-156-285 — amusement license requirement"],
-    ["https://codelibrary.amlegal.com/codes/chicago/latest/chicago_il/0-0-0-2634211","MCC §4-156-305 — PPA exceptions / private club questions"],
-    ["https://codelibrary.amlegal.com/codes/chicago/latest/chicago_il/0-0-0-2634417","MCC §4-156-540 — indoor special event limits and licensing"],
-    ["https://chicago.gov/city/en/depts/bacp/supp_info/classes_of_liquorlicenses.html","BACP liquor license classes and late-hour privileges"],
-    ["https://codelibrary.amlegal.com/codes/chicago/latest/chicago_il/0-0-0-2644969","MCC §8-32-080 — amplified sound from entertainment businesses"],
-    ["https://codelibrary.amlegal.com/codes/chicago/latest/chicago_il/0-0-0-2634053","MCC §4-156-020 — amusement tax and exclusions"],
-    ["https://ipi.cityofchicago.org/Resources/Information/DCASE/Special_Events_Resource_Guide.pdf","Chicago DCASE special events guide — outdoor/public way implications (2025; recheck current rules)"],
-    ["https://codelibrary.amlegal.com/codes/chicago/latest/chicago_il/0-0-0-2638731","MCC §4-388-030 — “Special Club” is a Wrigley rooftop classification, not a general nightclub shortcut"]];
+  // Fields that feed the agreement. A blank one prints as a shaded line in the package.
+  var TERMS = [["legal_name","Venue legal name","two"],["entity","Entity type (e.g. an Illinois corporation)",""],["representative","Authorized representative",""],["event_name","Event name",""],["effective_date","Effective date",""],["weekly_rent","Weekly rent (e.g. $1,000.00)",""],["down_payment","Down payment",""],["security_deposit","Security deposit",""],["cover_fee","Cover charge at the door",""]];
 
-  var D = null, cur = null, view = "overview", editing = false, draft = null, filter = "all", comparing = false;
+  var D = null, cur = null, view = "overview", editing = false, draft = null, filter = "all";
   var dirty = {}, timers = {}, inflight = 0;
   try { filter = localStorage.getItem("rtiBbFilter") || "all"; } catch (e) {}
 
@@ -366,17 +358,40 @@
     return ["ok","Critical gates complete","Confirm evidence for all passes and not-applicable items, resolve remaining non-critical issues, and get final approvals and independent legal/financial review. This is not automatic permission to contract."];
   }
 
+  // ---- Town rules: rules/<town>.json, one file per municipality ----
+  var RULES = {};
+  function townOf(sid){
+    var t = String(val(sid, "meta.municipality").note || "").split(/[,(]/)[0].toLowerCase();
+    return t.replace(/\b(village|city|town) of\b/g, "").replace(/\b(village|city|town)\b/g, "").trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  }
+  var rulesFor = function(sid){ return RULES[townOf(sid)] || null; };
+  function loadRules(sid){
+    var t = townOf(sid); if (!t || t in RULES) return;
+    RULES[t] = null;
+    fetch("/rti/board/budget/rules/" + t + ".json", {cache:"no-cache"}).then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(j){ if (j) { RULES[t] = j; render(); } }).catch(function(){ delete RULES[t]; });
+  }
+  var safeUrl = function(u){ return /^https:\/\//.test(String(u || "")) ? u : "#"; };
+  function ruleHtml(sid, id){
+    var R = rulesFor(sid), r = R && R.items[id];
+    if (!r) return '<div class="d rule none">No local rule recorded yet for this item.</div>';
+    return '<div class="d rule"><b>' + esc(R.name) + ':</b> ' + esc(r.rule) + ' <a href="' + esc(safeUrl(r.url)) + '" target="_blank" rel="noopener">' + esc(r.cite) + '</a>' + (r.checked ? '' : ' <span class="flag">Not yet checked</span>') + '</div>';
+  }
+  function townCard(sid){
+    var R = rulesFor(sid);
+    if (!R) return '<div class="card warn"><h3>Local rules not researched yet</h3><p class="note" style="margin:0">Enter the municipality on this page. If it still shows this, ask for that town\'s rules to be researched and added; do not borrow another town\'s rules.</p></div>';
+    return '<div class="card warn"><h3>' + esc(R.name) + ': what governs here' + (R.checked ? ' (code read ' + esc(R.checked) + ')' : '') + '</h3><ul style="margin:0;padding-left:18px;font-size:.88rem">' + R.alerts.map(function(a){ return '<li>' + esc(a) + '</li>'; }).join("") + '</ul></div>';
+  }
+
   // ---- Render ----
   function render(){
     document.getElementById("gate").hidden = true;
     document.getElementById("who").innerHTML = "Signed in as " + esc(D.me.full_name) + ", " + esc(D.me.title) + ' · <span class="live"><i></i>Live</span><span id="saveState"></span>';
-    var tabs = D.series.map(function(s){ return '<button data-s="' + esc(s.id) + '"' + (s.id === cur && !editing && !comparing ? ' class="on"' : '') + '>' + esc(s.title) + '</button>'; });
-    if (D.series.length > 1) tabs.unshift('<button data-cmp="1"' + (comparing && !editing ? ' class="on"' : '') + '>Compare venues</button>');
+    var tabs = D.series.map(function(s){ return '<button data-s="' + esc(s.id) + '"' + (s.id === cur && !editing ? ' class="on"' : '') + '>' + esc(s.title) + '</button>'; });
     tabs.push('<button data-new="1"' + (editing && draft && draft._new ? ' class="on"' : '') + '>+ New venue</button>');
     document.getElementById("tabbar").innerHTML = tabs.join("");
     var main = document.getElementById("main");
     if (editing) main.innerHTML = draft._new ? newVenueView() : editView();
-    else if (comparing) main.innerHTML = compareView();
     else if (!cur) main.innerHTML = '<div class="card"><h3>No venues yet</h3><p class="note" style="margin:0">Use “+ New venue / series” to start an evaluation.</p></div>';
     else {
       var s = D.series.filter(function(x){ return x.id === cur; })[0];
@@ -386,7 +401,7 @@
       var sub = [["overview","Overview",""],["area","Area",ex ? ex[0] : "not run"],["checklist","Checklist",sc.ev + "/" + ITEMS.length],["budget","Budget",""],["sheet","Owner meeting sheet",openN + " open"],["packet","Board packet",""],["changes","Changes",hn || ""]];
       main.innerHTML = '<h2>' + esc(s.title) + ' <span class="pill st-' + esc(s.status) + '">' + esc(STATUS[s.status] || s.status) + '</span></h2>' +
         '<p class="note" style="margin:2px 0 0">' + esc(val(s.id, "meta.address").note || s.venue) + '</p>' +
-        '<div id="pkgBar" class="noprint"' + (hasPkg[s.id] ? '' : ' hidden') + ' style="margin-top:10px"><button class="btn" id="pkgBtn">Download agreement package (PDF)</button> <span class="msg" id="pkgMsg">Proposed agreement and our certificate of insurance.</span></div>' +
+        '<div class="noprint" style="margin-top:10px"><button class="btn" id="pkgBtn">Download agreement package (PDF)</button> <span class="msg" id="pkgMsg">Proposed agreement, with our certificate of insurance if one is on file.</span></div>' +
         '<p class="note noprint" style="margin:10px 0 0"><span class="key"></span>Shaded fields are not filled in yet.</p>' +
         '<div class="subnav noprint">' + sub.map(function(t){ return '<button data-v="' + t[0] + '"' + (view === t[0] ? ' class="on"' : '') + '>' + t[1] + (t[2] !== "" ? '<span class="c">' + t[2] + '</span>' : '') + '</button>'; }).join("") + '</div>' +
         (view === "checklist" ? checklistView(s) : view === "area" ? areaView(s) : view === "budget" ? budgetView(s) : view === "sheet" ? sheetView(s) : view === "packet" ? packetView(s) : view === "changes" ? changesView(s) : overviewView(s, sc));
@@ -396,7 +411,7 @@
       });
     }
     main.querySelectorAll("input,textarea,select").forEach(markBlank);
-    if (!editing && !comparing && cur) checkPackage(cur);
+    if (!editing && cur) loadRules(cur);
     document.getElementById("app").hidden = false;
     saveState();
     if (!editing && cur && view === "area") { var sa = D.series.filter(function(x){ return x.id === cur; })[0]; if (sa && sa.area) drawMap(sa.area); }
@@ -411,15 +426,6 @@
 
   // ---- Agreement package (proposed agreement + certificate of insurance) ----
   var PKG = SUPABASE_URL + "/functions/v1/rti-board-package";
-  var hasPkg = {};
-  function pkgCall(body){ return fetch(PKG, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)}).then(function(r){ return r.json(); }); }
-  function checkPackage(sid){
-    if (sid in hasPkg) return;
-    hasPkg[sid] = false;
-    pkgCall({token:token, series_id:sid, check:true}).then(function(r){
-      if (r.ok && r.has) { hasPkg[sid] = true; var bar = document.getElementById("pkgBar"); if (bar && cur === sid) bar.hidden = false; }
-    }).catch(function(){ delete hasPkg[sid]; });
-  }
   function downloadPackage(sid, btn){
     var m = document.getElementById("pkgMsg"); m.textContent = "Building the package…"; btn.disabled = true;
     pkgCall({token:token, series_id:sid}).then(function(r){
@@ -429,7 +435,7 @@
       for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
       var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([bytes], {type:"application/pdf"})); a.download = r.filename; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function(){ URL.revokeObjectURL(a.href); }, 5000);
-      m.textContent = "Downloaded " + r.filename;
+      m.textContent = "Downloaded " + r.filename + (r.coi ? "" : ". No certificate of insurance is on file for this venue yet.");
     }).catch(function(){ btn.disabled = false; m.textContent = "Couldn't reach the server. Try again."; });
   }
 
@@ -585,23 +591,25 @@
   }
 
   function overviewView(s, sc){
-    var v = verdict(sc), muni = val(s.id, "meta.municipality").note, b = s.budget || {};
+    var v = verdict(sc), b = s.budget || {}, R = rulesFor(s.id);
     var inc = sumLines(b.income), exp = sumLines(b.expense), net = inc - exp;
-    var notChicago = !!muni && !/^\s*(the )?(city of )?chicago\b/i.test(muni);
     return '<div class="grid2"><div>' +
-      '<div class="verdict ' + v[0] + '"><b>' + v[1] + '</b>' + esc(v[2]) + '</div>' + guardsHtml(s, sc) +
+      '<div class="verdict ' + v[0] + '"><b>' + v[1] + '</b>' + esc(v[2]) + '</div>' + guardsHtml(s, sc) + townCard(s.id) +
       '<div class="kpis">' +
         '<div class="kpi"><div class="l">Evaluated</div><div class="v">' + sc.ev + ' / ' + ITEMS.length + '</div></div>' +
         '<div class="kpi"><div class="l">Verified pass</div><div class="v pos">' + sc.pass + '</div></div>' +
         '<div class="kpi"><div class="l">Critical fail / issue</div><div class="v ' + (sc.issues ? 'neg' : '') + '">' + sc.issues + '</div></div>' +
         '<div class="kpi"><div class="l">Gates unassessed</div><div class="v">' + sc.open + '</div></div>' +
       '</div><div class="meter"><span style="width:' + (sc.ev / ITEMS.length * 100).toFixed(1) + '%"></span></div>' + matrixHtml(s.id) +
-      (notChicago ? '<div class="card warn"><h3>Not in the City of Chicago</h3><p class="note" style="margin:0">This checklist cites Chicago rules (BACP, PPA license, §17-3-0301, MCC sound and amusement tax). For ' + esc(muni) + ', get the matching local rules from the municipality and Cook County and record them against each item. Do not treat a Chicago citation as passed or not applicable without the local equivalent.</p></div>' : '') +
       '<div class="card gold"><h3>Operating principle</h3><p class="note" style="margin:0">Do not sign, pay a nonrefundable deposit, announce ticket sales, or treat a venue as approved until all critical gates have written verification. A landlord&rsquo;s promise, a liquor license, or the phrase “private event” is not proof that DJs, dancing, public ticket sales, late hours, or the proposed occupancy are permitted.</p></div>' +
       '<div class="card"><h3>Venue evaluation record</h3><div class="fields">' + META.map(function(m){
         var k = "meta." + m[0], x = val(s.id, k).note;
         var input = m[2] === "full" ? '<textarea data-key="' + k + '" maxlength="4000">' + esc(x) + '</textarea>' : '<input class="f" data-key="' + k + '" maxlength="400" value="' + esc(x) + '">';
         return '<div class="' + m[2] + '"><label class="fl">' + m[1] + '</label>' + input + '<span class="by">' + byLine(s.id, k) + '</span></div>';
+      }).join("") + '</div></div>' +
+      '<div class="card"><h3>Agreement terms</h3><p class="note">These fill the proposed agreement in the download package.</p><div class="fields">' + TERMS.map(function(m){
+        var k = "meta." + m[0];
+        return '<div class="' + m[2] + '"><label class="fl">' + m[1] + '</label><input class="f" data-key="' + k + '" maxlength="400" value="' + esc(val(s.id, k).note) + '"><span class="by">' + byLine(s.id, k) + '</span></div>';
       }).join("") + '</div></div>' +
       '<div class="card' + (s.area && exposure(s.area)[0] === "High" ? ' warn' : '') + '"><h3>Area: who could complain' + (s.area ? ' · exposure ' + exposure(s.area)[0] : '') + '</h3>' + (s.area ? '<p style="margin:0 0 8px">' + areaSummary(s.area) + '</p>' : '<p class="note">Not run yet. It needs the full street address above.</p>') + '<button class="btn ghost sm noprint" id="areaGo">' + (s.area ? 'Open the area analysis and map' : 'Run the area analysis') + '</button></div>' +
       capacityHtml(s) + '<div class="card"><h3>Economics (from the Budget tab)</h3><p style="margin:0">' + fmt(inc) + ' income − ' + fmt(exp) + ' costs = <b class="' + (net < 0 ? 'neg' : 'pos') + '">' + fmt(net) + ' per Friday</b>, about <b>' + fmt(net * s.fridays_per_year) + '</b> a year over ' + s.fridays_per_year + ' Fridays.' + (unpriced(b.expense) + unpriced(b.one_time) ? ' <span class="flag">' + (unpriced(b.expense) + unpriced(b.one_time)) + ' costs not priced</span>' : '') + '</p></div>' +
@@ -613,7 +621,7 @@
         else input = '<input class="f" data-key="' + k + '" maxlength="400" value="' + esc(x) + '">';
         return '<div class="' + (d[0] === "terms" || d[0] === "resolution" ? 'full' : '') + '"><label class="fl">' + d[1] + '</label>' + input + '<span class="by">' + byLine(s.id, k) + '</span></div>';
       }).join("") + '</div><p class="note" style="margin:10px 0 0"><b>Sign only when:</b> RTI has copies of current licenses and authorizations; the intended event format is permitted at the exact premises; zoning, capacity, sound, egress and residential exposure are acceptable; all staffing and insurance terms are allocated; the venue has confirmed rights to rent the space; total economics are viable; and termination/refund protections are in the executed agreement.</p></div>' +
-      '<div class="card sources"><h3>Official and supporting research: open before signing</h3><ul style="margin:0;padding-left:18px">' + SOURCES.map(function(x){ return '<li><a href="' + x[0] + '" target="_blank" rel="noopener">' + esc(x[1]) + '</a></li>'; }).join("") + '</ul><p class="note" style="margin:8px 0 0">Chicago provisions and license conditions change. Confirm license classification, permitted occupancy, any moratorium, private-club exceptions, amusement tax treatment and current permit requirements directly with BACP (or the local municipality), the City and qualified Illinois counsel.</p></div>' +
+      (R ? '<div class="card sources"><h3>' + esc(R.name) + ' sources: open before signing</h3><ul style="margin:0;padding-left:18px">' + R.sources.map(function(x){ return '<li><a href="' + esc(safeUrl(x[0])) + '" target="_blank" rel="noopener">' + esc(x[1]) + '</a></li>'; }).join("") + '</ul><p class="note" style="margin:8px 0 0">Codes change. Confirm license class, occupancy, zoning, tax treatment and permits with the municipality, the county and qualified Illinois counsel.</p></div>' : '') +
       '</div><div>' + sidebar(s) + '</div></div>';
   }
 
@@ -652,7 +660,7 @@
       return '<div class="sec"><h3>' + sec[0] + '. ' + esc(sec[1]) + '<small>' + rows.filter(function(x){ return val(s.id, x.id).status; }).length + '/' + rows.length + ' evaluated</small></h3>' +
         shown.map(function(x){
           var c = val(s.id, x.id);
-          return '<div class="ck s-' + (c.status || "none") + '"><div><div class="t"><span class="id">' + x.id + '</span>' + esc(x.title) + (x.gate ? ' <span class="flag gate">Critical gate</span>' : '') + '</div><div class="d">' + esc(x.detail) + '</div></div>' +
+          return '<div class="ck s-' + (c.status || "none") + '"><div><div class="t"><span class="id">' + x.id + '</span>' + esc(x.title) + (x.gate ? ' <span class="flag gate">Critical gate</span>' : '') + '</div><div class="d">' + esc(x.detail) + '</div>' + ruleHtml(s.id, x.id) + '</div>' +
             '<div><label class="fl">Finding</label><select class="f" data-status="' + x.id + '">' + FIND.map(function(f){ return '<option value="' + f[0] + '"' + (c.status === f[0] ? ' selected' : '') + '>' + f[1] + '</option>'; }).join("") + '</select><span class="by">' + byLine(s.id, x.id) + '</span></div>' +
             '<div><label class="fl">Evidence / source / owner / corrective action</label><textarea data-key="' + x.id + '" maxlength="4000">' + esc(c.note) + '</textarea></div></div>';
         }).join("") + '</div>';
@@ -666,7 +674,7 @@
   function sheetView(s){
     var m = function(k){ return val(s.id, "meta." + k).note; };
     var open = ITEMS.filter(function(x){ var v = val(s.id, x.id).status; return !v || v === "issue" || v === "fail"; });
-    var q = function(x){ var c = val(s.id, x.id); return '<div class="q"><div class="t">' + x.id + '. ' + esc(x.title) + (x.gate ? ' <span class="flag gate">Critical</span>' : '') + (c.status ? ' <span class="flag">' + esc(FINDL[c.status]) + '</span>' : '') + '</div><div class="d">' + esc(x.detail) + '</div>' + (c.note ? '<div class="known"><b>What we know:</b> ' + esc(c.note) + '</div>' : '') + '<div class="ans"></div></div>'; };
+    var q = function(x){ var c = val(s.id, x.id); return '<div class="q"><div class="t">' + x.id + '. ' + esc(x.title) + (x.gate ? ' <span class="flag gate">Critical</span>' : '') + (c.status ? ' <span class="flag">' + esc(FINDL[c.status]) + '</span>' : '') + '</div><div class="d">' + esc(x.detail) + '</div>' + ruleHtml(s.id, x.id) + (c.note ? '<div class="known"><b>What we know:</b> ' + esc(c.note) + '</div>' : '') + '<div class="ans"></div></div>'; };
     var gates = open.filter(function(x){ return x.gate; }), rest = open.filter(function(x){ return !x.gate; });
     return '<div class="sheet"><div class="noprint" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button class="btn" onclick="window.print()">Print / save as PDF</button></div>' +
       '<div class="card"><h3>Owner meeting: ' + esc(m("venue") || s.title) + '</h3><p style="margin:0;font-size:.9rem">' + esc(m("address")) + (m("contact") ? '<br>Owner / contact: ' + esc(m("contact")) : '') + (m("event") ? '<br>Event: ' + esc(m("event")) : '') + (m("rent") ? '<br>Proposed hire: ' + esc(m("rent")) : '') + '<br>Meeting date: ____________ &nbsp; RTI attendees: ______________________</p></div>' +
@@ -715,7 +723,7 @@
         if (b.status !== a.status) out.push(lbl + ": " + FINDL[b.status || ""] + " → " + FINDL[a.status || ""]);
         if ((b.note || "") !== (a.note || "")) out.push(lbl + " evidence: “" + short(a.note) + "”");
       } else {
-        var name = k.split(".")[1], f = META.concat(DEC).filter(function(x){ return x[0] === name; })[0];
+        var name = k.split(".")[1], f = META.concat(TERMS, DEC).filter(function(x){ return x[0] === name; })[0];
         out.push((f ? f[1] : k) + ": “" + short(a.note) + "”");
       }
       return out.length ? out : ["Saved with no changes."];
@@ -891,34 +899,11 @@
     if (e.net < 0) out.push('The projected budget loses ' + fmt(-e.net) + ' a Friday (' + fmt(-e.net * e.n) + ' a year).');
     if (e.gaps && /^(Conditional|Approve)/.test(rec)) out.push(e.gaps + ' budget line(s) are not priced yet.');
     if (s.area && exposure(s.area)[0] === "High" && val(s.id, "C3").status !== "pass") out.push('Neighbor exposure is High and the bass-heavy sound test (C3) is not a verified pass.');
-    var muni = meta(s.id, "municipality"); if (muni && !/^\s*(the )?(city of )?chicago\b/i.test(muni)) out.push('Not in the City of Chicago: the Chicago citations in the checklist need local equivalents recorded.');
     return out;
   }
   function guardsHtml(s, sc){
     var g = guards(s, sc); if (!g.length) return "";
     return '<div class="card warn"><h3>Needs attention before the board decides</h3><ul style="margin:0;padding-left:18px;font-size:.88rem">' + g.map(function(x){ return '<li>' + x + '</li>'; }).join("") + '</ul></div>';
-  }
-
-  // ---- Compare venues ----
-  function compareView(){
-    var rows = D.series.map(function(s){
-      var sc = score(s.id), e = econ(s), v = verdict(sc), votes = D.votes.filter(function(x){ return x.series_id === s.id; });
-      var gatesOk = ITEMS.filter(function(x){ var st = val(s.id, x.id).status; return x.gate && (st === "pass" || st === "na"); }).length;
-      return {s:s, sc:sc, e:e, v:v, gatesOk:gatesOk, ex:s.area ? exposure(s.area)[0] : "not run", rec:val(s.id, "decision.rec").note || "Pending", muni:meta(s.id, "municipality"),
-        a:votes.filter(function(x){ return x.vote === "approve"; }).length, r:votes.filter(function(x){ return x.vote === "reject"; }).length, b:votes.filter(function(x){ return x.vote === "abstain"; }).length};
-    }).sort(function(x, y){ return (x.sc.issues - y.sc.issues) || (x.sc.open - y.sc.open) || (y.e.net - x.e.net); });
-    var gtot = ITEMS.filter(function(x){ return x.gate; }).length;
-    return '<h2>Compare venues</h2><p class="note">Ranked by fewest critical problems, then fewest unassessed gates, then best net. A venue only becomes signable when its critical gates are all verified.</p>' +
-      '<div class="tw"><table><thead><tr><th>Venue</th><th>Status</th><th>Readiness</th><th class="n">Gates verified</th><th class="n">Issues</th><th class="n">Gates open</th><th>Neighbor exposure</th><th class="n">Net / Friday</th><th class="n">Net / year</th><th class="n">Up front</th><th class="n">Break-even</th><th>Recommendation</th><th>Board vote</th></tr></thead><tbody>' +
-      rows.map(function(r){ return '<tr><td><button class="btn ghost sm" data-open="' + esc(r.s.id) + '">' + esc(r.s.title) + '</button><span class="nt">' + esc(meta(r.s.id, "address") || r.s.venue) + (r.muni ? ' · ' + esc(r.muni) : '') + '</span></td>' +
-        '<td><span class="pill st-' + esc(r.s.status) + '">' + esc(STATUS[r.s.status] || r.s.status) + '</span></td><td>' + esc(r.v[1]) + '</td><td class="n">' + r.gatesOk + '/' + gtot + '</td><td class="n ' + (r.sc.issues ? 'neg' : '') + '">' + r.sc.issues + '</td><td class="n">' + r.sc.open + '</td><td>' + esc(r.ex) + '</td>' +
-        '<td class="n ' + (r.e.net < 0 ? 'neg' : 'pos') + '">' + fmt(r.e.net) + '</td><td class="n">' + fmt(r.e.net * r.e.n) + '</td><td class="n">' + fmt(r.e.once) + '</td><td class="n">' + (r.e.be != null ? Math.round(r.e.be * 100) + '%' : '—') + '</td><td>' + esc(r.rec) + '</td><td>' + r.a + ' / ' + r.r + ' / ' + r.b + '</td></tr>'; }).join("") + '</tbody></table></div>' +
-      '<p class="note">Board vote = approve / reject / abstain. Break-even = share of projected income needed to cover the costs of one Friday.</p>' +
-      rows.map(function(r){
-        var bad = ITEMS.filter(function(x){ var st = val(r.s.id, x.id).status; return st === "fail" || (x.gate && st === "issue"); });
-        return bad.length ? '<div class="card warn"><h3>' + esc(r.s.title) + ': failures and critical issues</h3><ul style="margin:0;padding-left:18px;font-size:.86rem">' + bad.map(function(x){ var c = val(r.s.id, x.id); return '<li><b>' + x.id + '</b> ' + esc(x.title) + ' <span class="flag' + (c.status === "fail" ? ' gate' : '') + '">' + esc(FINDL[c.status]) + '</span>' + (c.note ? '<span class="nt">' + esc(c.note) + '</span>' : '') + '</li>'; }).join("") + '</ul></div>' : '';
-      }).join("") +
-      '<div class="noprint"><button class="btn ghost" onclick="window.print()">Print / save as PDF</button></div>';
   }
 
   // ---- Board packet (one printable record per venue) ----
@@ -951,7 +936,7 @@
     META.forEach(function(m){ meta2[m[0]] = val(s.id, "meta." + m[0]).note; });
     DEC.forEach(function(d){ meta2[d[0] === "approver" ? "owner" : d[0]] = val(s.id, "decision." + d[0]).note; });
     ITEMS.forEach(function(x){ var c = val(s.id, x.id); if (c.status || c.note) checks[x.id] = {status:c.status, note:c.note}; });
-    var blob = new Blob([JSON.stringify({tool:"RTI Chicago venue viability", created:new Date().toISOString(), series_id:s.id, title:s.title, meta:meta2, checks:checks, budget:s.budget, definitions:ITEMS}, null, 2)], {type:"application/json"});
+    var blob = new Blob([JSON.stringify({tool:"RTI venue viability", created:new Date().toISOString(), series_id:s.id, title:s.title, meta:meta2, checks:checks, budget:s.budget, definitions:ITEMS}, null, 2)], {type:"application/json"});
     var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "RTI_venue_review_" + s.id + ".json"; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function(){ URL.revokeObjectURL(a.href); }, 500);
   }
@@ -989,8 +974,8 @@
   // ---- CSV export ----
   function csv(s){
     var q = function(v){ return '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"'; };
-    var rows = [["Section","ID","Critical gate","Question","Guidance","Finding","Evidence","Last set by","When"]];
-    ITEMS.forEach(function(x){ var c = val(s.id, x.id), it = item(s.id, x.id); rows.push([x.sec, x.id, x.gate ? "YES" : "NO", x.title, x.detail, FINDL[c.status || ""], c.note, it && it.member_id ? memberName(it.member_id) : "", it ? it.updated_at : ""]); });
+    var rows = [["Section","ID","Critical gate","Question","Guidance","Local rule","Finding","Evidence","Last set by","When"]];
+    ITEMS.forEach(function(x){ var c = val(s.id, x.id), it = item(s.id, x.id); rows.push([x.sec, x.id, x.gate ? "YES" : "NO", x.title, x.detail, (function(R){ var r = R && R.items[x.id]; return r ? r.cite + ": " + r.rule : ""; })(rulesFor(s.id)), FINDL[c.status || ""], c.note, it && it.member_id ? memberName(it.member_id) : "", it ? it.updated_at : ""]); });
     var blob = new Blob(["﻿" + rows.map(function(r){ return r.map(q).join(","); }).join("\r\n")], {type:"text/csv;charset=utf-8"});
     var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "RTI_venue_checklist_" + s.id + ".csv"; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function(){ URL.revokeObjectURL(a.href); }, 500);
@@ -999,9 +984,8 @@
   // ---- Events ----
   document.getElementById("tabbar").addEventListener("click", function(e){
     var b = e.target.closest("button"); if (!b) return;
-    if (b.dataset.cmp) { comparing = true; editing = false; draft = null; render(); window.scrollTo(0, 0); return; }
-    if (b.dataset.new) { comparing = false; nv = {}; startEdit(null); setTimeout(function(){ var a = document.getElementById("nvAddr"); if (a) a.focus(); }, 0); return; }
-    editing = false; comparing = false; draft = null; cur = b.dataset.s; view = "overview"; writeHash();
+    if (b.dataset.new) { nv = {}; startEdit(null); setTimeout(function(){ var a = document.getElementById("nvAddr"); if (a) a.focus(); }, 0); return; }
+    editing = false; draft = null; cur = b.dataset.s; view = "overview"; writeHash();
     render(); window.scrollTo(0, 0);
   });
 
@@ -1029,7 +1013,6 @@
   });
   main.addEventListener("click", function(e){
     var b = e.target.closest("button"); if (!b) return;
-    if (b.dataset.open) { comparing = false; cur = b.dataset.open; view = "overview"; writeHash(); render(); window.scrollTo(0, 0); return; }
     var s = D.series.filter(function(x){ return x.id === cur; })[0];
     if (b.id === "pkgBtn") { downloadPackage(cur, b); return; }
     if (b.id === "json") { exportJson(s); return; }
