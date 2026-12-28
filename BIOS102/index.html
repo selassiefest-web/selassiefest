@@ -5,24 +5,216 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#1b4d3e">
-<title>BIOS102 | Diversity of Life Lab</title>
+<title>BIOS102 Labs | UW–Parkside</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,640&family=Source+Sans+3:wght@400;700&display=swap">
 <link rel="stylesheet" href="/BIOS102/course/course.css">
+<style>
+/* Arranged like the BIOS101 home page, in BIOS102's colors. No white space, across or down. */
+body.landing{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+body.landing main{display:flex;flex-direction:column;width:100%;max-width:none;padding:0}
+/* week numbers share the whole bar, with no gaps between them */
+/* top bar in BIOS101's order: home, Review, Search, account, then every week by name and date.
+   Weeks wrap onto another row on a narrower window; they never shrink to bare numbers */
+@media(min-width:761px){
+body.landing .nav .bar1{flex-wrap:wrap}
+body.landing .nav .review{order:1}body.landing .nav .review span{display:inline}
+body.landing .nav .search{order:2}body.landing .nav .search span{display:inline}
+body.landing .nav .acct{order:3}
+body.landing .nav .steps.weeks{order:4;flex:1 1 520px;flex-wrap:wrap;gap:2px;overflow:visible}
+body.landing .nav .steps.weeks .wk{flex:1 1 84px;padding:0 2px}
+body.landing .nav .steps.weeks small,body.landing .nav .steps.weeks .word{display:inline}
+}
+@media(min-width:761px) and (max-width:1199px){
+body.landing .nav .steps.weeks{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));flex:1 1 100%}
+body.landing .nav .steps.weeks .wk:last-child{grid-column:span 2}
+}
+.wrap{padding:6px}
+.hero,.band{position:relative;overflow:hidden;color:#fff;background:radial-gradient(1200px 500px at 80% -10%,#2f7a62 0%,transparent 60%),linear-gradient(160deg,#1b4d3e,#0d2a22)}
+.band{display:flex;flex-direction:column}
+.cells{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hero .wrap,.band .wrap{position:relative}
+.band .wrap{flex:1;display:flex;flex-direction:column}
+.hero-top{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px}
+.hero h1{font-size:clamp(1.45rem,2.6vw,2rem)}
+.hero h1 em{font-style:normal;color:#f4b183}
+.find{flex:1 1 240px;min-width:0;min-height:44px;padding:6px 12px;border:2px solid transparent;border-radius:10px;font:inherit;background:#fff;color:#000}
+.find:focus{border-color:#f4b183;outline:none}
+#searchAll{flex-basis:100%;display:flex;align-items:center;min-height:44px;color:#f4b183;font-weight:700}
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px;counter-reset:s}
+.how div{position:relative;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:6px 10px}
+.how div::before{counter-increment:s;content:counter(s);position:absolute;right:10px;top:0;font:700 1.6rem Fraunces,Georgia,serif;color:rgba(244,177,131,.35)}
+.how h2{font-size:1rem;color:#f4b183}.how h2 span{color:#fff}
+@media(max-width:760px){.how{grid-template-columns:1fr}}
+.me-card{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;background:#fff;border-bottom:1px solid var(--line);padding:4px 6px}
+.ring{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--forest) calc(var(--p)*1%),#e6e3d6 0)}
+.ring i{width:36px;height:36px;border-radius:50%;background:#fff;display:grid;place-items:center;font-style:normal;font-weight:700}
+.me-words{flex:1 1 240px;display:flex;flex-wrap:wrap;gap:0 12px;align-items:baseline}
+/* 12 tiles (11 weeks and Practice) divide evenly into 6, 4, 3 or 2 columns, so no row is left short. Cards are BIOS101's size. */
+.labs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+@media(max-width:1199px){.labs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:639px){.labs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:479px){.labs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.lab{display:flex;flex-direction:column;overflow:hidden;background:#fff;color:var(--ink);border-radius:12px}
+.lab[hidden]{display:none}
+.lab.today{outline:4px solid #f4b183}
+.lab-img{position:relative;display:block;aspect-ratio:1;flex:1 0 auto;background:#0d2a22}
+.lab-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.strip{display:flex;flex-wrap:wrap;gap:0 4px;align-items:center;justify-content:space-between}
+.tag{padding:0 8px;border-radius:99px;font-weight:700;white-space:nowrap}
+.tag.ready{background:#dff5e6;color:#0b5a2a}.tag.building{background:#fff0c2;color:#6b4f00}
+.lab-body{display:flex;flex-direction:column;padding:2px 6px 4px}
+@media(max-width:1500px){.quick .x{display:none}}
+.lab-body h3 a{color:var(--ink);text-decoration:none}
+.when{color:var(--rust);font-weight:700}
+.quick{display:flex;gap:1px;background:#fff;margin:2px -6px -4px}
+.quick a{flex:1;display:flex;align-items:center;justify-content:center;min-height:44px;background:var(--forest);color:#fff;font-weight:700;text-decoration:none;white-space:nowrap}
+.quick a:hover{background:var(--rust)}
+/* the 12th tile: three specimen photos, edge to edge, each one a link */
+.go-list{flex:1;display:flex;flex-direction:column;gap:2px;background:#0d2a22}
+.go-list a{position:relative;flex:1 1 0;min-height:64px;display:flex;align-items:flex-end;color:#fff;font-size:1.2rem;font-weight:700;text-decoration:none}
+.go-list img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.go-list span{position:relative;width:100%;padding:2px 6px;background:rgba(13,42,34,.85)}
+.go-list a:hover span{background:var(--rust)}
+.empty{padding:12px;text-align:center}
+footer{flex:1;background:#0d2a22;color:#dbe9e1;text-align:center;padding:6px;border-top:3px solid var(--rust)}
+footer a{color:#f4b183;display:inline-block;padding:0 4px}
+</style>
 </head>
-<body class="home course">
+<body class="landing">
 <nav class="nav" aria-label="Course weeks"></nav>
-<main id="app"></main>
+<main>
+<header class="hero">
+  <canvas class="cells" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div class="hero-top">
+      <h1>Do the lab. <em>Master</em> the diversity.</h1>
+      <input class="find" id="q" type="search" placeholder="Search weeks (try “fern”, “worm”)" aria-label="Search weeks">
+      <a id="searchAll" href="/BIOS102/search.html" hidden></a>
+    </div>
+    <div class="how" aria-label="How a lab works">
+      <div><h2>Pre-Lab <span>· Prime</span></h2><p>Short activities so you arrive knowing the vocabulary and the plan.</p><p><b>Ask yourself:</b> What am I about to do, and what do I need to know before I begin?</p></div>
+      <div><h2>In-Lab <span>· Perform</span></h2><p>Follow the guide, make your sketches, and check your thinking as you go.</p><p><b>Ask yourself:</b> Do I understand what I am doing, and does the evidence make sense?</p></div>
+      <div><h2>Post-Lab <span>· Reflect</span></h2><p>Connect what you saw to the big ideas, then test yourself.</p><p><b>Ask yourself:</b> What did I learn? How do I know? And what do I still need to work on?</p></div>
+    </div>
+  </div>
+</header>
+
+<div id="me" hidden>
+  <div class="me-card">
+    <div class="ring" id="ring" style="--p:0"><i id="ringTxt">0%</i></div>
+    <div class="me-words"><h2 id="meHello">Welcome back</h2><p id="meSub"></p></div>
+    <a class="btn go" href="/BIOS102/dashboard.html">My dashboard</a>
+  </div>
+</div>
+
+<div class="band">
+  <canvas class="cells" aria-hidden="true"></canvas>
+  <section class="wrap" aria-label="All weeks">
+    <div class="labs" id="labs"></div>
+    <p class="empty" id="empty" hidden>No week matches that search.</p>
+  </section>
+</div>
+</main>
+<footer>
+  <p>BIOS102 Labs · University of Wisconsin–Parkside Biological Sciences · <a href="/BIOS102/review.html">Review</a> · <a href="/BIOS102/search.html">Search</a> · <a href="/BIOS102/signin.html">Sign in</a></p>
+</footer>
+
 <script src="/BIOS102/course/weeks-1-6.js"></script>
 <script src="/BIOS102/course/weeks-7-11.js"></script>
 <script src="/BIOS102/course/steps.js"></script>
 <script src="/BIOS102/course/nav.js"></script>
 <script>
-drawNav(0);
-document.getElementById('app').innerHTML = '<h1 class="sr">BIOS102 Diversity of Life Lab</h1><div class="rows">' + WEEKS.map(function (w) {
-  var u = '/BIOS102/lab.html?w=' + w.n, chip = function (href, label, cls) { return '<a class="btn' + (cls || '') + '" href="' + href + '">' + label + '</a>'; };
-  return '<section class="week"><h2><a href="' + u + '" title="' + w.title + '">Week ' + w.n + ' · ' + w.short + '<small>' + weekDates(w.n) + '</small></a></h2><div class="parts">' + chip(u + '&s=pre', 'Pre-Lab') +
-    STEPS[w.n].map(function (g) { return chip(u + '&s=in&at=' + encodeURIComponent(g[1][0]), g[0], ' in'); }).join('') + chip(u + '&s=post', 'Post-Lab') + '</div></section>';
-}).join('') + '</div>';
+(function () {
+  // In progress: a named In-Lab step still has no photo of its own (2 Chlamydomonas, 4 Polytrichum and life cycle,
+  // 9 Cephalopods, 11 Frog organs). Take the number out once the photo is added. Every other week is tagged Ready.
+  var BUILDING = [2, 4, 9, 11];
+  var BLURB = {
+    1: 'Naming and classifying life, and the blue-green bacteria.',
+    2: 'Single cells, colonies and parasites under the microscope.',
+    3: 'Mushrooms, lichens and a Pilobolus light experiment.',
+    4: 'Liverworts, mosses and the two generations of a life cycle.',
+    5: 'Whisk ferns, club mosses and true ferns.',
+    6: 'Cones, flowers, pollen and seeds.',
+    7: 'Sponges, Hydra, jellyfish and their relatives.',
+    8: 'Flatworms, roundworms and segmented worms.',
+    9: 'Clams, snails, chitons and octopuses.',
+    10: 'Insects, spiders, crabs and isopod behavior.',
+    11: 'Sea stars, frogs and the other chordates.'
+  };
+  // each badge sits on a darker shade of its own ring color, so the tile has no blank corners
+  var RIM = ['#235d5b', '#514161', '#5d3625', '#42552a', '#284927', '#3b5734', '#8a4721', '#894b23', '#8d4822', '#8d451d', '#8f4922'];
+  drawNav(0);
+  var grid = document.getElementById('labs'), q = document.getElementById('q'), all = document.getElementById('searchAll');
+  var today = document.querySelector('.nav .wk.today');
+
+  grid.innerHTML = WEEKS.map(function (w) {
+    var u = '/BIOS102/lab.html?w=' + w.n, now = today && today.getAttribute('href') === u, building = BUILDING.indexOf(w.n) >= 0;
+    return '<article class="lab' + (now ? ' today' : '') + '">' +
+      '<a class="lab-img" style="background:' + RIM[w.n - 1] + '" href="' + u + '" tabindex="-1" aria-hidden="true"><img src="/BIOS102/img/badges/w' + (w.n < 10 ? '0' : '') + w.n + '.webp" alt="" width="600" height="600">' +
+      '</a>' +
+      '<div class="lab-body"><div class="strip"><b>Week ' + w.n + ' · <span class="when">' + weekDates(w.n) + '</span></b><span class="tag ' + (building ? 'building">In progress' : 'ready">Ready') + '</span></div>' + (now ? '<b class="when">This week</b>' : '') + '<h3><a href="' + u + '">' + w.title + '</a></h3><p>' + BLURB[w.n] + '</p>' +
+      '<div class="quick"><a href="' + u + '&s=pre" aria-label="Pre-Lab">Pre<span class="x">-Lab</span></a><a href="' + u + '&s=in" aria-label="In-Lab">In<span class="x">-Lab</span></a><a href="' + u + '&s=post" aria-label="Post-Lab">Post<span class="x">-Lab</span></a></div></div></article>';
+  }).join('') +
+    '<article class="lab"><div class="go-list"><a href="/BIOS102/review.html"><img src="/BIOS102/course/img/05-b1a-1.jpg" alt=""><span>Review</span></a><a href="/BIOS102/signin.html"><img src="/BIOS102/course/img/03-2-2.jpg" alt=""><span>Quizzes, games, grades</span></a><a href="/BIOS102/search.html"><img src="/BIOS102/course/img/02-2-1-1.jpg" alt=""><span>Search every page</span></a></div></article>';
+
+  q.addEventListener('input', function () {
+    var t = q.value.trim().toLowerCase(), shown = 0;
+    [].forEach.call(grid.children, function (card, i) {
+      var w = WEEKS[i];
+      if (!w) { card.hidden = !!t; return; }
+      var text = [w.title, w.short, BLURB[w.n]].concat(w.words.map(function (x) { return x[0]; }), w.stations.map(function (s) { return s.name; })).join(' ').toLowerCase();
+      card.hidden = !!t && text.indexOf(t) < 0;
+      if (!card.hidden) shown++;
+    });
+    document.getElementById('empty').hidden = !!shown;
+    all.hidden = !t;
+    all.textContent = 'Search every page for “' + q.value.trim() + '” →';
+    try { sessionStorage.setItem('bios102.search', q.value.trim()); } catch (e) {}
+  });
+
+  // signed in: how many words and questions this device has marked learned
+  try {
+    var s = JSON.parse(localStorage.getItem('bios102_session'));
+    if (s && s.sessionToken) {
+      var got = 0, total = 0;
+      WEEKS.forEach(function (w) {
+        var done = (JSON.parse(localStorage.getItem('bios102v2.w' + w.n)) || {}).done || {};
+        total += w.words.length + w.pre.length + w.post.length;
+        got += Object.keys(done).length;
+      });
+      var pct = Math.min(100, Math.round(got / total * 100));
+      document.getElementById('ring').style.setProperty('--p', pct);
+      document.getElementById('ringTxt').textContent = pct + '%';
+      document.getElementById('meHello').textContent = 'Welcome back, ' + (s.displayName || s.email || 'student');
+      document.getElementById('meSub').textContent = got + ' of ' + total + ' words and questions learned on this device.';
+      document.getElementById('me').hidden = false;
+    }
+  } catch (e) {}
+
+  // drifting cells (decorative, still for reduced motion), as on BIOS101
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  [].forEach.call(document.querySelectorAll('canvas.cells'), function (cv) {
+    var cx = cv.getContext('2d'), W, H, P = [];
+    function init() {
+      W = cv.width = cv.offsetWidth; H = cv.height = cv.offsetHeight; P = [];
+      for (var i = 0, n = Math.round(W * H / 26000); i < n; i++) P.push({ x: Math.random() * W, y: Math.random() * H, r: 6 + Math.random() * 26, vx: (Math.random() - .5) * .25, vy: (Math.random() - .5) * .25, g: Math.random() < .18 });
+    }
+    function draw() {
+      cx.clearRect(0, 0, W, H);
+      P.forEach(function (p) {
+        p.x = (p.x + p.vx + W + 80) % (W + 80); p.y = (p.y + p.vy + H + 80) % (H + 80);
+        var x = p.x - 40, y = p.y - 40;
+        cx.beginPath(); cx.arc(x, y, p.r, 0, 6.283);
+        cx.fillStyle = p.g ? 'rgba(244,177,131,.10)' : 'rgba(255,255,255,.05)'; cx.fill();
+        cx.lineWidth = 1.5; cx.strokeStyle = p.g ? 'rgba(244,177,131,.28)' : 'rgba(255,255,255,.14)'; cx.stroke();
+        cx.beginPath(); cx.arc(x + p.r * .25, y - p.r * .2, p.r * .32, 0, 6.283); cx.stroke();
+      });
+      if (!reduce) requestAnimationFrame(draw);
+    }
+    init(); draw();
+    if (window.ResizeObserver) new ResizeObserver(function () { if (cv.offsetWidth !== W || cv.offsetHeight !== H) { init(); if (reduce) draw(); } }).observe(cv.parentNode);
+  });
+})();
 </script>
 </body>
 </html>
