@@ -1,21 +1,106 @@
-/* BIOS102 navbar: Weeks 1-11 on the first row; inside a week, Pre-Lab / In-Lab / Post-Lab on the second. */
+/* BIOS102 navbar, laid out like BIOS101's shared/bios-nav.js, in BIOS102 colors. One slim row:
+   home page:    BIOS102 · Week 1 … Week 11 · Review · Search · name · Instructor
+   inside a week: ← BIOS102 · Week N · Pre-Lab · In-Lab · Post-Lab | that stage's numbered steps · Review · Search · name
+   phone:        ← 102 · ‹ n/N step ▾ › · Search · ☰ */
 (function () {
   window.WEEKS.sort(function (a, b) { return a.n - b.n; });
-  var STAGE = { pre: ['Pre-Lab', '#a24b28'], in: ['In-Lab', '#1b4d3e'], post: ['Post-Lab', '#17241f'] };
+  var STAGE = { pre: ['Pre-Lab', '#8a3d1f'], in: ['In-Lab', '#1b4d3e'], post: ['Post-Lab', '#17241f'] };
   window.STAGES = STAGE;
-  window.drawNav = function (week, stage) {
-    var nav = document.querySelector('nav.nav');
-    var h = '<div class="row"><a class="home" href="/BIOS102/">BIOS102</a>' + WEEKS.map(function (w) {
-      return '<a class="wk' + (w.n === week ? ' here' : '') + '" href="/BIOS102/lab.html?w=' + w.n + '&s=pre"' + (w.n === week ? ' aria-current="page"' : '') + '>Week ' + w.n + '<small>' + w.short + '</small></a>';
-    }).join('') + '</div>';
-    if (week) {
-      h += '<div class="row row2"><b>' + WEEKS[week - 1].title + '</b>' + Object.keys(STAGE).map(function (k) {
-        return '<a class="' + (k === stage ? 'here' : '') + '" href="/BIOS102/lab.html?w=' + week + '&s=' + k + '">' + STAGE[k][0] + '</a>';
+  // the Monday of each lab week, the same as BIOS101's Labs 1 to 10. Every new semester: change these. A date nobody has given stays empty.
+  var DATES = { 1: '2027-02-01', 2: '2027-02-08', 3: '2027-02-15', 4: '2027-02-22', 5: '2027-03-01', 6: '2027-03-29', 7: '2027-04-05', 8: '2027-04-12', 9: '2027-04-19', 10: '2027-04-26' };
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function span(n) {
+    if (!DATES[n]) return null;
+    var p = DATES[n].split('-'), a = new Date(p[0], p[1] - 1, +p[2]), f = new Date(p[0], p[1] - 1, +p[2] + 4), end = new Date(p[0], p[1] - 1, +p[2] + 6, 23, 59, 59), now = new Date();
+    return { text: MON[a.getMonth()] + ' ' + a.getDate() + '–' + (f.getMonth() === a.getMonth() ? '' : MON[f.getMonth()] + ' ') + f.getDate(), now: now >= a && now <= end };
+  }
+  window.weekDates = function (n) { var s = span(n); return s ? s.text : ''; };
+  var BASE = '/BIOS102/', instructor = false;
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
+  function at(w, s) { return BASE + 'lab.html?w=' + w + '&s=' + s; }
+  function session() { try { var s = JSON.parse(localStorage.getItem('bios102_session') || 'null'); return s && s.sessionToken ? s : null; } catch (e) { return null; } }
+  var SEARCH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg>';
+  var REVIEW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 3v5h-5"/></svg>';
+
+  var last = [0, 'pre', [], -1];
+  window.drawNav = function (week, stage, steps, cur) {
+    last = [week || 0, stage, steps || [], cur === undefined ? -1 : cur];
+    week = last[0]; steps = last[2]; cur = last[3];
+    var nav = document.querySelector('nav.nav'), W = week && WEEKS[week - 1], review = stage === 'review', S = STAGE[stage];
+    if (review) W = null;
+    var onHome = !week && !review, s = session();
+    var h = '<div class="bar1"><a class="home" href="' + BASE + '" aria-label="BIOS102 home">' + (onHome ? 'BIOS102' : '← <span class="long">BIOS</span>102') + '</a>';
+    if (W) {
+      h += '<a class="wkname' + (S ? '' : ' now') + '" href="' + BASE + 'lab.html?w=' + week + '" title="' + esc(W.title) + '"><b>Week ' + week + '</b><small>' + (weekDates(week) || W.short) + '</small></a>' +
+        Object.keys(STAGE).map(function (k) {
+          return '<a class="stage' + (k === stage ? ' now' : '') + '" href="' + at(week, k) + '">' + STAGE[k][0].split('-')[0] + '<span class="x">-Lab</span></a>';
+        }).join('') +
+        (!S && week < WEEKS.length ? '<a class="wkname next" href="' + BASE + 'lab.html?w=' + (week + 1) + '"><b>Week ' + (week + 1) + ' →</b><small>' + (weekDates(week + 1) || WEEKS[week].short) + '</small></a>' : '') +
+        '<div class="steps' + (S ? '' : ' none') + '" aria-label="Steps">' + steps.map(function (t, k) {
+          return '<a class="step' + (k === cur ? ' now" aria-current="page' : t.done ? ' done' : '') + '" href="' + t.href + '" title="' + esc(t.label) + '" aria-label="Step ' + (k + 1) + ': ' + esc(t.label) + '"><span>' + (k + 1) + '</span><em>' + esc(t.label) + '</em></a>';
+        }).join('') + '</div>';
+    } else {
+      h += '<div class="steps weeks">' + WEEKS.map(function (w) {
+        var d = span(w.n);
+        return '<a class="wk' + (d && d.now ? ' today' : '') + '" aria-label="Week ' + w.n + ': ' + esc(w.title) + '" href="' + BASE + 'lab.html?w=' + w.n + '" title="' + esc(w.title) + '"><b><span class="word">Week </span>' + w.n + '</b><small>' + (d ? d.text : w.short) + '</small></a>';
       }).join('') + '</div>';
-      nav.style.setProperty('--stage', STAGE[stage][1]);
     }
+    // phone: previous, the current step with its list, next
+    var t = steps[cur], p = steps[cur - 1], n = steps[cur + 1];
+    h += '<div class="pager">' + (W ? '<a class="arrow' + (p ? '" href="' + p.href + '" aria-label="Previous step' : ' off') + '">‹</a>' : '') +
+      '<button type="button" class="cur" data-open="steps" aria-expanded="false">' + (W && t ? '<b>' + (cur + 1) + '/' + steps.length + '</b><em>' + esc(t.label) + '</em>' : '<em>' + (review ? 'Review' : W ? 'Week ' + week : 'Weeks') + '</em>') + '</button>' +
+      (W ? '<a class="arrow' + (n ? '" href="' + n.href + '" aria-label="Next step' : ' off') + '">›</a>' : '') + '</div>';
+    h += '<a class="review' + (review ? ' now' : '') + '" href="' + BASE + 'review.html" aria-label="Review">' + REVIEW + '<span>Review</span></a>' +
+      '<a class="search" id="bios-search" href="' + BASE + 'search.html" aria-label="Search">' + SEARCH + '<span>Search</span></a>' +
+      (s ? '<a class="acct" href="' + BASE + 'dashboard.html" title="My dashboard">' + esc(String(s.displayName || s.email || 'Me').split(/[\s@,]+/)[0]) + '</a>' : '<a class="acct" href="' + BASE + 'signin.html">Sign in</a>') +
+      (instructor ? '<a class="acct inst" href="' + BASE + 'grades.html">Instructor</a>' : '') +
+      '<button type="button" class="burger" data-open="menu" aria-label="Menu" aria-expanded="false">☰</button></div>';
+    // the lists a phone opens
+    var rows = function (list, numbered, now) {
+      return list.map(function (x, k) { return '<a class="prow' + (k === now ? ' now' : '') + '" href="' + x.href + '">' + (numbered ? '<span>' + (k + 1) + '</span>' : '') + '<i>' + esc(x.label) + '</i></a>'; }).join('');
+    };
+    var weekRows = rows(WEEKS.map(function (w) { return { href: BASE + 'lab.html?w=' + w.n, label: 'Week ' + w.n + ' · ' + w.title }; }), false, W ? week - 1 : -1);
+    h += '<div class="panel" data-panel="steps">' + (W ? '<div class="ptabs">' + Object.keys(STAGE).map(function (k) { return '<a class="' + (k === stage ? 'now' : '') + '" href="' + at(week, k) + '">' + STAGE[k][0] + '</a>'; }).join('') + '</div>' + (S ? rows(steps, true, cur) : weekRows) : weekRows) + '</div>' +
+      '<div class="panel" data-panel="menu"><a class="prow" href="' + BASE + '">BIOS102 home</a><a class="prow" href="' + BASE + 'review.html">Review</a><a class="prow" href="' + BASE + (s ? 'dashboard.html' : 'signin.html') + '">' + (s ? 'My dashboard' : 'Sign in') + '</a>' + (instructor ? '<a class="prow" href="' + BASE + 'grades.html">Instructor</a>' : '') + weekRows + '</div>';
     nav.innerHTML = h;
-    var here = nav.querySelector('.wk.here');
-    if (here) here.parentNode.scrollLeft = here.offsetLeft - 100;
+    nav.style.setProperty('--stage', W && S ? S[1] : '#1b4d3e');
+    nav.className = 'nav' + (W ? ' inweek s-' + stage : '');
+    nav.querySelectorAll('[data-open]').forEach(function (b) {
+      b.onclick = function (e) {
+        e.stopPropagation();
+        var panel = nav.querySelector('[data-panel="' + b.dataset.open + '"]'), open = !panel.classList.contains('open');
+        nav.querySelectorAll('.panel').forEach(function (x) { x.classList.remove('open'); });
+        nav.querySelectorAll('[data-open]').forEach(function (x) { x.setAttribute('aria-expanded', 'false'); });
+        panel.classList.toggle('open', open); b.setAttribute('aria-expanded', String(open));
+      };
+    });
+    fit();
   };
+  // too many steps for the row: numbers only (the current one keeps its name), and the current one stays in view
+  // steps are always shown by name: number and name, then names alone, then one button that names the current step
+  function fit() {
+    var row = document.querySelector('.nav .steps');
+    if (!row) return;
+    var nav = row.closest('.nav'), over = function () { return row.scrollWidth > row.clientWidth + 1; };
+    row.classList.remove('names', 'tight');
+    nav.classList.remove('pg', 'snug');
+    if (row.classList.contains('weeks')) { if (over()) row.classList.add('tight'); return; }
+    if (over()) row.classList.add('names');
+    if (over()) nav.classList.add('snug');
+    if (over()) nav.classList.add('pg');
+  }
+  window.addEventListener('resize', fit);
+  if (document.fonts) document.fonts.ready.then(fit);
+  document.addEventListener('click', function (e) { if (!e.target.closest('.panel')) document.querySelectorAll('.nav .panel.open').forEach(function (x) { x.classList.remove('open'); }); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') document.querySelectorAll('.nav .panel.open').forEach(function (x) { x.classList.remove('open'); }); });
+
+  // an instructor's account also gets the Instructor link (the server decides)
+  var s = session();
+  if (s) {
+    var load = function (src) { return new Promise(function (ok, no) { var x = document.createElement('script'); x.src = src; x.onload = ok; x.onerror = no; document.head.appendChild(x); }); };
+    load('/assets/js/supabase-client.js')
+      .then(function () { return window.sfSupabase.bios102GradesIsInstructor(s.sessionToken); })
+      .then(function (yes) { if (yes) { instructor = true; window.drawNav.apply(null, last); } })
+      .catch(function () { /* server unreachable: the link stays on the dashboard */ });
+  }
 })();

@@ -17,11 +17,10 @@
 <script src="/BIOS102/course/nav.js"></script>
 <script>
 drawNav(0);
-document.getElementById('app').innerHTML = '<div class="head"><h1>Diversity of Life Lab</h1><span>Eleven weekly levels. Each week: Pre-Lab, In-Lab, Post-Lab.</span><a class="btn" href="/BIOS102/signin.html">Sign in: quizzes, games, grades</a></div><div class="grid">' + WEEKS.map(function (w) {
+document.getElementById('app').innerHTML = '<div class="grid weeks">' + WEEKS.map(function (w) {
   var u = '/BIOS102/lab.html?w=' + w.n + '&s=';
-  return '<section class="card week"><h2>Week ' + w.n + ' · ' + w.title + '</h2><p>Manual pages ' + w.pages + ' · ' + w.stations.length + ' sketch stations · ' + w.post.length + ' review questions</p><div class="parts"><a class="btn" href="' + u + 'pre">Pre-Lab</a><a class="btn go" href="' + u + 'in">In-Lab</a><a class="btn" href="' + u + 'post">Post-Lab</a></div></section>';
-}).join('') + '</div>';
+  return '<section class="card week"><h2><a href="/BIOS102/lab.html?w=' + w.n + '">Week ' + w.n + ' · ' + w.title + '</a>' + (weekDates(w.n) ? ' <small>' + weekDates(w.n) + '</small>' : '') + '</h2><div class="parts"><a class="btn" href="' + u + 'pre">Pre-Lab</a><a class="btn go" href="' + u + 'in">In-Lab</a><a class="btn" href="' + u + 'post">Post-Lab</a></div></section>';
+}).join('') + '<section class="card week"><h1 style="font-size:16px">Diversity of Life Lab</h1><div class="parts" style="grid-template-columns:1fr 2fr"><a class="btn" href="/BIOS102/review.html">Review</a><a class="btn" href="/BIOS102/signin.html">Quizzes, games, grades</a></div></section></div>';
 </script>
-<script src="/BIOS102/search/button.js"></script>
 </body>
 </html>
