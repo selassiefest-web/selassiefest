@@ -160,7 +160,33 @@
       show(); tick = setInterval(show, 1000);
     };
   }
+  // ---- Mock exam 3: a fresh draw from the Week 9 to 11 words and questions. Practice only, self-marked. ----
+  function exam3() {
+    var pool = function (key) { return [9, 10, 11].reduce(function (a, n) { var w = WEEKS[n - 1]; return a.concat(key === 'words' ? w.words : w.pre.concat(w.post)); }, []); };
+    var draw = function (list, n) { var a = list.slice(), out = []; while (a.length && out.length < n) out.push(a.splice(Math.floor(Math.random() * a.length), 1)[0]); return out; };
+    var words = draw(pool('words'), 10), qs = draw(pool('quest'), 15), right = {};
+    var norm = function (s) { return String(s).toLowerCase().replace(/[^a-z]/g, ''); };
+    page('Mock Exam 3', 'Weeks 9 to 11. A new mix each time. Practice only: it never changes your grade.', '<div class="tiles">' +
+      words.map(function (w, i) { return tile('Word ' + (i + 1), '<p>' + esc(w[1]) + '</p><input type="text" data-w="' + i + '" aria-label="The word" autocomplete="off" spellcheck="false"><p class="mark"></p>'); }).join('') +
+      qs.map(function (q, i) { return tile('Question ' + (i + 1), '<p>' + esc(q[0]) + '</p><textarea aria-label="Your answer"></textarea><p class="key" data-k="' + i + '" hidden>' + esc(q[1]) + '</p><p data-m="' + i + '" hidden><button type="button" data-ok="' + i + '">I had it</button> <button type="button" data-no="' + i + '">I missed it</button></p>'); }).join('') +
+      '</div><p><button type="button" class="go" id="hand">Show the answers</button> <button type="button" id="new">New mix</button> <b id="score" role="status"></b></p>');
+    var wordsRight = 0;
+    var score = function () { $('#score').textContent = 'Words ' + wordsRight + ' of ' + words.length + '. Questions you had: ' + Object.keys(right).filter(function (k) { return right[k]; }).length + ' of ' + qs.length + '.'; };
+    $('#hand').onclick = function () {
+      wordsRight = 0;
+      words.forEach(function (w, i) {
+        var box = $('[data-w="' + i + '"]'), t = norm(box.value), k = norm(w[0]), ok = !!t && (t === k || t + 's' === k || t === k + 's');
+        if (ok) wordsRight++;
+        box.nextElementSibling.textContent = ok ? 'Yes.' : 'The word is ' + w[0] + '.';
+      });
+      all('[data-k], [data-m]', function (e) { e.hidden = false; });
+      score();
+    };
+    all('[data-ok], [data-no]', function (b) { b.onclick = function () { var i = b.dataset.ok === undefined ? b.dataset.no : b.dataset.ok; right[i] = b.dataset.ok !== undefined; b.parentNode.textContent = right[i] ? 'Counted.' : 'Look at this one again.'; score(); }; });
+    $('#new').onclick = function () { exam3(); window.scrollTo(0, 0); };
+  }
+
   function weekDay(n) { return (window.WEEK_DATES || {})[n]; }
 
-  ({ map: map, slides: slides, keep: keep, plan: plan })[TOOL]();
+  ({ map: map, slides: slides, keep: keep, plan: plan, exam3: exam3 })[TOOL]();
 })();

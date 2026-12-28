@@ -320,9 +320,9 @@
       6: [['study-guide.html', 'Exam 1 study guide'], ['mock-exam.html', 'Exam 1 mock'], ['live.html', 'Live presentation']],
       7: [['porifera-cnidaria.html', 'Sponges vs. Stingers'], ['follow-the-sperm.html', 'Follow the Sperm'], ['cnidaria-video-quiz.html', 'Cnidaria video'], ['mock-exam-2.html', 'Exam 2 mock']],
       8: [['mock-exam-2.html', 'Exam 2 mock'], ['worm-lab-makeup.html', 'Worm lab make-up']],
-      9: [['exam-3-study-guide.html', 'Exam 3 study guide']],
-      10: [['exam-3-study-guide.html', 'Exam 3 study guide']],
-      11: [['exam-3-study-guide.html', 'Exam 3 study guide']]
+      9: [['exam-3-study-guide.html', 'Exam 3 study guide'], ['mock-exam-3.html', 'Exam 3 mock']],
+      10: [['exam-3-study-guide.html', 'Exam 3 study guide'], ['mock-exam-3.html', 'Exam 3 mock']],
+      11: [['exam-3-study-guide.html', 'Exam 3 study guide'], ['mock-exam-3.html', 'Exam 3 mock']]
     };
     var list = [['game.html?ex=' + w, 'Practice quiz'], ['swipe.html?ex=' + w, 'Photo swipe'], ['exercise.html?ex=' + w, 'Comparison table']].concat(more[w] || []);
     return '<section class="card more"><h2>More practice</h2><p>' + list.map(function (x) { return '<a class="btn" href="/BIOS102/' + x[0] + '">' + x[1] + '</a>'; }).join('') + '</p></section>';
