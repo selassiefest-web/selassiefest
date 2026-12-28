@@ -162,6 +162,24 @@
 
   // ---- the week page: Pre-Lab, In-Lab and Post-Lab, each a list of named steps to tick ----
   var undo = [];
+  // the week's quizzes, lessons and tools (they were only on the old dashboard); most ask for a sign-in
+  function practice(w) {
+    var more = {
+      2: [['mock-quiz-2.html', 'Mock Quiz 2']],
+      3: [['mock-quiz-2.html', 'Mock Quiz 2'], ['pilobolus.html', 'Pilobolus data sheet']],
+      4: [['mock-quiz-3.html', 'Mock Quiz 3'], ['morphemes-ex4.html', 'Word parts']],
+      5: [['homosporous-heterosporous.html', 'Homosporous vs. heterosporous']],
+      6: [['study-guide.html', 'Exam 1 study guide'], ['mock-exam.html', 'Exam 1 mock'], ['live.html', 'Live presentation']],
+      7: [['porifera-cnidaria.html', 'Sponges vs. Stingers'], ['follow-the-sperm.html', 'Follow the Sperm'], ['cnidaria-video-quiz.html', 'Cnidaria video'], ['mock-exam-2.html', 'Exam 2 mock']],
+      8: [['mock-exam-2.html', 'Exam 2 mock'], ['worm-lab-makeup.html', 'Worm lab make-up']],
+      9: [['exam-3-study-guide.html', 'Exam 3 study guide']],
+      10: [['exam-3-study-guide.html', 'Exam 3 study guide']],
+      11: [['exam-3-study-guide.html', 'Exam 3 study guide']]
+    };
+    var list = [['game.html?ex=' + w, 'Practice quiz'], ['swipe.html?ex=' + w, 'Photo swipe'], ['exercise.html?ex=' + w, 'Comparison table']].concat(more[w] || []);
+    return '<section class="card more"><h2>More practice</h2><p>' + list.map(function (x) { return '<a class="btn" href="/BIOS102/' + x[0] + '">' + x[1] + '</a>'; }).join('') + '</p></section>';
+  }
+
   function weekScreen() {
     var S = store(n), next = false;
     var objectives = '<section class="card objectives"><h2>Your objectives this week</h2><ul>' + W.goals.map(function (g) { return '<li>' + esc(g) + '</li>'; }).join('') + '</ul><p>Lab manual pages ' + W.pages + '.</p></section>';
@@ -170,7 +188,7 @@
         var isNext = !t.done && !next; if (isNext) next = true;
         return '<li' + (isNext ? ' class="next"' : '') + '><a href="' + t.href + '"><span>' + (k + 1) + '</span><i>' + esc(t.label) + '</i>' + (isNext ? '<em>Next</em>' : '') + '</a>' +
           '<label><input type="checkbox" data-key="' + t.key + '"' + (t.done ? ' checked' : '') + ' aria-label="Done: ' + esc(t.label) + '"></label></li>';
-      }).join('') + '</ol></section>' + (s === 'pre' ? objectives : '') + gallery(n, s === 'pre' ? 0 : s === 'in' ? 1 : 2, 3) + '</div>';
+      }).join('') + '</ol></section>' + (s === 'pre' ? objectives : '') + (s === 'post' ? practice(n) : '') + gallery(n, s === 'pre' ? 0 : s === 'in' ? 1 : 2, 3) + '</div>';
     };
     drawNav(n, 'week');
     app.innerHTML = '<div class="wkhead"><h1>Week ' + n + ' · ' + esc(W.title) + '</h1>' + (weekDates(n) ? '<b>' + weekDates(n) + '</b>' : '') + '<button type="button" id="undo"' + (undo.length ? '' : ' disabled') + '>Undo</button><button type="button" id="clear">Clear my ticks</button></div>' +

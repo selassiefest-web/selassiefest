@@ -198,6 +198,9 @@ body.home main{padding:2px}
   .wkcards li a,.wkcards li label,ul.tick label{min-height:32px}
 }
 
+.card.more p{display:flex;flex-wrap:wrap;gap:4px;margin:0}
+.card.more .btn{flex:1 1 auto;display:flex;align-items:center;justify-content:center;text-decoration:none}
+
 /* Top bar at BIOS101's exact sizes (101Labs/shared/bios-nav.js), in BIOS102's colors: one row, never wraps */
 @media(min-width:761px){
 .nav{border-bottom-width:2px;font:500 14px/1.2 Inter,"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;letter-spacing:-.005em;-webkit-font-smoothing:antialiased}
@@ -228,3 +231,38 @@ body.home main{padding:2px}
 .nav .steps.more-l.more-r{-webkit-mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent)}
 }
 @media(min-width:761px) and (pointer:fine){.nav .review,.nav .search{height:30px;min-height:30px}}
+
+/* on a narrow window the weeks keep their row and swipe, as on BIOS101 (no "Weeks" button) */
+@media(max-width:760px){
+.nav.wks{border-bottom-width:2px;font:500 14px/1.2 Inter,"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;letter-spacing:-.005em;-webkit-font-smoothing:antialiased}
+.nav.wks .bar1{max-width:1200px;margin:0 auto;flex-wrap:nowrap;justify-content:center;gap:2px;padding:0 10px;min-height:44px}
+.nav.wks.fit0 .bar1{max-width:none}
+.nav.wks .home{margin-right:6px;font:700 15px/1.2 Inter,"Segoe UI",system-ui,sans-serif;letter-spacing:.02em}
+.nav.wks .steps.weeks{flex:0 1 auto;justify-content:flex-start;gap:4px}
+.nav.wks .steps.weeks{order:4}
+.nav.wks .steps.weeks small,.nav.wks .steps.weeks .word{display:inline}
+.nav.wks .wk{min-width:58px;padding:0 8px;line-height:1.1}
+.nav.wks.fit1 .wk{min-width:0;padding:0 6px}.nav.wks.fit2 .acct[title="My grades"]{display:none}
+.nav.wks .wk b{font-weight:600;font-size:14px}
+.nav.wks small,.nav.wks .wk small{display:block;font-size:11px;font-weight:500;opacity:.85}
+.nav.wks .wk.today small{opacity:1}
+.nav.wks .wkname{padding:0 10px;margin-right:4px;line-height:1.1}
+.nav.wks .wkname b{font-weight:700;font-size:15px}
+.nav.wks .stage{min-height:34px;margin:5px 0;padding:0 12px;border-radius:17px;font-weight:600}
+.nav.wks .stage .x{display:inline}
+.nav.wks .step{padding:0 8px;font-size:13.5px}
+.nav.wks .step span{width:20px;height:20px;font-size:11.5px}
+.nav.wks .review,.nav.wks .search{height:36px;padding:0 12px;border-radius:18px;font:800 15px/1 system-ui,sans-serif}
+.nav.wks .review{margin:0 6px 0 0}.nav.wks .search{margin:0 4px 0 0}
+.nav.wks .review span,.nav.wks .search span{display:inline}
+.nav.wks .review svg{width:16px;height:16px}
+.nav.wks .acct{justify-content:center;min-width:44px;padding:0 10px}
+.nav.wks .steps.more-l{-webkit-mask-image:linear-gradient(90deg,transparent,#000 24px);mask-image:linear-gradient(90deg,transparent,#000 24px)}
+.nav.wks .steps.more-r{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent)}
+.nav.wks .steps.more-l.more-r{-webkit-mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent)}
+.nav.wks .steps.weeks{display:flex;flex:1 1 auto;min-width:0;overflow-x:auto}
+.nav.wks .acct{display:flex}.nav.wks .pager,.nav.wks .burger{display:none}
+.nav.wks .review{display:flex}.nav.wks .search{width:auto}.nav.wks .search span{display:inline}
+}
+@media(max-width:640px){.nav.wks .review{width:36px;min-width:36px;padding:0;margin-right:3px}.nav.wks .review span{display:none}.nav.wks .search{padding:0 7px;font-size:12.5px}.nav.wks .acct{padding:0 2px;font-size:12.5px}}
+@media(max-width:480px){.nav.wks .search{width:44px;padding:0}.nav.wks .search span{display:none}}

@@ -46,7 +46,7 @@ window.BIOS = (() => {
     const el = document.getElementById('topbar');
     if (!el) return;
     const home = Array.isArray(session.allowedPages) && session.allowedPages.length
-      ? session.allowedPages[0] : '/BIOS102/dashboard.html';
+      ? session.allowedPages[0] : '/BIOS102/';
     el.innerHTML = `
       <div class="brand">
         <a href="${home}" style="color:inherit;text-decoration:none;">

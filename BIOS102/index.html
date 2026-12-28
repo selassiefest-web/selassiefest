@@ -9,61 +9,63 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,640&family=Source+Sans+3:wght@400;700&display=swap">
 <link rel="stylesheet" href="/BIOS102/course/course.css">
 <style>
-/* Arranged like the BIOS101 home page, in BIOS102's colors. No white space, across or down. */
-body.landing{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
-body.landing main{display:flex;flex-direction:column;width:100%;max-width:none;padding:0}
-.wrap{padding:6px}
-.hero,.band{position:relative;overflow:hidden;color:#fff;background:radial-gradient(1200px 500px at 80% -10%,#2f7a62 0%,transparent 60%),linear-gradient(160deg,#1b4d3e,#0d2a22)}
-.band{display:flex;flex-direction:column}
+/* BIOS101's home page at BIOS101's sizes (101Labs/index.html), in BIOS102's colors */
+body.landing{font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;color:#000;background:var(--bg);line-height:1.5}
+body.landing main{width:auto;max-width:none;margin:0;padding:0}
+body.landing h1,body.landing h2,body.landing h3{font-family:inherit;font-weight:700}
+.hero,.band{position:relative;overflow:hidden;color:#fff}
+.hero{background:radial-gradient(1200px 500px at 80% -10%,#2f7a62 0%,transparent 60%),linear-gradient(160deg,#1b4d3e,#0d2a22)}
+.band{background:radial-gradient(1200px 500px at 20% -10%,#2f7a62 0%,transparent 60%),linear-gradient(160deg,#1b4d3e,#0d2a22)}
 .cells{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.hero .wrap,.band .wrap{position:relative}
-.band .wrap{flex:1;display:flex;flex-direction:column}
-.hero-top{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px}
-.hero h1{font-size:clamp(1.45rem,2.6vw,2rem)}
+.hero-in{position:relative;max-width:1280px;margin:0 auto;padding:22px 20px 24px}
+.hero-top{display:flex;align-items:center;gap:10px 24px;flex-wrap:wrap}
+body.landing .hero h1{font-size:clamp(1.45rem,2.6vw,2rem);font-weight:700;line-height:1.15;margin:0;letter-spacing:-.01em}
 .hero h1 em{font-style:normal;color:#f4b183}
-.find{flex:1 1 240px;min-width:0;min-height:44px;padding:6px 12px;border:2px solid transparent;border-radius:10px;font:inherit;background:#fff;color:#000}
+.find{flex:0 1 300px;min-width:0;min-height:40px;padding:6px 12px;border:2px solid transparent;border-radius:10px;font:inherit;font-size:.9rem;background:#fff;color:#000}
 .find:focus{border-color:#f4b183;outline:none}
 #searchAll{flex-basis:100%;display:flex;align-items:center;min-height:44px;color:#f4b183;font-weight:700}
-.how{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px;counter-reset:s}
-.how div{position:relative;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:6px 10px}
-.how div::before{counter-increment:s;content:counter(s);position:absolute;right:10px;top:0;font:700 1.6rem Fraunces,Georgia,serif;color:rgba(244,177,131,.35)}
-.how h2{font-size:1rem;color:#f4b183}.how h2 span{color:#fff}
-@media(max-width:760px){.how{grid-template-columns:1fr}}
-.me-card{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;background:#fff;border-bottom:1px solid var(--line);padding:4px 6px}
-.ring{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--forest) calc(var(--p)*1%),#e6e3d6 0)}
-.ring i{width:36px;height:36px;border-radius:50%;background:#fff;display:grid;place-items:center;font-style:normal;font-weight:700}
-.me-words{flex:1 1 240px;display:flex;flex-wrap:wrap;gap:0 12px;align-items:baseline}
-/* 12 tiles (11 weeks and Practice) divide evenly into 6, 4, 3 or 2 columns, so no row is left short. Cards are BIOS101's size. */
-.labs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
-@media(max-width:1199px){.labs{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(max-width:639px){.labs{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:479px){.labs{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.lab{display:flex;flex-direction:column;overflow:hidden;background:#fff;color:var(--ink);border-radius:12px}
+#searchAll[hidden]{display:none}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;counter-reset:s;margin-top:12px}
+.how>div{position:relative;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:10px 14px}
+.how>div::before{counter-increment:s;content:counter(s);position:absolute;right:12px;top:4px;font-size:1.6rem;font-weight:800;color:rgba(244,177,131,.25)}
+body.landing .how h2{color:#f4b183;font-size:1rem;margin:0 0 2px}.how h2 span{color:#fff;font-weight:600;font-size:.9rem}
+.how p{color:#d4eadb;font-size:.85rem;line-height:1.4;margin:0}
+.how p+p{margin-top:6px;color:#fff;font-size:.9rem;line-height:1.5}.how b{color:#f4b183}
+#me{max-width:1280px;margin:8px auto;padding:0 20px;width:100%}
+.me-card{background:#fff;border-radius:16px;box-shadow:0 1px 2px rgba(0,0,0,.06),0 8px 24px rgba(13,42,34,.10);padding:4px 10px;display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap;border:1px solid var(--line)}
+.ring{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none;background:conic-gradient(var(--forest) calc(var(--p)*1%),#e6e3d6 0)}
+.ring i{font-style:normal;width:32px;height:32px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:.7rem;font-weight:800;color:var(--forest)}
+.me-words{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px;flex:1 1 220px;min-width:0}
+body.landing .me-card h2{font-size:1rem;margin:0}.me-card p{font-size:.9rem;margin:0}
+.me-card .btn{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;font-size:.88rem;font-weight:700;text-decoration:none;background:var(--forest);color:#fff}
+.band section{position:relative;max-width:1280px;margin:0 auto;padding:22px 20px 28px}
+.pills{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.pills a{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:2px solid #f4b183;border-radius:99px;color:#f4b183;font-weight:700;font-size:.88rem;text-decoration:none}
+.pills a:hover{background:#f4b183;color:#000}
+.labs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+.lab{background:#fff;color:#000;border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:0 1px 2px rgba(0,0,0,.06),0 8px 24px rgba(13,42,34,.10);display:flex;flex-direction:column;transition:transform .18s,box-shadow .18s}
+.lab:hover{transform:translateY(-4px);box-shadow:0 2px 4px rgba(0,0,0,.08),0 16px 34px rgba(13,42,34,.16)}
 .lab[hidden]{display:none}
 .lab.today{outline:4px solid #f4b183}
-.lab-img{position:relative;display:block;aspect-ratio:1;flex:1 0 auto;background:#0d2a22}
-.lab-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-.strip{display:flex;flex-wrap:wrap;gap:0 4px;align-items:center;justify-content:space-between}
-.tag{padding:0 8px;border-radius:99px;font-weight:700;white-space:nowrap}
+.lab-img{position:relative;display:block;aspect-ratio:4/3;background:var(--soft)}
+.lab-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:8px}
+.num{position:absolute;left:10px;top:10px;background:var(--forest);color:#fff;font-weight:800;border-radius:10px;padding:2px 10px;font-size:.85rem}
+.tag{position:absolute;right:10px;top:10px;font-size:.72rem;font-weight:800;padding:3px 10px;border-radius:99px;letter-spacing:.4px}
 .tag.ready{background:#dff5e6;color:#0b5a2a}.tag.building{background:#fff0c2;color:#6b4f00}
-.lab-body{display:flex;flex-direction:column;padding:2px 6px 4px}
-@media(max-width:1500px){.quick .x{display:none}}
-.lab-body h3 a{color:var(--ink);text-decoration:none}
-.when{color:var(--rust);font-weight:700}
-.quick{display:flex;gap:1px;background:#fff;margin:2px -6px -4px}
-.quick a{flex:1;display:flex;align-items:center;justify-content:center;min-height:44px;background:var(--forest);color:#fff;font-weight:700;text-decoration:none;white-space:nowrap}
-.quick a:hover{background:var(--rust)}
-/* the 12th tile: three specimen photos, edge to edge, each one a link */
-.go-list{flex:1;display:flex;flex-direction:column;gap:2px;background:#0d2a22}
-.go-list a{position:relative;flex:1 1 0;min-height:64px;display:flex;align-items:flex-end;color:#fff;font-size:1.2rem;font-weight:700;text-decoration:none}
-.go-list img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.go-list span{position:relative;width:100%;padding:2px 6px;background:rgba(13,42,34,.85)}
-.go-list a:hover span{background:var(--rust)}
-.empty{padding:12px;text-align:center}
-footer{flex:1;background:#0d2a22;color:#fff;text-align:center;padding:6px;border-top:3px solid var(--rust)}
-footer a{color:#f4b183;display:inline-block;padding:0 4px}
-/* with a mouse: buttons hug their text; touch screens keep the 44px tap size */
-@media (pointer:fine){.find,.quick a,.go-list a,#searchAll,.me-card .btn{min-height:32px;padding-top:3px;padding-bottom:3px}}
+.lab-body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+body.landing .lab-body h3{font-size:1.15rem;margin:0}.lab-body h3 a{color:#000;text-decoration:none}
+.lab-body h3 a:hover{color:var(--forest)}
+.lab-body p{font-size:.9rem;flex:1;margin:0}
+.quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.quick a{font-size:.78rem;font-weight:700;text-decoration:none;background:var(--soft);color:var(--forest);padding:4px 10px;border-radius:8px}
+.quick a:hover{background:var(--forest);color:#fff}
+.empty{padding:30px;text-align:center}
+.empty[hidden]{display:none}
+body.landing footer{margin-top:32px;background:#0d2a22;color:#cfe6d7;text-align:center;padding:30px 16px;font-size:.9rem;border-top:3px solid var(--rust)}
+body.landing .band+*{margin:0}
+footer p+p{margin-top:6px}footer a{color:#f4b183}
+@media(max-width:820px){.hero-in{padding:18px 16px 20px}}
+@media (pointer:fine){.find,.pills a,.me-card .btn{min-height:32px}.find,.pills a{padding-top:3px;padding-bottom:3px}}
 </style>
 </head>
 <body class="landing">
@@ -71,7 +73,7 @@ footer a{color:#f4b183;display:inline-block;padding:0 4px}
 <main>
 <header class="hero">
   <canvas class="cells" aria-hidden="true"></canvas>
-  <div class="wrap">
+  <div class="hero-in">
     <div class="hero-top">
       <h1>Do the lab. <em>Master</em> the diversity.</h1>
       <input class="find" id="q" type="search" placeholder="Search weeks (try “fern”, “worm”)" aria-label="Search weeks">
@@ -89,20 +91,23 @@ footer a{color:#f4b183;display:inline-block;padding:0 4px}
   <div class="me-card">
     <div class="ring" id="ring" style="--p:0"><i id="ringTxt">0%</i></div>
     <div class="me-words"><h2 id="meHello">Welcome back</h2><p id="meSub"></p></div>
-    <a class="btn go" href="/BIOS102/dashboard.html">My dashboard</a>
+    <a class="btn go" href="/BIOS102/dashboard.html">Study tools</a>
+    <a class="btn go" href="/BIOS102/my-grades.html">My grades</a>
   </div>
 </div>
 
 <div class="band">
   <canvas class="cells" aria-hidden="true"></canvas>
-  <section class="wrap" aria-label="All weeks">
+  <section aria-label="All weeks">
+    <div class="pills"><a href="/BIOS102/review.html">Review</a><a href="/BIOS102/signin.html">Quizzes, games, grades</a></div>
     <div class="labs" id="labs"></div>
     <p class="empty" id="empty" hidden>No week matches that search.</p>
   </section>
 </div>
 </main>
 <footer>
-  <p>BIOS102 Labs · University of Wisconsin–Parkside Biological Sciences · <a href="/BIOS102/review.html">Review</a> · <a href="/BIOS102/search.html">Search</a> · <a href="/BIOS102/signin.html">Sign in</a></p>
+  <p>BIOS102 Labs · University of Wisconsin–Parkside Biological Sciences</p>
+  <p><a href="/BIOS102/review.html">Review</a> · <a href="/BIOS102/search.html">Search</a> · <a href="/BIOS102/signin.html">Sign in</a></p>
 </footer>
 
 <script src="/BIOS102/course/weeks-1-6.js"></script>
@@ -127,8 +132,6 @@ footer a{color:#f4b183;display:inline-block;padding:0 4px}
     10: 'Insects, spiders, crabs and isopod behavior.',
     11: 'Sea stars, frogs and the other chordates.'
   };
-  // each badge sits on a darker shade of its own ring color, so the tile has no blank corners
-  var RIM = ['#235d5b', '#514161', '#5d3625', '#42552a', '#284927', '#3b5734', '#8a4721', '#894b23', '#8d4822', '#8d451d', '#8f4922'];
   drawNav(0);
   var grid = document.getElementById('labs'), q = document.getElementById('q'), all = document.getElementById('searchAll');
   var today = document.querySelector('.nav .wk.today');
@@ -136,12 +139,11 @@ footer a{color:#f4b183;display:inline-block;padding:0 4px}
   grid.innerHTML = WEEKS.map(function (w) {
     var u = '/BIOS102/lab.html?w=' + w.n, now = today && today.getAttribute('href') === u, building = BUILDING.indexOf(w.n) >= 0;
     return '<article class="lab' + (now ? ' today' : '') + '">' +
-      '<a class="lab-img" style="background:' + RIM[w.n - 1] + '" href="' + u + '" tabindex="-1" aria-hidden="true"><img src="/BIOS102/img/badges/w' + (w.n < 10 ? '0' : '') + w.n + '.webp" alt="" width="600" height="600">' +
-      '</a>' +
-      '<div class="lab-body"><div class="strip"><b>Week ' + w.n + ' · <span class="when">' + weekDates(w.n) + '</span></b><span class="tag ' + (building ? 'building">In progress' : 'ready">Ready') + '</span></div>' + (now ? '<b class="when">This week</b>' : '') + '<h3><a href="' + u + '">' + w.title + '</a></h3><p>' + BLURB[w.n] + '</p>' +
-      '<div class="quick"><a href="' + u + '&s=pre" aria-label="Pre-Lab">Pre<span class="x">-Lab</span></a><a href="' + u + '&s=in" aria-label="In-Lab">In<span class="x">-Lab</span></a><a href="' + u + '&s=post" aria-label="Post-Lab">Post<span class="x">-Lab</span></a></div></div></article>';
-  }).join('') +
-    '<article class="lab"><div class="go-list"><a href="/BIOS102/review.html"><img src="/BIOS102/course/img/05-b1a-1.jpg" alt=""><span>Review</span></a><a href="/BIOS102/signin.html"><img src="/BIOS102/course/img/03-2-2.jpg" alt=""><span>Quizzes, games, grades</span></a><a href="/BIOS102/search.html"><img src="/BIOS102/course/img/02-2-1-1.jpg" alt=""><span>Search every page</span></a></div></article>';
+      '<a class="lab-img" href="' + u + '" tabindex="-1" aria-hidden="true"><img src="/BIOS102/img/badges/w' + (w.n < 10 ? '0' : '') + w.n + '.webp" alt="" width="600" height="600">' +
+      '<span class="num">Week ' + w.n + '</span><span class="tag ' + (building ? 'building">In progress' : 'ready">Ready') + '</span></a>' +
+      '<div class="lab-body"><h3><a href="' + u + '">' + w.title + '</a></h3><p>' + BLURB[w.n] + '</p>' +
+      '<div class="quick"><a href="' + u + '&s=pre">Pre-Lab</a><a href="' + u + '&s=in">In-Lab</a><a href="' + u + '&s=post">Post-Lab</a></div></div></article>';
+  }).join('');
 
   q.addEventListener('input', function () {
     var t = q.value.trim().toLowerCase(), shown = 0;
