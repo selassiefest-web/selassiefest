@@ -6,8 +6,8 @@
   window.WEEKS.sort(function (a, b) { return a.n - b.n; });
   var STAGE = { pre: ['Pre-Lab', '#8a3d1f'], in: ['In-Lab', '#1b4d3e'], post: ['Post-Lab', '#17241f'] };
   window.STAGES = STAGE;
-  // the Monday of each lab week, the same as BIOS101's Labs 1 to 10. Every new semester: change these. A date nobody has given stays empty.
-  var DATES = { 1: '2027-02-01', 2: '2027-02-08', 3: '2027-02-15', 4: '2027-02-22', 5: '2027-03-01', 6: '2027-03-29', 7: '2027-04-05', 8: '2027-04-12', 9: '2027-04-19', 10: '2027-04-26' };
+  // the Monday of each lab week: weeks 1 to 10 match BIOS101's Labs 1 to 10, week 11 is the week after. Every new semester: change these.
+  var DATES = { 1: '2027-02-01', 2: '2027-02-08', 3: '2027-02-15', 4: '2027-02-22', 5: '2027-03-01', 6: '2027-03-29', 7: '2027-04-05', 8: '2027-04-12', 9: '2027-04-19', 10: '2027-04-26', 11: '2027-05-03' };
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   function span(n) {
     if (!DATES[n]) return null;
