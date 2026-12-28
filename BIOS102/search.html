@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Search BIOS102 Labs</title>
+<style>
+:root{--g:#01402a;--line:#cfdccf}
+body{margin:0;background:#f2f6f1;color:#1d2b24;font:17px/1.45 system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:10px 12px 40px}
+h1{margin:6px 0;color:var(--g);font-size:1.4rem}
+input{box-sizing:border-box;width:100%;min-height:52px;padding:6px 14px;border:3px solid var(--g);border-radius:12px;background:#fff;color:#000;font:inherit;font-size:1.2rem}
+#count{font-weight:700;margin:10px 0 6px}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+a.hit{display:block;min-height:44px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:#fff;color:inherit;text-decoration:none}
+a.hit:hover,a.hit:focus-visible{border-color:var(--g);background:#eef6ee}
+a.hit small{display:block;color:#4a5c52;font-weight:700}
+a.hit b{color:var(--g)}
+.tag{display:inline-block;margin-left:8px;padding:0 8px;border-radius:10px;background:#fff0b3;font-size:.85rem;font-weight:700}
+#more{margin-top:10px;min-height:44px;padding:4px 16px;border:2px solid var(--g);border-radius:10px;background:#fff;color:var(--g);font:inherit;font-weight:700;cursor:pointer}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+</style>
+</head>
+<body>
+<main>
+<p><a href="/BIOS102/" style="color:var(--g);font-weight:700;display:inline-block;min-height:44px;line-height:44px">← BIOS102</a></p>
+<h1><label for="q">Search all the labs</label></h1>
+<input id="q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder="Type a word, or part of one" autofocus>
+<p id="count" role="status"></p>
+<ul id="out"></ul>
+<button type="button" id="more" hidden>Show more</button>
+</main>
+<script src="/BIOS102/search/search.js?v=1"></script>
+<script src="/BIOS102/search/index.js?v=1"></script>
+<script>
+(function(){
+'use strict';
+var find=SiteSearch.make(window.SITE_INDEX||{v:[],e:[]});
+var q=document.getElementById('q'),out=document.getElementById('out'),count=document.getElementById('count'),more=document.getElementById('more'),hits=[],shown=0,KEY='bios102.search';
+function el(tag,text,cls){var e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e;}
+function add(){
+  hits.slice(shown,shown+20).forEach(function(h){
+    var e=h.e,li=el('li'),a=el('a','','hit');a.href=e.href;
+    a.appendChild(el('small',[e.lab,e.stage].filter(Boolean).join(' · ')));
+    a.appendChild(el('b',e.page));
+    if(e.step)a.appendChild(document.createTextNode(' · step '+e.step+' of '+e.of+': '+e.name));
+    if(e.pic)a.appendChild(el('span','has a picture','tag'));
+    li.appendChild(a);out.appendChild(li);
+  });
+  shown=Math.min(hits.length,shown+20);more.hidden=shown>=hits.length;
+}
+function search(){
+  var text=q.value.trim();try{sessionStorage.setItem(KEY,text);}catch(e){}
+  var r=find(text);hits=r.hits;shown=0;out.textContent='';more.hidden=true;
+  if(text.length<2){count.textContent='';return;}
+  if(!hits.length){count.textContent='Nothing found for “'+text+'”. Try fewer letters.';return;}
+  count.textContent=(r.fixed?'Showing results for “'+r.used.join(' ')+'”. ':'')+(r.missing.length?'Not found: '+r.missing.join(', ')+'. ':'')+hits.length+(hits.length===1?' place':' places');
+  add();
+}
+q.addEventListener('input',search);
+q.addEventListener('keydown',function(ev){var a=out.querySelector('a');if(ev.key==='Enter'&&a)location.href=a.href;});
+more.onclick=add;
+// coming Back from a result: the words and the list are still there
+addEventListener('pageshow',function(){if(!q.value){try{q.value=sessionStorage.getItem(KEY)||'';}catch(e){}}search();q.select();});
+})();
+</script>
+</body>
+</html>
