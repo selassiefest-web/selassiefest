@@ -116,5 +116,7 @@
     list.innerHTML = s.labels.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('');
     PaperSketch({ pad: [box], list: list, only: true, get: function () { return d.paper; }, set: function (v) { d.paper = v; save(); } });
   }
-  if (stage === 'in') station(Math.min(Math.max(+S.at || 0, 0), W.stations.length - 1)); else cardScreen();
+  // a search result can name the station: lab.html?w=N&s=in&at=CODE
+  var asked = W.stations.map(function (x) { return x.code; }).indexOf(q.get('at'));
+  if (stage === 'in') station(asked >= 0 ? asked : Math.min(Math.max(+S.at || 0, 0), W.stations.length - 1)); else cardScreen();
 })();
