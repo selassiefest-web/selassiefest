@@ -29,7 +29,7 @@ window.BIOS = (() => {
   function requireSession() {
     const session = getSession();
     if (!session || !session.sessionToken) {
-      window.location.href = '/BIOS102/index.html';
+      window.location.href = '/BIOS102/signin.html';
       return null;
     }
     // A page-restricted student (session.allowedPages, set at sign-in) may only
@@ -63,7 +63,7 @@ window.BIOS = (() => {
     if (btn) {
       btn.addEventListener('click', () => {
         clearSession();
-        window.location.href = '/BIOS102/index.html';
+        window.location.href = '/BIOS102/signin.html';
       });
     }
   }

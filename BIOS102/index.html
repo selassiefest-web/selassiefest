@@ -1,119 +1,26 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="robots" content="noindex, nofollow" />
-  <title>Sign in | UW&ndash;Parkside Biology</title>
-  <meta name="theme-color" content="#1b4d3e" />
-  <link rel="stylesheet" href="/BIOS102/css/style.css" />
-  <link rel="stylesheet" href="/BIOS102/css/docket.css" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1b4d3e">
+<title>BIOS102 | Diversity of Life Lab</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,640&family=Source+Sans+3:wght@400;700&display=swap">
+<link rel="stylesheet" href="/BIOS102/course/course.css">
 </head>
-<body class="sd-login">
-  <div class="login-shell">
-    <div class="login-card">
-      <p class="sd-kicker">UW&ndash;Parkside Biology</p>
-      <h1>Welcome</h1>
-      <p class="lede">Research Match, Application Hub, Summer Plan and the BIOS102 lab companion. Enter your UWP email and we'll send you a sign-in link.</p>
-
-      <form id="login-form">
-        <label for="email">UWP email</label>
-        <input type="email" id="email" name="email" placeholder="you@uwp.edu or you@rangers.uwp.edu" required autocomplete="email" />
-        <button type="submit" class="btn" id="login-btn">Email me a sign-in link</button>
-      </form>
-      <p class="form-msg" id="login-msg"></p>
-      <p class="form-hint" id="wait-hint" hidden>Emails can take a few minutes to show up &mdash; check spam/junk too. No need to keep refreshing; the link stays good for 30 minutes.</p>
-      <button type="button" class="btn btn-block" id="resend-btn" hidden>Send it again</button>
-      <a href="#" class="btn btn-block" id="contact-btn" hidden>Email your instructor to get added</a>
-      <details style="margin-top:18px;text-align:left;">
-        <summary style="cursor:pointer;min-height:44px;line-height:44px;">Have a code? Paste it here</summary>
-        <form id="code-form">
-          <label for="code">Code from your sign-in email</label>
-          <input type="text" id="code" autocomplete="off" autocapitalize="off" spellcheck="false" style="width:100%;min-height:44px;font-size:16px;margin:6px 0;" />
-          <button type="submit" class="btn btn-block">Sign in with code</button>
-        </form>
-        <p class="form-msg error" id="code-msg" role="alert"></p>
-      </details>
-    </div>
-  </div>
-
-  <script src="/assets/js/supabase-client.js"></script>
-  <script src="/BIOS102/js/app.js"></script>
-  <script>
-    (function () {
-      const INSTRUCTOR_EMAIL = 'harria01@uwp.edu';
-
-      const existing = BIOS.getSession();
-      if (existing && existing.sessionToken) {
-        window.location.href = '/BIOS102/dashboard.html';
-        return;
-      }
-
-      const form = document.getElementById('login-form');
-      const msg = document.getElementById('login-msg');
-      const btn = document.getElementById('login-btn');
-      const waitHint = document.getElementById('wait-hint');
-      const resendBtn = document.getElementById('resend-btn');
-      const contactBtn = document.getElementById('contact-btn');
-
-      function contactMailto(email) {
-        const subject = 'BIOS102 Lab Companion - please add my email';
-        const body = `Hi Professor Harris,\n\nI tried to sign in to the BIOS102 Lab Companion site but my email wasn't recognized on the roster.\n\nMy email: ${email}\nMy name:\n\nCould you add me? Thanks!`;
-        return `mailto:${INSTRUCTOR_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-      }
-
-      async function requestLink(email, { isResend } = {}) {
-        msg.textContent = '';
-        msg.className = 'form-msg';
-        waitHint.hidden = true;
-        resendBtn.hidden = true;
-        contactBtn.hidden = true;
-        btn.disabled = true;
-        resendBtn.disabled = true;
-        btn.textContent = 'Sending...';
-        try {
-          await window.sfSupabase.bios102RequestLoginLink(email);
-          msg.textContent = isResend
-            ? `Sent again to ${email}.`
-            : `Check ${email} for a sign-in link.`;
-          msg.className = 'form-msg ok';
-          waitHint.hidden = false;
-          resendBtn.hidden = false;
-          resendBtn.disabled = false;
-          btn.textContent = 'Link sent';
-        } catch (err) {
-          console.error(err);
-          msg.textContent = "That email isn't on the class roster. Double-check it, or email your instructor below to get added.";
-          msg.className = 'form-msg error';
-          contactBtn.href = contactMailto(email);
-          contactBtn.hidden = false;
-          btn.disabled = false;
-          btn.textContent = 'Email me a sign-in link';
-        }
-      }
-
-      // The code is the same value as ?token= in the emailed link; a pasted link works too.
-      document.getElementById('code-form').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const found = document.getElementById('code').value.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);
-        if (!found) {
-          document.getElementById('code-msg').textContent = "That doesn't look like a code. Copy the whole code from your email.";
-          return;
-        }
-        window.location.href = '/BIOS102/verify.html?token=' + found[0].toLowerCase();
-      });
-
-      form.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const email = document.getElementById('email').value.trim().toLowerCase();
-        requestLink(email);
-      });
-
-      resendBtn.addEventListener('click', () => {
-        const email = document.getElementById('email').value.trim().toLowerCase();
-        requestLink(email, { isResend: true });
-      });
-    })();
-  </script>
+<body>
+<nav class="nav" aria-label="Course weeks"></nav>
+<main id="app"></main>
+<script src="/BIOS102/course/weeks-1-6.js"></script>
+<script src="/BIOS102/course/weeks-7-11.js"></script>
+<script src="/BIOS102/course/nav.js"></script>
+<script>
+drawNav(0);
+document.getElementById('app').innerHTML = '<div class="head"><h1>Diversity of Life Lab</h1><span>Eleven weekly levels. Each week: Pre-Lab, In-Lab, Post-Lab.</span><a class="btn" href="/BIOS102/signin.html">Sign in: quizzes, games, grades</a></div><div class="grid">' + WEEKS.map(function (w) {
+  var u = '/BIOS102/lab.html?w=' + w.n + '&s=';
+  return '<section class="card week"><h2>Week ' + w.n + ' · ' + w.title + '</h2><p>Manual pages ' + w.pages + ' · ' + w.stations.length + ' sketch stations · ' + w.post.length + ' review questions</p><div class="parts"><a class="btn" href="' + u + 'pre">Pre-Lab</a><a class="btn go" href="' + u + 'in">In-Lab</a><a class="btn" href="' + u + 'post">Post-Lab</a></div></section>';
+}).join('') + '</div>';
+</script>
 </body>
 </html>
