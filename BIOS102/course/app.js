@@ -38,7 +38,7 @@
     var learned = cards.filter(function (c) { return S.done[c.id]; }).length;
     return '<aside class="card"><h2>' + (stage === 'pre' ? 'Before lab' : 'After lab') + '</h2><p><b>' + learned + ' of ' + cards.length + '</b> learned · manual pages ' + W.pages + '</p>' +
       (stage === 'pre' ? '<h3>Goals</h3><ul class="list">' + W.goals.map(function (g) { return '<li>' + esc(g) + '</li>'; }).join('') + '</ul>' : '<p>Answer from memory first, then compare with the key.</p>') +
-      '<div class="line">' + link('in', 'Go to In-Lab') + '<button type="button" id="again">Start over</button></div></aside>';
+      '<div class="line">' + (stage === 'pre' ? link('in', 'Go to In-Lab') : n < WEEKS.length ? link('pre', 'Week ' + (n + 1) + ' Pre-Lab', n + 1) : '<a class="btn go" href="/BIOS102/">All weeks</a>') + '<button type="button" id="again">Start over</button></div></aside>';
   }
   function cardScreen(go) {
     at = go === undefined ? nextOpen(at) : go;

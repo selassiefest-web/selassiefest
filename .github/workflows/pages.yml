@@ -23,6 +23,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        # a stalled download once held every later deploy for 36 minutes (Dec 28, 2026); normal is under 1 minute
+        timeout-minutes: 10
       - name: Keep BBPAC private (do not publish its records)
         # The BBPAC records are sensitive and the repo is public. Serve only the members-area
         # gate page at /bbpac/ and nothing else from these folders. See Claude outputs/bbpac-private-backup-2026-11-02.

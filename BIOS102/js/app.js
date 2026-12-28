@@ -55,6 +55,7 @@ window.BIOS = (() => {
         <small>Diversity of Life</small>
       </div>
       <div class="session-info">
+        <a href="/BIOS102/">Weekly course</a>
         <span>${escapeHtml(session.displayName || session.email)}</span>
         <button id="bios-logout-btn" type="button">Log out</button>
       </div>
