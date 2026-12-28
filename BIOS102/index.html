@@ -12,22 +12,6 @@
 /* Arranged like the BIOS101 home page, in BIOS102's colors. No white space, across or down. */
 body.landing{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
 body.landing main{display:flex;flex-direction:column;width:100%;max-width:none;padding:0}
-/* week numbers share the whole bar, with no gaps between them */
-/* top bar in BIOS101's order: home, Review, Search, account, then every week by name and date.
-   Weeks wrap onto another row on a narrower window; they never shrink to bare numbers */
-@media(min-width:761px){
-body.landing .nav .bar1{flex-wrap:wrap}
-body.landing .nav .review{order:1}body.landing .nav .review span{display:inline}
-body.landing .nav .search{order:2}body.landing .nav .search span{display:inline}
-body.landing .nav .acct{order:3}
-body.landing .nav .steps.weeks{order:4;flex:1 1 520px;flex-wrap:wrap;gap:2px;overflow:visible}
-body.landing .nav .steps.weeks .wk{flex:1 1 84px;padding:0 2px}
-body.landing .nav .steps.weeks small,body.landing .nav .steps.weeks .word{display:inline}
-}
-@media(min-width:761px) and (max-width:1199px){
-body.landing .nav .steps.weeks{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));flex:1 1 100%}
-body.landing .nav .steps.weeks .wk:last-child{grid-column:span 2}
-}
 .wrap{padding:6px}
 .hero,.band{position:relative;overflow:hidden;color:#fff;background:radial-gradient(1200px 500px at 80% -10%,#2f7a62 0%,transparent 60%),linear-gradient(160deg,#1b4d3e,#0d2a22)}
 .band{display:flex;flex-direction:column}

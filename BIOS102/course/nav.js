@@ -82,13 +82,31 @@
   };
   // too many steps for the row: numbers only (the current one keeps its name), and the current one stays in view
   // steps are always shown by name: number and name, then names alone, then one button that names the current step
+  if (!document.querySelector('link[href*="family=Inter"]')) {   // BIOS101's bar font
+    var font = document.createElement('link'); font.rel = 'stylesheet';
+    font.href = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap'; document.head.appendChild(font);
+  }
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function () { fit(); });
   function fit() {
     var row = document.querySelector('.nav .steps');
     if (!row) return;
     var nav = row.closest('.nav'), over = function () { return row.scrollWidth > row.clientWidth + 1; };
     row.classList.remove('names', 'tight');
     nav.classList.remove('pg', 'snug');
-    if (row.classList.contains('weeks')) { if (over()) row.classList.add('tight'); return; }
+    // the weeks stay in one row with their names and dates: tighten first, then swipe sideways, as BIOS101 does
+    nav.classList.remove('fit0', 'fit1', 'fit2');
+    if (row.classList.contains('weeks')) {
+      if (over()) nav.classList.add('fit0');
+      if (over()) nav.classList.add('fit1');
+      if (over() && nav.querySelector('.inst')) nav.classList.add('fit2');   // an instructor's own grades link makes room
+      var cur = row.querySelector('.today');
+      if (cur) { var c = cur.getBoundingClientRect(), r = row.getBoundingClientRect(); row.scrollLeft += c.left - r.left - (r.width - c.width) / 2; }
+      var edges = function () {
+        row.classList.toggle('more-l', row.scrollLeft > 2);
+        row.classList.toggle('more-r', row.scrollLeft + row.clientWidth < row.scrollWidth - 2);
+      };
+      row.onscroll = edges; edges(); return;
+    }
     if (over()) row.classList.add('names');
     if (over()) nav.classList.add('snug');
     if (over()) nav.classList.add('pg');
