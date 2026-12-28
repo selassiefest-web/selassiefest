@@ -15,6 +15,7 @@
     return { text: MON[a.getMonth()] + ' ' + a.getDate() + '–' + (f.getMonth() === a.getMonth() ? '' : MON[f.getMonth()] + ' ') + f.getDate(), now: now >= a && now <= end };
   }
   window.weekDates = function (n) { var s = span(n); return s ? s.text : ''; };
+  window.WEEK_DATES = DATES;
   var BASE = '/BIOS102/', instructor = false;
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
   function at(w, s) { return BASE + 'lab.html?w=' + w + '&s=' + s; }
@@ -28,7 +29,7 @@
     week = last[0]; steps = last[2]; cur = last[3];
     var nav = document.querySelector('nav.nav'), W = week && WEEKS[week - 1], review = stage === 'review', S = STAGE[stage];
     if (review) W = null;
-    var onHome = !week && !review, s = session();
+    var onHome = !week && !stage, s = session();
     var h = '<div class="bar1"><a class="home" href="' + BASE + '" aria-label="BIOS102 home">' + (onHome ? 'BIOS102' : '← <span class="long">BIOS</span>102') + '</a>';
     if (W) {
       h += '<a class="wkname' + (S ? '' : ' now') + '" href="' + BASE + 'lab.html?w=' + week + '" title="' + esc(W.title) + '"><b>Week ' + week + '</b><small>' + (weekDates(week) || W.short) + '</small></a>' +
@@ -61,7 +62,7 @@
     };
     var weekRows = rows(WEEKS.map(function (w) { return { href: BASE + 'lab.html?w=' + w.n, label: 'Week ' + w.n + ' · ' + w.title }; }), false, W ? week - 1 : -1);
     h += '<div class="panel" data-panel="steps">' + (W ? '<div class="ptabs">' + Object.keys(STAGE).map(function (k) { return '<a class="' + (k === stage ? 'now' : '') + '" href="' + at(week, k) + '">' + STAGE[k][0] + '</a>'; }).join('') + '</div>' + (S ? rows(steps, true, cur) : weekRows) : weekRows) + '</div>' +
-      '<div class="panel" data-panel="menu"><a class="prow" href="' + BASE + '">BIOS102 home</a><a class="prow" href="' + BASE + 'review.html">Review</a><a class="prow" href="' + BASE + 'site-map.html">Site Map</a><a class="prow" href="' + BASE + (s ? 'dashboard.html' : 'signin.html') + '">' + (s ? 'Study tools' : 'Sign in') + '</a>' + (s ? '<a class="prow" href="' + BASE + 'my-grades.html">My grades</a>' : '') + (instructor ? '<a class="prow" href="' + BASE + 'instructor.html">Instructor</a>' : '') + weekRows + '</div>';
+      '<div class="panel" data-panel="menu"><a class="prow" href="' + BASE + '">BIOS102 home</a><a class="prow" href="' + BASE + 'review.html">Review</a><a class="prow" href="' + BASE + 'site-map.html">Site Map</a><a class="prow" href="' + BASE + 'plan.html">My Study Plan</a><a class="prow" href="' + BASE + 'map.html">My Biology Map</a><a class="prow" href="' + BASE + 'slides.html">My Slides</a><a class="prow" href="' + BASE + 'keep.html">Take It With Me</a><a class="prow" href="' + BASE + (s ? 'dashboard.html' : 'signin.html') + '">' + (s ? 'Study tools' : 'Sign in') + '</a>' + (s ? '<a class="prow" href="' + BASE + 'my-grades.html">My grades</a>' : '') + (instructor ? '<a class="prow" href="' + BASE + 'instructor.html">Instructor</a>' : '') + weekRows + '</div>';
     nav.innerHTML = h;
     // the browser tab names what the bar has lit, and the phone's browser bar takes its color
     if (W) document.title = (S && steps[cur] ? steps[cur].label + ' · ' : '') + 'Week ' + week + (S ? ' ' + S[0] : '') + ' | BIOS102';
@@ -120,7 +121,9 @@
   var s = session();
   if (s) {
     var load = function (src) { return new Promise(function (ok, no) { var x = document.createElement('script'); x.src = src; x.onload = ok; x.onerror = no; document.head.appendChild(x); }); };
-    load('/assets/js/supabase-client.js')
+    // many pages load the client themselves: a second copy throws, so wait and load it only if it is missing
+    new Promise(function (ok) { if (document.readyState === 'complete') ok(); else window.addEventListener('load', ok); })
+      .then(function () { return window.sfSupabase || load('/assets/js/supabase-client.js'); })
       .then(function () { return window.sfSupabase.bios102GradesIsInstructor(s.sessionToken); })
       .then(function (yes) { if (yes) { instructor = true; window.drawNav.apply(null, last); } })
       .catch(function () { /* server unreachable: the link stays on the dashboard */ });

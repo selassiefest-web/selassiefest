@@ -67,6 +67,7 @@ summary{min-height:44px;display:flex;align-items:center;font-weight:700;color:#1
 <script src="/BIOS102/course/weeks-7-11.js"></script>
 <script src="/BIOS102/course/steps.js"></script>
 <script src="/BIOS102/course/photos.js"></script>
+<script src="/BIOS102/course/more-data.js"></script>
 <script>
 (function () {
   'use strict';
@@ -90,6 +91,7 @@ summary{min-height:44px;display:flex;align-items:center;font-weight:700;color:#1
   function L(w, at, name) { var k = { words: ['pre', 'Words'], quest: ['pre', 'Pre-Lab questions'], post: ['post', 'Post-Lab questions'] }[at];
     return k ? [name || k[1], 'lab.html?w=' + w + '&s=' + k[0] + '&at=' + (at === 'quest' ? 'questions' : at === 'post' ? 'questions' : at)]
       : [name || at, 'lab.html?w=' + w + '&s=in&at=' + encodeURIComponent(at)]; }
+  var WS = function (w) { return [['Worksheet', 'lab.html?w=' + w + '&s=post&at=worksheet']]; };
   var MANUAL = {
     1: [['15', 'Cell theory', 2, [L(1, 'quest')]],
       ['15', 'Taxonomy and two-part scientific names', 2, [L(1, 'words'), L(1, 'quest')]],
@@ -112,9 +114,9 @@ summary{min-height:44px;display:flex;align-items:center;font-weight:700;color:#1
       ['34–35', 'Lichens and fungus review', 2, [L(3, '3A', 'Lichen'), L(3, '3B', 'Lichen section'), L(3, 'post')]],
       ['36–37', 'Pilobolus investigation and structure', 2, [L(3, 'II', 'Pilobolus screen'), L(3, 'post')]],
       ['38', 'Pilobolus life cycle', 2, [L(3, 'post')]],
-      ['38', 'Hypothesis worksheet (extra credit)', 1, 'You hand this in on Canvas; the site has no worksheet.'],
+      ['38', 'Hypothesis worksheet (extra credit)', 2, WS(3)],
       ['39–40', 'Data tables', 2, [['Pilobolus data sheet', 'pilobolus.html']]],
-      ['40', 'Pilobolus lab write-up', 1, 'You hand this in on Canvas.']],
+      ['40', 'Pilobolus lab write-up', 2, WS(3)]],
     4: [['43', 'Land plants and alternation of generations', 2, [L(4, 'Start', 'Cycle sketch'), L(4, 'post')]],
       ['44–45', 'Marchantia thallus and gemmae', 2, [L(4, 'A1a', 'Dorsal cells'), L(4, 'A1c', 'Gemmae cups'), L(4, 'A1e', 'Thallus section')]],
       ['45–46', 'Liverwort sexual reproduction', 2, [L(4, 'A1f', 'Antheridium'), L(4, 'A1g', 'Archegonia'), L(4, 'A1h', 'Sporophyte')]],
@@ -157,13 +159,13 @@ summary{min-height:44px;display:flex;align-items:center;font-weight:700;color:#1
     10: [['119–120', 'Arthropods: grasshopper and the other classes', 2, [L(10, 'A1', 'Grasshopper'), L(10, 'B', 'Horseshoe crab'), L(10, 'F', 'Crustacean')]],
       ['121–122', 'Insect and arthropod review', 2, [L(10, 'post')]],
       ['123–124', 'Isopod behavior: variables and methods', 2, [L(10, 'II', 'Isopod'), L(10, 'post')]],
-      ['125–128', 'Hypotheses and data sheet', 1, [L(10, 'quest'), L(10, 'II', 'Chi-square boxes')]],
+      ['125–128', 'Hypotheses and data sheet', 2, WS(10)],
       ['129–130', 'Chi-square test', 2, [L(10, 'II', 'Chi-square boxes'), L(10, 'post')]],
-      ['131', 'Animal behavior write-up', 1, 'You hand this in on Canvas.'],
-      ['147–154', 'Reprinted reading on isopods', 1, [L(10, 'post', 'One review card')]]],
+      ['131', 'Animal behavior write-up', 2, WS(10)],
+      ['147–154', 'Reprinted reading on isopods', 2, [['Lesson', 'lab.html?w=10&s=pre&at=lesson']]]],
     11: [['135–136', 'Deuterostomes and the five echinoderm classes', 2, [L(11, 'A1', 'Sea lily'), L(11, 'A3', 'Sea star'), L(11, 'A5', 'Sea urchin')]],
       ['137', 'Echinoderm review', 2, [L(11, 'post')]],
-      ['138', 'Film worksheet: Echinodermata', 1, [L(11, 'post', 'One question; the rest comes from the film')]],
+      ['138', 'Film worksheet: Echinodermata', 2, WS(11)],
       ['139', 'Chordate features, frog outside, direction words', 2, [L(11, 'words'), L(11, 'post')]],
       ['140–142', 'Frog mouth and organs', 2, [L(11, 'B2', 'Mouth'), L(11, 'B3', 'Organs'), ['Exam 3 study guide', 'exam-3-study-guide.html']]],
       ['143–144', 'Frog slides and the chordate groups', 2, [L(11, 'B4a', 'Skin'), L(11, 'B4b', 'Lung'), L(11, 'B4c', 'Blood'), L(11, 'post')]],
@@ -183,9 +185,9 @@ summary{min-height:44px;display:flex;align-items:center;font-weight:700;color:#1
   }
   function steps(w) {
     var u = 'lab.html?w=' + w.n + '&s=';
-    return [['Pre-Lab · before class', [['Start Here', u + 'pre&at=start'], ['Specimens', u + 'pre&at=specimens'], ['Words', u + 'pre&at=words'], ['Questions', u + 'pre&at=questions']]],
+    return [['Pre-Lab · before class', [['Start Here', u + 'pre&at=start'], ['Lesson', u + 'pre&at=lesson'], ['Specimens', u + 'pre&at=specimens'], ['Words', u + 'pre&at=words'], ['Questions', u + 'pre&at=questions']]],
       ['In-Lab · in class', STEPS[w.n].map(function (g) { return [g[0], u + 'in&at=' + encodeURIComponent(g[1][0])]; })],
-      ['Post-Lab · after class', [['Rebuild It', u + 'post&at=rebuild'], ['Questions', u + 'post&at=questions'], ['My Sheet', u + 'post&at=sheet'], ['Study', u + 'post&at=study']]]];
+      ['Post-Lab · after class', [['Rebuild It', u + 'post&at=rebuild'], ['Big Idea', u + 'post&at=idea'], ['Think', u + 'post&at=think'], ['Questions', u + 'post&at=questions'], ['My Sheet', u + 'post&at=sheet'], ['Study', u + 'post&at=study']].concat(SHEETS[w.n] ? [['Worksheet', u + 'post&at=worksheet']] : [])]];
   }
   function week(w) {
     var p = MONDAY[w.n].split('-'), s = new Date(+p[0], p[1] - 1, +p[2]), f = new Date(+p[0], p[1] - 1, +p[2] + 4), now = new Date() >= s && new Date() < new Date(+p[0], p[1] - 1, +p[2] + 7);
@@ -198,7 +200,7 @@ summary{min-height:44px;display:flex;align-items:center;font-weight:700;color:#1
   }
   function exam(k, weeks, links) { return stop(' exam', 'exam' + k, '<h2>Lab Exam ' + k + '</h2><span>Covers Weeks ' + weeks + '</span><span>Your instructor gives the date.</span>', row(links)); }
   WEEKS.sort(function (x, y) { return x.n - y.n; });
-  var h = stop('', '', '<h2>Start here</h2>', row([['Course home', ''], ['Sign in', 'signin.html'], ['Study tools', 'dashboard.html'], ['My grades', 'my-grades.html'], ['Review', 'review.html'], ['Search', 'search.html'], ['Pronunciation guide', 'pronounce.html'], ['Live slides', 'live.html']]));
+  var h = stop('', '', '<h2>Start here</h2>', row([['Course home', ''], ['Sign in', 'signin.html'], ['Study tools', 'dashboard.html'], ['My grades', 'my-grades.html'], ['Review', 'review.html'], ['My Study Plan', 'plan.html'], ['My Biology Map', 'map.html'], ['My Slides', 'slides.html'], ['Take It With Me', 'keep.html'], ['Search', 'search.html'], ['Pronunciation guide', 'pronounce.html'], ['Live slides', 'live.html']]));
   WEEKS.forEach(function (w) {
     h += week(w);
     if (w.n === 6) h += exam(1, '1 to 6', [['Study guide', 'study-guide.html'], ['Mock exam', 'mock-exam.html']]);

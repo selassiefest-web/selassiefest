@@ -53,19 +53,25 @@
     var been = function (key) { return !!(S.visit || {})[key]; };
     var list = s === 'pre' ? [
       { key: 'preStart', label: 'Start Here', href: url(n, 'pre', '&at=start'), auto: been('preStart') },
+      { key: 'preLesson', label: 'Lesson', href: url(n, 'pre', '&at=lesson'), auto: been('preLesson') },
       { key: 'preSpec', label: 'Specimens', href: url(n, 'pre', '&at=specimens'), auto: been('preSpec') },
       { key: 'pre0', label: 'Words', href: url(n, 'pre', '&at=words'), auto: all(cardsFor(n, 'pre').slice(0, W.words.length)) },
       { key: 'pre1', label: 'Questions', href: url(n, 'pre', '&at=questions'), auto: all(cardsFor(n, 'pre').slice(W.words.length)) }
     ] : s === 'post' ? [
       { key: 'postRebuild', label: 'Rebuild It', href: url(n, 'post', '&at=rebuild'), auto: been('postRebuild') },
+      { key: 'postIdea', label: 'Big Idea', href: url(n, 'post', '&at=idea'), auto: been('postIdea') },
+      { key: 'postThink', label: 'Think', href: url(n, 'post', '&at=think'), auto: been('postThink') },
       { key: 'post0', label: 'Questions', href: url(n, 'post', '&at=questions'), auto: all(cardsFor(n, 'post')) },
       { key: 'postSheet', label: 'My Sheet', href: url(n, 'post', '&at=sheet'), auto: been('postSheet') },
       { key: 'postStudy', label: 'Study', href: url(n, 'post', '&at=study'), auto: been('postStudy') }
-    ]
+    ].concat((window.SHEETS || {})[n] ? [{ key: 'postWork', label: 'Worksheet', href: url(n, 'post', '&at=worksheet'), auto: been('postWork') }] : [])
       : STEPS[n].map(function (g) { return { label: g[0], codes: g[1], href: stationUrl(byCode(g[1][0])), auto: g[1].every(drawn) }; });
     return list.map(function (t, k) { t.key = t.key || s + k; t.done = S.tick[t.key] === undefined ? t.auto : !!S.tick[t.key]; return t; });
   }
-  function navSteps() { drawNav(n, stage, stepsOf(stage), stage === 'pre' ? (at >= W.words.length ? 3 : 2) : 1); }
+  function navSteps() {
+    var list = stepsOf(stage), key = stage === 'post' ? 'post0' : at >= W.words.length ? 'pre1' : 'pre0';
+    drawNav(n, stage, list, list.map(function (t) { return t.key; }).indexOf(key));
+  }
   function count() { return '<b>' + cards.filter(learned).length + ' of ' + cards.length + (REVIEW ? ' reviewed' : ' learned') + '</b>'; }
   // one strip under the card: what the week is about, and the way forward
   function about(c) {
@@ -177,7 +183,7 @@
       box('What you will be able to do', W.goals.map(function (g) { return '<li>' + esc(g) + '</li>'; })) +
       box('What you will sketch in lab', stepsOf('in').map(function (t) { return '<li><a href="' + t.href + '">' + esc(t.label) + '</a></li>'; })) +
       box('Words you will meet', W.words.map(function (w) { return '<li>' + esc(w[0]) + '</li>'; })) + '</div>',
-      link(url(n, 'pre', '&at=specimens'), 'Next: Specimens'));
+      link(url(n, 'pre', '&at=lesson'), 'Next: Lesson'));
   }
   function specimenScreen() {
     seenStep('preSpec');
@@ -209,7 +215,7 @@
       var same = W.stations.filter(function (x) { return x.labels.join('|') === s.labels.join('|'); });
       return { name: s.name, ok: same.map(function (x) { return x.name; }), html: '<p>' + s.labels.map(esc).join(' · ') + '</p>' };
     });
-    matching('postRebuild', 'Rebuild It', 'Each box lists the parts you labeled on one specimen. Name the specimen from memory.', items, link(url(n, 'post', '&at=questions'), 'Next: Questions'));
+    matching('postRebuild', 'Rebuild It', 'Each box lists the parts you labeled on one specimen. Name the specimen from memory.', items, link(url(n, 'post', '&at=idea'), 'Next: Big Idea'));
   }
   function studyScreen() {
     var items = W.stations.filter(photo).map(function (s, i) { return { name: s.name, ok: [s.name], html: img(photo(s), 'Specimen photo ' + (i + 1)) + credit(photo(s)) }; });
@@ -232,6 +238,74 @@
       pad.load(d.pad);
       pad.ready().then(function () { var i = new Image(); i.alt = 'Your sketch of ' + s.name; i.src = pad.picture(); el.insertBefore(i, el.firstChild); });
     });
+  }
+
+  function tile(head, inner) { return '<section class="tile">' + (head ? '<h2>' + head + '</h2>' : '') + inner + '</section>'; }
+  function lessonScreen() {
+    seenStep('preLesson');
+    screen('pre', 'preLesson', 'Lesson', '<div class="tiles">' + LESSONS[n].map(function (x) {
+      return tile(esc(x[0]), '<ul>' + x[2].map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul><p class="pages">Manual pages ' + x[1] + '</p>');
+    }).join('') + '</div>', link(url(n, 'pre', '&at=specimens'), 'Next: Specimens'));
+  }
+  // a box for the student's own words, kept on this device; the key shows only after they try
+  function recall(id, question, key) {
+    return '<p>' + esc(question) + '</p><textarea data-val="' + id + '" aria-label="' + esc(question) + '">' + esc(store(n).val[id] || '') + '</textarea><p><button type="button" data-show="' + id + '">Compare with the key</button></p><p class="key" data-key-of="' + id + '" hidden>' + esc(key) + '</p>';
+  }
+  function wire(onShow) {
+    var S = store(n);
+    all('[data-val]', function (c) { c.oninput = function () { S.val[c.dataset.val] = c.value; save(n); }; });
+    all('[data-show]', function (b) {
+      b.onclick = function () {
+        var id = b.dataset.show, box = $('[data-val="' + id + '"]');
+        if (!box.value.trim()) { box.focus(); box.placeholder = 'Write your try first. A wrong try still helps.'; return; }
+        $('[data-key-of="' + id + '"]').hidden = false;
+        if (onShow) onShow();
+      };
+    });
+  }
+  function ideaScreen() {
+    var I = IDEA[n], next = 0, order = mix(I.steps);
+    screen('post', 'postIdea', 'Big Idea', '<p class="q">' + esc(I.say) + '</p><div class="tiles">' +
+      tile('Rebuild it: tap in order', '<p>' + order.map(function (t) { return '<button type="button" data-step="' + esc(t) + '">' + esc(t) + '</button> '; }).join('') + '</p><ol id="built"></ol><p id="order" aria-live="polite"></p>') +
+      tile('Explain it', recall('idea-why', I.why[0], I.why[1])) + tile('Use it', recall('idea-use', I.use[0], I.use[1])) + '</div>',
+      link(url(n, 'post', '&at=think'), 'Next: Think'));
+    all('[data-step]', function (b) {
+      b.onclick = function () {
+        if (b.dataset.step !== I.steps[next]) { $('#order').textContent = 'Not that one yet.'; return; }
+        var li = document.createElement('li'); li.textContent = b.dataset.step; $('#built').appendChild(li);
+        b.disabled = true; next++; $('#order').textContent = next === I.steps.length ? 'All in order.' : 'Yes.';
+      };
+    });
+    wire(function () { if (!app.querySelector('[data-key-of][hidden]')) seenStep('postIdea'); });
+  }
+  function thinkScreen() {
+    var T = THINK[n];
+    screen('post', 'postThink', 'Think Like a Scientist', '<p class="pages">A practice study. The numbers are made up for practice.</p><div class="tiles">' +
+      tile('The study', '<p>' + esc(T[0]) + '</p><div class="tblwrap"><table>' + T[1].map(function (r, i) { var c = i ? 'td' : 'th'; return '<tr>' + r.map(function (v) { return '<' + c + '>' + esc(v) + '</' + c + '>'; }).join('') + '</tr>'; }).join('') + '</table></div>') +
+      tile(esc(T[2]), '<p>' + T[3].map(function (t, i) { return '<button type="button" data-pick="' + i + '">' + esc(t) + '</button> '; }).join('') + '</p><p id="verdict" aria-live="polite"></p>') + '</div>',
+      link(url(n, 'post', '&at=questions'), 'Next: Questions'));
+    all('[data-pick]', function (b) {
+      b.onclick = function () {
+        var ok = +b.dataset.pick === T[4];
+        $('#verdict').innerHTML = ok ? '<b>Yes.</b> What the numbers do not show: ' + esc(T[5]) : 'Not this one. Read the table again.';
+        if (ok) seenStep('postThink');
+      };
+    });
+  }
+  function worksheetScreen() {
+    var S = store(n);
+    var field = function (id, label) { return '<input type="text" data-val="' + id + '" value="' + esc(S.val[id] || '') + '" aria-label="' + esc(label) + '">'; };
+    screen('post', 'postWork', 'Worksheet', '<p class="pages">Saved on this device as you type. <button type="button" id="print">Print or save as PDF</button></p><div class="tiles">' + SHEETS[n].map(function (p, i) {
+      var h = p[1] ? '<p class="pages">' + esc(p[1]) + '</p>' : '';
+      h += p[2].map(function (label, j) { var id = 'ws' + i + '-' + j; return '<p><label>' + esc(label) + '<textarea data-val="' + id + '">' + esc(S.val[id] || '') + '</textarea></label></p>'; }).join('');
+      if (p[3]) h += '<div class="tblwrap"><table><tr><th></th>' + p[3][0].map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('') + '</tr>' + p[3][1].map(function (r, a) {
+        return '<tr><th>' + esc(r) + '</th>' + p[3][0].map(function (c, b) { return '<td>' + field('ws' + i + '-' + a + '-' + b, r + ', ' + c) + '</td>'; }).join('') + '</tr>';
+      }).join('') + '</table></div>';
+      return tile(esc(p[0]), h);
+    }).join('') + '</div>', link(url(n, 'post', '&at=sheet'), 'Next: My Sheet'));
+    wire();
+    all('[data-val]', function (c) { c.addEventListener('input', function () { seenStep('postWork'); }); });
+    $('#print').onclick = function () { window.print(); };
   }
 
   // ---- the week page: Pre-Lab, In-Lab and Post-Lab, each a list of named steps to tick ----
@@ -285,6 +359,6 @@
       var from = which === 'questions' ? W.words.length : 0;
       var open = cards.slice(from).map(function (c, i) { return learned(c) ? -1 : from + i; }).filter(function (i) { return i >= 0; })[0];
       cardScreen(open === undefined ? from : open);
-    } else (which === 'specimens' ? specimenScreen : startScreen)();
-  } else ({ questions: function () { cardScreen(); }, sheet: sheetScreen, study: studyScreen }[q.get('at')] || rebuildScreen)();
+    } else (which === 'specimens' ? specimenScreen : which === 'lesson' ? lessonScreen : startScreen)();
+  } else ({ questions: function () { cardScreen(); }, sheet: sheetScreen, study: studyScreen, idea: ideaScreen, think: thinkScreen, worksheet: window.SHEETS[n] ? worksheetScreen : rebuildScreen }[q.get('at')] || rebuildScreen)();
 })();
