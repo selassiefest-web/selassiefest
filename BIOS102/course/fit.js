@@ -11,6 +11,7 @@
   var css = document.createElement('style');
   css.textContent = 'body{padding:0 4px!important;margin:0!important}.sd-login .login-shell{padding:8px!important}' +
     'button,select,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]){min-height:44px!important}' +
+    '@media (pointer:fine){button,select,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]){min-height:32px!important}}' +
     '::placeholder{color:#333!important;opacity:1!important}' +
     'select{max-width:100%!important;min-width:0!important}label{max-width:100%!important;min-width:0!important}' +
     '#fit-fill{position:absolute;left:0;top:0;width:0;height:0;z-index:1}' +
@@ -23,18 +24,22 @@
   function skip(e) { return e.id === 'fit-fill' || e.id === 'bios-search' || /^(SCRIPT|STYLE|BR|OPTION|SOURCE)$/.test(e.tagName) || !!e.closest('#fit-fill,svg,.nav,.sp,dialog,[class*=modal],[class*=toast]'); }
 
   function tidy() {
-    var vw = document.documentElement.clientWidth, list = document.body.querySelectorAll('*'), i, e, s, p, pw;
+    var mouse = matchMedia('(pointer:fine)').matches, vw = document.documentElement.clientWidth, list = document.body.querySelectorAll('*'), i, e, s, p, pw;
     for (i = 0; i < list.length; i++) {
       e = list[i];
       if (e.__tidy || skip(e)) continue;
       s = getComputedStyle(e);
       if (s.display === 'none' && !/^(BUTTON|SELECT|INPUT)$/.test(e.tagName)) continue;
-      if (/^(BUTTON|SELECT|INPUT)$/.test(e.tagName) && !/^(checkbox|radio|range|hidden)$/.test(e.type)) { e.style.setProperty('min-height', '44px', 'important'); if (s.display === 'inline') e.style.setProperty('display', 'inline-block', 'important'); }
+      if (/^(BUTTON|SELECT|INPUT)$/.test(e.tagName) && !/^(checkbox|radio|range|hidden)$/.test(e.type)) { e.style.setProperty('min-height', (mouse ? 32 : 44) + 'px', 'important'); if (s.display === 'inline') e.style.setProperty('display', 'inline-block', 'important'); }
       e.__tidy = 1;
       p = e.parentElement; pw = p.clientWidth;
       // numbers and bullets stay on the screen
       if (/^(OL\|UL)$/.test(e.tagName) && s.listStyleType !== 'none' && parseFloat(s.paddingLeft) < 22) e.style.setProperty('padding-left', '24px', 'important');
       var block = /^(block|flex|grid|list-item|flow-root)$/.test(s.display), inFlow = s.position === 'static' || s.position === 'relative';
+      // with a mouse, a one-line button or button-like link hugs its text
+      if (mouse && /^(A|BUTTON|LABEL|SUMMARY|SELECT|INPUT)$/.test(e.tagName) && e.offsetHeight > 34 && e.offsetHeight <= 64 && (parseFloat(s.borderTopWidth) > 0 || s.backgroundColor !== 'rgba(0, 0, 0, 0)')) {
+        e.style.setProperty('padding-top', '3px', 'important'); e.style.setProperty('padding-bottom', '3px', 'important'); e.style.setProperty('min-height', '32px', 'important');
+      }
       if (parseFloat(s.fontSize) < 16 && !/^(SUP|SUB)$/.test(e.tagName)) e.style.setProperty('font-size', '16px', 'important');
       if (!block || !inFlow) continue;
       // a centered or capped column: let it use the room it is in
