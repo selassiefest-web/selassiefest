@@ -7386,3 +7386,20 @@ select * from (values
   ('HUD Continuum of Care (Chicago)', 'CoC program funding through the Chicago CoC', 5, null)
 ) as v(funder, program, sort, notes)
 where not exists (select 1 from public.ch_grant_deadlines);
+
+-- ---------------------------------------------------------------------------
+-- Sign-in link tables: visitors may supply ONLY the email (applied live
+-- 2026-12-28). id is the session token, so a visitor must never be able to
+-- choose id, status or expires_at. Keep this block after the create tables.
+-- ---------------------------------------------------------------------------
+do $$
+declare t text;
+begin
+  foreach t in array array['bbpac_tracker_login_links','bios102_login_links','djlab_coach_login_links',
+                           'fs_partner_login_links','lr_login_links','yawd_tracker_login_links'] loop
+    if to_regclass('public.' || t) is not null then
+      execute format('revoke insert on public.%I from public, anon, authenticated', t);
+      execute format('grant insert (email) on public.%I to anon, authenticated', t);
+    end if;
+  end loop;
+end $$;
