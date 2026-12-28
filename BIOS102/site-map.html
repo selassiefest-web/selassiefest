@@ -39,6 +39,16 @@ h2{font-size:1.2rem}
 .stage a b{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:12px;background:#1b4d3e;color:#fff}
 .more{margin-top:6px}
 .stop p{margin:4px 0 0}
+details{margin-top:8px}
+summary{min-height:44px;display:flex;align-items:center;font-weight:700;color:#1b4d3e;cursor:pointer}
+.rows li{display:grid;gap:2px 12px;padding:6px 0;border-top:1px solid #cdc3ae}
+.rows .pg{color:#4f5b55}
+.rows .st{justify-self:start;white-space:nowrap;padding:0 8px;border-radius:99px;background:#1b4d3e;color:#fff;font-weight:700}
+.rows .s1 .st{background:#a24b28}
+.rows .s0 .st{background:#7a1f1f}
+.rows .go{display:flex;flex-wrap:wrap;gap:4px 12px}
+.rows .go a{display:inline-flex;align-items:center;min-height:44px;color:#1b4d3e;font-weight:700}
+@media(min-width:900px){.rows li{grid-template-columns:70px minmax(0,3fr) 150px minmax(0,4fr);align-items:center}}
 @media(max-width:600px){.hero,main{padding-left:10px;padding-right:10px}.path{padding-left:20px}.path::before{left:5px}.path .stop::before{left:-20px;width:14px;height:14px}.views{margin-left:0}}
 @media print{.views,nav{display:none!important}}
 </style>
@@ -75,6 +85,102 @@ h2{font-size:1.2rem}
     7: [['Sponges vs. Stingers', 'porifera-cnidaria.html'], ['Sponge systems map', 'sponge-systems.html'], ['Follow the Sperm', 'follow-the-sperm.html'], ['Cnidaria video', 'cnidaria-video-quiz.html'], ['Word parts', 'morphemes-ex7.html']],
     8: [['Worm lab make-up', 'worm-lab-makeup.html']]
   };
+  // Lab manual check: [manual pages, topic, 2 = on the site | 1 = partly | 0 = not on the site, links or a note]
+  // Checked page by page against the printed manual. "On the site" means a screen, card or page covers it.
+  function L(w, at, name) { var k = { words: ['pre', 'Words'], quest: ['pre', 'Pre-Lab questions'], post: ['post', 'Post-Lab questions'] }[at];
+    return k ? [name || k[1], 'lab.html?w=' + w + '&s=' + k[0] + '&at=' + (at === 'quest' ? 'questions' : at === 'post' ? 'questions' : at)]
+      : [name || at, 'lab.html?w=' + w + '&s=in&at=' + encodeURIComponent(at)]; }
+  var MANUAL = {
+    1: [['15', 'Cell theory', 2, [L(1, 'quest')]],
+      ['15', 'Taxonomy and two-part scientific names', 2, [L(1, 'words'), L(1, 'quest')]],
+      ['16', 'The taxa from domain to species', 2, [L(1, 'quest')]],
+      ['16', 'Phylogeny, homology, molecular traits', 2, [L(1, 'words'), L(1, 'post')]],
+      ['16', 'Approaches to classification; two-kingdom system', 2, [L(1, 'quest')]],
+      ['17', 'Five kingdoms, their problems, three domains', 2, [L(1, 'post')]],
+      ['18', 'Cyanobacteria: cells, habitats, movement, heterocysts, dormancy', 2, [L(1, 'words'), L(1, 'post')]],
+      ['19', 'Oscillatoria wet mount', 2, [L(1, 'II A', 'Sketch screen')]],
+      ['20', 'Anabaena wet mount; Archaea', 2, [L(1, 'II B', 'Sketch screen'), L(1, 'post')]]],
+    2: [['23', 'Protists, plankton, supergroups', 2, [L(2, 'words'), L(2, 'quest')]],
+      ['24', 'Green algae; Chlamydomonas, Scenedesmus', 2, [L(2, '1.1', 'Chlamydomonas'), L(2, '1.2a', 'Scenedesmus')]],
+      ['25–26', 'Eudorina, Volvox, Spirogyra', 2, [L(2, '1.2b', 'Eudorina'), L(2, '1.2c', 'Volvox'), L(2, '1.2d', 'Spirogyra')]],
+      ['26–27', 'Review: green algae', 2, [L(2, 'post')]],
+      ['28', 'Euglenozoans and Trypanosoma', 2, [L(2, '2.1', 'Trypanosoma'), L(2, 'words')]],
+      ['28', 'Alveolates and the Plasmodium life cycle', 2, [L(2, '3.1', 'Plasmodium'), L(2, 'post')]],
+      ['29–30', 'Ciliates, Paramecium and review', 2, [L(2, '3.2', 'Paramecium'), L(2, 'post')]]],
+    3: [['33', 'What fungi are; the five phyla', 2, [L(3, 'words'), L(3, 'quest')]],
+      ['33', 'Peziza and Agaricus', 2, [L(3, '1a', 'Peziza cup'), L(3, '1b', 'Peziza asci'), L(3, '2', 'Agaricus')]],
+      ['34–35', 'Lichens and fungus review', 2, [L(3, '3A', 'Lichen'), L(3, '3B', 'Lichen section'), L(3, 'post')]],
+      ['36–37', 'Pilobolus investigation and structure', 2, [L(3, 'II', 'Pilobolus screen'), L(3, 'post')]],
+      ['38', 'Pilobolus life cycle', 2, [L(3, 'post')]],
+      ['38', 'Hypothesis worksheet (extra credit)', 1, 'You hand this in on Canvas; the site has no worksheet.'],
+      ['39–40', 'Data tables', 2, [['Pilobolus data sheet', 'pilobolus.html']]],
+      ['40', 'Pilobolus lab write-up', 1, 'You hand this in on Canvas.']],
+    4: [['43', 'Land plants and alternation of generations', 2, [L(4, 'Start', 'Cycle sketch'), L(4, 'post')]],
+      ['44–45', 'Marchantia thallus and gemmae', 2, [L(4, 'A1a', 'Dorsal cells'), L(4, 'A1c', 'Gemmae cups'), L(4, 'A1e', 'Thallus section')]],
+      ['45–46', 'Liverwort sexual reproduction', 2, [L(4, 'A1f', 'Antheridium'), L(4, 'A1g', 'Archegonia'), L(4, 'A1h', 'Sporophyte')]],
+      ['47', 'Liverwort review', 2, [L(4, 'post')]],
+      ['48–49', 'Mosses: protonema to capsule', 2, [L(4, 'B1a', 'Protonema'), L(4, 'B1d', 'Polytrichum'), L(4, 'B1e', 'Capsule')]],
+      ['50', 'Moss review', 2, [L(4, 'post')]],
+      ['51–52', 'Liverwort and moss life cycles', 2, [['Mock Quiz 3', 'mock-quiz-3.html']]]],
+    5: [['55', 'What vascular plants gained', 2, [L(5, 'words'), L(5, 'quest')]],
+      ['55–56', 'Psilotum', 2, [L(5, 'A1a', 'Plant'), L(5, 'A1b', 'Rhizome section'), L(5, 'A1d', 'Sporangia')]],
+      ['57', 'Homosporous and heterosporous', 2, [['Homosporous vs. heterosporous', 'homosporous-heterosporous.html']]],
+      ['57–58', 'Lycopodium', 2, [L(5, 'B1a', 'Plant'), L(5, 'B1b', 'Strobilus')]],
+      ['59', 'Selaginella, including the resurrection plant', 2, [L(5, 'B2b', 'Strobilus'), L(5, 'post')]],
+      ['60–61', 'Ferns and the prothallus', 2, [L(5, 'C1', 'Fern plant'), L(5, 'C1a', 'Prothallus'), L(5, 'C1d', 'Young sporophyte')]],
+      ['62–64', 'Fern review and life cycle', 2, [L(5, 'post')]]],
+    6: [['67', 'Seed plants; Cycas and Zamia', 2, [L(6, '1.1', 'Cycas'), L(6, '1.3', 'Zamia cones'), L(6, 'post')]],
+      ['68–69', 'Pine stem, cones and seeds', 2, [L(6, 'IB1', 'Stem'), L(6, 'IB6', 'Male cone'), L(6, 'IB7', 'Female cone')]],
+      ['70', 'Gymnosperm review', 2, [L(6, 'post')]],
+      ['71–72', 'Flowers, monocot or dicot, anther, pollen tube', 2, [L(6, 'IIA1', 'Lily'), L(6, 'IIB1', 'Anther'), L(6, 'IIB2', 'Pollen tube')]],
+      ['73', 'Embryo sac, seed and fruit', 2, [L(6, 'IIB6', 'Embryo sac'), L(6, 'IIC1', 'Bean outside'), L(6, 'IIC2', 'Bean inside')]],
+      ['74–75', 'Angiosperm review', 2, [L(6, 'post')]],
+      ['77–78', 'Gymnosperm and angiosperm life cycles', 2, [L(6, 'post')]]],
+    7: [['81', 'Animal kingdom, multicellularity, coelom terms', 2, [L(7, 'post'), L(8, 'words', 'Body cavity words')]],
+      ['81–83', 'Sponges: Grantia, spicules, three classes', 2, [L(7, 'A1a', 'Grantia'), L(7, 'A2', 'Spicules'), L(7, 'A4', 'Classes')]],
+      ['84–85', 'Sponge review', 2, [L(7, 'post')]],
+      ['86–87', 'Cnidarians and Hydra', 2, [L(7, '7.2.1', 'Hydra'), L(7, '7.2.3', 'Hydra section'), L(7, '7.2.5a', 'Male and female')]],
+      ['88–89', 'Obelia, Physalia, jellyfish, anemones', 2, [L(7, '7.2.6', 'Obelia'), L(7, '7.2.9', 'Aurelia'), L(7, 'post')]],
+      ['90–91', 'Cnidarian review', 2, [L(7, 'post')]],
+      ['92', 'Film worksheet: Cnidaria', 2, [['Cnidaria video', 'cnidaria-video-quiz.html']]]],
+    8: [['95–96', 'Planarians and tapeworms', 2, [L(8, 'A1a', 'Planaria'), L(8, 'A2a', 'Echinococcus'), L(8, 'A2b', 'Taenia')]],
+      ['97–98', 'Flatworm review', 2, [L(8, 'post')]],
+      ['99–101', 'Roundworms and review', 2, [L(8, 'B1', 'Trichinella'), L(8, 'B3', 'Whipworm'), L(8, 'post')]],
+      ['102–104', 'Earthworm outside and dissection', 2, [L(8, 'C-I', 'Outside'), L(8, 'C-D', 'Dissection')]],
+      ['105', 'Earthworm cross section and model', 2, [L(8, 'C-II', 'Cross section'), L(8, 'post')]],
+      ['105–107', 'Leeches, marine worms and review', 2, [L(8, 'C-IV', 'Leech'), L(8, 'C-V', 'Marine worm'), L(8, 'post')]]],
+    9: [['111', 'Mollusc body plan and coelom', 2, [L(9, 'words'), L(9, 'quest')]],
+      ['111–112', 'Clam outside and dissection', 2, [L(9, 'A1', 'Outside'), L(9, 'A2', 'Dissection')]],
+      ['113', 'Clam model', 2, [L(9, 'post')]],
+      ['113–115', 'The mollusc classes', 2, [L(9, 'B', 'Chiton'), L(9, 'D', 'Snail'), L(9, 'F', 'Cephalopod')]],
+      ['115–116', 'Mollusc review', 2, [L(9, 'post')]]],
+    10: [['119–120', 'Arthropods: grasshopper and the other classes', 2, [L(10, 'A1', 'Grasshopper'), L(10, 'B', 'Horseshoe crab'), L(10, 'F', 'Crustacean')]],
+      ['121–122', 'Insect and arthropod review', 2, [L(10, 'post')]],
+      ['123–124', 'Isopod behavior: variables and methods', 2, [L(10, 'II', 'Isopod'), L(10, 'post')]],
+      ['125–128', 'Hypotheses and data sheet', 1, [L(10, 'quest'), L(10, 'II', 'Chi-square boxes')]],
+      ['129–130', 'Chi-square test', 2, [L(10, 'II', 'Chi-square boxes'), L(10, 'post')]],
+      ['131', 'Animal behavior write-up', 1, 'You hand this in on Canvas.'],
+      ['147–154', 'Reprinted reading on isopods', 1, [L(10, 'post', 'One review card')]]],
+    11: [['135–136', 'Deuterostomes and the five echinoderm classes', 2, [L(11, 'A1', 'Sea lily'), L(11, 'A3', 'Sea star'), L(11, 'A5', 'Sea urchin')]],
+      ['137', 'Echinoderm review', 2, [L(11, 'post')]],
+      ['138', 'Film worksheet: Echinodermata', 1, [L(11, 'post', 'One question; the rest comes from the film')]],
+      ['139', 'Chordate features, frog outside, direction words', 2, [L(11, 'words'), L(11, 'post')]],
+      ['140–142', 'Frog mouth and organs', 2, [L(11, 'B2', 'Mouth'), L(11, 'B3', 'Organs'), ['Exam 3 study guide', 'exam-3-study-guide.html']]],
+      ['143–144', 'Frog slides and the chordate groups', 2, [L(11, 'B4a', 'Skin'), L(11, 'B4b', 'Lung'), L(11, 'B4c', 'Blood'), L(11, 'post')]],
+      ['145', 'Chordate review', 2, [L(11, 'post')]],
+      ['155–162', 'Reprinted frog dissection guide', 2, [L(11, 'B3', 'Organs'), L(11, 'post')]]]
+  };
+  var SAY = ['Not on the site yet', 'Partly on the site', 'On the site'];
+  function topics(list) {
+    return '<ul class="rows">' + list.map(function (t) {
+      return '<li class="s' + t[2] + '"><span class="pg">p. ' + t[0] + '</span><span>' + esc(t[1]) + '</span><span class="st">' + SAY[t[2]] + '</span><span class="go">' +
+        (typeof t[3] === 'string' ? esc(t[3]) : t[3].map(function (x) { return a(x[0], x[1]); }).join('')) + '</span></li>';
+    }).join('') + '</ul>';
+  }
+  function check(n) {
+    var T = MANUAL[n], on = T.filter(function (t) { return t[2] === 2; }).length;
+    return '<details><summary>Lab manual check: ' + on + ' of ' + T.length + ' topics on the site</summary>' + topics(T) + '</details>';
+  }
   function steps(w) {
     var u = 'lab.html?w=' + w.n + '&s=';
     return [['Pre-Lab · before class', [['Start Here', u + 'pre&at=start'], ['Specimens', u + 'pre&at=specimens'], ['Words', u + 'pre&at=words'], ['Questions', u + 'pre&at=questions']]],
@@ -88,7 +194,7 @@ h2{font-size:1.2rem}
       return '<section class="stage"><h3>' + g[0] + '</h3><ol>' + g[1].map(function (x, k) { return '<li><a href="' + B + esc(x[1]) + '"><b>' + (k + 1) + '</b>' + esc(x[0]) + '</a></li>'; }).join('') + '</ol></section>';
     }).join('');
     var more = [['Week ' + w.n + ' page', 'lab.html?w=' + w.n], ['Practice quiz', 'game.html?ex=' + w.n], ['Photo swipe', 'swipe.html?ex=' + w.n], ['Comparison table', 'exercise.html?ex=' + w.n]].concat(MORE[w.n] || []);
-    return stop(now ? ' now' : '', 'week' + w.n, '<h2>Week ' + w.n + ' · ' + esc(w.title) + '</h2><span>' + dates + '</span>' + (now ? '<span class="tag">This week</span>' : '') + '<span>Manual pages ' + w.pages + '</span>', '<div class="flow">' + flow + '</div>' + row(more));
+    return stop(now ? ' now' : '', 'week' + w.n, '<h2>Week ' + w.n + ' · ' + esc(w.title) + '</h2><span>' + dates + '</span>' + (now ? '<span class="tag">This week</span>' : '') + '<span>Manual pages ' + w.pages + '</span>', '<div class="flow">' + flow + '</div>' + row(more) + check(w.n));
   }
   function exam(k, weeks, links) { return stop(' exam', 'exam' + k, '<h2>Lab Exam ' + k + '</h2><span>Covers Weeks ' + weeks + '</span><span>Your instructor gives the date.</span>', row(links)); }
   WEEKS.sort(function (x, y) { return x.n - y.n; });
@@ -103,13 +209,15 @@ h2{font-size:1.2rem}
   h += stop('', 'teach', '<h2>Instructors</h2>', row([['Instructors home', 'instructor.html'], ['Gradebook', 'grades.html']]));
   document.getElementById('path').innerHTML = h;
 
-  // "Not finished yet": only what the course files themselves show as missing
+  // "Not finished yet": manual topics not fully covered, then sketch screens with no photo
+  var total = 0, open = 0;
   var gap = WEEKS.map(function (w) {
-    var P = (window.PHOTOS || {})[w.n] || {}, none = w.stations.filter(function (s) { return !P[s.code]; });
-    return none.length ? stop('', '', '<h2>Week ' + w.n + ' · ' + esc(w.title) + '</h2><span>' + none.length + ' sketch screen' + (none.length > 1 ? 's' : '') + ' with no reference photo</span>',
-      row(none.map(function (s) { return [s.name, 'lab.html?w=' + w.n + '&s=in&at=' + encodeURIComponent(s.code)]; }))) : '';
+    var P = (window.PHOTOS || {})[w.n] || {}, none = w.stations.filter(function (s) { return !P[s.code]; }), short = MANUAL[w.n].filter(function (t) { return t[2] < 2; });
+    total += MANUAL[w.n].length; open += short.length;
+    return none.length || short.length ? stop('', '', '<h2>Week ' + w.n + ' · ' + esc(w.title) + '</h2>', (short.length ? topics(short) : '') +
+      (none.length ? '<p>' + none.length + ' sketch screen' + (none.length > 1 ? 's' : '') + ' with no reference photo:</p>' + row(none.map(function (s) { return [s.name, 'lab.html?w=' + w.n + '&s=in&at=' + encodeURIComponent(s.code)]; })) : '')) : '';
   }).join('');
-  document.getElementById('gap').innerHTML = '<p>Sketch screens that still need a photo. The lab manual has not yet been checked topic by topic against these pages.</p>' + gap;
+  document.getElementById('gap').innerHTML = '<p>Lab manual check: ' + (total - open) + ' of ' + total + ' topics are on the site. "On the site" means a screen, a card or a page covers the topic; it is not a full written lesson.</p><div class="path">' + gap + '</div>';
 
   function view(g) { document.getElementById('all').hidden = g; document.getElementById('gap').hidden = !g; document.getElementById('vAll').setAttribute('aria-pressed', !g); document.getElementById('vGap').setAttribute('aria-pressed', g); }
   document.getElementById('vAll').onclick = function () { view(false); history.replaceState(null, '', location.pathname); };
