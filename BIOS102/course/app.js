@@ -24,6 +24,16 @@
   function link(href, label) { return '<a class="btn go" href="' + href + '">' + label + '</a>'; }
   document.title = REVIEW ? 'Review | BIOS102' : 'Week ' + n + (stage === 'week' ? '' : ' ' + STAGES[stage][0]) + ' | BIOS102';
 
+  // specimen photos fill whatever room a screen has left (part/of: which share of the week's photos)
+  function gallery(w, part, of, max) {
+    var P = (window.PHOTOS || {})[w] || {}, list = WEEKS[w - 1].stations.filter(function (s) { return P[s.code]; }).map(function (s) { return { s: s, p: P[s.code] }; });
+    var mine = list.filter(function (x, i) { return i % of === part; });
+    if (!mine.length) mine = list.slice(0, 1);
+    return '<div class="fill">' + mine.slice(0, max || 9).map(function (x) {
+      return '<figure><img src="/BIOS102/course/img/' + x.p.f + '" alt="' + esc(x.s.name) + '"><figcaption>' + esc(x.s.name) + ' · <a href="' + esc(x.p.url) + '" target="_blank" rel="noopener">' + esc(x.p.by) + ', ' + esc(x.p.lic) + '</a></figcaption></figure>';
+    }).join('') + '</div>';
+  }
+
   // ---- cards ----
   function cardsFor(w, s) {
     var X = WEEKS[w - 1];
@@ -78,7 +88,7 @@
     else if (c.word) body = '<div class="ask"><div><p>Which word means this?</p><p class="q">' + esc(c.clue) + '</p></div><div><form class="line"><input type="text" id="ans" aria-label="Your word" autocomplete="off" spellcheck="false" placeholder="Type the word"><button class="go">Check</button></form><div id="fb" aria-live="polite"></div></div></div>';
     else body = '<div class="ask"><p class="q">' + esc(c.q) + '</p><div><textarea id="ans" aria-label="Your answer" placeholder="Say it in your own words. A wrong try still helps."></textarea><div class="line"><span>Show the key. I was:</span><button type="button" data-sure="1">Sure</button><button type="button" data-sure="0">Not sure</button></div><div id="fb" aria-live="polite"></div></div></div>';
     if (REVIEW) drawNav(0, 'review'); else navSteps();
-    app.innerHTML = '<section class="card">' + body + '</section>' + about(c);
+    app.innerHTML = '<section class="card">' + body + '</section>' + about(c) + gallery(c ? c.w : n, 0, 1, 6);
     if ($('#skip')) $('#skip').onclick = function () { var next = nextOpen(at < 0 ? 0 : at); cardScreen(next < 0 ? (at + 1) % cards.length : next); };
     if ($('#again')) $('#again').onclick = function () { cards.forEach(function (x) { var S = store(x.w); delete S.done[x.id]; S.tick = {}; save(x.w); }); cardScreen(0); };
     function pass() { seen[c.w + c.id] = 1; got(c); }
@@ -136,7 +146,7 @@
     app.innerHTML = '<div class="two"><div class="stack"><section class="card"><h2>' + esc(s.name) + '</h2><p>' + esc(s.how) + '</p>' +
       '<div class="line">' + (i ? '<a class="btn" href="' + stationUrl(i - 1) + '">Back: ' + esc(W.stations[i - 1].name) + '</a>' : '') +
       (i < W.stations.length - 1 ? link(stationUrl(i + 1), 'Next: ' + esc(W.stations[i + 1].name)) : link(url(n, 'post'), 'Go to Post-Lab')) + '</div></section>' +
-      (p ? '<figure class="card"><img src="/BIOS102/course/img/' + p.f + '" alt="Reference photo: ' + esc(s.name) + '"><figcaption>' + esc(p.what) + ' · ' + esc(p.by) + ', ' + esc(p.lic) + ', <a href="' + esc(p.url) + '" target="_blank" rel="noopener">Wikimedia Commons</a></figcaption></figure>' : '') +
+      (p ? '<figure class="card"><img src="/BIOS102/course/img/' + p.f + '" alt="Reference photo: ' + esc(s.name) + '"><figcaption>' + esc(p.what) + ' · ' + esc(p.by) + ', ' + esc(p.lic) + ', <a href="' + esc(p.url) + '" target="_blank" rel="noopener">Wikimedia Commons</a></figcaption></figure>' : gallery(n, 0, 1, 3)) +
       '<section class="card"><h3>Label these</h3><p>Tick each one when it is on your drawing.</p><ul class="tick labels">' + s.labels.map(function (l, k) {
         return '<li><label><input type="checkbox" data-tick="' + k + '"' + (d.seen[k] ? ' checked' : '') + '>' + esc(l) + '</label></li>';
       }).join('') + '</ul></section></div><section class="card"><h3>Your sketch</h3><ul hidden></ul><div id="pad"></div></section></div>' + (stepIndex(i) === STEPS[n].length - 1 ? extras() : '');
@@ -154,17 +164,17 @@
   var undo = [];
   function weekScreen() {
     var S = store(n), next = false;
+    var objectives = '<section class="card objectives"><h2>Your objectives this week</h2><ul>' + W.goals.map(function (g) { return '<li>' + esc(g) + '</li>'; }).join('') + '</ul><p>Lab manual pages ' + W.pages + '.</p></section>';
     var col = function (s, title, verb) {
-      return '<section class="card"><h2><b>' + title + '</b> · ' + verb + '</h2><ol>' + stepsOf(s).map(function (t, k) {
+      return '<div class="col"><section class="card"><h2><b>' + title + '</b> · ' + verb + '</h2><ol>' + stepsOf(s).map(function (t, k) {
         var isNext = !t.done && !next; if (isNext) next = true;
         return '<li' + (isNext ? ' class="next"' : '') + '><a href="' + t.href + '"><span>' + (k + 1) + '</span><i>' + esc(t.label) + '</i>' + (isNext ? '<em>Next</em>' : '') + '</a>' +
           '<label><input type="checkbox" data-key="' + t.key + '"' + (t.done ? ' checked' : '') + ' aria-label="Done: ' + esc(t.label) + '"></label></li>';
-      }).join('') + '</ol></section>';
+      }).join('') + '</ol></section>' + (s === 'pre' ? objectives : '') + gallery(n, s === 'pre' ? 0 : s === 'in' ? 1 : 2, 3) + '</div>';
     };
     drawNav(n, 'week');
     app.innerHTML = '<div class="wkhead"><h1>Week ' + n + ' · ' + esc(W.title) + '</h1>' + (weekDates(n) ? '<b>' + weekDates(n) + '</b>' : '') + '<button type="button" id="undo"' + (undo.length ? '' : ' disabled') + '>Undo</button><button type="button" id="clear">Clear my ticks</button></div>' +
-      '<div class="wkcards">' + col('pre', 'Pre-Lab', 'Prime') + col('in', 'In-Lab', 'Perform') + col('post', 'Post-Lab', 'Reflect') + '</div>' +
-      '<section class="card objectives"><h2>Your objectives this week</h2><ul>' + W.goals.map(function (g) { return '<li>' + esc(g) + '</li>'; }).join('') + '</ul><p>Lab manual pages ' + W.pages + '.</p></section>';
+      '<div class="wkcards">' + col('pre', 'Pre-Lab', 'Prime') + col('in', 'In-Lab', 'Perform') + col('post', 'Post-Lab', 'Reflect') + '</div>';
     var change = function (fn) { undo.push(JSON.stringify(S.tick)); fn(); save(n); weekScreen(); };
     all('[data-key]', function (c) { c.onchange = function () { change(function () { S.tick[c.dataset.key] = c.checked ? 1 : 0; }); }; });
     $('#clear').onclick = function () { change(function () { ['pre', 'in', 'post'].forEach(function (s) { stepsOf(s).forEach(function (t) { S.tick[t.key] = 0; }); }); }); };
