@@ -25,6 +25,15 @@
       <p class="form-hint" id="wait-hint" hidden>Emails can take a few minutes to show up &mdash; check spam/junk too. No need to keep refreshing; the link stays good for 30 minutes.</p>
       <button type="button" class="btn btn-block" id="resend-btn" hidden>Send it again</button>
       <a href="#" class="btn btn-block" id="contact-btn" hidden>Email your instructor to get added</a>
+      <details style="margin-top:18px;text-align:left;">
+        <summary style="cursor:pointer;min-height:44px;line-height:44px;">Have a code? Paste it here</summary>
+        <form id="code-form">
+          <label for="code">Code from your sign-in email</label>
+          <input type="text" id="code" autocomplete="off" autocapitalize="off" spellcheck="false" style="width:100%;min-height:44px;font-size:16px;margin:6px 0;" />
+          <button type="submit" class="btn btn-block">Sign in with code</button>
+        </form>
+        <p class="form-msg error" id="code-msg" role="alert"></p>
+      </details>
     </div>
   </div>
 
@@ -82,6 +91,17 @@
           btn.textContent = 'Email me a sign-in link';
         }
       }
+
+      // The code is the same value as ?token= in the emailed link; a pasted link works too.
+      document.getElementById('code-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const found = document.getElementById('code').value.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);
+        if (!found) {
+          document.getElementById('code-msg').textContent = "That doesn't look like a code. Copy the whole code from your email.";
+          return;
+        }
+        window.location.href = '/BIOS102/verify.html?token=' + found[0].toLowerCase();
+      });
 
       form.addEventListener('submit', (e) => {
         e.preventDefault();

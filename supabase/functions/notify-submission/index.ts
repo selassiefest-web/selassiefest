@@ -667,7 +667,9 @@ function formatBios102LoginLink(record: Record<string, any>) {
       <p>Click below to sign in and get back to your organism characteristics tables.</p>
       <p style="margin:20px 0;"><a href="${verifyUrl}" style="background:#3fae74;color:#08130d;padding:12px 22px;border-radius:8px;text-decoration:none;display:inline-block;font-weight:600;">Sign in to BIOS102</a></p>
       <p style="font-size:0.85rem;color:#888;">Or copy this link: ${verifyUrl}</p>
-      <p style="margin-top:24px;color:#888;font-size:0.85rem;">If you didn't request this, you can safely ignore this email.</p>
+      <p style="margin:20px 0 6px;">Or copy this code and paste it on the <a href="https://selassiefest.com/BIOS102/index.html">sign-in page</a>:</p>
+      <p style="margin:0;padding:10px 12px;border:1px solid #ccc;border-radius:8px;background:#f4f4f4;color:#111;font-family:Consolas,monospace;font-size:1rem;display:inline-block;user-select:all;">${record.id}</p>
+      <p style="margin-top:24px;color:#888;font-size:0.85rem;">The link and code sign in as you, so don't forward this email. If you didn't request this, you can safely ignore it.</p>
     `,
   };
 }
