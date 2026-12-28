@@ -179,11 +179,14 @@
   }
 
   function run() {
-    if (layer) layer.textContent = '';   // measure the page without the photos
-    tidy(); black(); fill();
+    if (layer) layer.textContent = '';
+    tidy(); black();   // no filler photos (Stephen, Dec 28, 2026)
     if (watcher) watcher.takeRecords();  // run() is synchronous, so these are only its own changes
   }
   function later() { clearTimeout(timer); timer = setTimeout(run, 250); }
+
+  // every page gets the same top bar as the weekly pages
+  var bar = document.createElement('script'); bar.src = '/BIOS102/course/bar.js'; document.head.appendChild(bar);
 
   function start() {
     document.head.appendChild(css);

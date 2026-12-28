@@ -24,16 +24,6 @@
   function link(href, label) { return '<a class="btn go" href="' + href + '">' + label + '</a>'; }
   document.title = REVIEW ? 'Review | BIOS102' : 'Week ' + n + (stage === 'week' ? '' : ' ' + STAGES[stage][0]) + ' | BIOS102';
 
-  // specimen photos fill whatever room a screen has left (part/of: which share of the week's photos)
-  function gallery(w, part, of, max) {
-    var P = (window.PHOTOS || {})[w] || {}, list = WEEKS[w - 1].stations.filter(function (s) { return P[s.code]; }).map(function (s) { return { s: s, p: P[s.code] }; });
-    var mine = list.filter(function (x, i) { return i % of === part; });
-    if (!mine.length) mine = list.slice(0, 1);
-    return '<div class="fill">' + mine.slice(0, max || 9).map(function (x) {
-      return '<figure><img src="/BIOS102/course/img/' + x.p.f + '" alt="' + esc(x.s.name) + '"><figcaption>' + esc(x.s.name) + ' · <a href="' + esc(x.p.url) + '" target="_blank" rel="noopener">' + esc(x.p.by) + ', ' + esc(x.p.lic) + '</a></figcaption></figure>';
-    }).join('') + '</div>';
-  }
-
   // ---- cards ----
   function cardsFor(w, s) {
     var X = WEEKS[w - 1];
@@ -60,14 +50,22 @@
   function stationUrl(j) { return url(n, 'in', '&at=' + encodeURIComponent(W.stations[j].code)); }
   function stepsOf(s) {
     var S = store(n), all = function (list) { return list.every(function (c) { return !!S.done[c.id]; }); };
+    var been = function (key) { return !!(S.visit || {})[key]; };
     var list = s === 'pre' ? [
-      { label: 'Words', href: url(n, 'pre', '&at=words'), auto: all(cardsFor(n, 'pre').slice(0, W.words.length)) },
-      { label: 'Questions', href: url(n, 'pre', '&at=questions'), auto: all(cardsFor(n, 'pre').slice(W.words.length)) }
-    ] : s === 'post' ? [{ label: 'Review questions', href: url(n, 'post'), auto: all(cardsFor(n, 'post')) }]
+      { key: 'preStart', label: 'Start Here', href: url(n, 'pre', '&at=start'), auto: been('preStart') },
+      { key: 'preSpec', label: 'Specimens', href: url(n, 'pre', '&at=specimens'), auto: been('preSpec') },
+      { key: 'pre0', label: 'Words', href: url(n, 'pre', '&at=words'), auto: all(cardsFor(n, 'pre').slice(0, W.words.length)) },
+      { key: 'pre1', label: 'Questions', href: url(n, 'pre', '&at=questions'), auto: all(cardsFor(n, 'pre').slice(W.words.length)) }
+    ] : s === 'post' ? [
+      { key: 'postRebuild', label: 'Rebuild It', href: url(n, 'post', '&at=rebuild'), auto: been('postRebuild') },
+      { key: 'post0', label: 'Questions', href: url(n, 'post', '&at=questions'), auto: all(cardsFor(n, 'post')) },
+      { key: 'postSheet', label: 'My Sheet', href: url(n, 'post', '&at=sheet'), auto: been('postSheet') },
+      { key: 'postStudy', label: 'Study', href: url(n, 'post', '&at=study'), auto: been('postStudy') }
+    ]
       : STEPS[n].map(function (g) { return { label: g[0], codes: g[1], href: stationUrl(byCode(g[1][0])), auto: g[1].every(drawn) }; });
-    return list.map(function (t, k) { t.key = s + k; t.done = S.tick[t.key] === undefined ? t.auto : !!S.tick[t.key]; return t; });
+    return list.map(function (t, k) { t.key = t.key || s + k; t.done = S.tick[t.key] === undefined ? t.auto : !!S.tick[t.key]; return t; });
   }
-  function navSteps() { drawNav(n, stage, stepsOf(stage), stage === 'pre' && at >= W.words.length ? 1 : 0); }
+  function navSteps() { drawNav(n, stage, stepsOf(stage), stage === 'pre' ? (at >= W.words.length ? 3 : 2) : 1); }
   function count() { return '<b>' + cards.filter(learned).length + ' of ' + cards.length + (REVIEW ? ' reviewed' : ' learned') + '</b>'; }
   // one strip under the card: what the week is about, and the way forward
   function about(c) {
@@ -88,7 +86,7 @@
     else if (c.word) body = '<div class="ask"><div><p>Which word means this?</p><p class="q">' + esc(c.clue) + '</p></div><div><form class="line"><input type="text" id="ans" aria-label="Your word" autocomplete="off" spellcheck="false" placeholder="Type the word"><button class="go">Check</button></form><div id="fb" aria-live="polite"></div></div></div>';
     else body = '<div class="ask"><p class="q">' + esc(c.q) + '</p><div><textarea id="ans" aria-label="Your answer" placeholder="Say it in your own words. A wrong try still helps."></textarea><div class="line"><span>Show the key. I was:</span><button type="button" data-sure="1">Sure</button><button type="button" data-sure="0">Not sure</button></div><div id="fb" aria-live="polite"></div></div></div>';
     if (REVIEW) drawNav(0, 'review'); else navSteps();
-    app.innerHTML = '<section class="card">' + body + '</section>' + about(c) + gallery(c ? c.w : n, 0, 1, 6);
+    app.innerHTML = '<section class="card">' + body + '</section>' + about(c);
     if ($('#skip')) $('#skip').onclick = function () { var next = nextOpen(at < 0 ? 0 : at); cardScreen(next < 0 ? (at + 1) % cards.length : next); };
     if ($('#again')) $('#again').onclick = function () { cards.forEach(function (x) { var S = store(x.w); delete S.done[x.id]; S.tick = {}; save(x.w); }); cardScreen(0); };
     function pass() { seen[c.w + c.id] = 1; got(c); }
@@ -146,7 +144,7 @@
     app.innerHTML = '<div class="two"><div class="stack"><section class="card"><h2>' + esc(s.name) + '</h2><p>' + esc(s.how) + '</p>' +
       '<div class="line">' + (i ? '<a class="btn" href="' + stationUrl(i - 1) + '">Back: ' + esc(W.stations[i - 1].name) + '</a>' : '') +
       (i < W.stations.length - 1 ? link(stationUrl(i + 1), 'Next: ' + esc(W.stations[i + 1].name)) : link(url(n, 'post'), 'Go to Post-Lab')) + '</div></section>' +
-      (p ? '<figure class="card"><img src="/BIOS102/course/img/' + p.f + '" alt="Reference photo: ' + esc(s.name) + '"><figcaption>' + esc(p.what) + ' · ' + esc(p.by) + ', ' + esc(p.lic) + ', <a href="' + esc(p.url) + '" target="_blank" rel="noopener">Wikimedia Commons</a></figcaption></figure>' : gallery(n, 0, 1, 3)) +
+      (p ? '<figure class="card"><img src="/BIOS102/course/img/' + p.f + '" alt="Reference photo: ' + esc(s.name) + '"><figcaption>' + esc(p.what) + ' · ' + esc(p.by) + ', ' + esc(p.lic) + ', <a href="' + esc(p.url) + '" target="_blank" rel="noopener">Wikimedia Commons</a></figcaption></figure>' : '') +
       '<section class="card"><h3>Label these</h3><p>Tick each one when it is on your drawing.</p><ul class="tick labels">' + s.labels.map(function (l, k) {
         return '<li><label><input type="checkbox" data-tick="' + k + '"' + (d.seen[k] ? ' checked' : '') + '>' + esc(l) + '</label></li>';
       }).join('') + '</ul></section></div><section class="card"><h3>Your sketch</h3><ul hidden></ul><div id="pad"></div></section></div>' + (stepIndex(i) === STEPS[n].length - 1 ? extras() : '');
@@ -158,6 +156,82 @@
     if (d.pad) pad.load(d.pad);
     list.innerHTML = s.labels.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('');
     PaperSketch({ pad: [box], list: list, only: true, get: function () { return d.paper; }, set: function (v) { d.paper = v; save(n); navStations(i); } });
+  }
+
+  // ---- the other Pre-Lab and Post-Lab steps (BIOS101's site map), built from this week's own data ----
+  function seenStep(key) { var S = store(n); S.visit = S.visit || {}; if (!S.visit[key]) { S.visit[key] = 1; save(n); } }
+  function photo(s) { return ((window.PHOTOS || {})[n] || {})[s.code]; }
+  function credit(p) { return '<small>' + esc(p.by) + ', ' + esc(p.lic) + ', <a href="' + esc(p.url) + '" target="_blank" rel="noopener">Wikimedia Commons</a></small>'; }
+  function img(p, alt) { return '<img src="/BIOS102/course/img/' + p.f + '" alt="' + esc(alt) + '">'; }
+  function mix(list) { var a = list.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  // one step screen: the bar with this step lit, a title, the content, and the way to the next step
+  function screen(s, key, title, body, next) {
+    var steps = stepsOf(s), k = steps.map(function (t) { return t.key; }).indexOf(key);
+    drawNav(n, s, steps, k);
+    app.innerHTML = '<div class="w101"><div class="top"><h1>' + title + ' <em>· Week ' + n + '</em></h1>' + next + '</div>' + body + '</div>';
+  }
+  function startScreen() {
+    seenStep('preStart');
+    var box = function (h, items) { return '<section class="tile"><h2>' + h + '</h2><ul>' + items.join('') + '</ul></section>'; };
+    screen('pre', 'preStart', 'Start Here', '<p class="pages">' + esc(W.title) + '. Lab manual pages ' + W.pages + '.</p><div class="tiles">' +
+      box('What you will be able to do', W.goals.map(function (g) { return '<li>' + esc(g) + '</li>'; })) +
+      box('What you will sketch in lab', stepsOf('in').map(function (t) { return '<li><a href="' + t.href + '">' + esc(t.label) + '</a></li>'; })) +
+      box('Words you will meet', W.words.map(function (w) { return '<li>' + esc(w[0]) + '</li>'; })) + '</div>',
+      link(url(n, 'pre', '&at=specimens'), 'Next: Specimens'));
+  }
+  function specimenScreen() {
+    seenStep('preSpec');
+    screen('pre', 'preSpec', 'Specimens', '<p class="pages">Look at each one before lab: its name and the parts you will label.</p><div class="tiles">' + W.stations.map(function (s) {
+      var p = photo(s);
+      return '<section class="tile">' + (p ? img(p, s.name) + credit(p) : '') + '<h2><a href="' + url(n, 'in', '&at=' + encodeURIComponent(s.code)) + '">' + esc(s.name) + '</a></h2><p>' + s.labels.map(esc).join(' · ') + '</p></section>';
+    }).join('') + '</div>', link(url(n, 'pre', '&at=words'), 'Next: Words'));
+  }
+  // pick the right name for each item; all right ticks the step
+  function matching(key, title, intro, items, next) {
+    var names = items.map(function (x) { return x.name; });
+    names = mix(names.filter(function (v, i) { return names.indexOf(v) === i; }));
+    screen('post', key, title, '<p class="pages">' + intro + '</p><div class="tiles">' + mix(items).map(function (x, i) {
+      return '<section class="tile">' + x.html + '<select data-ok="' + esc(x.ok.join('|')) + '" aria-label="Name of item ' + (i + 1) + '"><option value="">Choose the name</option>' + names.map(function (v) { return '<option>' + esc(v) + '</option>'; }).join('') + '</select><p class="mark" aria-live="polite"></p></section>';
+    }).join('') + '</div><p><button type="button" class="go" id="check">Check my answers</button> <b id="score" aria-live="polite"></b></p>', next);
+    $('#check').onclick = function () {
+      var right = 0, list = app.querySelectorAll('select');
+      list.forEach(function (sel) {
+        var ok = sel.value && sel.dataset.ok.split('|').indexOf(sel.value) >= 0;
+        if (ok) right++;
+        sel.nextElementSibling.textContent = !sel.value ? '' : ok ? 'Yes.' : 'Not this one. Try again.';
+      });
+      $('#score').textContent = right + ' of ' + list.length + ' right';
+      if (right === list.length) seenStep(key);
+    };
+  }
+  function rebuildScreen() {
+    var items = W.stations.map(function (s) {
+      var same = W.stations.filter(function (x) { return x.labels.join('|') === s.labels.join('|'); });
+      return { name: s.name, ok: same.map(function (x) { return x.name; }), html: '<p>' + s.labels.map(esc).join(' · ') + '</p>' };
+    });
+    matching('postRebuild', 'Rebuild It', 'Each box lists the parts you labeled on one specimen. Name the specimen from memory.', items, link(url(n, 'post', '&at=questions'), 'Next: Questions'));
+  }
+  function studyScreen() {
+    var items = W.stations.filter(photo).map(function (s, i) { return { name: s.name, ok: [s.name], html: img(photo(s), 'Specimen photo ' + (i + 1)) + credit(photo(s)) }; });
+    matching('postStudy', 'Study', 'Name each specimen from its photo.', items, link('/BIOS102/review.html', 'Review all my cards'));
+  }
+  function sheetScreen() {
+    seenStep('postSheet');
+    var S = store(n);
+    screen('post', 'postSheet', 'My Sheet', '<p class="pages">Your sketches and label ticks from this device. <button type="button" id="print">Print or save as PDF</button></p><div class="tiles">' + W.stations.map(function (s) {
+      var d = S.st[s.code] || {}, seen = d.seen || [], ticked = s.labels.filter(function (l, k) { return seen[k]; });
+      return '<section class="tile"><h2>' + esc(s.name) + '</h2><div class="shot" data-code="' + esc(s.code) + '">' +
+        (drawn(s.code) ? (d.paper && d.paper.on ? '<p>Drawn on paper.</p>' : '') : '<p><a href="' + url(n, 'in', '&at=' + encodeURIComponent(s.code)) + '">Not drawn yet: sketch it</a></p>') +
+        '</div><p>' + ticked.length + ' of ' + s.labels.length + ' labels ticked' + (ticked.length ? ': ' + ticked.map(esc).join(', ') : '') + '</p></section>';
+    }).join('') + '</div>', link(url(n, 'post', '&at=study'), 'Next: Study'));
+    $('#print').onclick = function () { window.print(); };
+    all('.shot', function (el) {
+      var d = S.st[el.dataset.code];
+      if (!(d && d.pad && d.pad.items && d.pad.items.length)) return;
+      var s = W.stations[byCode(el.dataset.code)], pad = SketchPad(document.createElement('div'), { colors: s.pal });
+      pad.load(d.pad);
+      pad.ready().then(function () { var i = new Image(); i.alt = 'Your sketch of ' + s.name; i.src = pad.picture(); el.insertBefore(i, el.firstChild); });
+    });
   }
 
   // ---- the week page: Pre-Lab, In-Lab and Post-Lab, each a list of named steps to tick ----
@@ -180,19 +254,20 @@
     return '<section class="card more"><h2>More practice</h2><p>' + list.map(function (x) { return '<a class="btn" href="/BIOS102/' + x[0] + '">' + x[1] + '</a>'; }).join('') + '</p></section>';
   }
 
+  // laid out like a BIOS101 lab overview: title, three step lists, then the objectives. No filler photos.
   function weekScreen() {
     var S = store(n), next = false;
-    var objectives = '<section class="card objectives"><h2>Your objectives this week</h2><ul>' + W.goals.map(function (g) { return '<li>' + esc(g) + '</li>'; }).join('') + '</ul><p>Lab manual pages ' + W.pages + '.</p></section>';
     var col = function (s, title, verb) {
-      return '<div class="col"><section class="card"><h2><b>' + title + '</b> · ' + verb + '</h2><ol>' + stepsOf(s).map(function (t, k) {
+      return '<section class="sc"><h2>' + title + ' <span>· ' + verb + '</span></h2><ol>' + stepsOf(s).map(function (t, k) {
         var isNext = !t.done && !next; if (isNext) next = true;
-        return '<li' + (isNext ? ' class="next"' : '') + '><a href="' + t.href + '"><span>' + (k + 1) + '</span><i>' + esc(t.label) + '</i>' + (isNext ? '<em>Next</em>' : '') + '</a>' +
+        return '<li' + (isNext ? ' class="next"' : '') + '><a href="' + t.href + '"><span>' + (k + 1) + '</span><i>' + esc(t.label) + '</i>' + (isNext ? '<b>Next</b>' : '') + '</a>' +
           '<label><input type="checkbox" data-key="' + t.key + '"' + (t.done ? ' checked' : '') + ' aria-label="Done: ' + esc(t.label) + '"></label></li>';
-      }).join('') + '</ol></section>' + (s === 'pre' ? objectives : '') + (s === 'post' ? practice(n) : '') + gallery(n, s === 'pre' ? 0 : s === 'in' ? 1 : 2, 3) + '</div>';
+      }).join('') + '</ol></section>';
     };
     drawNav(n, 'week');
-    app.innerHTML = '<div class="wkhead"><h1>Week ' + n + ' · ' + esc(W.title) + '</h1>' + (weekDates(n) ? '<b>' + weekDates(n) + '</b>' : '') + '<button type="button" id="undo"' + (undo.length ? '' : ' disabled') + '>Undo</button><button type="button" id="clear">Clear my ticks</button></div>' +
-      '<div class="wkcards">' + col('pre', 'Pre-Lab', 'Prime') + col('in', 'In-Lab', 'Perform') + col('post', 'Post-Lab', 'Reflect') + '</div>';
+    app.innerHTML = '<div class="w101"><div class="top"><h1>Week ' + n + ' · <em>' + esc(W.title) + '</em></h1><button type="button" id="undo"' + (undo.length ? '' : ' disabled') + '>Undo</button><button type="button" id="clear">Clear my ticks</button></div>' +
+      '<div class="stages">' + col('pre', 'Pre-Lab', 'Prime') + col('in', 'In-Lab', 'Perform') + col('post', 'Post-Lab', 'Reflect') + '</div>' +
+      '<h3>Your objectives this week</h3><div class="obj">' + W.goals.map(function (g) { return '<p>' + esc(g) + '</p>'; }).join('') + '</div><p class="pages">Lab manual pages ' + W.pages + '.</p>' + practice(n) + '</div>';
     var change = function (fn) { undo.push(JSON.stringify(S.tick)); fn(); save(n); weekScreen(); };
     all('[data-key]', function (c) { c.onchange = function () { change(function () { S.tick[c.dataset.key] = c.checked ? 1 : 0; }); }; });
     $('#clear').onclick = function () { change(function () { ['pre', 'in', 'post'].forEach(function (s) { stepsOf(s).forEach(function (t) { S.tick[t.key] = 0; }); }); }); };
@@ -203,9 +278,13 @@
   else if (stage === 'in') {
     var asked = byCode(q.get('at'));
     station(asked >= 0 ? asked : Math.min(Math.max(+store(n).at || 0, 0), W.stations.length - 1));
-  } else if (stage === 'pre' && q.get('at')) {
-    var from = q.get('at') === 'questions' ? W.words.length : 0;
-    var open = cards.slice(from).map(function (c, i) { return learned(c) ? -1 : from + i; }).filter(function (i) { return i >= 0; })[0];
-    cardScreen(open === undefined ? from : open);
-  } else cardScreen();
+  } else if (REVIEW) cardScreen();
+  else if (stage === 'pre') {
+    var which = q.get('at');
+    if (which === 'words' || which === 'questions') {
+      var from = which === 'questions' ? W.words.length : 0;
+      var open = cards.slice(from).map(function (c, i) { return learned(c) ? -1 : from + i; }).filter(function (i) { return i >= 0; })[0];
+      cardScreen(open === undefined ? from : open);
+    } else (which === 'specimens' ? specimenScreen : startScreen)();
+  } else ({ questions: function () { cardScreen(); }, sheet: sheetScreen, study: studyScreen }[q.get('at')] || rebuildScreen)();
 })();

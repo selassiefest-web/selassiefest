@@ -266,3 +266,59 @@ body.home main{padding:2px}
 }
 @media(max-width:640px){.nav.wks .review{width:36px;min-width:36px;padding:0;margin-right:3px}.nav.wks .review span{display:none}.nav.wks .search{padding:0 7px;font-size:12.5px}.nav.wks .acct{padding:0 2px;font-size:12.5px}}
 @media(max-width:480px){.nav.wks .search{width:44px;padding:0}.nav.wks .search span{display:none}}
+
+/* ---- Cream top bar everywhere (the Gradebook's colors; BIOS101's sizes above). No green grounds. ---- */
+.nav,.nav.s-pre,.nav.s-in,.nav.s-post{background:#f3f0e8;color:#17241f;border-bottom:1px solid #e3d9c8}
+.nav a,.nav button,.nav .home,.nav .wkname,.nav .acct{color:#17241f}
+.nav .acct{color:#1b4d3e}
+.nav .wk:hover,.nav .wkname:hover,.nav .step:hover,.nav .stage:hover{background:#ebe5d5}
+.nav .wk.today{background:#fffcf6;color:#17241f;box-shadow:inset 0 -3px 0 #a24b28}
+.nav .wkname.now{box-shadow:inset 0 -3px 0 #a24b28}
+.nav .stage{border-color:#cdc3ae}
+.nav .stage.now{background:#f8eadf;border-color:#a24b28;color:#17241f}
+.nav.inweek .steps{border-left-color:#cdc3ae}
+.nav .step span{border-color:#8d8670}
+.nav .step.done span{background:#e3d9c8}
+.nav .step.now{box-shadow:inset 0 -3px 0 #a24b28}
+.nav .step.now span,.nav .cur b{background:#a24b28;border-color:#a24b28;color:#fff}
+.nav .review,.nav .search,.nav .review.now{background:#fffcf6;border:1px solid #cdc3ae;color:#17241f}
+.nav .cur,.nav.pg .cur{border-color:#cdc3ae;color:#17241f}
+
+/* ---- Week page, laid out like a BIOS101 lab overview (101Labs/01_Science_of_Biology/index.html) ---- */
+.w101{width:100%;max-width:1400px;margin:0 auto;padding:8px 20px 10px;font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;line-height:1.5;color:#17241f}
+.w101 .top{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.w101 h1{margin:0 auto 0 0;font-size:clamp(1.45rem,2.6vw,2rem);line-height:1.15}
+.w101 h1 em{font-style:normal;color:#a24b28}
+.w101 .stages{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;counter-reset:s;margin-top:8px}
+.w101 .sc{position:relative;background:#fffcf6;border:2px solid #cdc3ae;border-radius:12px;padding:6px 10px 4px 14px}
+.w101 .sc::before{counter-increment:s;content:counter(s);position:absolute;right:12px;top:4px;font-size:1.6rem;font-weight:800;color:rgba(162,75,40,.28)}
+.w101 .sc h2{font-size:1rem;margin:0 0 2px;color:#1b4d3e}
+.w101 .sc h2 span{font-size:.9rem;color:#17241f}
+.w101 ol{list-style:none;margin:4px 0 0;padding:0}
+.w101 li{display:flex;align-items:center;border-top:1px solid #e3d9c8}
+.w101 li:first-child{border-top:0}
+.w101 li a{flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 6px;margin-left:-6px;border-radius:8px;color:#17241f;text-decoration:none;font-size:.92rem;font-weight:600}
+.w101 li a span{flex:none;display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;border:1.5px solid #8d8670;font-size:11.5px;font-weight:700}
+.w101 li a i{font-style:normal}
+.w101 li a:hover{background:#f1ebde}
+.w101 li.next a{box-shadow:inset 0 0 0 2px #a24b28}
+.w101 li a b{margin-left:auto;padding:1px 8px;border-radius:6px;background:#a24b28;color:#fff;font-size:.78rem}
+.w101 li label{display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin-right:-8px;cursor:pointer}
+.w101 li input{width:22px;height:22px;margin:0;accent-color:#1b4d3e}
+.w101 h3{font-size:1.05rem;margin:14px 0 4px;color:#1b4d3e}
+.w101 .obj{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.w101 .obj p{margin:0;background:#fffcf6;border:2px solid #cdc3ae;border-radius:12px;padding:6px 14px;font-size:.88rem}
+.w101 .pages{margin:6px 0 0;font-size:.88rem;color:#5e6a62}
+.w101 .card.more{margin-top:10px}
+@media(max-width:600px){.w101{padding:8px 10px 10px}}
+
+/* step screens (Start Here, Specimens, Rebuild It, My Sheet, Study) */
+.w101 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:8px 0}
+.w101 .tile{background:#fffcf6;border:2px solid #cdc3ae;border-radius:12px;padding:8px 12px;min-width:0}
+.w101 .tile h2{font-size:1rem;margin:4px 0;color:#1b4d3e}
+.w101 .tile ul{margin:0 0 0 18px}
+.w101 .tile img{display:block;width:100%;height:170px;object-fit:contain;border-radius:8px;background:#fff}
+.w101 .tile small{display:block;font-size:.72rem;color:#5e6a62}
+.w101 .tile select{width:100%;min-height:44px;margin-top:6px;font:inherit;border:2px solid #cdc3ae;border-radius:8px;background:#fff}
+.w101 .tile .mark{font-weight:700;margin:4px 0 0}
+@media print{.nav,.w101 .top .btn,#print{display:none}.w101 .tile{break-inside:avoid}}

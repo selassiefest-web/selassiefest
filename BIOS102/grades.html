@@ -105,6 +105,7 @@
   /* ---------------- state ---------------- */
   var sets = [], cur = null;          // cur = { id, name, columns, rows, dirty }
   var ui = { tab: 'insights', pct: false, sortKey: null, sortDir: 1, edit: false, filters: [], off: {}, pass: 70, statCols: null, msg: '' };
+  if (['insights', 'enter', 'book', 'stats', 'charts', 'people', 'quiz', 'final', 'manage'].indexOf(location.hash.slice(1)) >= 0) ui.tab = location.hash.slice(1);   // the Instructors home links to one tab
 
   function colByKey(k) { return cur.columns.filter(function (c) { return c.key === k; })[0]; }
 
