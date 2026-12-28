@@ -61,7 +61,7 @@
     };
     var weekRows = rows(WEEKS.map(function (w) { return { href: BASE + 'lab.html?w=' + w.n, label: 'Week ' + w.n + ' · ' + w.title }; }), false, W ? week - 1 : -1);
     h += '<div class="panel" data-panel="steps">' + (W ? '<div class="ptabs">' + Object.keys(STAGE).map(function (k) { return '<a class="' + (k === stage ? 'now' : '') + '" href="' + at(week, k) + '">' + STAGE[k][0] + '</a>'; }).join('') + '</div>' + (S ? rows(steps, true, cur) : weekRows) : weekRows) + '</div>' +
-      '<div class="panel" data-panel="menu"><a class="prow" href="' + BASE + '">BIOS102 home</a><a class="prow" href="' + BASE + 'review.html">Review</a><a class="prow" href="' + BASE + (s ? 'dashboard.html' : 'signin.html') + '">' + (s ? 'Study tools' : 'Sign in') + '</a>' + (s ? '<a class="prow" href="' + BASE + 'my-grades.html">My grades</a>' : '') + (instructor ? '<a class="prow" href="' + BASE + 'instructor.html">Instructor</a>' : '') + weekRows + '</div>';
+      '<div class="panel" data-panel="menu"><a class="prow" href="' + BASE + '">BIOS102 home</a><a class="prow" href="' + BASE + 'review.html">Review</a><a class="prow" href="' + BASE + 'site-map.html">Site Map</a><a class="prow" href="' + BASE + (s ? 'dashboard.html' : 'signin.html') + '">' + (s ? 'Study tools' : 'Sign in') + '</a>' + (s ? '<a class="prow" href="' + BASE + 'my-grades.html">My grades</a>' : '') + (instructor ? '<a class="prow" href="' + BASE + 'instructor.html">Instructor</a>' : '') + weekRows + '</div>';
     nav.innerHTML = h;
     // the browser tab names what the bar has lit, and the phone's browser bar takes its color
     if (W) document.title = (S && steps[cur] ? steps[cur].label + ' · ' : '') + 'Week ' + week + (S ? ' ' + S[0] : '') + ' | BIOS102';

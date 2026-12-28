@@ -46,7 +46,9 @@
     link.href = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap'; document.head.appendChild(link);
     var mine = window.STEPS;   // two study pages have their own STEPS
     var nav = document.createElement('nav'); nav.className = 'nav'; nav.setAttribute('aria-label', 'Course weeks');
-    return load('/BIOS102/course/weeks-1-6.js').then(function () { return load('/BIOS102/course/weeks-7-11.js'); })
+    // a page that already has the weeks (the Site Map) must not get them twice
+    var weeks = window.WEEKS && window.WEEKS.length ? Promise.resolve() : load('/BIOS102/course/weeks-1-6.js').then(function () { return load('/BIOS102/course/weeks-7-11.js'); });
+    return weeks
       .then(function () {
         document.body.insertBefore(nav, document.body.firstChild);
         return load('/BIOS102/course/nav.js');
