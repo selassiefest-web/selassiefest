@@ -147,21 +147,26 @@
     S.at = i; save(n);
     d.seen = d.seen || [];
     navStations(i);
-    app.innerHTML = '<div class="two"><div class="stack"><section class="card"><h2>' + esc(s.name) + '</h2><p>' + esc(s.how) + '</p>' +
-      '<div class="line">' + (i ? '<a class="btn" href="' + stationUrl(i - 1) + '">Back: ' + esc(W.stations[i - 1].name) + '</a>' : '') +
-      (i < W.stations.length - 1 ? link(stationUrl(i + 1), 'Next: ' + esc(W.stations[i + 1].name)) : link(url(n, 'post'), 'Go to Post-Lab')) + '</div></section>' +
-      (p ? '<figure class="card"><img src="/BIOS102/course/img/' + p.f + '" alt="Reference photo: ' + esc(s.name) + '"><figcaption>' + esc(p.what) + ' · ' + esc(p.by) + ', ' + esc(p.lic) + ', <a href="' + esc(p.url) + '" target="_blank" rel="noopener">Wikimedia Commons</a></figcaption></figure>' : '') +
-      '<section class="card"><h3>Label these</h3><p>Tick each one when it is on your drawing.</p><ul class="tick labels">' + s.labels.map(function (l, k) {
+    // the pad beside its tools, as big as the screen allows (BIOS101); the picture comes up on a button (Stephen, Dec 29, 2026)
+    app.innerHTML = '<section class="card bench"><h2>' + esc(s.name) + '</h2><p>' + esc(s.how) + '</p>' +
+      (p ? '<p><button type="button" class="btn" id="showpic" aria-haspopup="dialog">🔬 Show the picture</button></p>' : '') +
+      '<div class="drawticks"><p><b>Label these.</b> Tick each one when it is on your drawing.</p><ul class="tick labels">' + s.labels.map(function (l, k) {
         return '<li><label><input type="checkbox" data-tick="' + k + '"' + (d.seen[k] ? ' checked' : '') + '>' + esc(l) + '</label></li>';
-      }).join('') + '</ul></section></div><section class="card"><h3>Your sketch</h3><ul hidden></ul><div id="pad"></div></section></div>' + (stepIndex(i) === STEPS[n].length - 1 ? extras() : '');
+      }).join('') + '</ul></div><ul class="paperlist" hidden></ul><div id="pad"></div>' +
+      '<div class="line">' + (i ? '<a class="btn" href="' + stationUrl(i - 1) + '">Back: ' + esc(W.stations[i - 1].name) + '</a>' : '') +
+      (i < W.stations.length - 1 ? link(stationUrl(i + 1), 'Next: ' + esc(W.stations[i + 1].name)) : link(url(n, 'post'), 'Go to Post-Lab')) + '</div>' +
+      (p ? '<dialog class="picbox" aria-label="Reference picture"><figure><img src="/BIOS102/course/img/' + p.f + '" alt="Reference photo: ' + esc(s.name) + '"><figcaption>' + esc(p.what) + ' · ' + esc(p.by) + ', ' + esc(p.lic) + ', <a href="' + esc(p.url) + '" target="_blank" rel="noopener">Wikimedia Commons</a></figcaption></figure><form method="dialog"><button class="btn">Close</button></form></dialog>' : '') +
+      '</section>' + (stepIndex(i) === STEPS[n].length - 1 ? extras() : '');
+    if (p) $('#showpic').onclick = function () { $('.picbox').showModal(); };
     all('[data-tick]', function (c) { c.onchange = function () { d.seen[+c.dataset.tick] = c.checked; save(n); }; });
     all('[data-val]', function (c) { c.oninput = function () { S.val[c.dataset.val] = c.value; save(n); chi(); }; });
     chi();
-    var box = $('#pad'), list = box.previousElementSibling;
+    var box = $('#pad'), list = $('.paperlist');
     var pad = SketchPad(box, { colors: s.pal, onChange: function () { if (pad) { d.pad = pad.data(); save(n); navStations(i); } } });
     if (d.pad) pad.load(d.pad);
     list.innerHTML = s.labels.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('');
     PaperSketch({ pad: [box], list: list, only: true, get: function () { return d.paper; }, set: function (v) { d.paper = v; save(n); navStations(i); } });
+    SketchPad.beside($('.bench'), box);
   }
 
   // ---- the other Pre-Lab and Post-Lab steps (BIOS101's site map), built from this week's own data ----
