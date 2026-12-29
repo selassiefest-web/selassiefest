@@ -150,13 +150,27 @@
       var i = due(now()); if (i >= 0) { stopped = true; return ask(i); }
       ask(left[0]); if (player && player.playVideo) player.playVideo();
     }
+    // notes: the key points in our words, what this student missed, and a line in their own words
+    function done() { return parts.filter(function (P) { return answered(P) === P.items.length; }); }
+    function point(P, i) { var x = P.items[i], r = S.a[key(P, i)] || {}; return { q: x.q, a: x.opts[x.a], x: x.x || '', study: !r.ok || r.sure === 0 }; }
+    function asText() {
+      return done().map(function (P) {
+        return P.label.toUpperCase() + '\n' + P.items.map(function (x, i) { var n = point(P, i); return (n.study ? '* STUDY THIS: ' : '- ') + n.q + '\n  ' + n.a + '. ' + n.x; }).join('\n') + '\nIn my own words: ' + ((S.note || {})[P.id] || '');
+      }).join('\n\n');
+    }
+    function notes() {
+      var P = parts[p];
+      side('<h2>My notes: ' + esc(P.label) + '</h2><ul class="vq-notes">' + P.items.map(function (x, i) { var n = point(P, i); return '<li>' + (n.study ? '<b class="vq-study">★ Study this</b> ' : '') + esc(n.q) + '<br><b>' + esc(n.a) + '</b>. ' + esc(n.x) + '</li>'; }).join('') + '</ul>' +
+        '<p><label><b>Now close your eyes for a moment. What was this about, in your own words?</b><textarea class="vq-mine" rows="4">' + esc((S.note || {})[P.id] || '') + '</textarea></label></p>' +
+        '<p class="vq-ctl"><button type="button" class="go" data-do="copy">Copy my notes</button> <button type="button" data-do="print">Print or save as PDF</button> <button type="button" data-do="finish">Back</button></p><p class="vq-copied" role="status">The copy and the printout hold every part you have finished (' + done().length + ' of ' + parts.length + ').</p>');
+    }
     function finish(extra) {
       var P = parts[p], n = P.items.length, got = right(P), g = S.guess[P.id], miss = missed(P).filter(function (i) { return !S.a[key(P, i)].fixed; });
       var sureWrong = P.items.filter(function (x, i) { var r = S.a[key(P, i)]; return r && !r.ok && r.sure === 2; }).length;
       var judge = g === undefined ? '' : g === got ? 'You expected ' + g + ': you judged yourself exactly.' : g > got ? 'You expected ' + g + '. It felt more familiar than it was.' : 'You expected ' + g + '. You knew more than you thought.';
       side('<h2>How you did</h2><p class="q">' + got + ' of ' + n + ' first time.</p><p>' + (extra || '') + judge + (sureWrong ? ' Sure but wrong: <b>' + sureWrong + '</b>.' : '') + '</p>' +
         (miss.length ? '<p><button type="button" class="go" data-do="repair">Fix the ' + miss.length + ' you missed, from memory</button></p>' : '') +
-        '<p>' + (p < parts.length - 1 ? '<button type="button"' + (miss.length ? '' : ' class="go"') + ' data-part="' + (p + 1) + '" data-next>Next: ' + esc(parts[p + 1].label) + '</button> ' : '') + '<button type="button" data-do="over">Start this part over</button></p>');
+        '<p>' + (p < parts.length - 1 ? '<button type="button"' + (miss.length ? '' : ' class="go"') + ' data-part="' + (p + 1) + '" data-next>Next: ' + esc(parts[p + 1].label) + '</button> ' : '') + '<button type="button" data-do="over">Start this part over</button></p><p><button type="button" data-do="notes">📝 Turn this into my notes</button></p>');
       dots();
       if (parts.every(function (Q) { return answered(Q) === Q.items.length; })) cfg.done();
     }
@@ -167,6 +181,7 @@
       round = { list: miss.concat(rest).slice(0, count || all.length), at: 0, fixed: 0 }; stopped = false;
       if (player && player.pauseVideo) player.pauseVideo(); ask(round.list[0]);
     }
+    host.oninput = function (e) { if (e.target.className !== 'vq-mine') return; S.note = S.note || {}; S.note[parts[p].id] = e.target.value; save(); };
     host.onclick = function (e) {
       var b = e.target.closest('button'); if (!b || b.disabled) return; var d = b.dataset, ready = player && player.playVideo;
       if (d.do !== 'replay' && (d.do || d.step !== undefined || d.skip !== undefined || d.practice !== undefined)) clipEnd = 0;
@@ -182,6 +197,9 @@
       if (d.do === 'submit') return grade();
       if (d.do === 'on') return on();
       if (d.do === 'finish') return finish();
+      if (d.do === 'notes') return notes();
+      if (d.do === 'copy') { var say = $('.vq-copied'); return navigator.clipboard.writeText(asText()).then(function () { say.textContent = 'Copied. Paste it into your notes.'; }, function () { say.textContent = 'This browser would not copy. Use Print or save as PDF.'; }); }
+      if (d.do === 'print') { var w = window.open('', '_blank'); if (!w) { $('.vq-copied').textContent = 'Allow pop-ups to print, or use Copy my notes.'; return; } w.document.write('<title>My notes</title><body style="font:14px/1.5 sans-serif;white-space:pre-wrap">' + esc(asText())); w.document.close(); w.focus(); return w.print(); }
       if (d.do === 'play' && ready) return player.getPlayerState() === 1 ? player.pauseVideo() : player.playVideo();
       if (d.do === 'stop' && ready) { player.pauseVideo(); return player.seekTo(0, true); }
       if (d.do === 'replay' && ready) { var x = parts[p].items[open]; stopped = false; clipEnd = x.at; $('.vq-heard').textContent = 'Listen…'; player.seekTo(x.from, true); return player.playVideo(); }
@@ -194,7 +212,7 @@
 
   var CSS = '.vq-parts{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px}.vq-parts button{flex:1 0 auto;text-align:left;min-height:44px}.vq-parts small{display:block}' +
     '.vq-parts [aria-current]{background:#1b4d3e;color:#fff}.vq-grid{display:grid;grid-template-columns:3fr 2fr;gap:12px;align-items:start}.vq-grid.reading{grid-template-columns:1fr 1fr}' +
-    '.vq-frame{aspect-ratio:16/9;background:#000}.vq-frame iframe{width:100%;height:100%;border:0;display:block}.vq-ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.vq-ctl button{min-height:44px;min-width:44px}.vq-bar{height:8px;background:#e3d9c8;border-radius:4px;overflow:hidden}.vq-bar i{display:block;height:100%;background:#1b4d3e;width:0}.vq-score{text-align:center;font-weight:700}.vq-nav{display:flex;gap:8px}.vq-nav button{min-height:44px}.vq-nav .go{flex:1}.vq-nav [disabled]{opacity:.45}.vq-again button{min-height:44px}.vq-opts b{display:inline-block;width:28px;height:28px;line-height:28px;border-radius:50%;background:#e3d9c8;color:#000;text-align:center;margin-right:10px}.vq-sure [aria-pressed=true]{background:#1b4d3e;color:#fff}.vq-side h2 small{font-weight:400;font-size:13px}' +
+    '.vq-frame{aspect-ratio:16/9;background:#000}.vq-frame iframe{width:100%;height:100%;border:0;display:block}.vq-ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.vq-ctl button{min-height:44px;min-width:44px}.vq-mine{display:block;width:100%;box-sizing:border-box;font:inherit;padding:8px}.vq-notes li{margin-bottom:8px}.vq-study{color:#a24b28}.vq-bar{height:8px;background:#e3d9c8;border-radius:4px;overflow:hidden}.vq-bar i{display:block;height:100%;background:#1b4d3e;width:0}.vq-score{text-align:center;font-weight:700}.vq-nav{display:flex;gap:8px}.vq-nav button{min-height:44px}.vq-nav .go{flex:1}.vq-nav [disabled]{opacity:.45}.vq-again button{min-height:44px}.vq-opts b{display:inline-block;width:28px;height:28px;line-height:28px;border-radius:50%;background:#e3d9c8;color:#000;text-align:center;margin-right:10px}.vq-sure [aria-pressed=true]{background:#1b4d3e;color:#fff}.vq-side h2 small{font-weight:400;font-size:13px}' +
     '.vq-dots{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 6px}.vq-dots span{width:28px;height:28px;border-radius:50%;border:2px solid #cfc6ab;display:grid;place-items:center;font-size:14px}' +
     '.vq-dots .ok{background:#1b4d3e;border-color:#1b4d3e;color:#fff}.vq-dots .no{background:#8a3d1f;border-color:#8a3d1f;color:#fff}.vq-dots .now{outline:3px solid #e0a82e}' +
     '.vq-opts{display:flex;flex-direction:column;gap:8px}.vq-opts button{text-align:left;min-height:44px}.vq-opts [aria-pressed=true]{outline:3px solid #1b4d3e}' +
