@@ -270,7 +270,7 @@
   }
   function lessonScreen() {
     seenStep('preLesson');
-    screen('pre', 'preLesson', 'Lesson', '<div class="tiles">' + LESSONS[n].map(function (x) {
+    screen('pre', 'preLesson', 'Lesson', (n === 1 ? window.OnlyLab() : '') + '<div class="tiles">' + LESSONS[n].map(function (x) {
       return tile(esc(x[0]), '<ul>' + x[2].map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul><p class="pages">Manual pages ' + x[1] + '</p>');
     }).join('') + '</div>', link(url(n, 'pre', '&at=specimens'), 'Next: Specimens'));
   }

@@ -5,13 +5,11 @@
   'use strict';
   window.WORDPARTS = {
     'Taxonomy': ['tak-SON-uh-mee', [['taxo-', 'arrangement'], ['-nomy', 'rules']]],
-    'Binomial nomenclature': ['by-NOH-mee-ul NOH-men-klay-cher', [['bi-', 'two'], ['nomen', 'name']]],
     'Phylogeny': ['fy-LOJ-uh-nee', [['phylo-', 'tribe'], ['-geny', 'origin']]],
     'Homologous structures': ['huh-MOL-uh-gus', [['homo-', 'the same'], ['-logous', 'in relation']]],
     'Prokaryote': ['pro-KAIR-ee-oat', [['pro-', 'before'], ['karyon', 'kernel, the nucleus']]],
     'Cyanobacteria': ['sy-AN-oh-bak-TEER-ee-uh', [['cyano-', 'blue'], ['bacteria', 'little rods']]],
     'Heterocyst': ['HET-er-uh-sist', [['hetero-', 'different'], ['-cyst', 'sac, a cell']]],
-    'Fission': ['FISH-un', [['fiss-', 'split']]],
     'Protist': ['', [['protos', 'first']]],
     'Chlorophytes': ['KLOR-uh-fytes', [['chloro-', 'green'], ['-phyte', 'plant']]],
     'Pyrenoid': ['PY-ruh-noyd', [['pyren-', 'fruit stone'], ['-oid', 'like']]],
@@ -111,6 +109,15 @@
     'Superficial': ['', [['super-', 'above'], ['fici-', 'face, surface']]]
   };
 
+  // Week 1 is the only lab with prokaryotes (Stephen, Dec 29, 2026): the whole semester in one row, one box lit
+  window.OnlyLab = function () {
+    var labs = '';
+    for (var i = 1; i <= 11; i++) labs += '<li' + (i === 1 ? ' class="lit"' : '') + '><b>Lab ' + i + '</b><span>' + (i === 1 ? 'PROKARYOTES' : 'eukaryotes') + '</span></li>';
+    return '<section class="onlylab"><h2>Lab 1 is your only look at prokaryotes</h2><ol>' + labs + '</ol>' +
+      '<p><b>Oscillatoria</b> and <b>Anabaena</b> are the only two you will put under the microscope. Look twice, photograph both.</p>' +
+      '<details><summary>Look away and say it: your two prokaryotes, and what their cells lack. Then check.</summary><p>Oscillatoria and Anabaena. No membrane-bound nucleus and no membrane-bound organelles.</p></details></section>';
+  };
+
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function mix(list) { var a = list.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   // the right one and others that are not it
@@ -153,7 +160,7 @@
       var c = cards[at], list = boxes(c), finished = stage >= list.length;
       return '<section class="card"><h2>' + esc(c.word) + '</h2><div class="wboxes">' + list.map(function (b, i) {
         return '<div class="wbox' + (i === stage ? ' now' : '') + '"><h3>' + (i < stage ? '✓ ' : i + 1 + '. ') + esc(b.name) + '</h3>' + (i < stage ? b.doneHtml : i === stage ? b.html : '') + '</div>';
-      }).join('') + '</div>' + (finished ? '<p><b>Now say the word and its meaning aloud, without looking.</b></p><p>' + (at < cards.length - 1 ? '<button type="button" class="go" data-word="' + (at + 1) + '">Next: ' + esc(cards[at + 1].word) + '</button>' : '<button type="button" class="go" data-mem>Now from memory</button>') + '</p>' : '') + '</section>';
+      }).join('') + '</div>' + (finished ? '<p><b>Now say the word and its meaning aloud, without looking.</b></p><p>' + (at < cards.length - 1 ? '<button type="button" class="go" data-word="' + (at + 1) + '">Next: ' + esc(cards[at + 1].word) + '</button>' : '<button type="button" class="go" data-mem>Now from memory</button>') + '</p>' : '') + '</section>' + (c.word === 'Prokaryote' ? OnlyLab() : '');
     }
     function memCard() {
       if (!memory.queue.length) return '<section class="card"><h2>All ' + cards.length + ' words, from memory</h2><p>' + (memory.missed.length ? 'Practice again: ' + memory.missed.map(function (i) { return '<button type="button" data-word="' + i + '">' + esc(cards[i].word) + '</button>'; }).join(' ') : 'No misses.') + '</p><p>' + o.next + '</p></section>';
