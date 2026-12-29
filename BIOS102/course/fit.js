@@ -21,7 +21,7 @@
     '.sd-nav,aside[class*=side]{z-index:3}' +
     '@media print{#fit-fill{display:none}}';
 
-  function skip(e) { return e.id === 'fit-fill' || e.id === 'bios-search' || /^(SCRIPT|STYLE|BR|OPTION|SOURCE)$/.test(e.tagName) || !!e.closest('#fit-fill,svg,.nav,.sp,dialog,[class*=modal],[class*=toast]'); }
+  function skip(e) { return e.id === 'fit-fill' || e.classList.contains('login-card') || e.id === 'bios-search' || /^(SCRIPT|STYLE|BR|OPTION|SOURCE)$/.test(e.tagName) || !!e.closest('#fit-fill,svg,.nav,.sp,dialog,[class*=modal],[class*=toast]'); }
 
   function tidy() {
     var mouse = matchMedia('(pointer:fine)').matches, vw = document.documentElement.clientWidth, list = document.body.querySelectorAll('*'), i, e, s, p, pw;
