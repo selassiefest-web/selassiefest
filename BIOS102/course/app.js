@@ -37,7 +37,14 @@
   }
   function missed(c) { var S = store(c.w); delete S.done[c.id]; S.again[c.id] = 1; save(c.w); }
 
-  var cards = REVIEW ? WEEKS.reduce(function (a, x) { return a.concat(cardsFor(x.n, 'pre'), cardsFor(x.n, 'post')); }, []).filter(isDue)
+  function benchCards(w) {
+    var out = [], B = (window.BENCH || {})[w] || {};
+    Object.keys(B).forEach(function (code) {
+      B[code].forEach(function (s) { if (s.type === 'ask' && s.key) out.push({ w: w, id: 'b.' + code + '.' + s.id, q: s.q, a: [].concat(s.key).join(' ') }); });
+    });
+    return out;
+  }
+  var cards = REVIEW ? WEEKS.reduce(function (a, x) { return a.concat(cardsFor(x.n, 'pre'), cardsFor(x.n, 'post'), benchCards(x.n)); }, []).filter(isDue)
     : stage === 'pre' || stage === 'post' ? cardsFor(n, stage) : [];
   var seen = {}, at = -1;
   function learned(c) { return REVIEW ? !!seen[c.w + c.id] : !!store(c.w).done[c.id]; }
@@ -159,7 +166,7 @@
     d.seen = d.seen || [];
     navStations(i);
     var foot = '<div class="line">' + (i ? '<a class="btn" href="' + stationUrl(i - 1) + '">Back: ' + esc(W.stations[i - 1].name) + '</a>' : '') + onward(i) + '</div>';
-    var more = stepIndex(i) === STEPS[n].length - 1 ? extras() : '';
+    var more = !flow && stepIndex(i) === STEPS[n].length - 1 ? extras() : '';
     if (!flow) {
       app.innerHTML = '<div id="benchhost"></div>' + more;
       drawBench(i, $('#benchhost'), '<h2>' + esc(s.name) + '</h2><p>' + esc(s.how) + '</p>', foot);
@@ -167,7 +174,12 @@
       app.innerHTML = '<div class="w101"><div class="top"><h1>' + esc(s.name) + ' <em>· In-Lab, Week ' + n + '</em></h1></div></div><div id="flow"></div>' + more;
       window.LabFlow({ host: $('#flow'), steps: flow, state: d.flow = d.flow || {}, save: function () { save(n); }, next: onward(i),
         draw: function (el) { drawBench(i, el, '', ''); }, must: function (el) { must('in', el); },
-        miss: function (id) { missed({ w: n, id: id }); }, finish: function () { navStations(i); } });
+        chi: function (el) {
+          el.innerHTML = extras();
+          el.querySelectorAll('[data-val]').forEach(function (c) { c.oninput = function () { S.val[c.dataset.val] = c.value; save(n); chi(); }; });
+          chi();
+        },
+        miss: function (id) { missed({ w: n, id: 'b.' + s.code + '.' + id }); }, finish: function () { navStations(i); } });
     }
     all('[data-val]', function (c) { c.oninput = function () { S.val[c.dataset.val] = c.value; save(n); chi(); }; });
     chi();
@@ -275,14 +287,28 @@
     var items = W.stations.filter(photo).map(function (s, i) { return { name: s.name, ok: [s.name], html: img(photo(s), 'Specimen photo ' + (i + 1)) + credit(photo(s)) }; });
     matching('postStudy', 'Study', 'Name each specimen from its photo.', items, link('/BIOS102/review.html', 'Review all my cards'));
   }
+  function benchAnswers(s) {
+    var flow = benchSteps(s.code), d = store(n).st[s.code], A = d && d.flow && d.flow.ans;
+    if (!flow || !A) return '';
+    return flow.map(function (x) {
+      if (x.type === 'ask' && A[x.id]) return '<p><b>' + esc(x.head) + '</b><br>' + esc(A[x.id]) + '</p>';
+      if (x.type !== 'table') return '';
+      var rows = x.rows.map(function (r, a) {
+        var vals = x.cols.map(function (c, b) { return A[x.id + '.' + a + '-' + b] || ''; });
+        return vals.join('') ? '<li>' + esc(r) + ': ' + x.cols.map(function (c, b) { return vals[b] ? esc(c) + ' = ' + esc(vals[b]) : ''; }).filter(Boolean).join('; ') + '</li>' : '';
+      }).join('');
+      return rows ? '<p><b>' + esc(x.head) + '</b></p><ul>' + rows + '</ul>' : '';
+    }).join('');
+  }
   function sheetScreen() {
     seenStep('postSheet');
     var S = store(n);
-    screen('post', 'postSheet', 'My Sheet', '<p class="pages">Your sketches and label ticks from this device. <button type="button" id="print">Print or save as PDF</button></p><div class="tiles">' + sketchable().map(function (s) {
+    screen('post', 'postSheet', 'My Sheet', '<p class="pages">Your sketches, label ticks and answers from this device. <button type="button" id="print">Print or save as PDF</button></p><div class="tiles">' + W.stations.map(function (s) {
       var d = S.st[s.code] || {}, seen = d.seen || [], ticked = s.labels.filter(function (l, k) { return seen[k]; });
+      if (s.noDraw) { var said = benchAnswers(s); return said ? '<section class="tile"><h2>' + esc(s.name) + '</h2>' + said + '</section>' : ''; }
       return '<section class="tile"><h2>' + esc(s.name) + '</h2><div class="shot" data-code="' + esc(s.code) + '">' +
         (drawn(s.code) ? (d.paper && d.paper.on ? '<p>Drawn on paper.</p>' : '') : '<p><a href="' + url(n, 'in', '&at=' + encodeURIComponent(s.code)) + '">Not drawn yet: sketch it</a></p>') +
-        '</div><p>' + ticked.length + ' of ' + s.labels.length + ' labels ticked' + (ticked.length ? ': ' + ticked.map(esc).join(', ') : '') + '</p></section>';
+        '</div><p>' + ticked.length + ' of ' + s.labels.length + ' labels ticked' + (ticked.length ? ': ' + ticked.map(esc).join(', ') : '') + '</p>' + benchAnswers(s) + '</section>';
     }).join('') + '</div>', link(url(n, 'post', '&at=study'), 'Next: Study'));
     $('#print').onclick = function () { window.print(); };
     all('.shot', function (el) {

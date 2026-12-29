@@ -1,0 +1,46 @@
+/* Builds a week's In-Lab from short station descriptions (bench-2.js to bench-11.js).
+   BK.week(n, pages, [[step name, [station, ...]], ...])
+   station: { c: code, n: name, p: page, g: [guess question, choices], a: [[head, say, button, tick list, page]],
+              d: what to sketch, l: [labels], dh: sketch heading, q: [[head, question, key, page]],
+              t: [data tables and other steps], note }
+   A question without a key is only saved. A key with no page is a course answer, not the manual's. */
+(function () {
+  'use strict';
+  window.BENCH = window.BENCH || {};
+  var MARK = ['Yes', 'No', 'I am not sure'];
+  function build(s) {
+    var out = [];
+    if (s.g) out.push({ type: 'guess', id: 'g', q: s.g[0], opts: s.g[1] || MARK });
+    (s.a || []).forEach(function (a, k) { out.push({ type: 'act', id: 'a' + k, head: a[0], say: a[1] || undefined, btn: a[2], list: a[3], page: a[4] || (a[1] ? s.p : undefined) }); });
+    if (s.d) out.push({ type: 'draw', id: 'draw', head: s.dh || 'Sketch it', say: s.d, page: s.p });
+    (s.q || []).forEach(function (q, k) {
+      var from = q[3] ? 'The lab manual, p. ' + q[3] : 'Course answer (not printed in the manual)';
+      out.push({ type: 'ask', id: 'q' + (k + 1), head: q[0], q: q[1], key: q[2] || undefined, keyFrom: from, page: s.p, note: s.note });
+    });
+    (s.t || []).forEach(function (t, k) { t.id = t.id || 't' + k; t.page = t.page || s.p; out.push(t); });
+    if (s.g) out.push({ type: 'cmp', id: 'cmp', of: 'g' });
+    out.push({ type: 'look', id: 'look', prompt: s.d ? undefined : 'Say out loud: which one would you still miss on the exam?' });
+    return out;
+  }
+  window.BK = {
+    table: function (head, cols, rows, say, page, corner) { return { type: 'table', head: head, cols: cols, rows: rows, say: say, page: page, corner: corner }; },
+    // a numbered review list from the manual: [[question, answer], ...]
+    review: function (code, name, page, list) {
+      return { c: code, n: name, p: page, q: list.map(function (q, k) { return ['Question ' + (k + 1) + ' of ' + list.length, q[0], q[1], q[2]]; }) };
+    },
+    week: function (n, pages, groups) {
+      var W = window.WEEKS[n - 1], old = {}, list = [], steps = [], B = window.BENCH[n] = window.BENCH[n] || {};
+      W.stations.forEach(function (x) { old[x.code] = x; });
+      groups.forEach(function (g) {
+        steps.push([g[0], g[1].map(function (s) { return s.c; })]);
+        g[1].forEach(function (s) {
+          var x = old[s.c] || { code: s.c, pal: s.pal || 'plain' };
+          x.name = s.n; x.how = 'Lab manual p. ' + s.p + '.'; x.labels = s.l || []; x.noDraw = !s.d;
+          list.push(x); B[s.c] = build(s);
+        });
+      });
+      W.stations = list; W.pages = pages; delete W.table;
+      window.STEPS[n] = steps;
+    }
+  };
+})();
