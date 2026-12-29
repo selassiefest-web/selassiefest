@@ -164,6 +164,12 @@
     var box = $('#pad'), list = $('.paperlist');
     var pad = SketchPad(box, { colors: s.pal, onChange: function () { if (pad) { d.pad = pad.data(); save(n); navStations(i); } } });
     if (d.pad) pad.load(d.pad);
+    // the student's own photo under the drawing; the original goes to My Slides and their OneDrive
+    LabPhoto(box, pad, s.name, function (file, say) {
+      var told = function (text) { say(text || (window.Cloud && Cloud.connected() ? 'Your photo is in. The original is going to your OneDrive.' : 'Your photo is in. The original is kept in My Slides until you connect your OneDrive there.')); };
+      Slides.onChange(told);
+      Slides.add(n, file, s.name).catch(function (e) { say(e.message); });
+    });
     list.innerHTML = s.labels.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('');
     PaperSketch({ pad: [box], list: list, only: true, get: function () { return d.paper; }, set: function (v) { d.paper = v; save(n); navStations(i); } });
     SketchPad.beside($('.bench'), box);

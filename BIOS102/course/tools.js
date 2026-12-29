@@ -38,41 +38,12 @@
 
   // ---- My Slides: own microscope and specimen photos, kept in this browser's database ----
   function slides() {
-    var db, req = indexedDB.open('bios102slides', 1);
-    req.onupgradeneeded = function () { req.result.createObjectStore('photos', { keyPath: 'id', autoIncrement: true }); };
-    req.onerror = function () { page('My Slides', 'This browser does not let the page store photos.', ''); };
-    var said = '', busy = false;
-    req.onsuccess = function () { db = req.result; Cloud.ready.then(function (problem) { said = problem; draw(); send(); }); };
-    addEventListener('online', send);
-    function tx(mode) { return db.transaction('photos', mode).objectStore('photos'); }
-    function me() { try { return String(JSON.parse(localStorage.getItem('bios102_session')).email || '').toLowerCase(); } catch (e) { return ''; } }
-    // Week 01 - Bacteria/Oscillatoria 2027-02-04 094205.jpg
-    function path(p) {
-      var d = new Date(p.taken), two = function (n) { return ('0' + n).slice(-2); }, clean = function (t) { return String(t).replace(/["*:<>?\/\\|#%]/g, ' ').trim(); };
-      var ext = { 'image/png': 'png', 'image/heic': 'heic', 'image/heif': 'heif', 'image/webp': 'webp' }[p.orig.type] || 'jpg';
-      return 'Week ' + two(p.w) + ' - ' + clean(WEEKS[p.w - 1].short) + '/' + clean(p.name) + ' ' + iso(d) + ' ' + two(d.getHours()) + two(d.getMinutes()) + two(d.getSeconds()) + '.' + ext;
-    }
-    // every photo of this student that is still waiting goes up, one at a time
-    function send() {
-      if (busy || !db || !Cloud.connected()) return;
-      var get = tx('readonly').getAll();
-      get.onsuccess = function () {
-        // never put one student's photo in another student's OneDrive
-        var next = get.result.filter(function (p) { return p.orig && (!p.owner || p.owner === me()); })[0];
-        if (!next || busy) return;
-        busy = true;
-        Cloud.upload(path(next), next.orig).then(function (item) {
-          next.cloud = item.webUrl || 'saved'; delete next.orig;
-          var store = tx('readwrite'), has = store.get(next.id);
-          // a photo removed while it was going up stays removed
-          has.onsuccess = function () { if (!has.result) { busy = false; return; } store.put(next).onsuccess = function () { busy = false; said = ''; draw(); send(); }; };
-        }).catch(function (e) { busy = false; said = 'Not saved to OneDrive yet (' + e.message + '). Your photo is safe on this device.'; draw(); });
-      };
-    }
+    var said = '';
+    Slides.onChange(function (text) { said = text; draw(); });
+    Cloud.ready.then(function (problem) { said = problem; draw(); Slides.send(); });
     function draw() {
-      var get = tx('readonly').getAll();
-      get.onsuccess = function () {
-        var list = get.result, waiting = list.filter(function (p) { return p.orig; }).length, on = Cloud.connected();
+      Slides.list().then(function (all_) {
+        var list = all_, waiting = list.filter(function (p) { return p.orig; }).length, on = Cloud.connected();
         page('My Slides', 'Your own photos, sorted by lab week. Connect your uwp.edu OneDrive first, and each original is kept there in <b>Apps/BIOS102</b>.',
           '<p role="status"><b>' + (said ? esc(said) : on ? '✓ OneDrive connected.' : 'OneDrive is not connected.') + (waiting ? ' ' + waiting + ' waiting.' : '') + '</b> ' +
           (on ? (waiting ? '<button type="button" id="retry">Try again</button> ' : '') + '<button type="button" id="off">Disconnect</button>' : '<button type="button" class="go" id="on">Connect my OneDrive</button>') + '</p>' +
@@ -83,27 +54,14 @@
         }).join('') + '</div>');
         if ($('#on')) $('#on').onclick = Cloud.connect;
         if ($('#off')) $('#off').onclick = function () { Cloud.disconnect(); said = ''; draw(); };
-        if ($('#retry')) $('#retry').onclick = function () { said = ''; send(); };
+        if ($('#retry')) $('#retry').onclick = function () { said = ''; draw(); Slides.send(); };
         all('[data-add]', function (f) { f.onchange = function () { add(+f.dataset.add, f.files[0], $('[data-spec="' + f.dataset.add + '"]').value); }; });
         all('[data-quiz]', function (b) { b.onclick = function () { var t = $('[data-hide="' + b.dataset.quiz + '"]'); t.style.visibility = t.style.visibility ? '' : 'hidden'; }; });
-        all('[data-del]', function (b) { b.onclick = function () { if (confirm('Delete this photo from this device? A copy already in OneDrive stays there.')) tx('readwrite').delete(+b.dataset.del).onsuccess = draw; }; });
-      };
+        all('[data-del]', function (b) { b.onclick = function () { if (confirm('Delete this photo from this device? A copy already in OneDrive stays there.')) Slides.remove(+b.dataset.del).then(draw); }; });
+      }, function (e) { page('My Slides', esc(e.message), ''); });
     }
     function add(w, file, name) {
-      if (!file) return;
-      var url = URL.createObjectURL(file), img = new Image();
-      img.onload = function () {
-        var k = Math.min(1, 1200 / Math.max(img.width, img.height)), c = document.createElement('canvas');
-        c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
-        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-        URL.revokeObjectURL(url);
-        // the small copy is for this page; the untouched original waits here until OneDrive has it
-        var put = tx('readwrite').add({ w: w, name: name, data: c.toDataURL('image/jpeg', 0.82), orig: file, taken: Date.now(), owner: me() });
-        put.onsuccess = function () { draw(); send(); };
-        put.onerror = function () { alert('This device is full, so the photo was not kept.'); };
-      };
-      img.onerror = function () { URL.revokeObjectURL(url); alert('That file is not a picture this browser can open.'); };
-      img.src = url;
+      if (file) Slides.add(w, file, name).then(draw, function (e) { alert(e.message); });
     }
   }
 
