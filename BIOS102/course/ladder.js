@@ -10,11 +10,16 @@
     '<g fill="none" stroke="#1b4d3e" stroke-width="4"><path d="M10 115H80M80 35V150M80 35H290M80 150H180M180 110V170M180 110H290M180 170H290"/></g>' +
     '<g font-size="18" font-weight="700" fill="#000"><text x="298" y="41">Bacteria</text><text x="298" y="116">Archaea</text><text x="298" y="176">Eukarya (you)</text><text x="4" y="105" font-size="16">ancestor</text></g>' +
     '</svg>';
+  // Campbell Biology, Figure 1.13: picture, domain, what it is
+  var SHOTS = [['bacteria', 'Bacteria', 'Rod-shaped bacteria'], ['archaea', 'Archaea', 'Archaea'], ['plant', 'Eukarya', 'Kingdom Plantae'], ['fungus', 'Eukarya', 'Kingdom Fungi'], ['animal', 'Eukarya', 'Kingdom Animalia'], ['protist', 'Eukarya', 'Protists']];
+  var CREDIT = '<small>Figure 1.13, Campbell Biology. © 2017 Pearson Education, Inc.</small>';
+  function pic(name, alt) { return '<img src="/BIOS102/img/domains/' + name + '.jpg" alt="' + alt + '" loading="lazy">'; }
+
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function mix(list) { var a = list.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 
   window.Ladder = function (o) {
-    var v = o.saved || {}, tab = o.only || 'learn', guess = null, result = null, typed = [], stack = null, pair = null, streak = 0;
+    var v = o.saved || {}, tab = o.only || 'learn', named = null, guess = null, result = null, typed = [], stack = null, pair = null, streak = 0;
     function status() { return v.mastered ? '✓ You have said all 8 from a blank page' + (v.sure ? '.' : '. Now do it again tomorrow.') : '★ Not yet yours: you need all 8, in order, from a blank page.'; }
 
     function italic(i) { return i > 5 ? '<i>' + HUMAN[i] + '</i>' : HUMAN[i]; }
@@ -28,6 +33,15 @@
         '<p><button type="button" data-tab="own">Write your own</button></p>' + TREE + '<p>Archaea share a more recent ancestor with you than with Bacteria. Bacteria and Archaea are both prokaryotes: Lab 1 is where you meet them.</p>' +
         '<p class="gravity"><b>Why this one matters:</b> every lab from here on is filed on this ladder. Lose the order and you lose where each specimen belongs, in Lab 2 and in every exam after.</p>' +
         '<p><button type="button" class="go" data-tab="recite">I am ready: test me from blank</button></p></div></div>';
+    }
+    function domains() {
+      if (!named) named = { order: mix(SHOTS.map(function (x, i) { return i; })), got: {}, note: {} };
+      var left = SHOTS.length - Object.keys(named.got).length;
+      if (!named.play) return '<figure class="threed">' + pic('all', 'The three domains: Bacteria, Archaea and Eukarya, with plants, fungi, animals and protists') + '<figcaption>' + CREDIT + '</figcaption></figure><p><button type="button" class="go" data-play>I have it: cover the figure and test me</button></p>';
+      return '<h3>Which domain?</h3><p><button type="button" data-reshot>Look at the figure again</button></p><p>' + (left ? left + ' to go.' : 'All named. Bacteria and Archaea look alike, both prokaryotes, yet they are two domains.') + '</p><div class="shots">' + named.order.map(function (i) {
+          var x = SHOTS[i], done = named.got[i];
+          return '<figure>' + pic(x[0], 'A specimen to place in its domain') + (done ? '<figcaption><b>' + x[1] + '</b> · ' + x[2] + '</figcaption>' : '<p class="wpick">' + ['Bacteria', 'Archaea', 'Eukarya'].map(function (d) { return '<button type="button" data-shot="' + i + '" data-dom="' + d + '">' + d + '</button>'; }).join('') + '</p><p class="wsay" role="status">' + (named.note[i] || '') + '</p>') + '</figure>';
+        }).join('') + '</div>' + CREDIT;
     }
     function own() {
       return '<p>A sentence you make yourself sticks best: sillier is better. One word for each rung, starting with its letter. The human on the right is your picture.</p><div class="own">' + RANKS.map(function (r, i) {
@@ -59,9 +73,9 @@
       return '<p class="q">Which one holds more kinds of organisms?</p><p class="wpick">' + pair.two.map(function (r) { return '<button type="button" data-wide="' + r + '">' + r + '</button>'; }).join('') + '</p><p class="wsay" role="status">' + (pair.note || '') + '</p><p>In a row without a miss: <b>' + streak + '</b> (get to 10).</p>';
     }
     function draw() {
-      var tabs = [['learn', '1. Learn it'], ['own', '2. Your sentence'], ['recite', '3. Predict and recite'], ['stack', '4. Stack it'], ['wider', '5. Which is wider?']];
+      var tabs = [['learn', '1. Learn it'], ['domains', '2. Three domains'], ['own', '3. Your sentence'], ['recite', '4. Predict and recite'], ['stack', '5. Stack it'], ['wider', '6. Which is wider?']];
       o.host.innerHTML = '<section class="card ladder">' + (o.only ? '<h2>Still yours? Domain to Species, one week on</h2>' : '<p class="wchips">' + tabs.map(function (t) { return '<button type="button" data-tab="' + t[0] + '"' + (t[0] === tab ? ' aria-current="true"' : '') + '>' + t[1] + '</button>'; }).join('') + '</p>') +
-        '<p class="status"><b>' + status() + '</b></p>' + (tab === 'learn' ? learn() : tab === 'own' ? own() : tab === 'recite' ? recite() : tab === 'stack' ? stacked() : wider()) + '</section>';
+        '<p class="status"><b>' + status() + '</b></p>' + (tab === 'learn' ? learn() : tab === 'domains' ? domains() : tab === 'own' ? own() : tab === 'recite' ? recite() : tab === 'stack' ? stacked() : wider()) + '</section>';
       var first = o.host.querySelector('[data-r="0"]');
       if (first && result === null && !o.only) first.focus({ preventScroll: true });
     }
@@ -85,6 +99,13 @@
       var b = e.target.closest('button'); if (!b || (b.type === 'submit' && b.closest('form'))) return;
       var d = b.dataset;
       if (d.tab) { tab = d.tab; guess = result = null; typed = []; stack = pair = null; }
+      else if (d.shot !== undefined) {
+        var shot = SHOTS[+d.shot];
+        if (d.dom === shot[1]) named.got[d.shot] = 1;
+        else { named.note[d.shot] = shot[1] === 'Eukarya' ? 'Look at the size and the parts: these cells have nuclei.' : d.dom === 'Eukarya' ? 'No nucleus here: it is a prokaryote.' : 'The other prokaryote domain. Looks alone rarely separate them; learn this picture.'; o.miss(); }
+      }
+      else if (b.hasAttribute('data-reshot')) named = null;
+      else if (b.hasAttribute('data-play')) named.play = true;
       else if (d.guess !== undefined) guess = +d.guess;
       else if (b.hasAttribute('data-fresh')) { guess = result = null; typed = []; }
       else if (b.hasAttribute('data-restack')) stack = null;
