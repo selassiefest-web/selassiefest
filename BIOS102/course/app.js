@@ -268,9 +268,15 @@
     window.WordStudy({ host: $('#words'), cards: list, done: function (c) { return !!store(c.w).done[c.id]; }, got: got, missed: missed, next: link(url(n, 'pre', '&at=questions'), 'Next: Questions') });
     if (n === 1) mustHost('pre');
   }
+  // Domain to Species: the Week 1 lesson, and asked again in Week 2. A miss goes into Review.
+  function ladder(only) {
+    var host = document.createElement('div'); app.appendChild(host);
+    window.Ladder({ host: host, only: only, saved: store(1).ladder, keep: function (v) { store(1).ladder = v; save(1); }, miss: function () { missed({ w: 1, id: 'p0' }); } });
+  }
   function lessonScreen() {
     seenStep('preLesson');
-    screen('pre', 'preLesson', 'Lesson', (n === 1 ? window.OnlyLab() : '') + '<div class="tiles">' + LESSONS[n].map(function (x) {
+    if (n === 1) { screen('pre', 'preLesson', 'Phylogeny', '', link(url(n, 'pre', '&at=specimens'), 'Next: Specimens')); return ladder(); }
+    screen('pre', 'preLesson', 'Lesson', '<div class="tiles">' + LESSONS[n].map(function (x) {
       return tile(esc(x[0]), '<ul>' + x[2].map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul><p class="pages">Manual pages ' + x[1] + '</p>');
     }).join('') + '</div>', link(url(n, 'pre', '&at=specimens'), 'Next: Specimens'));
   }
@@ -388,7 +394,7 @@
       var open = cards.slice(from).map(function (c, i) { return learned(c) ? -1 : from + i; }).filter(function (i) { return i >= 0; })[0];
       cardScreen(open === undefined ? from : open);
     } else (which === 'specimens' ? specimenScreen : which === 'lesson' ? lessonScreen : startScreen)();
-    if (n === 2 && (!which || which === 'start')) mustHost('later');
+    if (n === 2 && (!which || which === 'start')) { mustHost('later'); ladder('recite'); }
   } else ({ questions: function () { cardScreen(); }, sheet: sheetScreen, study: studyScreen, idea: ideaScreen, think: thinkScreen, worksheet: window.SHEETS[n] ? worksheetScreen : rebuildScreen }[q.get('at')] || rebuildScreen)();
   if (n === 1 && stage === 'post' && (!q.get('at') || q.get('at') === 'rebuild')) mustHost('post');
 })();
