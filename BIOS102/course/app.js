@@ -149,6 +149,7 @@
     navStations(i);
     // the pad beside its tools, as big as the screen allows (BIOS101); the picture comes up on a button (Stephen, Dec 29, 2026)
     app.innerHTML = '<section class="card bench"><h2>' + esc(s.name) + '</h2><p>' + esc(s.how) + '</p>' +
+      (n === 1 && s.code === 'II B' ? '<p><a class="btn must-go" href="#mustbox">★ Heterocyst: answer this before you leave the microscope</a></p>' : '') +
       (p ? '<p><button type="button" class="btn" id="showpic" aria-haspopup="dialog">🔬 Show the picture</button></p>' : '') +
       '<div class="drawticks"><p><b>Label these.</b> Tick each one when it is on your drawing.</p><ul class="tick labels">' + s.labels.map(function (l, k) {
         return '<li><label><input type="checkbox" data-tick="' + k + '"' + (d.seen[k] ? ' checked' : '') + '>' + esc(l) + '</label></li>';
@@ -173,6 +174,7 @@
     list.innerHTML = s.labels.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('');
     PaperSketch({ pad: [box], list: list, only: true, get: function () { return d.paper; }, set: function (v) { d.paper = v; save(n); navStations(i); } });
     SketchPad.beside($('.bench'), box);
+    if (n === 1 && s.code === 'II B') mustHost('in');
   }
 
   // ---- the other Pre-Lab and Post-Lab steps (BIOS101's site map), built from this week's own data ----
@@ -252,6 +254,20 @@
   }
 
   function tile(head, inner) { return '<section class="tile">' + (head ? '<h2>' + head + '</h2>' : '') + inner + '</section>'; }
+  // Week 1's heterocyst check: asked before, at the microscope, after, and again in Week 2. A miss goes into Review.
+  function must(where, host) {
+    var S = store(1); S.must = S.must || {};
+    window.MustKnow({ host: host, where: where, saved: S.must[where], keep: function (v) { S.must[where] = v; save(1); }, wrong: function () { missed({ w: 1, id: 'r6' }); } });
+  }
+  function mustHost(where) {
+    var host = document.createElement('div'); host.id = 'mustbox'; app.appendChild(host); must(where, host);
+  }
+  function wordsScreen() {
+    var list = cards.slice(0, W.words.length);
+    screen('pre', 'pre0', 'Words', '<div id="words"></div>', link(url(n, 'pre', '&at=questions'), 'Next: Questions'));
+    window.WordStudy({ host: $('#words'), cards: list, done: function (c) { return !!store(c.w).done[c.id]; }, got: got, missed: missed, next: link(url(n, 'pre', '&at=questions'), 'Next: Questions') });
+    if (n === 1) mustHost('pre');
+  }
   function lessonScreen() {
     seenStep('preLesson');
     screen('pre', 'preLesson', 'Lesson', '<div class="tiles">' + LESSONS[n].map(function (x) {
@@ -366,10 +382,13 @@
   } else if (REVIEW) cardScreen();
   else if (stage === 'pre') {
     var which = q.get('at');
-    if (which === 'words' || which === 'questions') {
-      var from = which === 'questions' ? W.words.length : 0;
+    if (which === 'words') wordsScreen();
+    else if (which === 'questions') {
+      var from = W.words.length;
       var open = cards.slice(from).map(function (c, i) { return learned(c) ? -1 : from + i; }).filter(function (i) { return i >= 0; })[0];
       cardScreen(open === undefined ? from : open);
     } else (which === 'specimens' ? specimenScreen : which === 'lesson' ? lessonScreen : startScreen)();
+    if (n === 2 && (!which || which === 'start')) mustHost('later');
   } else ({ questions: function () { cardScreen(); }, sheet: sheetScreen, study: studyScreen, idea: ideaScreen, think: thinkScreen, worksheet: window.SHEETS[n] ? worksheetScreen : rebuildScreen }[q.get('at')] || rebuildScreen)();
+  if (n === 1 && stage === 'post' && (!q.get('at') || q.get('at') === 'rebuild')) mustHost('post');
 })();
