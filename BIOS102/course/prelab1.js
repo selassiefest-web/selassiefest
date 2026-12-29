@@ -63,17 +63,17 @@ window.PRELAB1 = (function () {
 
   var EVOLUTION = [
     { id: 'e', label: 'Evolution 101', yt: 'JUM6NOARlO4', file: '/BIOS102/course/video/evolution-101.mp4', key: '~ef0230f6d4', items: [
-      I("What are the two key ingredients of natural selection?", ["Predation and the environment", "Reproduction and predation", "Reproduction and variation", "The environment and variation"], 112),
-      I("A bird eats the insects it can see. How does this illustrate evolution?", ["Camouflaged insects survive more often", "Insects the bird picks survive more often", "The bird survives more often", "The plant is selecting the bird"], 155),
-      I("What does “the fittest” mean in an evolutionary sense?", ["The best at avoiding being eaten", "The longest lived", "The most reproductively successful", "The strongest"], 168),
-      I("Evolution is:", ["Completely random", "Fixed in one direction", "Neither entirely fixed nor entirely random"], 200),
-      I("What is the goal of the tree of life?", ["To be a library of all life that has ever lived", "To describe how natural selection works", "To explain how all species are related to each other", "To summarize the fossil record"], 262)] },
+      I("What are the two key ingredients of natural selection?", ["Predation and the environment", "Reproduction and predation", "Reproduction and variation", "The environment and variation"], 112, 78),
+      I("A bird eats the insects it can see. How does this illustrate evolution?", ["Camouflaged insects survive more often", "Insects the bird picks survive more often", "The bird survives more often", "The plant is selecting the bird"], 155, 132),
+      I("What does “the fittest” mean in an evolutionary sense?", ["The best at avoiding being eaten", "The longest lived", "The most reproductively successful", "The strongest"], 168, 157),
+      I("Evolution is:", ["Completely random", "Fixed in one direction", "Neither entirely fixed nor entirely random"], 200, 184),
+      I("What is the goal of the tree of life?", ["To be a library of all life that has ever lived", "To describe how natural selection works", "To explain how all species are related to each other", "To summarize the fossil record"], 262, 249)] },
     { id: 'f', label: 'A fossil talks', yt: 'JnIdWdIKmVE', file: '/BIOS102/course/video/fossil.mp4', key: '~26a757f210', items: [
-      I("A paleontologist studies:", ["Dead animals", "Fossils", "Living fishes", "Pollen"], 57),
-      I("How might a scientist learn about an animal’s behavior from its fossil?", ["By examining other fossils or artifacts found with it", "By examining the size of its braincase", "By sequencing its DNA", "By studying the rock strata"], 186),
-      I("Isotopes are:", ["Different forms of the same element", "Different molecules of the same atoms", "Made entirely of neutrons", "Molecules of two of the same atom"], 266),
-      I("Different bones of one animal have different 18O/16O ratios. It was an ectotherm because:", ["The bones were made or remodeled at different temperatures", "The bones were only made at different times", "There is more 18O than 16O", "There is very little of either isotope"], 303),
-      I("What is an endotherm?", ["A tissue layer lining organs", "An animal that produces its heat internally", "An animal with three tissue layers", "The imprint of a long-dead animal"], 314)] },
+      I("A paleontologist studies:", ["Dead animals", "Fossils", "Living fishes", "Pollen"], 57, 45),
+      I("How might a scientist learn about an animal’s behavior from its fossil?", ["By examining other fossils or artifacts found with it", "By examining the size of its braincase", "By sequencing its DNA", "By studying the rock strata"], 186, 148),
+      I("Isotopes are:", ["Different forms of the same element", "Different molecules of the same atoms", "Made entirely of neutrons", "Molecules of two of the same atom"], 266, 236),
+      I("Different bones of one animal have different 18O/16O ratios. It was an ectotherm because:", ["The bones were made or remodeled at different temperatures", "The bones were only made at different times", "There is more 18O than 16O", "There is very little of either isotope"], 303, 256),
+      I("What is an endotherm?", ["A tissue layer lining organs", "An animal that produces its heat internally", "An animal with three tissue layers", "The imprint of a long-dead animal"], 314, 297)] },
     { id: 'k', label: 'Tiktaalik', read: TIK, key: '~f371c27936', items: [
       I("Fish-like characteristics of Tiktaalik include:", ["A flat head", "A neck", "Ear notches", "Scales"]),
       I("Tetrapod-like characteristics of Tiktaalik include:", ["A strong fin skeleton", "Gills", "Lungs", "Scales"]),
@@ -81,13 +81,13 @@ window.PRELAB1 = (function () {
       I("Why is Tiktaalik a “fishapod”?", ["It has features of fish and of tetrapods", "It has features of neither", "It has lungs and gills", "It has ribs and a flat head"]),
       I("The head of Tiktaalik is more similar to:", ["A crocodile than a fish", "A crocodile than an alligator", "A fish than a mammal", "A fish than a tetrapod"])] },
     { id: 'c', label: 'Coelacanth', yt: '4jl_txxYQEA', file: '/BIOS102/course/video/coelacanth.mp4', key: '~232fea219f', items: [
-      I("How do the coelacanth’s paired fins move?", ["Both sides beat up and down like wings", "Much as if it were walking through the water", "Only the tail moves", "They stay folded flat"], 169),
-      I("What is special about its tail?", ["It has no fin", "It has three lobes", "It is one long whip", "It is split like a tuna’s"], 178)] },
+      I("How do the coelacanth’s paired fins move?", ["Both sides beat up and down like wings", "Much as if it were walking through the water", "Only the tail moves", "They stay folded flat"], 169, 139),
+      I("What is special about its tail?", ["It has no fin", "It has three lobes", "It is one long whip", "It is split like a tuna’s"], 178, 165)] },
     { id: 'x', label: 'Never extinct', yt: 'LhyQ5z5f-m8', file: '/BIOS102/course/video/extinction.mp4', key: '~5a74045671', items: [
-      I("What is a Lazarus taxon?", ["A group thought to be extinct that turns up again", "A species found in Biblical times", "A species killed by a catastrophe", "A species only recently found as fossils"], 52),
-      I("Which fossil wonderland did Charles Walcott discover?", ["Badlands National Park", "Burgess Shale", "Draa Valley", "Hagerman Fossil Beds"], 120),
-      I("Animals thought to have died out in the Cambrian were later found as fossils from the ___ Period.", ["Carboniferous", "Devonian", "Ordovician", "Silurian"], 278),
-      I("Why is the coelacanth a Lazarus taxon?", ["It lives where fossils rarely form, so it seemed to be extinct", "It survived the asteroid that ended the dinosaurs", "Its limbs decay easily on land", "Its limbs were only recently understood"], 326)] }
+      I("What is a Lazarus taxon?", ["A group thought to be extinct that turns up again", "A species found in Biblical times", "A species killed by a catastrophe", "A species only recently found as fossils"], 52, 22),
+      I("Which fossil wonderland did Charles Walcott discover?", ["Badlands National Park", "Burgess Shale", "Draa Valley", "Hagerman Fossil Beds"], 120, 89),
+      I("Animals thought to have died out in the Cambrian were later found as fossils from the ___ Period.", ["Carboniferous", "Devonian", "Ordovician", "Silurian"], 278, 231),
+      I("Why is the coelacanth a Lazarus taxon?", ["It lives where fossils rarely form, so it seemed to be extinct", "It survived the asteroid that ended the dinosaurs", "Its limbs decay easily on land", "Its limbs were only recently understood"], 326, 300)] }
   ];
 
   return [
