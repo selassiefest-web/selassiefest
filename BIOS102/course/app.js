@@ -66,6 +66,11 @@
       { key: 'postStudy', label: 'Study', href: url(n, 'post', '&at=study'), auto: been('postStudy') }
     ].concat((window.SHEETS || {})[n] ? [{ key: 'postWork', label: 'Worksheet', href: url(n, 'post', '&at=worksheet'), auto: been('postWork') }] : [])
       : STEPS[n].map(function (g) { return { label: g[0], codes: g[1], href: stationUrl(byCode(g[1][0])), auto: g[1].every(drawn) }; });
+    // Week 1 only: the online activities before Lab 1, the method first and the rest around the lesson
+    if (s === 'pre' && n === 1) {
+      var extra = window.PRELAB1.map(function (a) { return { key: a.key, label: a.label, href: url(1, 'pre', '&at=' + a.at), auto: been(a.key) }; });
+      list.splice(1, 0, extra[0]); list.splice.apply(list, [3, 0].concat(extra.slice(1)));
+    }
     return list.map(function (t, k) { t.key = t.key || s + k; t.done = S.tick[t.key] === undefined ? t.auto : !!S.tick[t.key]; return t; });
   }
   function navSteps() {
@@ -196,7 +201,7 @@
       box('What you will be able to do', W.goals.map(function (g) { return '<li>' + esc(g) + '</li>'; })) +
       box('What you will sketch in lab', stepsOf('in').map(function (t) { return '<li><a href="' + t.href + '">' + esc(t.label) + '</a></li>'; })) +
       box('Words you will meet', W.words.map(function (w) { return '<li>' + esc(w[0]) + '</li>'; })) + '</div>',
-      link(url(n, 'pre', '&at=lesson'), 'Next: Lesson'));
+      n === 1 ? link(url(1, 'pre', '&at=method'), 'Next: Method') : link(url(n, 'pre', '&at=lesson'), 'Next: Lesson'));
   }
   function specimenScreen() {
     seenStep('preSpec');
@@ -275,10 +280,21 @@
   }
   function lessonScreen() {
     seenStep('preLesson');
-    if (n === 1) { screen('pre', 'preLesson', 'Phylogeny', '', link(url(n, 'pre', '&at=specimens'), 'Next: Specimens')); return ladder(); }
+    if (n === 1) { screen('pre', 'preLesson', 'Phylogeny', '', link(url(n, 'pre', '&at=trees'), 'Next: Trees')); return ladder(); }
     screen('pre', 'preLesson', 'Lesson', '<div class="tiles">' + LESSONS[n].map(function (x) {
       return tile(esc(x[0]), '<ul>' + x[2].map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul><p class="pages">Manual pages ' + x[1] + '</p>');
     }).join('') + '</div>', link(url(n, 'pre', '&at=specimens'), 'Next: Specimens'));
+  }
+  // Week 1's online activities (prelab1.js): read or watch, then answer from memory. All keys opened ticks the step.
+  function activity(i) {
+    var list = window.PRELAB1, a = list[i];
+    var next = a.at === 'method' ? link(url(1, 'pre', '&at=lesson'), 'Next: Lesson') : i < list.length - 1 ? link(url(1, 'pre', '&at=' + list[i + 1].at), 'Next: ' + list[i + 1].label) : link(url(1, 'pre', '&at=specimens'), 'Next: Specimens');
+    var tiles = (a.tiles || []).map(function (t) { return tile(t[0], t[1]); }).join('') + (a.asks ? tile('From memory', a.asks.map(function (q) { return recall(q[0], q[1], q[2]); }).join('')) : '');
+    // a step with a quiz: one question on the screen, the reference folded away under it
+    screen('pre', a.key, a.title, '<p class="pages">' + a.lead + '</p>' + (a.parts ? '<div id="vq"></div>' + (tiles ? '<details><summary><b>Look it up</b></summary><div class="tiles">' + tiles + '</div></details>' : '') : '<div class="tiles">' + tiles + '</div>'), next);
+    if (a.parts) return window.VideoQuiz({ host: $('#vq'), parts: a.parts, saved: (store(1).vq || {})[a.key],
+      keep: function (v) { var S = store(1); S.vq = S.vq || {}; S.vq[a.key] = v; save(1); }, done: function () { seenStep(a.key); } });
+    wire(function () { if (!app.querySelector('[data-key-of][hidden]')) seenStep(a.key); });
   }
   // a box for the student's own words, kept on this device; the key shows only after they try
   function recall(id, question, key) {
@@ -387,8 +403,9 @@
     station(asked >= 0 ? asked : Math.min(Math.max(+store(n).at || 0, 0), W.stations.length - 1));
   } else if (REVIEW) cardScreen();
   else if (stage === 'pre') {
-    var which = q.get('at');
-    if (which === 'words') wordsScreen();
+    var which = q.get('at'), extra = n === 1 ? window.PRELAB1.map(function (a) { return a.at; }).indexOf(which) : -1;
+    if (extra >= 0) activity(extra);
+    else if (which === 'words') wordsScreen();
     else if (which === 'questions') {
       var from = W.words.length;
       var open = cards.slice(from).map(function (c, i) { return learned(c) ? -1 : from + i; }).filter(function (i) { return i >= 0; })[0];
