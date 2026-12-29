@@ -65,7 +65,7 @@
       { key: 'postSheet', label: 'My Sheet', href: url(n, 'post', '&at=sheet'), auto: been('postSheet') },
       { key: 'postStudy', label: 'Study', href: url(n, 'post', '&at=study'), auto: been('postStudy') }
     ].concat((window.SHEETS || {})[n] ? [{ key: 'postWork', label: 'Worksheet', href: url(n, 'post', '&at=worksheet'), auto: been('postWork') }] : [])
-      : STEPS[n].map(function (g) { return { label: g[0], codes: g[1], href: stationUrl(byCode(g[1][0])), auto: g[1].every(drawn) }; });
+      : STEPS[n].map(function (g) { return { label: g[0], codes: g[1], href: stationUrl(byCode(g[1][0])), auto: g[1].every(stationDone) }; });
     // Week 1 only: the online activities before Lab 1, the method first and the rest around the lesson
     if (s === 'pre' && n === 1) {
       var extra = window.PRELAB1.map(function (a) { return { key: a.key, label: a.label, href: url(1, 'pre', '&at=' + a.at), auto: been(a.key) }; });
@@ -145,28 +145,45 @@
     });
   }
   function drawn(code) { var x = store(n).st[code]; return !!(x && ((x.pad && x.pad.items && x.pad.items.length) || (x.paper && x.paper.on))); }
+  function benchSteps(code) { return ((window.BENCH || {})[n] || {})[code]; }
+  function stationDone(code) { var x = store(n).st[code]; return benchSteps(code) ? !!(x && x.flow && x.flow.finished) : drawn(code); }
+  function sketchable() { return W.stations.filter(function (x) { return !x.noDraw; }); }
   function stepIndex(i) { var code = W.stations[i].code; return Math.max(STEPS[n].map(function (g) { return g[1].indexOf(code) >= 0; }).indexOf(true), 0); }
   function navStations(i) { drawNav(n, 'in', stepsOf('in'), stepIndex(i)); }
+  function onward(i) {
+    return i < W.stations.length - 1 ? link(stationUrl(i + 1), 'Next: ' + esc(W.stations[i + 1].name)) : link(url(n, 'post'), 'Go to Post-Lab');
+  }
   function station(i) {
-    var S = store(n), s = W.stations[i], d = S.st[s.code] = S.st[s.code] || {}, p = ((window.PHOTOS || {})[n] || {})[s.code];
+    var S = store(n), s = W.stations[i], d = S.st[s.code] = S.st[s.code] || {}, p = ((window.PHOTOS || {})[n] || {})[s.code], flow = benchSteps(s.code);
     S.at = i; save(n);
     d.seen = d.seen || [];
     navStations(i);
-    // the pad beside its tools, as big as the screen allows (BIOS101); the picture comes up on a button (Stephen, Dec 29, 2026)
-    app.innerHTML = '<section class="card bench"><h2>' + esc(s.name) + '</h2><p>' + esc(s.how) + '</p>' +
-      (n === 1 && s.code === 'II B' ? '<p><a class="btn must-go" href="#mustbox">★ Heterocyst: answer this before you leave the microscope</a></p>' : '') +
+    var foot = '<div class="line">' + (i ? '<a class="btn" href="' + stationUrl(i - 1) + '">Back: ' + esc(W.stations[i - 1].name) + '</a>' : '') + onward(i) + '</div>';
+    var more = stepIndex(i) === STEPS[n].length - 1 ? extras() : '';
+    if (!flow) {
+      app.innerHTML = '<div id="benchhost"></div>' + more;
+      drawBench(i, $('#benchhost'), '<h2>' + esc(s.name) + '</h2><p>' + esc(s.how) + '</p>', foot);
+    } else {
+      app.innerHTML = '<div class="w101"><div class="top"><h1>' + esc(s.name) + ' <em>· In-Lab, Week ' + n + '</em></h1></div></div><div id="flow"></div>' + more;
+      window.LabFlow({ host: $('#flow'), steps: flow, state: d.flow = d.flow || {}, save: function () { save(n); }, next: onward(i),
+        draw: function (el) { drawBench(i, el, '', ''); }, must: function (el) { must('in', el); },
+        miss: function (id) { missed({ w: n, id: id }); }, finish: function () { navStations(i); } });
+    }
+    all('[data-val]', function (c) { c.oninput = function () { S.val[c.dataset.val] = c.value; save(n); chi(); }; });
+    chi();
+  }
+  // the pad beside its tools, as big as the screen allows (BIOS101); the picture comes up on a button (Stephen, Dec 29, 2026)
+  function drawBench(i, host, head, foot) {
+    var s = W.stations[i], d = store(n).st[s.code], p = ((window.PHOTOS || {})[n] || {})[s.code];
+    host.innerHTML = '<section class="card bench">' + head +
       (p ? '<p><button type="button" class="btn" id="showpic" aria-haspopup="dialog">🔬 Show the picture</button></p>' : '') +
       '<div class="drawticks"><p><b>Label these.</b> Tick each one when it is on your drawing.</p><ul class="tick labels">' + s.labels.map(function (l, k) {
         return '<li><label><input type="checkbox" data-tick="' + k + '"' + (d.seen[k] ? ' checked' : '') + '>' + esc(l) + '</label></li>';
-      }).join('') + '</ul></div><ul class="paperlist" hidden></ul><div id="pad"></div>' +
-      '<div class="line">' + (i ? '<a class="btn" href="' + stationUrl(i - 1) + '">Back: ' + esc(W.stations[i - 1].name) + '</a>' : '') +
-      (i < W.stations.length - 1 ? link(stationUrl(i + 1), 'Next: ' + esc(W.stations[i + 1].name)) : link(url(n, 'post'), 'Go to Post-Lab')) + '</div>' +
+      }).join('') + '</ul></div><ul class="paperlist" hidden></ul><div id="pad"></div>' + foot +
       (p ? '<dialog class="picbox" aria-label="Reference picture"><figure><img src="/BIOS102/course/img/' + p.f + '" alt="Reference photo: ' + esc(s.name) + '"><figcaption>' + esc(p.what) + ' · ' + esc(p.by) + ', ' + esc(p.lic) + ', <a href="' + esc(p.url) + '" target="_blank" rel="noopener">Wikimedia Commons</a></figcaption></figure><form method="dialog"><button class="btn">Close</button></form></dialog>' : '') +
-      '</section>' + (stepIndex(i) === STEPS[n].length - 1 ? extras() : '');
+      '</section>';
     if (p) $('#showpic').onclick = function () { $('.picbox').showModal(); };
     all('[data-tick]', function (c) { c.onchange = function () { d.seen[+c.dataset.tick] = c.checked; save(n); }; });
-    all('[data-val]', function (c) { c.oninput = function () { S.val[c.dataset.val] = c.value; save(n); chi(); }; });
-    chi();
     var box = $('#pad'), list = $('.paperlist');
     var pad = SketchPad(box, { colors: s.pal, onChange: function () { if (pad) { d.pad = pad.data(); save(n); navStations(i); } } });
     if (d.pad) pad.load(d.pad);
@@ -179,7 +196,6 @@
     list.innerHTML = s.labels.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('');
     PaperSketch({ pad: [box], list: list, only: true, get: function () { return d.paper; }, set: function (v) { d.paper = v; save(n); navStations(i); } });
     SketchPad.beside($('.bench'), box);
-    if (n === 1 && s.code === 'II B') mustHost('in');
   }
 
   // ---- the other Pre-Lab and Post-Lab steps (BIOS101's site map), built from this week's own data ----
@@ -203,7 +219,7 @@
         return '<p>' + esc(g) + '</p><p class="wpick">' + rate.map(function (r, k) { return '<button type="button" data-rate="' + i + '" data-k="' + k + '" aria-pressed="' + (S.val['goal' + i] === k) + '">' + r + '</button>'; }).join(' ') + '</p>';
       }).join('')) +
       box('Words: guess, then tap', W.words.map(function (w) { return '<details class="peek"><summary>' + esc(w[0]) + '</summary><p>' + esc(w[1]) + '</p></details>'; }).join('')) +
-      box('What you will sketch in lab', stepsOf('in').map(function (t) { return '<p><a class="btn" href="' + t.href + '">' + esc(t.label) + '</a></p>'; }).join('')) +
+      box('What you will do in lab', stepsOf('in').map(function (t) { return '<p><a class="btn" href="' + t.href + '">' + esc(t.label) + '</a></p>'; }).join('')) +
       '</div><style>.peek summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700;border-bottom:1px solid #e3d9c8}[data-rate]{min-height:44px}[data-rate][aria-pressed=true]{background:#1b4d3e;color:#fff}</style>',
       link(url(1, 'pre', '&at=method'), 'Next: Method'));
     all('[data-rate]', function (b) {
@@ -225,7 +241,7 @@
   }
   function specimenScreen() {
     seenStep('preSpec');
-    screen('pre', 'preSpec', 'Specimens', '<p class="pages">Look at each one before lab: its name and the parts you will label.</p><div class="tiles">' + W.stations.map(function (s) {
+    screen('pre', 'preSpec', 'Specimens', '<p class="pages">Look at each one before lab: its name and the parts you will label.</p><div class="tiles">' + sketchable().map(function (s) {
       var p = photo(s);
       return '<section class="tile">' + (p ? img(p, s.name) + credit(p) : '') + '<h2><a href="' + url(n, 'in', '&at=' + encodeURIComponent(s.code)) + '">' + esc(s.name) + '</a></h2><p>' + s.labels.map(esc).join(' · ') + '</p></section>';
     }).join('') + '</div>', link(url(n, 'pre', '&at=words'), 'Next: Words'));
@@ -249,7 +265,7 @@
     };
   }
   function rebuildScreen() {
-    var items = W.stations.map(function (s) {
+    var items = sketchable().map(function (s) {
       var same = W.stations.filter(function (x) { return x.labels.join('|') === s.labels.join('|'); });
       return { name: s.name, ok: same.map(function (x) { return x.name; }), html: '<p>' + s.labels.map(esc).join(' · ') + '</p>' };
     });
@@ -262,7 +278,7 @@
   function sheetScreen() {
     seenStep('postSheet');
     var S = store(n);
-    screen('post', 'postSheet', 'My Sheet', '<p class="pages">Your sketches and label ticks from this device. <button type="button" id="print">Print or save as PDF</button></p><div class="tiles">' + W.stations.map(function (s) {
+    screen('post', 'postSheet', 'My Sheet', '<p class="pages">Your sketches and label ticks from this device. <button type="button" id="print">Print or save as PDF</button></p><div class="tiles">' + sketchable().map(function (s) {
       var d = S.st[s.code] || {}, seen = d.seen || [], ticked = s.labels.filter(function (l, k) { return seen[k]; });
       return '<section class="tile"><h2>' + esc(s.name) + '</h2><div class="shot" data-code="' + esc(s.code) + '">' +
         (drawn(s.code) ? (d.paper && d.paper.on ? '<p>Drawn on paper.</p>' : '') : '<p><a href="' + url(n, 'in', '&at=' + encodeURIComponent(s.code)) + '">Not drawn yet: sketch it</a></p>') +
