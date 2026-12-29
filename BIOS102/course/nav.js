@@ -69,7 +69,7 @@
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.content = W && S ? S[1] : '#1b4d3e';
     nav.style.setProperty('--stage', W && S ? S[1] : '#1b4d3e');
-    nav.className = 'nav' + (W ? ' inweek s-' + stage : ' wks');
+    nav.className = 'nav' + (W ? ' inweek s-' + stage : ' wks') + (week === 1 && stage === 'pre' ? ' circles' : '');   // Week 1 Pre-Lab: numbered circles, as in BIOS101
     nav.querySelectorAll('[data-open]').forEach(function (b) {
       b.onclick = function (e) {
         e.stopPropagation();

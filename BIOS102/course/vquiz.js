@@ -19,7 +19,7 @@
   }
 
   window.VideoQuiz = function (cfg) {
-    var S = cfg.saved || {}, p = 0, player = null, timer = null, open = null, round = null, host = cfg.host;
+    var S = cfg.saved || {}, p = 0, player = null, timer = null, open = null, stopped = false, round = null, host = cfg.host;
     S.a = S.a || {}; S.t = S.t || {}; S.guess = S.guess || {};
     var parts = cfg.parts;
     function key(P, i) { return P.id + i; }
@@ -34,17 +34,22 @@
     function dots() {
       var P = parts[p];
       $('.vq-dots').innerHTML = P.items.map(function (x, i) { var r = S.a[key(P, i)]; return '<span class="' + (!r ? '' : r.ok ? 'ok' : 'no') + (open === i ? ' now' : '') + '">' + (i + 1) + '</span>'; }).join('');
+      if ($('.vq-bar i')) { $('.vq-bar i').style.width = Math.round(answered(P) / P.items.length * 100) + '%'; $('.vq-score').textContent = 'Score: ' + right(P) + ' / ' + P.items.length; }
       host.querySelectorAll('[data-part]').forEach(function (b) { var Q = parts[+b.dataset.part], n = answered(Q); b.querySelector('small').textContent = n === Q.items.length ? '✓ ' + right(Q) + '/' + n : n + '/' + Q.items.length; });
     }
 
     function show(k) {
-      stop(); p = k; open = null; round = null;
+      stop(); p = k; open = null; stopped = false; round = null;
       var P = parts[p];
       host.innerHTML = '<style>' + CSS + '</style><div class="vq"><div class="vq-parts">' + parts.map(function (Q, i) {
         return '<button type="button" data-part="' + i + '"' + (i === p ? ' aria-current="true"' : '') + '><b>' + (i + 1) + '. ' + esc(Q.label) + '</b><small></small></button>';
       }).join('') + '</div><div class="vq-grid' + (P.yt ? '' : ' reading') + '">' +
-        (P.yt ? '<div class="vq-video"><div class="vq-frame"><div id="vqplayer"></div></div><p class="vq-ctl"><button type="button" data-do="play">▶ Play / Pause</button><button type="button" data-do="back">↶ 10s</button><a href="https://www.youtube.com/watch?v=' + P.yt + '" target="_blank" rel="noopener">YouTube</a></p></div>' : '') +
-        '<div>' + (P.read ? '<details class="tile"' + (answered(P) ? '' : ' open') + '><summary><b>Read first</b></summary>' + P.read + '</details>' : '') + '<p class="vq-dots" aria-label="Questions in this part"></p><section class="vq-side tile" aria-live="polite"></section></div></div></div>';
+        (P.yt ? '<div class="vq-video"><div class="vq-frame"><div id="vqplayer"></div></div><p class="vq-ctl">' +
+          [['play', '▶ Play / Pause'], ['stop', '■ Stop'], ['-10', '⏪ -10s'], ['-5', '◀ -5s'], ['5', '+5s ▶'], ['10', '+10s ⏩']].map(function (c) {
+            return '<button type="button" data-' + (isNaN(+c[0]) ? 'do="' + c[0] : 'skip="' + c[0]) + '">' + c[1] + '</button>';
+          }).join('') + '<a href="https://www.youtube.com/watch?v=' + P.yt + '" target="_blank" rel="noopener">YouTube</a></p><div class="vq-bar"><i></i></div><p class="vq-score" aria-live="polite"></p></div>' : '') +
+        '<div>' + (P.read ? '<details class="tile"' + (answered(P) ? '' : ' open') + '><summary><b>Read first</b></summary>' + P.read + '</details>' : '') + '<p class="vq-dots" aria-label="Questions in this part"></p><section class="vq-side tile" aria-live="polite"></section>' +
+        '<p class="vq-again"><b>From memory:</b> <button type="button" data-practice="5">' + Math.min(5, P.items.length) + ' quick questions</button> <button type="button" data-practice="0">All ' + P.items.length + '</button></p></div></div></div>';
       dots();
       if (!P.yt) return answered(P) || S.guess[P.id] !== undefined ? nextRead() : intro();
       intro();
@@ -56,7 +61,7 @@
         player = new YT.Player('vqplayer', {
           videoId: P.yt, width: '100%', height: '100%',
           playerVars: { rel: 0, playsinline: 1, start: Math.floor(S.t[P.id] || 0) },
-          events: { onStateChange: function (e) { if (e.data === 0) ended(); else if (e.data === 1) { if (open !== null) player.pauseVideo(); else if (!round) watching(); } } }
+          events: { onStateChange: function (e) { if (e.data === 0) ended(); else if (e.data === 1 && stopped) player.pauseVideo(); } }
         });
         timer = setInterval(tick, 300);
       }).catch(function () { side('<p>The video did not load. Check your connection, or use the YouTube link, then reload this page.</p>'); });
@@ -66,7 +71,7 @@
       var v = document.createElement('video');
       v.controls = true; v.preload = 'auto'; v.setAttribute('playsinline', ''); v.style.cssText = 'width:100%;height:100%;display:block';
       v.onloadedmetadata = function () { if (S.t[P.id] > 2) v.currentTime = S.t[P.id]; };
-      v.onplay = function () { if (open !== null) v.pause(); else if (!round) watching(); };
+      v.onplay = function () { if (stopped) v.pause(); };
       v.onended = ended;
       v.onerror = function () { if (parts[p] !== P || !v.isConnected) return; var at = v.currentTime; if (at > 2) S.t[P.id] = at; var slot = document.createElement('div'); slot.id = 'vqplayer'; v.replaceWith(slot); clearInterval(timer); player = null; fromYouTube(P); };
       $('#vqplayer').replaceWith(v); v.id = 'vqplayer';
@@ -81,23 +86,25 @@
     function due(t) { var P = parts[p]; for (var i = 0; i < P.items.length; i++) if (!S.a[key(P, i)] && t >= P.items[i].at) return i; return -1; }
     function tick() {
       if (!host.isConnected) return stop();
-      if (!player || !player.getPlayerState || player.getPlayerState() !== 1 || round || open !== null) return;
+      if (!player || !player.getPlayerState || player.getPlayerState() !== 1 || round || stopped) return;
       var t = now(), i = due(t);
       if (Math.abs(t - (S.t[parts[p].id] || 0)) > 5) { S.t[parts[p].id] = t; save(); }
-      if (i >= 0) { player.pauseVideo(); ask(i); }
+      if (i >= 0) { player.pauseVideo(); stopped = true; if (open !== i || !$('[data-opt]:not([disabled])')) ask(i); else note(); }
     }
-    function ended() { var P = parts[p], left = P.items.map(function (x, i) { return i; }).filter(function (i) { return !S.a[key(P, i)]; }); S.t[P.id] = 0; save(); if (left.length) ask(left[0]); else finish(); }
+    function ended() { var P = parts[p], left = P.items.map(function (x, i) { return i; }).filter(function (i) { return !S.a[key(P, i)]; }); S.t[P.id] = 0; save(); if (left.length) { stopped = true; ask(left[0]); } else finish(); }
 
     // before watching: say what you expect, so there is something to check it against
     function intro() {
       var P = parts[p], n = P.items.length;
       if (answered(P) === n) return finish();
       if (S.guess[P.id] === undefined) return side('<h2>Before you ' + (P.yt ? 'watch' : 'start') + '</h2><p class="q">This part has ' + n + ' questions. How many do you expect to get right first time?</p><p class="wpick">' + Array.apply(null, Array(n + 1)).map(function (x, i) { return '<button type="button" data-guess="' + i + '">' + i + '</button>'; }).join('') + '</p>');
-      side('<h2>Your plan</h2><p class="q">Press Play. The video stops when there is a question.</p><p>You expect <b>' + S.guess[P.id] + ' of ' + n + '</b>. Listen for the answers.</p><p><button type="button" class="go" data-do="play">' + (S.t[P.id] > 2 ? 'Continue at ' + clock(S.t[P.id]) : '▶ Play') + '</button></p>');
+      nextRead();
     }
-    function watching() {
-      var P = parts[p], left = P.items.filter(function (x, i) { return !S.a[key(P, i)]; });
-      side('<h2>Watch</h2><p class="q">' + (left.length ? 'Next question near ' + clock(left[0].at) + '.' : 'All answered. Watch to the end.') + '</p>' + (left.length ? '' : '<p><button type="button" class="go" data-do="finish">See how you did</button></p>'));
+    function watching() { side('<h2>Watch</h2><p class="q">All answered. Watch to the end.</p><p><button type="button" class="go" data-do="finish">See how you did</button></p>'); }
+    // under the question: whether the video is waiting for it, or when it will
+    function note() {
+      var P = parts[p], el = $('.vq-when');
+      if (el && P.yt && !round) el.textContent = S.a[key(P, open)] ? '' : stopped ? 'The video is waiting for your answer.' : 'The video stops for this one at ' + clock(P.items[open].at) + '.';
     }
     function nextRead() {
       var P = parts[p], i = P.items.map(function (x, k) { return k; }).filter(function (k) { return !S.a[key(P, k)]; })[0];
@@ -106,31 +113,38 @@
     }
 
     function ask(i) {
-      open = i; var P = parts[p], x = P.items[i];
+      open = i; var P = parts[p], x = P.items[i], done = !round && S.a[key(P, i)];
       var order = mix(x.opts.map(function (o, k) { return k; }));
-      side('<h2>' + (round ? 'From memory ' + (round.at + 1) + ' of ' + round.list.length : 'Question ' + (i + 1) + ' of ' + P.items.length) + '</h2>' + (x.fig || '') + '<p class="q">' + esc(x.q) + '</p><div class="vq-opts">' + order.map(function (k) { return '<button type="button" data-opt="' + k + '" aria-pressed="false">' + esc(x.opts[k]) + '</button>'; }).join('') + '</div><p class="vq-sure" hidden><b>How sure are you?</b> ' + SURE.map(function (s, k) { return '<button type="button" data-sure="' + k + '">' + s + '</button> '; }).join('') + '</p>');
+      if (/^(True|Yes)$/.test(x.opts[x.a]) || /^(False|No)$/.test(x.opts[x.a])) order.sort(function (a, b) { return /^(True|Yes)$/.test(x.opts[a]) ? -1 : 1; });
+      var kind = x.opts.length === 2 ? (/True|False/.test(x.opts[0]) ? 'True / False' : 'Yes / No') : 'Multiple choice';
+      side('<h2>' + (round ? 'From memory ' + (round.at + 1) + ' of ' + round.list.length : 'Question ' + (i + 1) + ' of ' + P.items.length) + ' <small>' + kind + ' · 1 point</small></h2>' + (x.fig || '') + '<p class="q">' + esc(x.q) + '</p><p class="vq-when"></p><div class="vq-opts">' +
+        order.map(function (k, j) { return '<button type="button" data-opt="' + k + '" aria-pressed="false"><b>' + 'ABCDEFG'.charAt(j) + '</b>' + esc(x.opts[k]) + '</button>'; }).join('') + '</div>' +
+        '<p class="vq-sure"><b>How sure are you?</b> ' + SURE.map(function (t, k) { return '<button type="button" data-sure="' + k + '" aria-pressed="false">' + t + '</button> '; }).join('') + '</p>' +
+        '<p class="vq-nav">' + (round ? '' : '<button type="button" data-step="-1"' + (i ? '' : ' disabled') + '>← Previous</button>') + '<button type="button" class="go" data-do="submit" disabled>Submit Answer</button>' + (round ? '' : '<button type="button" data-step="1"' + (i < P.items.length - 1 ? '' : ' disabled') + '>Next →</button>') + '</p><div class="vq-fb"></div>');
+      if (done) result(done.k, done.ok, done.sure); else note();
       dots();
-      var box = $('.vq-side'); if (box.getBoundingClientRect().top > innerHeight - 160) box.scrollIntoView({ block: 'nearest' });
     }
-    function grade(sure) {
-      var P = parts[p], x = P.items[open], pick = $('[data-opt][aria-pressed="true"]'); if (!pick) return;
-      var k = +pick.dataset.opt, ok = k === x.a, id = key(P, open);
-      if (round) { if (ok) round.fixed++; S.a[id].fixed = ok ? 1 : 0; } else S.a[id] = { ok: ok ? 1 : 0, sure: sure };
-      save();
-      host.querySelectorAll('[data-opt]').forEach(function (b) { b.disabled = true; if (+b.dataset.opt === x.a) b.classList.add('yes'); else if (b === pick) b.classList.add('no'); });
-      $('.vq-sure').hidden = true;
-      var note = ok ? (sure === 2 ? 'Right, and you knew it.' : 'Right. You knew more than you thought: say why in one sentence.') : (sure === 2 ? 'You were sure, and it was not so. Stop here: this is the one worth your time.' : 'Good to find out now.');
-      $('.vq-side').insertAdjacentHTML('beforeend', '<div class="key"><b>' + (ok ? 'Yes.' : 'Not this one.') + '</b> ' + note + (x.x ? '<br>' + esc(x.x) : '') + '</div><p><button type="button" class="go" data-do="on">' + (round ? 'Next' : P.yt ? 'Continue' : 'Next question') + '</button>' + (!ok && P.yt ? ' <button type="button" data-do="replay">Hear that part again</button>' : '') + '</p>');
-      dots();
+    function result(k, ok, sure) {
+      var P = parts[p], x = P.items[open];
+      host.querySelectorAll('[data-opt]').forEach(function (b) { b.disabled = true; if (+b.dataset.opt === x.a) b.classList.add('yes'); else if (+b.dataset.opt === k) b.classList.add('no'); });
+      $('.vq-sure').hidden = true; $('[data-do="submit"]').hidden = true; $('.vq-when').textContent = '';
+      var said = ok ? (sure === 2 ? 'Right, and you knew it.' : 'Right. You knew more than you thought: say why in one sentence.') : (sure === 2 ? 'You were sure, and it was not so. Stop here: this is the one worth your time.' : 'Good to find out now.');
+      $('.vq-fb').innerHTML = '<div class="key"><b>' + (ok ? 'Correct! (1 point)' : 'Incorrect. The answer is: ' + esc(x.opts[x.a])) + '</b><br>' + said + (x.x ? '<br>' + esc(x.x) : '') + '</div><p><button type="button" class="go" data-do="on">' + (round ? 'Next' : 'Continue') + '</button>' + (!ok && P.yt ? ' <button type="button" data-do="replay">Hear that part again</button>' : '') + '</p>';
+    }
+    function grade() {
+      var P = parts[p], x = P.items[open], pick = $('[data-opt][aria-pressed="true"]'), sureB = $('[data-sure][aria-pressed="true"]'); if (!pick || !sureB) return;
+      var k = +pick.dataset.opt, ok = k === x.a, sure = +sureB.dataset.sure, id = key(P, open);
+      if (round) { if (ok) { round.fixed++; if (S.a[id]) S.a[id].fixed = 1; } } else S.a[id] = { ok: ok ? 1 : 0, sure: sure, k: k };
+      stopped = false; save(); result(k, ok, sure); dots();
     }
     function on() {
-      var P = parts[p]; open = null;
-      if (round) { round.at++; if (round.at < round.list.length) return ask(round.list[round.at]); var r = round; round = null; finish('From memory you fixed ' + r.fixed + ' of ' + r.list.length + '. '); return; }
-      dots();
+      var P = parts[p];
+      if (round) { round.at++; if (round.at < round.list.length) return ask(round.list[round.at]); var r = round; round = null; return finish('From memory: ' + r.fixed + ' of ' + r.list.length + ' right. '); }
+      var left = P.items.map(function (x, i) { return i; }).filter(function (i) { return !S.a[key(P, i)]; });
       if (!P.yt) return nextRead();
-      if (answered(P) === P.items.length && (!player || player.getPlayerState() === 0)) return finish();
-      var i = due(now()); if (i >= 0) return ask(i);
-      watching(); if (player) player.playVideo();
+      if (!left.length) { open = null; dots(); if (player && player.getPlayerState && player.getPlayerState() !== 0) { watching(); return player.playVideo(); } return finish(); }
+      var i = due(now()); if (i >= 0) { stopped = true; return ask(i); }
+      ask(left[0]); if (player && player.playVideo) player.playVideo();
     }
     function finish(extra) {
       var P = parts[p], n = P.items.length, got = right(P), g = S.guess[P.id], miss = missed(P).filter(function (i) { return !S.a[key(P, i)].fixed; });
@@ -143,18 +157,30 @@
       if (parts.every(function (Q) { return answered(Q) === Q.items.length; })) cfg.done();
     }
 
+    function practise(count) {
+      var P = parts[p], all = P.items.map(function (x, i) { return i; });
+      var miss = mix(missed(P)), rest = mix(all.filter(function (i) { return miss.indexOf(i) < 0; }));
+      round = { list: miss.concat(rest).slice(0, count || all.length), at: 0, fixed: 0 }; stopped = false;
+      if (player && player.pauseVideo) player.pauseVideo(); ask(round.list[0]);
+    }
     host.onclick = function (e) {
-      var b = e.target.closest('button'); if (!b) return; var d = b.dataset;
+      var b = e.target.closest('button'); if (!b || b.disabled) return; var d = b.dataset, ready = player && player.playVideo;
       if (d.part !== undefined) return show(+d.part);
-      if (d.guess !== undefined) { S.guess[parts[p].id] = +d.guess; save(); return parts[p].yt ? intro() : nextRead(); }
-      if (d.opt !== undefined) { host.querySelectorAll('[data-opt]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); $('.vq-sure').hidden = false; return; }
-      if (d.sure !== undefined) return grade(+d.sure);
+      if (d.guess !== undefined) { S.guess[parts[p].id] = +d.guess; save(); return nextRead(); }
+      if (d.opt !== undefined || d.sure !== undefined) {
+        host.querySelectorAll(d.opt !== undefined ? '[data-opt]' : '[data-sure]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+        $('[data-do="submit"]').disabled = !($('[data-opt][aria-pressed="true"]') && $('[data-sure][aria-pressed="true"]')); return;
+      }
+      if (d.practice !== undefined) return practise(+d.practice);
+      if (d.step !== undefined) { round = null; stopped = false; var i = open + +d.step; if (ready) { player.pauseVideo(); player.seekTo(Math.max(0, parts[p].items[i].at - 20), true); } return ask(i); }
+      if (d.skip !== undefined && ready) return player.seekTo(Math.max(0, now() + +d.skip), true);
+      if (d.do === 'submit') return grade();
       if (d.do === 'on') return on();
       if (d.do === 'finish') return finish();
-      if (d.do === 'play' && player && player.playVideo) return player.getPlayerState() === 1 ? player.pauseVideo() : player.playVideo();
-      if (d.do === 'back' && player && player.seekTo) return player.seekTo(Math.max(0, now() - 10), true);
-      if (d.do === 'replay' && player) { var at = Math.max(0, parts[p].items[open].at - 30); open = null; watching(); player.seekTo(at, true); return player.playVideo(); }
-      if (d.do === 'repair') { round = { list: mix(missed(parts[p]).filter(function (i) { return !S.a[key(parts[p], i)].fixed; })), at: 0, fixed: 0 }; if (player && player.pauseVideo) player.pauseVideo(); return ask(round.list[0]); }
+      if (d.do === 'play' && ready) return player.getPlayerState() === 1 ? player.pauseVideo() : player.playVideo();
+      if (d.do === 'stop' && ready) { player.pauseVideo(); return player.seekTo(0, true); }
+      if (d.do === 'replay' && ready) { stopped = false; player.seekTo(Math.max(0, parts[p].items[open].at - 30), true); return player.playVideo(); }
+      if (d.do === 'repair') return practise(missed(parts[p]).length);
       if (d.do === 'over') { var P = parts[p]; P.items.forEach(function (x, i) { delete S.a[key(P, i)]; }); delete S.guess[P.id]; S.t[P.id] = 0; save(); return show(p); }
     };
     var first = parts.map(function (P, i) { return i; }).filter(function (i) { return answered(parts[i]) < parts[i].items.length; })[0];
@@ -163,7 +189,7 @@
 
   var CSS = '.vq-parts{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px}.vq-parts button{flex:1 0 auto;text-align:left;min-height:44px}.vq-parts small{display:block}' +
     '.vq-parts [aria-current]{background:#1b4d3e;color:#fff}.vq-grid{display:grid;grid-template-columns:3fr 2fr;gap:12px;align-items:start}.vq-grid.reading{grid-template-columns:minmax(0,720px)}' +
-    '.vq-frame{aspect-ratio:16/9;background:#000}.vq-frame iframe{width:100%;height:100%;border:0;display:block}.vq-ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.vq-ctl button{min-height:44px}' +
+    '.vq-frame{aspect-ratio:16/9;background:#000}.vq-frame iframe{width:100%;height:100%;border:0;display:block}.vq-ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.vq-ctl button{min-height:44px;min-width:44px}.vq-bar{height:8px;background:#e3d9c8;border-radius:4px;overflow:hidden}.vq-bar i{display:block;height:100%;background:#1b4d3e;width:0}.vq-score{text-align:center;font-weight:700}.vq-nav{display:flex;gap:8px}.vq-nav button{min-height:44px}.vq-nav .go{flex:1}.vq-nav [disabled]{opacity:.45}.vq-again button{min-height:44px}.vq-opts b{display:inline-block;width:28px;height:28px;line-height:28px;border-radius:50%;background:#e3d9c8;color:#000;text-align:center;margin-right:10px}.vq-sure [aria-pressed=true]{background:#1b4d3e;color:#fff}.vq-side h2 small{font-weight:400;font-size:13px}' +
     '.vq-dots{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 6px}.vq-dots span{width:28px;height:28px;border-radius:50%;border:2px solid #cfc6ab;display:grid;place-items:center;font-size:14px}' +
     '.vq-dots .ok{background:#1b4d3e;border-color:#1b4d3e;color:#fff}.vq-dots .no{background:#8a3d1f;border-color:#8a3d1f;color:#fff}.vq-dots .now{outline:3px solid #e0a82e}' +
     '.vq-opts{display:flex;flex-direction:column;gap:8px}.vq-opts button{text-align:left;min-height:44px}.vq-opts [aria-pressed=true]{outline:3px solid #1b4d3e}' +

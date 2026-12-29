@@ -194,14 +194,34 @@
     drawNav(n, s, steps, k);
     app.innerHTML = '<div class="w101"><div class="top"><h1>' + title + ' <em>· Week ' + n + '</em></h1>' + next + '</div>' + body + '</div>';
   }
+  // Week 1 Start Here: nothing to just read. Rate each goal, tap each word, open each specimen.
+  function startTaps() {
+    var S = store(n), rate = ['Not yet', 'A little', 'Yes'];
+    var box = function (h, inner) { return '<section class="tile"><h2>' + h + '</h2>' + inner + '</section>'; };
+    screen('pre', 'preStart', 'Start Here', '<p class="pages">' + esc(W.title) + '. Lab manual pages ' + W.pages + '.</p><div class="tiles">' +
+      box('Can you do this yet? Tap one', W.goals.map(function (g, i) {
+        return '<p>' + esc(g) + '</p><p class="wpick">' + rate.map(function (r, k) { return '<button type="button" data-rate="' + i + '" data-k="' + k + '" aria-pressed="' + (S.val['goal' + i] === k) + '">' + r + '</button>'; }).join(' ') + '</p>';
+      }).join('')) +
+      box('Words: guess, then tap', W.words.map(function (w) { return '<details class="peek"><summary>' + esc(w[0]) + '</summary><p>' + esc(w[1]) + '</p></details>'; }).join('')) +
+      box('What you will sketch in lab', stepsOf('in').map(function (t) { return '<p><a class="btn" href="' + t.href + '">' + esc(t.label) + '</a></p>'; }).join('')) +
+      '</div><style>.peek summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700;border-bottom:1px solid #e3d9c8}[data-rate]{min-height:44px}[data-rate][aria-pressed=true]{background:#1b4d3e;color:#fff}</style>',
+      link(url(1, 'pre', '&at=method'), 'Next: Method'));
+    all('[data-rate]', function (b) {
+      b.onclick = function () {
+        S.val['goal' + b.dataset.rate] = +b.dataset.k; save(n);
+        all('[data-rate="' + b.dataset.rate + '"]', function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      };
+    });
+  }
   function startScreen() {
     seenStep('preStart');
+    if (n === 1) return startTaps();
     var box = function (h, items) { return '<section class="tile"><h2>' + h + '</h2><ul>' + items.join('') + '</ul></section>'; };
     screen('pre', 'preStart', 'Start Here', '<p class="pages">' + esc(W.title) + '. Lab manual pages ' + W.pages + '.</p><div class="tiles">' +
       box('What you will be able to do', W.goals.map(function (g) { return '<li>' + esc(g) + '</li>'; })) +
       box('What you will sketch in lab', stepsOf('in').map(function (t) { return '<li><a href="' + t.href + '">' + esc(t.label) + '</a></li>'; })) +
       box('Words you will meet', W.words.map(function (w) { return '<li>' + esc(w[0]) + '</li>'; })) + '</div>',
-      n === 1 ? link(url(1, 'pre', '&at=method'), 'Next: Method') : link(url(n, 'pre', '&at=lesson'), 'Next: Lesson'));
+      link(url(n, 'pre', '&at=lesson'), 'Next: Lesson'));
   }
   function specimenScreen() {
     seenStep('preSpec');
@@ -397,7 +417,8 @@
     $('#undo').onclick = function () { S.tick = JSON.parse(undo.pop()); save(n); weekScreen(); };
   }
 
-  if (stage === 'week') weekScreen();
+  // Week 1: the Pre-Lab button opens the list with the check marks, as in BIOS101
+  if (stage === 'week' || (stage === 'pre' && n === 1 && !q.get('at'))) weekScreen();
   else if (stage === 'in') {
     var asked = byCode(q.get('at'));
     station(asked >= 0 ? asked : Math.min(Math.max(+store(n).at || 0, 0), W.stations.length - 1));
