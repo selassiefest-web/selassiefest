@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Vendor File | SelassieFest 2027</title>
+<style>
+:root{--bg:#ffffff;--ink:#0e0e0c;--red:#d2292d;--gold:#edbb2e;--blue:#2f6ac0;--green:#1b7a3d;--paper:#fbf8ef;--mono:ui-monospace,Consolas,"Liberation Mono",monospace;--hv:"Arial Black","Helvetica Neue",Impact,Arial,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg)}
+body{color:var(--ink);font:16px/1.5 "Helvetica Neue",Helvetica,Arial,sans-serif;overflow-x:hidden}
+a{color:inherit}
+.nav{display:flex;justify-content:space-between;gap:12px;padding:14px 4vw;font:700 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;border-bottom:3px solid var(--ink)}
+.stage{position:relative;padding:18px 4vw 0}
+.blk{position:absolute;z-index:0}
+.b1{background:var(--red);width:30vw;height:330px;right:21vw;top:24px}
+.b2{background:var(--gold) radial-gradient(circle,var(--ink) 0 22%,transparent 24%) 0 0/26px 26px;width:21vw;height:330px;right:0;top:24px}
+.b3{background-color:var(--blue);background-image:repeating-linear-gradient(90deg,transparent 0 37px,rgba(255,255,255,.6) 37px 40px),repeating-linear-gradient(0deg,transparent 0 37px,rgba(255,255,255,.6) 37px 40px);width:17vw;height:120px;right:54vw;top:250px}
+.logo{position:absolute;z-index:4;right:3vw;top:44px;width:min(15vw,190px);height:auto;background:#fff;border:3px solid var(--ink);padding:8px;box-shadow:8px 8px 0 var(--ink)}
+h1{position:relative;z-index:2;font:900 clamp(24px,3.5vw,58px)/.8 var(--hv);letter-spacing:-.055em;text-transform:uppercase}
+h1 span{display:table}
+h1 .a{color:transparent;background:repeating-linear-gradient(100deg,var(--red) 0 16%,var(--gold) 16% 32%,var(--green) 32% 48%) 0 0/200% 100%;-webkit-background-clip:text;background-clip:text;animation:flow 14s linear infinite}
+h1 .o{margin-top:.04em;color:transparent;background:repeating-linear-gradient(100deg,var(--red) 0 16%,var(--gold) 16% 32%,var(--blue) 32% 48%) 0 0/200% 100%;-webkit-background-clip:text;background-clip:text;animation:flow 14s linear infinite}
+@keyframes flow{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){h1 .o,h1 .a{animation:none}}
+.meta{position:relative;z-index:3;display:flex;flex-wrap:wrap;gap:0;margin:16px 0 0;max-width:760px;border:3px solid var(--ink);background:var(--paper);box-shadow:10px 10px 0 var(--ink)}
+.meta div{padding:10px 16px;border-right:3px solid var(--ink);flex:1;min-width:150px}
+.meta div:last-child{border-right:0}
+.lab{display:block;font:700 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;opacity:.65;margin-bottom:2px}
+.meta b a{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px}.meta b a:hover{background:var(--gold)}
+.meta b{font:900 17px/1.2 var(--hv)}
+.work{position:relative;display:grid;grid-template-columns:1.25fr 1fr;gap:0;padding:26px 4vw 34px;align-items:start}
+.card{position:relative;border:3px solid var(--ink);background:var(--paper);padding:20px}
+.how{box-shadow:12px 12px 0 var(--gold);z-index:1}
+.access{background:var(--blue);color:#fff;margin:14px 0 0 -40px;z-index:2;box-shadow:12px 12px 0 var(--ink);transform:rotate(.8deg)}
+.access .lab{color:#fff}
+#status.access{margin-left:50px;transform:rotate(-.8deg)}
+.how{margin-right:0}
+h2{font:900 clamp(24px,3vw,38px)/.95 var(--hv);text-transform:uppercase;letter-spacing:-.02em;margin-bottom:10px}
+table.adv{width:100%;border-collapse:collapse}
+table.adv th{display:none}
+table.adv td{padding:12px 10px;border-top:3px solid var(--ink);vertical-align:top}
+table.adv td.n{font:900 38px/1 var(--hv);width:1.5em;padding-right:4px}
+table.adv td b{display:block;font:900 19px/1.15 var(--hv);text-transform:uppercase}
+table.adv td span{font-size:14.5px;opacity:.8}
+table.adv td.s{font:700 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;text-align:right;white-space:nowrap;width:8.5em}
+tr.done td{opacity:.45}
+tr.done td.s::before{content:"\2713  "}
+tr.now{background:var(--red)}
+tr.now td{border-top-color:var(--ink);color:#fff;opacity:1}
+tr.now td span{opacity:1}
+tr.now td.s::before{content:"\25B6  "}
+tr.gate{background:repeating-linear-gradient(135deg,var(--gold) 0 10px,#f7d56a 10px 20px)}
+tr.gate td b{font-style:italic}
+table.adv tr:last-child td{border-bottom:3px solid var(--ink)}
+.fine{margin-top:16px;font-size:14px;max-width:46em}
+input{font:700 17px var(--mono);width:100%;padding:12px;border:3px solid var(--ink);background:#fff;color:var(--ink);border-radius:0;margin-top:6px}
+input:focus{outline:4px solid var(--gold);outline-offset:0}
+button{font:900 14px var(--hv);letter-spacing:.06em;text-transform:uppercase;cursor:pointer;border:3px solid var(--ink);background:var(--gold);color:var(--ink);padding:14px 20px;border-radius:0;margin-top:14px;box-shadow:5px 5px 0 var(--ink)}
+button:hover{transform:translate(2px,2px);box-shadow:3px 3px 0 var(--ink)}
+button:disabled{opacity:.5}
+button.link{background:none;border:0;box-shadow:none;color:inherit;padding:0;margin:12px 0 0;font:400 14px Helvetica,Arial,sans-serif;text-transform:none;letter-spacing:0;text-decoration:underline}
+.fine button.link{margin:0}
+.msg{margin-top:14px;min-height:1.4em;font:700 13px/1.5 var(--mono)}
+.small{font-size:13px}
+.file{position:relative;z-index:3;margin:0 4vw;border:3px solid var(--ink);background:var(--paper);box-shadow:12px 12px 0 var(--red);display:grid;grid-template-columns:repeat(4,1fr)}
+.file>div{padding:14px 16px;border-right:3px solid var(--ink);border-bottom:3px solid var(--ink)}
+.file>div:nth-child(4){border-right:0}
+.file .wide{grid-column:1/-1;border-right:0}
+.file .wide:last-of-type{border-bottom:0}
+.chk{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:0 28px}.chk li{display:grid;grid-template-columns:26px 1fr;gap:2px 8px;padding:8px 0;border-top:1px solid #d9d2c2;font:400 13px/1.4 var(--mono)}.chk b{font:700 14px/1.3 var(--mono)}.chk .m{width:20px;height:20px;border:2px solid var(--ink);display:grid;place-items:center;font:900 14px/1 var(--hv)}.chk .got .m{background:var(--green);border-color:var(--green);color:#fff}.chk .part .m{background:var(--gold)}.chk small{display:block;color:#555;font:400 12px/1.35 var(--mono)}@media(max-width:700px){.chk{grid-template-columns:1fr}}
+.chk .sent .m{background:var(--blue);border-color:var(--blue);color:#fff}.send{display:grid;gap:6px;margin-top:8px;max-width:640px}.send label{font:700 12px var(--mono);text-transform:uppercase;letter-spacing:.04em;margin-top:6px}.send select,.send textarea,.send input{font:400 15px var(--mono);padding:9px;border:2px solid var(--ink);background:#fff;width:100%;box-sizing:border-box}.send .go{justify-self:start;margin-top:10px;font:900 14px var(--hv);text-transform:uppercase;background:var(--gold);border:2px solid var(--ink);padding:11px 18px;cursor:pointer}.sentlist{list-style:none;margin:6px 0 0;padding:0}.sentlist li{border-top:1px solid #d9d2c2;padding:8px 0;font:400 13px/1.45 var(--mono);white-space:pre-line}.sentlist small{display:block;color:#555}
+.file .v{font:700 15px/1.45 var(--mono)}
+.file .big{font:900 clamp(20px,2.6vw,32px)/1.05 var(--hv);text-transform:uppercase}
+.photo{padding:14px 16px;border-top:3px solid var(--ink)}
+.photo img{display:block;max-width:210px;max-height:210px;border:3px solid var(--ink)}
+footer{background:var(--ink);color:var(--bg);padding:14px 4vw;font:700 12px var(--mono);letter-spacing:.06em;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+[hidden]{display:none!important}
+@media (max-width:860px){.work{grid-template-columns:1fr;padding-top:22px}.access{margin:24px 0 0;transform:none}.file{grid-template-columns:1fr 1fr}.file>div:nth-child(2n){border-right:0}.b1{width:44vw;right:30vw}.b2{width:30vw}.b3{display:none}.logo{width:26vw;right:4vw;top:30px}h1 .o{margin-left:0}}
+</style></head>
+<body>
+<div class="nav"><span style="display:flex;align-items:center;gap:12px"><img src="/assets/images/selassielogo.png" alt="SelassieFest" style="height:52px;width:auto;margin:-9px 0">Ras Tafari Inc. / Vendor Relations</span><span>SelassieFest 2027 / Marketplace</span></div>
+
+<header class="stage">
+  
+  <h1><span class="a">Vendor</span><span class="o">applications</span></h1>
+  <div class="meta">
+    <div><span class="lab">Event</span><b><a href="/main-stage/book/selassiefest-2027.ics" title="Add to your calendar">Sat 24 Jul 2027</a></b><br><a href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=SelassieFest+2027&amp;dates=20270724/20270725&amp;location=Rainbow+Beach+Park%2C+3111+E+77th+St%2C+Chicago%2C+IL+60649&amp;details=Free+community+roots+reggae+and+cultural+festival+by+Ras+Tafari+Inc.+https%3A%2F%2Fselassiefest.com" target="_blank" rel="noopener" style="font:400 12px var(--mono)">+ Google Calendar</a></div>
+    <div><span class="lab">Venue</span><b><a href="https://www.google.com/maps/search/?api=1&amp;query=Rainbow+Beach+Park+3111+E+77th+St+Chicago+IL+60649" target="_blank" rel="noopener">Rainbow Beach, Chicago</a></b></div>
+    <div><span class="lab">The festival</span><b>Free to the community</b></div>
+  </div>
+</header>
+
+<section class="file" id="actfile" hidden style="margin-top:26px">
+  <div style="grid-column:1/3"><span class="lab">Business</span><span class="big" id="act"></span></div>
+  <div><span class="lab">Category</span><span class="v" id="trackName"></span></div>
+  <div><span class="lab">Last updated</span><span class="v" id="updated"></span></div>
+  <div class="wide"><span class="lab">Where it stands</span><span class="v" id="next"></span></div>
+  <div class="wide"><span class="lab">What we have from you</span><ul class="chk" id="chk"></ul></div>
+  <div class="wide"><span class="lab">Send us a follow-up</span>
+    <form id="sendForm" class="send">
+      <label for="sItem">About</label>
+      <select id="sItem"><option value="goods">What we sell or offer (photos welcome)</option><option value="biz">Business details</option><option value="space">Space, power and water we need</option><option value="permit">Licenses and permits</option><option value="insure">Proof of insurance</option><option value="promo">How we will help promote the festival</option><option value="contact">Contact name, email and phone</option><option value="other">Something else</option></select>
+      <label for="sBody">Your message</label>
+      <textarea id="sBody" rows="4" maxlength="3000" required></textarea>
+      <label for="sLink">Link to a file (optional: photos, permits, insurance, a shared folder)</label>
+      <input id="sLink" type="url" maxlength="500" placeholder="https://">
+      <button type="submit" class="go">Send to SelassieFest</button> <span id="sMsg" class="small" role="status"></span>
+    </form>
+    <div id="sentWrap" hidden><span class="lab" style="margin-top:14px">What you have sent us</span><ul class="sentlist" id="sentList"></ul></div>
+  </div>
+  <div class="photo" id="photoBox" hidden style="grid-column:1/-1"><span class="lab">Picture on file</span><img id="photo" alt=""></div>
+</section>
+
+<main class="work">
+  <section class="card how">
+    <h2 id="tabletitle">The Application Process</h2>
+    <table class="adv" aria-label="Request stages"><thead><tr><th></th><th>Stage</th><th id="stcol"></th></tr></thead><tbody id="rows"></tbody></table>
+    <p class="fine">A place in this process is not a confirmed space. Nothing is committed on either side until terms are agreed in writing.</p>
+    <p class="fine"><button type="button" class="link" id="play">Listen to this summary</button> &middot; <a href="#" id="readlink">read it</a></p>
+    <p class="fine" id="script" hidden>SelassieFest is Saturday, July 24, 2027, at Rainbow Beach in Chicago, and it is free to the community. This page shows where your vendor application stands. There are five steps: received, in review, shortlist, invitation, and confirmed. Being in review or on the shortlist is not a confirmed space. Nothing is committed on either side until terms are agreed in writing. Under your business name is a checklist of what we have from you and what we still need: your business details, what you will sell or offer, the space, power and water you need, the licenses and permits you hold, including food permits for food vendors, proof of insurance if you carry it, how you will help promote the festival, and a contact name, email address and phone number. To add anything, use the follow-up form on this page. Thank you for asking to be part of SelassieFest.</p>
+  </section>
+
+  <aside>
+    <div class="card access" id="login">
+      <h2>Open your file</h2>
+      <form id="emailForm">
+        <label><span class="lab">Email you wrote from</span><input id="email" type="email" autocomplete="email" required></label>
+        <button>Send sign-in code</button>
+      </form>
+      <form id="codeForm" hidden>
+        <label><span class="lab">Six-digit code from your email</span><input id="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>
+        <button>Open file</button><br>
+        <button type="button" class="link" id="back">Use a different email</button>
+      </form>
+      <p class="msg" id="msg" role="status"></p>
+      <div class="small" style="margin-top:16px;padding-top:12px;border-top:1px solid rgba(255,255,255,.4)">
+        <b>Not on file yet?</b> Email <b id="addr">stephen@selassiefest.com</b> with:
+        <ul style="margin:6px 0 8px 18px">
+          <li>Your business name, city and website or social page</li>
+          <li>What you will sell or offer, with a photo or two</li>
+          <li>The space, power and water you need</li>
+          <li>Licenses and permits you hold (food permits for food vendors)</li>
+          <li>How you will help promote the festival</li>
+          <li>A contact name, email and phone number</li>
+        </ul>
+        <a href="#" id="copy" style="margin-right:14px">Copy email address</a><a href="mailto:stephen@selassiefest.com?subject=SelassieFest%202027%20vendor%20application">Open in my mail app</a><span id="copied" hidden> Copied.</span>
+      </div>
+    </div>
+    <div class="card access" id="status" hidden>
+      <h2>Signed in</h2>
+      <p class="small">We update this page as your request moves.</p>
+      <button type="button" class="link" id="out">Sign out</button>
+    </div>
+  </aside>
+</main>
+
+<footer><span>Ras Tafari Inc. &middot; 501(c)(3) &middot; EIN 42-3036705</span><span>(872) 255-9333 &middot; <a href="/">selassiefest.com</a></span></footer>
+
+<script>
+(function(){
+  var API = 'https://xdjbgcqaynnzykrglgnf.supabase.co/functions/v1/vendor-portal';
+  var KEY = 'sb_publishable_1B4Musk5YF23XHb_BEOiTA_w1DGM5P4';
+  var $ = function(id){ return document.getElementById(id); };
+  var email = '';
+  var STEPS = [
+    ['Received','Your application is logged and you are added to this system.'],
+    ['In review','We review applications for the 2027 marketplace.'],
+    ['Shortlist','Under serious consideration. This is not a confirmed space.'],
+    ['Invitation','A written invitation with the terms is sent by email and answered by email.'],
+    ['Confirmed','Terms are agreed; we then coordinate setup details.']
+  ];
+
+  function draw(now, track){
+    var rows = STEPS.map(function(s, i){ return {n:i + 1, t:s[0], d:s[1], cls:'', st:''}; });
+    if (now) {
+      rows.forEach(function(r){ r.cls = r.n < now ? 'done' : r.n === now ? 'now' : ''; r.st = r.n < now ? 'Done' : r.n === now ? 'Current' : 'Pending'; });
+    }
+    $('rows').innerHTML = '';
+    rows.forEach(function(r){
+      var tr = document.createElement('tr'); tr.className = r.cls;
+      tr.innerHTML = '<td class="n"></td><td><b></b><span></span></td><td class="s"></td>';
+      tr.children[0].textContent = r.n; tr.querySelector('b').textContent = r.t; tr.querySelector('span').textContent = r.d; tr.children[2].textContent = r.st;
+      $('rows').appendChild(tr);
+    });
+  }
+  draw(0);
+
+  function call(body){
+    return fetch(API, {method:'POST', headers:{'Content-Type':'application/json', apikey:KEY}, body:JSON.stringify(body)})
+      .then(function(r){ return r.json().then(function(d){ if(!r.ok) throw new Error(d.error || 'error'); return d; }); });
+  }
+
+  function show(s){
+    var now = Math.min(Math.max(s.stage, 1), 5);
+    draw(now, s.track);
+    $('tabletitle').textContent = 'Where your application stands';
+    $('stcol').textContent = 'Status';
+    $('act').textContent = s.act;
+    $('trackName').textContent = ({food:'Food vendor', goods:'Goods and crafts', service:'Service or information'})[s.track] || 'Not yet classified';
+    var stepDefault = {1:'We have your application and will review it.', 2:'We are reviewing your application.', 3:'You are on our shortlist. This is not yet a confirmed space.', 4:'We have sent you an invitation. Please reply to it by email.', 5:'Your space is confirmed. We will be in touch about setup.'};
+    $('next').textContent = s.next || stepDefault[now];
+    $('updated').textContent = s.updated ? new Date(s.updated).toLocaleDateString('en-US', {month:'long', day:'numeric', year:'numeric'}) : '\u2014';
+    var ITEMS = [['req','Your application'],['biz','Business details: name, city, website or social page'],['goods','What you will sell or offer'],['space','Space, power and water you need'],['permit','Licenses and permits (food permits for food vendors)'],['insure','Proof of insurance, or tell us you have none'],['promo','How you will help promote the festival'],['contact','Contact name, email and phone']];
+    var rc = s.received || {}; $('chk').innerHTML = '';
+    function fmt(d){ return new Date(d + 'T12:00:00').toLocaleDateString('en-US', {month:'short', day:'numeric'}); }
+    ITEMS.forEach(function(it){
+      var r = rc[it[0]] || {s:'need'}, li = document.createElement('li'); li.className = r.s;
+      var mine = (s.sent || []).filter(function(m){ return m.item === it[0]; })[0];
+      if (mine && r.s !== 'got') { r = {s:'sent', d:mine.created_at.slice(0,10), n:'we are reviewing it'}; li.className = 'sent'; }
+      var lab = r.s === 'sent' ? 'Sent by you ' + fmt(r.d) : r.s === 'got' ? 'Received' + (r.d ? ' ' + fmt(r.d) : '') : r.s === 'part' ? 'Partly received' + (r.d ? ' ' + fmt(r.d) : '') : 'Still needed';
+      li.innerHTML = '<span class="m"></span><span><b></b><small></small></span>';
+      li.querySelector('.m').textContent = r.s === 'got' ? '\u2713' : r.s === 'sent' ? '\u2191' : r.s === 'part' ? '~' : '';
+      li.querySelector('b').textContent = it[1]; li.querySelector('small').textContent = lab + (r.n ? ': ' + r.n : '');
+      $('chk').appendChild(li);
+    });
+    drawSent(s.sent || []);
+    if (s.photo) { $('photo').src = s.photo; $('photo').alt = s.act; $('photoBox').hidden = false; } else { $('photoBox').hidden = true; }
+    $('actfile').hidden = false; $('login').hidden = true; $('status').hidden = false;
+  }
+
+  var ITEMNAMES = {biz:'Business details',goods:'What we offer',space:'Space needs',permit:'Permits',insure:'Insurance',promo:'Promotion',contact:'Contact details',other:'Other'};
+  function drawSent(list){
+    $('sentList').innerHTML = ''; $('sentWrap').hidden = !list.length;
+    list.forEach(function(m){
+      var li = document.createElement('li');
+      li.innerHTML = '<small></small><span></span>';
+      li.querySelector('small').textContent = new Date(m.created_at).toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'}) + ' \u00b7 ' + (ITEMNAMES[m.item] || m.item);
+      li.querySelector('span').textContent = m.body + (m.link ? '\nLink: ' + m.link : '');
+      $('sentList').appendChild(li);
+    });
+  }
+  $('sendForm').onsubmit = function(e){
+    e.preventDefault();
+    var btn = this.querySelector('button'); btn.disabled = true; $('sMsg').textContent = 'Sending...';
+    call({action:'send', token:sessionStorage.getItem('sfVendor'), item:$('sItem').value, body:$('sBody').value, link:$('sLink').value}).then(function(d){
+      $('sBody').value = ''; $('sLink').value = ''; $('sMsg').textContent = 'Sent. We will read it and update this page.';
+      return call({action:'status', token:sessionStorage.getItem('sfVendor')});
+    }).then(function(d){ if (d && d.status) show(d.status); })
+      .catch(function(err){ $('sMsg').textContent = err.message === 'link' ? 'That link must start with https://' : err.message === 'limit' ? 'You have sent a lot today. Please try again tomorrow.' : err.message === 'session' ? 'Your sign-in expired. Please sign in again.' : 'That did not go through. Please try again.'; })
+      .finally(function(){ btn.disabled = false; });
+  };
+
+  $('emailForm').onsubmit = function(e){
+    e.preventDefault();
+    var btn = this.querySelector('button'); btn.disabled = true;
+    email = $('email').value.trim();
+    call({action:'request', email:email}).then(function(){
+      $('emailForm').hidden = true; $('codeForm').hidden = false;
+      $('msg').textContent = 'If that address is on file, a code is on its way (check spam). Any code from the last 30 minutes works.';
+      $('code').focus();
+    }).catch(function(){ $('msg').textContent = 'That did not go through. Please try again shortly.'; })
+      .finally(function(){ btn.disabled = false; });
+  };
+
+  function finish(d){
+    if (d.staff) { sessionStorage.setItem('sfVendorStaff', d.token); location.href = '/marketplace/my-file/staff/'; return; }
+    sessionStorage.setItem('sfVendor', d.token); $('msg').textContent = ''; show(d.status);
+  }
+  // One-press sign-in from the emailed button. The address and code ride in the # part, which is never sent to any server, and are removed from the address bar at once.
+  var hp = new URLSearchParams(location.hash.slice(1));
+  if (hp.get('e') && hp.get('c')) {
+    email = hp.get('e'); history.replaceState(null, '', location.pathname);
+    $('msg').textContent = 'Opening your file...';
+    call({action:'verify', email:email, code:hp.get('c')}).then(finish)
+      .catch(function(){ $('msg').textContent = 'That link has expired. Enter your email below and we will send a new one.'; });
+  }
+
+  $('codeForm').onsubmit = function(e){
+    e.preventDefault();
+    call({action:'verify', email:email, code:$('code').value.trim()}).then(function(d){
+      if (d.staff) { sessionStorage.setItem('sfVendorStaff', d.token); location.href = '/marketplace/my-file/staff/'; return; }
+      sessionStorage.setItem('sfVendor', d.token); $('msg').textContent = ''; show(d.status);
+    }).catch(function(){ $('msg').textContent = 'That code did not work. Check it, or start again.'; });
+  };
+
+  $('back').onclick = function(){ $('codeForm').hidden = true; $('emailForm').hidden = false; $('msg').textContent = ''; };
+  $('out').onclick = function(){ sessionStorage.removeItem('sfVendor'); location.href = location.pathname; };
+  $('copy').onclick = function(e){ e.preventDefault(); var t='stephen@selassiefest.com'; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).catch(function(){ var r=document.createRange(); r.selectNode($('addr')); var g=getSelection(); g.removeAllRanges(); g.addRange(r); }).then(function(){ $('copied').hidden=false; }); };
+  $('readlink').onclick = function(e){ e.preventDefault(); $('script').hidden = !$('script').hidden; };
+
+  var playing = false;
+  function label(){ $('play').textContent = playing ? 'Stop' : 'Listen to this summary'; }
+  $('play').onclick = function(){
+    if (!window.speechSynthesis) { $('script').hidden = false; return; }
+    if (playing) { playing = false; speechSynthesis.cancel(); label(); return; }
+    var u = new SpeechSynthesisUtterance($('script').textContent);
+    u.rate = .95; u.onend = u.onerror = function(){ playing = false; label(); };
+    playing = true; label(); speechSynthesis.speak(u);
+  };
+
+  // Preview with made-up data, on this computer only.
+  var demo = new URLSearchParams(location.search).get('demo');
+  if (demo && /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
+    show({act:'Sample vendor (preview)', track:'goods', stage:2, updated:new Date().toISOString()});
+  } else if (sessionStorage.getItem('sfVendor')) {
+    call({action:'status', token:sessionStorage.getItem('sfVendor')}).then(function(d){ if (d.status) show(d.status); else sessionStorage.removeItem('sfVendor'); })
+      .catch(function(){ sessionStorage.removeItem('sfVendor'); });
+  }
+})();
+</script>
+</body>
+</html>
