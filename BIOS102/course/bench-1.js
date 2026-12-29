@@ -62,8 +62,8 @@
   B['R1'] = Q.map(function (q, k) { return ask('q' + (k + 1), 'Question ' + (k + 1) + ' of 5', q[0], q[1], 17, true); }).concat([{ type: 'look', prompt: 'Say out loud: which one would you still miss on the exam?' }]);
   B['P2'] = [
     { type: 'act', head: 'Read before you predict', page: 38, btn: 'I read it', say: ['Hypothesis/Prediction Worksheet EXTRA CREDIT (up to 2 points). To be done on CANVAS: Due by the beginning of your lab period NEXT WEEK', 'When setting up your predictions, think about what you have learned about Pilobolus crystallinus: the sporangium (capsule with spores) is discharged as a unit when moisture and light conditions are appropriate. The sticky sporangium is propelled as far as 2 meters, reaching and sticking to grass leaves that will be eaten by an animal –horse, cow or rabbit. The intact sporangia pass through the animal’s digestive tract and are excreted, and the spores germinate in the fresh dung, thus completing the life cycle.'] },
-    { type: 'ask', id: 'h', head: 'Your hypothesis', q: 'Write your hypothesis.', page: 38 },
-    { type: 'ask', id: 'p', head: 'Your prediction', q: 'Write your prediction.', page: 38 },
+    { type: 'ask', id: 'h', head: 'Your hypothesis', q: 'Write your hypothesis.' },
+    { type: 'ask', id: 'p', head: 'Your prediction', q: 'Write your prediction.' },
     { type: 'look', prompt: 'Look back: does your prediction say what you will see in each dish?' }
   ];
 

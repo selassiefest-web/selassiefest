@@ -73,7 +73,7 @@
   BK.week(8, '95–107', [
     ['Planaria', [
       { c: 'A1a', n: 'Ala. Living Planaria', p: 95, g: ['Before you watch: will it move faster with the light on or off?', ['Light on', 'Light off']],
-        a: [['Get one', 'With your pannef, obtain a living Dugesia (Planaria) in a Petri dish and take it back to your desk.', 'It is at my desk'], ['Watch it move', 'Using the dissecting microscope, notice their morphology and how they move by positioning the animal in the center of the dish and following its movement.', 'I watched it move']],
+        a: [['Get one', 'With your partner, obtain a living Dugesia (Planaria) in a Petri dish and take it back to your desk.', 'It is at my desk'], ['Watch it move', 'Using the dissecting microscope, notice their morphology and how they move by positioning the animal in the center of the dish and following its movement.', 'I watched it move']],
         d: 'Next, make a sketch of this animal.', l: ['Eyespots', 'Auricles (lateral lobes of head)', 'Pharynx region (bracket)'],
         q: [['1. Movement', 'Describe how does the Planaria moves.'], ['2. Light', 'Does it move faster or slower with the light on? (circle one). What is a possible reason for this?'], ['4. Feeding', 'Finally put a pinch of boiled egg in with the Planaria. Does it eat? If so, describe the feeding process.']],
         t: [{ type: 'act', head: 'Return it', say: 'When done with this section, please return the Planaria to the appropriate jar labeled “Used Planaria.”', btn: 'Planaria returned' }] },
