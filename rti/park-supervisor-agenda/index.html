@@ -562,6 +562,17 @@ const SECTIONS = [
   ]
  },
  {
+  "id": "signs",
+  "t": "Signs and display",
+  "w": "So neighbors and drivers passing the park can see what is happening.",
+  "qs": [
+   {"id": "sign01", "p": "m", "t": "May we post a flag or banner that drivers can see, and where?"},
+   {"id": "sign02", "p": "m", "t": "May signs stay up between events, or only during them?"},
+   {"id": "sign03", "p": "m", "t": "Are ground stakes allowed in the lawn?"},
+   {"id": "sign04", "p": "s", "t": "What may the stage carry, and how may banners be attached to it?"}
+  ]
+ },
+ {
   "id": "next",
   "t": "Next steps and follow-through (ask these last)",
   "w": "Do not leave without owners and dates.",
@@ -590,6 +601,7 @@ const SECTIONS = [
  }
 ];
 const SCHED = "<div class=\"sched\" contenteditable=\"true\"><p><b>Our proposed Rainbow Wednesdays, 6:00 to 8:30 pm</b> (<a href=\"/rainbow-wednesdays/proposal.html\" target=\"_blank\" rel=\"noopener\">see the full schedule</a>)</p><ol><li><b>June 2</b> Opening Night: Rainbow Rising</li><li><b>June 9</b> Chicago House</li><li><b>June 16</b> Freedom Sounds (Juneteenth week)</li><li><b>June 23</b> Riddim &amp; Steel</li><li><b>June 30</b> Footwork &amp; Juke</li><li><b>July 7</b> Old School / New School</li><li><b>July 14</b> Afrobeats &amp; Amapiano</li><li><b>July 21</b> Roots &amp; Culture</li><li><b>July 28</b> Soul &amp; R&amp;B Sing-Along</li><li><b>Aug. 4</b> Gospel at Sunset</li><li><b>Aug. 11</b> Back-to-School Youth Takeover</li><li><b>Aug. 18</b> Band Meets Booth</li><li><b>Aug. 25</b> Theme Clash Semifinals</li><li><b>Sept. 1</b> Season Finale: The Rainbow Crown</li></ol></div>";
+const SIGNS = '<div class="sched" contenteditable="true"><p><b>Display ideas to discuss</b></p><ol><li>15 ft two-sided blade flag, seen from the road</li><li>4 x 8 ft outdoor banner for the stage</li><li>10.5 ft two-sided blade flag</li><li>Two 7.5 ft two-sided feather flags, one each side of the stage</li><li>Two-sided retractable banner, for people on foot</li><li>6 ft printed table throw</li><li>10 ft event tent with our logo</li><li>T-shirts for the young DJs</li></ol></div>';
 const TIMETABLE = [
  ['welcome','0 to 5','<b>Welcome and introductions</b>','Thank the Park Supervisor for the time.'],
  ['where','5 to 10','<b>Where we are</b>','The approval and the 2027 plan.'],
@@ -599,7 +611,8 @@ const TIMETABLE = [
  ['fest','37 to 62','<b>D. SelassieFest 2027</b>','Tents, fencing, hours, vendors, sound, safety and contacts.'],
  ['day','62 to 68','<b>E. Day to day</b>','Sign-up, background checks, promotion and contacts.'],
  ['park','68 to 80','<b>F. Parking and drop-off</b>','Wednesday lots and drop-off, then festival day.'],
- ['next','80 to 90','<b>G. Next steps</b>','Read back owners and dates.']
+ ['signs','80 to 85','<b>G. Signs and display</b>','What we may post, where and for how long.'],
+ ['next','85 to 90','<b>H. Next steps</b>','Read back owners and dates.']
 ];
 const ORGANIZER = {n:'Stephen Henry', e:'stephen@selassiefest.com'};
 const SYNC_KEY = new URLSearchParams(location.search).get('k');
@@ -622,7 +635,7 @@ function rowHTML(id){
 }
 (function build(){
   $('qsections').innerHTML = SECTIONS.map((s,n)=>{
-    const sched = s.id==='wed' ? SCHED.replace('<div class="sched" contenteditable="true">','<div class="sched" contenteditable="true" data-u="wed.sched">') : '';
+    const sched = s.id==='wed' ? SCHED.replace('<div class="sched" contenteditable="true">','<div class="sched" contenteditable="true" data-u="wed.sched">') : s.id==='signs' ? SIGNS.replace('<div class="sched" contenteditable="true">','<div class="sched" contenteditable="true" data-u="signs.ideas">') : '';
     return '<section class="qs" id="s-'+s.id+'" data-sec="'+s.id+'"><h2><span class="n">'+'ABCDEFGHIJ'[n]+'</span><span contenteditable="true" data-u="'+s.id+'.h">'+s.t+'</span></h2>'
      +'<p class="why" contenteditable="true" data-u="'+s.id+'.w">'+s.w+'</p>'+sched
      +'<div class="list">'+s.qs.map(q=>qHTML(q.id,q.p,q.t,false)).join('')+'</div><button class="add" type="button">+ Add a question</button></section>';
