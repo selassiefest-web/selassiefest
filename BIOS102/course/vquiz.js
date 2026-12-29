@@ -38,6 +38,7 @@
       host.querySelectorAll('[data-part]').forEach(function (b) { var Q = parts[+b.dataset.part], n = answered(Q); b.querySelector('small').textContent = n === Q.items.length ? '✓ ' + right(Q) + '/' + n : n + '/' + Q.items.length; });
     }
 
+    function readFirst(P) { return '<details class="tile"' + (answered(P) ? '' : ' open') + '><summary><b>Read first</b></summary>' + P.read + '</details>'; }
     function show(k) {
       stop(); p = k; open = null; stopped = false; clipEnd = 0; round = null;
       var P = parts[p];
@@ -48,7 +49,7 @@
           [['play', '▶ Play / Pause'], ['stop', '■ Stop'], ['-10', '⏪ -10s'], ['-5', '◀ -5s'], ['5', '+5s ▶'], ['10', '+10s ⏩']].map(function (c) {
             return '<button type="button" data-' + (isNaN(+c[0]) ? 'do="' + c[0] : 'skip="' + c[0]) + '">' + c[1] + '</button>';
           }).join('') + '<a href="https://www.youtube.com/watch?v=' + P.yt + '" target="_blank" rel="noopener">YouTube</a></p><div class="vq-bar"><i></i></div><p class="vq-score" aria-live="polite"></p></div>' : '') +
-        '<div>' + (P.read ? '<details class="tile"' + (answered(P) ? '' : ' open') + '><summary><b>Read first</b></summary>' + P.read + '</details>' : '') + '<p class="vq-dots" aria-label="Questions in this part"></p><section class="vq-side tile" aria-live="polite"></section>' +
+        (!P.yt && P.read ? '<div>' + readFirst(P) + '</div>' : '') + '<div>' + (P.yt && P.read ? readFirst(P) : '') + '<p class="vq-dots" aria-label="Questions in this part"></p><section class="vq-side tile" aria-live="polite"></section>' +
         '<p class="vq-again"><b>From memory:</b> <button type="button" data-practice="5">' + Math.min(5, P.items.length) + ' quick questions</button> <button type="button" data-practice="0">All ' + P.items.length + '</button></p></div></div></div>';
       dots();
       if (!P.yt) return answered(P) || S.guess[P.id] !== undefined ? nextRead() : intro();
@@ -132,7 +133,7 @@
       host.querySelectorAll('[data-opt]').forEach(function (b) { b.disabled = true; if (+b.dataset.opt === x.a) b.classList.add('yes'); else if (+b.dataset.opt === k) b.classList.add('no'); });
       $('.vq-sure').hidden = true; $('[data-do="submit"]').hidden = true; $('.vq-when').textContent = '';
       var said = ok ? (sure === 2 ? 'Right, and you knew it.' : 'Right. You knew more than you thought: say why in one sentence.') : (sure === 2 ? 'You were sure, and it was not so. Stop here: this is the one worth your time.' : 'Good to find out now.');
-      $('.vq-fb').innerHTML = '<div class="key"><b>' + (ok ? 'Correct! (1 point)' : 'Incorrect. The answer is: ' + esc(x.opts[x.a])) + '</b><br>' + said + (x.x ? '<br>' + esc(x.x) : '') + '</div><p><button type="button" class="go" data-do="on">' + (round ? 'Next' : 'Continue') + '</button>' + (!ok && P.yt ? ' <button type="button" data-do="replay">🔊 Hear the answer again (' + clock(x.from) + ' to ' + clock(x.at) + ')</button>' : '') + '</p><p class="vq-heard" role="status"></p>' + (!ok && P.read ? '<div class="key"><b>Read it again:</b>' + P.read + '</div>' : '');
+      $('.vq-fb').innerHTML = '<div class="key"><b>' + (ok ? 'Correct! (1 point)' : 'Incorrect. The answer is: ' + esc(x.opts[x.a])) + '</b><br>' + said + (x.x ? '<br>' + esc(x.x) : '') + '</div><p><button type="button" class="go" data-do="on">' + (round ? 'Next' : 'Continue') + '</button>' + (!ok && P.yt ? ' <button type="button" data-do="replay">🔊 Hear the answer again (' + clock(x.from) + ' to ' + clock(x.at) + ')</button>' : '') + '</p><p class="vq-heard" role="status"></p>' + (!ok && P.read ? '<div class="key">Look again at the drawing and the reading.</div>' : '');
     }
     function grade() {
       var P = parts[p], x = P.items[open], pick = $('[data-opt][aria-pressed="true"]'), sureB = $('[data-sure][aria-pressed="true"]'); if (!pick || !sureB) return;
@@ -192,11 +193,11 @@
   };
 
   var CSS = '.vq-parts{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px}.vq-parts button{flex:1 0 auto;text-align:left;min-height:44px}.vq-parts small{display:block}' +
-    '.vq-parts [aria-current]{background:#1b4d3e;color:#fff}.vq-grid{display:grid;grid-template-columns:3fr 2fr;gap:12px;align-items:start}.vq-grid.reading{grid-template-columns:minmax(0,720px)}' +
+    '.vq-parts [aria-current]{background:#1b4d3e;color:#fff}.vq-grid{display:grid;grid-template-columns:3fr 2fr;gap:12px;align-items:start}.vq-grid.reading{grid-template-columns:1fr 1fr}' +
     '.vq-frame{aspect-ratio:16/9;background:#000}.vq-frame iframe{width:100%;height:100%;border:0;display:block}.vq-ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.vq-ctl button{min-height:44px;min-width:44px}.vq-bar{height:8px;background:#e3d9c8;border-radius:4px;overflow:hidden}.vq-bar i{display:block;height:100%;background:#1b4d3e;width:0}.vq-score{text-align:center;font-weight:700}.vq-nav{display:flex;gap:8px}.vq-nav button{min-height:44px}.vq-nav .go{flex:1}.vq-nav [disabled]{opacity:.45}.vq-again button{min-height:44px}.vq-opts b{display:inline-block;width:28px;height:28px;line-height:28px;border-radius:50%;background:#e3d9c8;color:#000;text-align:center;margin-right:10px}.vq-sure [aria-pressed=true]{background:#1b4d3e;color:#fff}.vq-side h2 small{font-weight:400;font-size:13px}' +
     '.vq-dots{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 6px}.vq-dots span{width:28px;height:28px;border-radius:50%;border:2px solid #cfc6ab;display:grid;place-items:center;font-size:14px}' +
     '.vq-dots .ok{background:#1b4d3e;border-color:#1b4d3e;color:#fff}.vq-dots .no{background:#8a3d1f;border-color:#8a3d1f;color:#fff}.vq-dots .now{outline:3px solid #e0a82e}' +
     '.vq-opts{display:flex;flex-direction:column;gap:8px}.vq-opts button{text-align:left;min-height:44px}.vq-opts [aria-pressed=true]{outline:3px solid #1b4d3e}' +
     '.vq-opts .yes{background:#d9efdc;border-color:#2e7d32;color:#000}.vq-opts .no{background:#f8d7da;border-color:#8a3d1f;color:#000}.vq-sure button{min-height:44px}' +
-    '@media (max-width:760px){.vq-grid{grid-template-columns:minmax(0,1fr)}}';
+    '@media (max-width:760px){.vq-grid,.vq-grid.reading{grid-template-columns:minmax(0,1fr)}}';
 })();

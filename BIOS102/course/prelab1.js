@@ -58,8 +58,49 @@ window.PRELAB1 = (function () {
       I("Taxon A is more closely related to Taxon C than to Taxon B.", ["False", "True"])]) }
   ];
 
-  var TIK = list(['A fossil fish about 375 million years old, found in 2004 in the Canadian Arctic.', 'Like a fish: fins, scales and gills.', 'Like a tetrapod: a flat head like a crocodile’s, a neck, sturdy ribs and strong bones in its front fins.', 'It could prop itself up in shallow water, but not walk as an amphibian does.']) +
-    '<p><a href="https://tiktaalik.uchicago.edu/meetTik.html" target="_blank" rel="noopener">The University of Chicago page</a></p>';
+  // Tiktaalik on our own page: our drawing, animated, so nothing waits on another site. Facts from the course reading.
+  var TIKS = [['fins', 'Fins with rays', 'fish'], ['scales', 'Scales', 'fish'], ['gills', 'Gills', 'fish'], ['head', 'Flat head, eyes on top', 'tetrapod'],
+    ['neck', 'A neck', 'tetrapod'], ['ribs', 'Sturdy ribs', 'tetrapod'], ['bones', 'Strong bones in the front fin', 'tetrapod']];
+  var BODY = 'M40 212 Q60 188 120 184 Q150 196 180 180 Q270 160 380 188 Q450 202 500 208 L500 220 Q430 232 350 234 Q250 244 170 232 Q110 232 40 222 Z';
+  var TIKSVG = '<svg class="tik" viewBox="0 0 600 300" role="img" aria-label="Animated drawing of Tiktaalik pushing itself up on its front fins in shallow water">' +
+    '<rect width="600" height="300" fill="#dbeaf0"/><path class="wave" d="M-60 100 q30 -10 60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0" fill="none" stroke="#2F6AC0" stroke-width="3"/>' +
+    '<path d="M0 272 Q150 262 300 272 T600 270 V300 H0Z" fill="#c9b48a"/>' +
+    '<g class="lift"><g class="tail"><path class="p p-fins" d="M492 208 Q540 180 572 188 Q548 214 574 242 Q536 240 492 220Z" fill="#8a7a55"/><path class="p p-fins" d="M498 212 L560 192 M498 214 L562 214 M498 217 L560 236" stroke="#4d4330" stroke-width="2" fill="none"/></g>' +
+    '<path d="' + BODY + '" fill="#a99a6c" stroke="#4d4330" stroke-width="3"/>' +
+    '<path class="p p-scales" d="' + [0, 1, 2].map(function (r) { return Array.apply(null, Array(13)).map(function (x, i) { return 'M' + (215 + i * 20 + r * 8) + ' ' + (190 + r * 13) + 'q8 7 0 13'; }).join(''); }).join('') + '" fill="none" stroke="#6d6142" stroke-width="2"/>' +
+    '<path class="p p-ribs" d="M222 190q14 20 4 40M246 188q14 21 4 42M270 188q14 21 4 42M294 190q14 20 4 40M318 192q13 19 4 37" fill="none" stroke="#f3ead2" stroke-width="3" stroke-linecap="round"/>' +
+    '<path class="p p-gills gill" d="M140 200q8 12 0 25M150 199q8 12 0 27M160 198q8 13 0 29" fill="none" stroke="#7a2f24" stroke-width="3" stroke-linecap="round"/>' +
+    '<g class="p p-head"><path d="M40 212 Q60 188 120 184 L132 190 L132 230 Q90 231 40 222Z" fill="#b7a878" stroke="#4d4330" stroke-width="3"/><circle cx="84" cy="186" r="9" fill="#EDE6D0" stroke="#4d4330" stroke-width="3"/><circle cx="84" cy="184" r="3.5"/><path d="M42 218 Q75 222 108 216" fill="none" stroke="#4d4330" stroke-width="2"/></g>' +
+    '<path class="p p-neck" d="M124 185 Q150 201 176 181 L176 190 Q150 209 124 194Z" fill="#8a7a55"/>' +
+    '<path d="M362 226 q26 14 44 36 q-30 0 -52 -26z" fill="#8a7a55" stroke="#4d4330" stroke-width="2"/></g>' +
+    '<g class="arm"><path d="M186 216 Q214 224 196 252 Q190 266 150 270 L142 262 Q170 256 174 240 Q166 222 186 216Z" fill="#97875c" stroke="#4d4330" stroke-width="3"/>' +
+    '<path class="p p-bones" d="M188 222 L190 238 M188 243 L180 254 M195 242 L190 256" fill="none" stroke="#f3ead2" stroke-width="6" stroke-linecap="round"/>' +
+    '<path class="p p-fins" d="M176 260 L148 268 M182 262 L160 271 M188 260 L176 271" fill="none" stroke="#4d4330" stroke-width="2"/></g></svg>';
+  var TIKSTEPS = [['1. Find the gap', 'Lobe-finned fish are in rocks 390 to 380 million years old. The first four-legged animals show up about 363 million years ago. The in-between animal should be between them.'],
+    ['2. Pick rocks of that age', 'They needed Devonian rock from freshwater streams, not the ocean.'],
+    ['3. Find it bare at the surface', 'Geologic maps showed one unexplored place: the Canadian Arctic.'],
+    ['4. Go and dig', 'The search started in 1999 and Tiktaalik turned up in 2004. It was predicted before it was found.']];
+  var TIK = '<div class="tikbox">' + TIKSVG + '<p><button type="button" data-tikmove aria-pressed="false">⏸ Pause the motion</button></p>' +
+    '<p><b>Tap a feature. It lights up. Then decide: fish or tetrapod?</b></p><p class="wpick">' + TIKS.map(function (t) { return '<button type="button" data-tik="' + t[0] + '">' + t[1] + '</button>'; }).join(' ') + '</p>' +
+    '<p class="tikask" hidden><button type="button" data-kind="fish">🐟 Fish</button> <button type="button" data-kind="tetrapod">🦎 Tetrapod</button></p><p class="tiksay" role="status"></p>' +
+    '<p><b>How did they know where to look? Guess, then tap.</b></p>' + TIKSTEPS.map(function (s) { return '<details class="peek"><summary>' + s[0] + '</summary><p>' + s[1] + '</p></details>'; }).join('') +
+    '<p><small>About 375 million years old, 3 to 9 feet long. It could prop itself up in shallow water but not walk. Source: University of Chicago, Meet Tiktaalik roseae.</small></p></div>' +
+    '<style>.tik{width:100%;height:auto;border-radius:10px}.tikbox button{min-height:44px}.tikbox .on{background:#1b4d3e;color:#fff}.peek summary{min-height:44px;cursor:pointer;font-weight:700}' +
+    '.tik .lift{animation:tiklift 4s ease-in-out infinite}.tik .arm{animation:tikarm 4s ease-in-out infinite;transform-origin:170px 270px}.tik .tail{animation:tiktail 1.6s ease-in-out infinite;transform-origin:495px 214px}.tik .wave{animation:tikwave 5s linear infinite}.tik .gill{animation:tikgill 2s ease-in-out infinite}' +
+    '@keyframes tiklift{0%,100%{transform:translateY(12px)}50%{transform:translateY(-22px)}}@keyframes tikarm{0%,100%{transform:scaleY(.77)}50%{transform:scaleY(1.45)}}@keyframes tiktail{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}@keyframes tikwave{to{transform:translateX(60px)}}@keyframes tikgill{50%{opacity:.45}}' +
+    '.tik.still *{animation-play-state:paused}.tik[data-on] .p{opacity:.25;animation:none}' +
+    TIKS.map(function (t) { return '.tik[data-on=' + t[0] + '] .p-' + t[0] + '{opacity:1;filter:drop-shadow(0 0 5px #EDBB2E) drop-shadow(0 0 3px #D2292D)}'; }).join('') +
+    '@media (prefers-reduced-motion:reduce){.tik *{animation:none!important}}</style>';
+  if (typeof document !== 'undefined') document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.tikbox button'); if (!b) return;
+    var box = b.closest('.tikbox'), svg = box.querySelector('.tik'), say = box.querySelector('.tiksay');
+    if (b.hasAttribute('data-tikmove')) { var off = svg.classList.toggle('still'); b.textContent = off ? '▶ Play the motion' : '⏸ Pause the motion'; return; }
+    var t = TIKS.filter(function (x) { return x[0] === (b.dataset.tik || svg.getAttribute('data-on')); })[0]; if (!t) return;
+    if (b.dataset.tik) {
+      svg.setAttribute('data-on', t[0]); box.querySelectorAll('[data-tik]').forEach(function (x) { x.classList.toggle('on', x === b); });
+      box.querySelector('.tikask').hidden = false; say.textContent = t[1] + ': fish or tetrapod?';
+    } else say.textContent = (b.dataset.kind === t[2] ? '✔ Yes. ' : '✘ Not quite. ') + t[1] + ' is ' + (t[2] === 'fish' ? 'like a fish.' : 'like a tetrapod (four-legged animal).');
+  });
 
   var EVOLUTION = [
     { id: 'e', label: 'Evolution 101', yt: 'JUM6NOARlO4', file: '/BIOS102/course/video/evolution-101.mp4', key: '~ef0230f6d4', items: [
