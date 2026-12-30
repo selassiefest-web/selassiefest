@@ -169,13 +169,26 @@
     var ok;
     try { ok = await window.sfSupabase.bios102GradesIsInstructor(session.sessionToken); } catch (e) { ok = false; }
     if (!ok) { $('gate').innerHTML = '<h2>Instructors only</h2><p>This page is for course instructors. If you are one and see this, log in again from the BIOS102 home page.</p>'; return; }
+    // other instructors: names and final scores, nothing else (the database enforces this too)
+    if (!/^harria01@uwp\.edu$/i.test((session && session.email) || '')) { await finalOnly(); return; }
     try {
       var d = await window.sfSupabase.bios102GradesLoad(session.sessionToken);
       sets = d.sets || [];
       await BIOS.loadGradeScale(session.sessionToken);
+      try { var lf = await window.sfSupabase.bios102GradesSettingGet(session.sessionToken); ui.labFinal = lf && lf.lab_final_at || null; } catch (e) {}
     } catch (e) { $('gate').textContent = 'Could not load the gradebook: ' + (e.message || e); return; }
     if (sets.length) pick(sets[0].id); else { cur = { id: null, name: 'New gradebook', columns: [], rows: [], dirty: false }; refreshItems(); }
     $('gate').remove(); shell(); render();
+  }
+  async function finalOnly() {
+    var f;
+    try { f = await window.sfSupabase.bios102Rpc('bios102_grades_final_get', { p_session: session.sessionToken }); }
+    catch (e) { $('gate').textContent = 'Could not load the final scores: ' + (e.message || e); return; }
+    $('gate').innerHTML = '<h2>Final lab scores</h2>' + (f.final_at ? '<p>' + esc(FINAL_NOTE) + '</p><table class="t"><thead><tr><th class="l">Student</th><th>Lab score (%)</th><th>Lab share of the final grade (50%)</th></tr></thead><tbody>' +
+      f.rows.map(function (r) { return '<tr><td class="l">' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td><td>' + esc(r[2]) + '</td></tr>'; }).join('') + '</tbody></table>' : '<p>The lab scores have not been marked final yet.</p>');
+  }
+  function publishFinal() {
+    return window.sfSupabase.bios102Rpc('bios102_grades_final_publish', { p_session: session.sessionToken, p_rows: finalRows().map(function (o) { return [o.student, r2(o.pct), r2(o.share)]; }) });
   }
   function pick(id) {
     var s = sets.filter(function (x) { return x.id === id; })[0];
@@ -1095,7 +1108,7 @@
         // saving replaces the whole gradebook, so never write over a version someone else saved after this page loaded it
         var before = ((await window.sfSupabase.bios102GradesLoad(session.sessionToken)).sets || []).filter(function (x) { return x.id === cur.id; })[0];
         if (before && cur.stamp && before.updated_at !== cur.stamp) { say('Not saved: this gradebook was changed somewhere else after you opened it. Note your unsaved changes, reload the page, and enter them again.'); render(); return; }
-        await window.sfSupabase.bios102GradesSave(session.sessionToken, cur.name, cur.columns, cur.rows); cur.dirty = false;
+        await window.sfSupabase.bios102GradesSave(session.sessionToken, cur.name, cur.columns, cur.rows); cur.dirty = false; if (ui.labFinal) await publishFinal();
         sets = (await window.sfSupabase.bios102GradesLoad(session.sessionToken)).sets || [];
         var after = sets.filter(function (x) { return x.name === cur.name; })[0];
         if (after) { cur.id = after.id; cur.stamp = after.updated_at; cur.rows = JSON.parse(JSON.stringify(after.rows)); }
@@ -1131,7 +1144,7 @@
     else if (t.id === 'fin-csv') downloadFinalCsv();
     else if (t.id === 'fin-xlsx') downloadFinalXlsx();
     else if (t.id === 'fin-mark' || t.id === 'fin-unmark') {
-      try { var sf = await window.sfSupabase.bios102GradesSettingSet(session.sessionToken, 'lab_final_at', t.id === 'fin-mark' ? new Date().toISOString() : null); ui.labFinal = sf && sf.lab_final_at || null; paintFinalFlag(); }
+      try { if (t.id === 'fin-mark') await publishFinal(); var sf = await window.sfSupabase.bios102GradesSettingSet(session.sessionToken, 'lab_final_at', t.id === 'fin-mark' ? new Date().toISOString() : null); ui.labFinal = sf && sf.lab_final_at || null; paintFinalFlag(); }
       catch (err) { $('fin-status').textContent = 'Could not save: ' + (err && err.message || err); }
     }
     else if (t.id === 'late-save' || t.id === 'late-clear') {
