@@ -33,15 +33,15 @@
       ['test', 3, 'Take the Dental Admission Test at least a year before you want to start dental school.', UWP + 'dental/', 'Parkside pre-dental']
     ],
     pharm: [
-      ['early', 1, 'Ask about the Rosalind Franklin pharmacy agreement: apply after year 2 and, if accepted, start the Pharm.D. after year 3.', UWP + 'pharmacy.cfm', 'Parkside pre-pharmacy'],
+      ['early', 1, 'Ask about the Rosalind Franklin pharmacy agreement: for Biological Sciences majors, apply after year 2 and, if accepted, start the Pharm.D. after year 3.', UWP + 'pharmacy.cfm', 'Parkside pre-pharmacy'],
       ['see', 1, 'See the work up close: talk with a pharmacist, volunteer or work in a pharmacy.'],
       ['prereq', 1, 'Check the courses each pharmacy school requires. The PCAT is no longer used.', 'https://www.pharmcas.org/application-instructions/standardized-tests', 'PharmCAS on tests']
     ],
     pa: [
-      ['hours', 1, 'Start patient care hours now. Programs ask for anything from none to several hundred.', 'https://paeaonline.org/', 'PA programs'],
+      ['hours', 1, 'Start patient care hours now. Programs ask for anything from none to 1,000 or more.', 'https://paeaonline.org/', 'PA programs'],
       ['shadow', 1, 'Shadow a physician assistant.'],
       ['prereq', 2, 'Plan the usual courses: anatomy, physiology, microbiology, biochemistry, organic chemistry, statistics, psychology.'],
-      ['test', 3, 'Check which test each program accepts (GRE or PA-CAT).']
+      ['test', 3, 'Check which test each program asks for; some ask for none.']
     ],
     sci: [
       ['lab', 1, 'Ask a faculty member about helping in a lab or on field work.', '/BIOS102/research-match.html', 'Research Match'],

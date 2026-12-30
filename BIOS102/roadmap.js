@@ -11,7 +11,7 @@
       'Take the DAT and ask for letters. To start right after college, apply in the summer after this year.',
       'Interview. Keep your grades up. Name your second route.'],
     pharm: ['Meet your adviser now about the Rosalind Franklin route. See pharmacy work up close.',
-      'Finish the required courses. Apply after this year if you want the early route.',
+      'Finish the required courses. Biological Sciences majors can apply after this year for the early route.',
       'Start the Pharm.D. if accepted. If not, keep building toward other pharmacy schools.',
       'On the regular route: apply and interview. Name your second route.'],
     pa: ['Meet your adviser. Protect science grades. Start patient care hours.',

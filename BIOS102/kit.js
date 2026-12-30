@@ -6,7 +6,7 @@
   // t: title, why, how: steps, say: words to copy, tool, links: inside this site, src: where a rule comes from
   var K = {
     adviser: { t: 'Meet your pre-health adviser', why: 'One early meeting keeps you from finding a missing course in year 4.',
-      how: ['At UW–Parkside the pre-medicine and pre-pharmacy contact is Dr. Bryan Lewis. Email to ask for a meeting.', 'Bring your goal, your courses so far and this dashboard.', 'Ask: what must I take, and in which order?', 'Ask: what do strong applicants from here have by year 3?', 'Write down the answers before you leave.'],
+      how: ['UW–Parkside lists Dr. Bryan Lewis as the contact for pre-medicine, pre-dental and pre-pharmacy. Email to ask for a meeting. For physician assistant, ask who advises.', 'Bring your goal, your courses so far and this dashboard.', 'Ask: what must I take, and in which order?', 'Ask: what do strong applicants from here have by year 3?', 'Write down the answers before you leave.'],
       say: 'Greetings Dr. ____,\nI am a first-year student and my goal is ____. Could we meet for 20 minutes to plan my courses and experiences? I am free ____.\nThank you,\n____',
       tool: 'journal', prompts: ['What I will ask', 'What I was told', 'What I will do'], src: [['UW–Parkside pre-medicine contact', 'https://www.uwp.edu/learn/programs/premedicine/']] },
     gpa: { t: 'Protect your science grades', why: 'Early low grades take many later credits to lift. Watch the number every semester.',
@@ -24,10 +24,10 @@
     summer: { t: 'Summer research programs', why: 'A summer in a lab gives you work to show and someone to write for you.',
       how: ['Open the Application Hub and fill in your profile once.', 'Pick programs you can do in your year.', 'Note each deadline and what it asks for.', 'Submit only when you are ready.'],
       tool: 'people', who: 'Program', links: [['Application Hub', 'apply.html'], ['Summer Plan, once accepted', 'summer.html']] },
-    clin: { t: 'Clinical experience', why: 'It shows you, and schools, that you want to work with patients. Staying matters more than collecting places.',
+    clin: { t: 'Clinical experience', why: 'It shows you, and schools, that you want to work with patients. AAMC says admissions officers look for depth and a long commitment.',
       how: ['List three nearby places: a hospital volunteer office, a free clinic, a hospice or care home. Paid options include nursing assistant, scribe or emergency medical technician.', 'Ask about training, health checks and the shortest commitment.', 'Choose one you can keep for a semester or more.', 'Log your hours each week.'],
       say: 'Greetings,\nI am a student at UW–Parkside preparing for a health career. Do you accept student volunteers? I can commit ____ hours a week for at least one semester.\nThank you,\n____',
-      tool: 'people', who: 'Place', hours: 'clinical', src: [['AAMC: getting experience', 'https://students-residents.aamc.org/getting-experience/get-experience-medical-field']] },
+      tool: 'people', who: 'Place', hours: 'clinical', src: [['AAMC: gaining experience', 'https://students-residents.aamc.org/aspiring-docs-fact-sheets-get-experience/five-ways-gain-experience-without-shadowing']] },
     shadow: { t: 'Shadowing', why: 'You see a normal working day before you commit years to it.',
       how: ['Start with people you know: your own clinic, family, faculty, the adviser.', 'Ask for one half day. Expect forms and privacy training.', 'Watch how they speak with people and what fills the day.', 'Send thanks the same day. Log the hours.'],
       say: 'Greetings,\nMy name is ____ and I am a first-year student at UW–Parkside exploring a career as a ____. I would like to observe one at work to understand patient care and the daily job. I understand someone may need to agree to host me. How can an undergraduate find that person at your location, and what are the next steps? I can work around their schedule.\nThank you,\n____',
@@ -36,7 +36,7 @@
       how: ['Choose a need you care about: food, youth, elders, health education.', 'Pick one group and a regular time.', 'Stay at least a year if you can.', 'Take on a small responsibility.'],
       say: 'Greetings,\nI would like to volunteer regularly. I can give ____ hours a week on ____. What do you need most?\nThank you,\n____',
       tool: 'people', who: 'Group', hours: 'service' },
-    hours: { t: 'Patient care hours', why: 'Physician assistant programs ask for anything from none to several hundred hours, and some require them to be paid.',
+    hours: { t: 'Patient care hours', why: 'Patient care hours asked by physician assistant programs range from none to 1,000 or more, and some require paid work.',
       how: ['Look at three programs and note each one’s hours and whether they must be paid.', 'Get a certificate if the job needs it: nursing assistant, medical assistant, emergency medical technician.', 'Work part time in school and more in summers.', 'Log every shift.'],
       tool: 'people', who: 'Employer or program', hours: 'clinical', src: [['PA program listings', 'https://paeaonline.org/']] },
     see: { t: 'See pharmacy work up close', why: 'Community, hospital and research pharmacy are very different days.',
@@ -45,8 +45,8 @@
       tool: 'people', who: 'Pharmacy', hours: 'work' },
     hands: { t: 'Fine hand skill', why: 'Dentistry is precise work with your hands.',
       how: ['Pick one: drawing, sculpting, sewing, model building, an instrument.', 'Practice on a regular day.', 'Keep photos of your work and note what improved.'], tool: 'journal', prompts: ['What I practiced and what improved'], hours: 'other' },
-    early: { t: 'The Rosalind Franklin pharmacy route', why: 'UW–Parkside has an agreement that can start your Pharm.D. after year 3. You apply after year 2, so the courses must start now.',
-      how: ['Ask the pre-health adviser which courses must be done by the end of year 2.', 'Ask the GPA and interview requirements.', 'Put the application date in your next step.', 'Keep a regular route as your second plan.'],
+    early: { t: 'The Rosalind Franklin pharmacy route', why: 'For Biological Sciences majors, UW–Parkside’s agreement lets you apply to Rosalind Franklin’s Pharm.D. after year 2 and, if accepted, start after year 3. The courses must start now.',
+      how: ['Check that your major is Biological Sciences.', 'Ask the pre-health adviser which courses must be done by the end of year 2.', 'Ask the GPA and interview requirements.', 'Put the application date in your next step.', 'Keep a regular route as your second plan.'],
       tool: 'journal', prompts: ['Requirements I was told', 'My dates'], src: [['UW–Parkside pre-pharmacy', 'https://www.uwp.edu/learn/programs/pharmacy.cfm']] },
     lab: { t: 'Join a lab or field project', why: 'Research is learned by doing part of one.',
       how: ['Use Research Match to find a fit.', 'Read one page about their work before writing.', 'Ask what a first-year can do, and how many hours a week.', 'Keep your promised hours.'],
@@ -66,11 +66,11 @@
   // physician shadowing near Kenosha. Checked on each organization's own page Dec 30, 2026, except those marked "not checked".
   var PLACES = [
     ['Froedtert South, Kenosha and Pleasant Prairie', 'Closest. We found no shadowing page: call the Kenosha Clinic, 262-656-2011, and ask who arranges student observers. The froedtert.com job shadow form belongs to a different Froedtert group and does not list Kenosha.', 'https://www.froedtertsouth.com/locations/'],
-    ['Aurora Health Care, Kenosha and Racine', 'Sends shadowing requests to volunteer.services@aah.org. Ask whether a first-year student may observe a physician; the page does not say.', 'https://www.aurorahealthcare.org/education/clinician-student-services/shadows-and-observerships'],
+    ['Aurora Health Care, Kenosha and Racine', 'Its page says to ask Volunteer Services about shadowing: volunteer.services@aah.org. It gives no observerships for academic credit and does not say who is eligible.', 'https://www.aurorahealthcare.org/education/clinician-student-services/shadows-and-observerships'],
     ['MCW Orthopaedic Surgery, Milwaukee', 'Welcomes college students. Find a provider who agrees to host you, then apply at least 4 weeks ahead: orthojobshadow@mcw.edu. Operating rooms are 18 and over.', 'https://www.mcw.edu/departments/orthopaedic-surgery/education/observers-and-shadowers'],
     ['MCW Radiology, Milwaukee', 'Welcomes college students 16 and over to observe faculty. Background check and immunization records: radiology@mcw.edu.', 'https://www.mcw.edu/departments/radiology-medical-imaging/education/medical-observers'],
-    ['Lovell Federal Health Care Center, North Chicago', 'Not checked. Ask for the education or volunteer office.', 'https://www.va.gov/lovell-federal-health-care-va/'],
-    ['Advocate Condell, Libertyville', 'Not checked. Ask for volunteer services.', 'https://www.advocatehealth.com/condell/']
+    ['Lovell Federal Health Care Center, North Chicago', 'We found no student shadowing information on its page. Ask for the education or volunteer office.', 'https://www.va.gov/lovell-federal-health-care-va/'],
+    ['Advocate Condell, Libertyville', 'We found no student shadowing information on its pages. Call 847-362-2900 and ask for volunteer services.', 'https://www.advocatehealth.com/condell/']
   ];
   function placesCard() {
     if (id !== 'shadow' || ['md', 'pa', 'unsure'].indexOf(g) < 0) return '';
@@ -79,15 +79,15 @@
     }).join('') + '</ul><p>Being welcome to apply is not a promised place.</p>');
   }
   var COURSES = {
-    md: ['Biology I and II with lab', 'General chemistry I and II with lab', 'Organic chemistry I and II with lab', 'Physics I and II with lab', 'Biochemistry', 'Statistics', 'English or writing', 'Psychology', 'Sociology'],
+    md: ['Biology I and II with lab', 'General chemistry I and II with lab', 'Organic chemistry I and II with lab', 'Physics I and II with lab', 'Biochemistry (often recommended)', 'Statistics (often recommended)', 'English or writing', 'Psychology (often recommended)', 'Sociology (often recommended)'],
     dent: ['Biology I and II with lab', 'General chemistry I and II with lab', 'Organic chemistry I and II with lab', 'Physics I and II with lab', 'Biochemistry', 'Anatomy and physiology', 'English or writing'],
-    pharm: ['Biology I and II with lab', 'General chemistry I and II with lab', 'Organic chemistry I and II with lab', 'Physics', 'Anatomy and physiology', 'Microbiology', 'Calculus', 'Statistics', 'English or writing'],
-    pa: ['Anatomy', 'Physiology', 'General biology', 'Microbiology', 'Biochemistry', 'General chemistry', 'Organic chemistry', 'Statistics', 'Psychology']
+    pharm: ['Biology I and II with lab', 'General chemistry I and II with lab', 'Organic chemistry I and II with lab', 'Physics', 'Biochemistry', 'Anatomy and physiology', 'Microbiology', 'Calculus', 'Statistics', 'English or writing'],
+    pa: ['Anatomy', 'Physiology', 'General biology', 'Microbiology', 'Biochemistry', 'General chemistry', 'Organic chemistry', 'Statistics', 'Psychology', 'Genetics', 'Medical terminology', 'English or writing']
   };
   var TEST = {
     md: { name: 'MCAT', how: ['Finish the science courses it draws on first.', 'It has four parts: chemistry and physics; critical analysis and reading; biology and biochemistry; psychology and sociology.', 'Take a full practice test to find your start.', 'Set a study schedule in weekly hours, then pick the test date.'], src: [['AAMC', 'https://students-residents.aamc.org/']] },
-    dent: { name: 'DAT', how: ['Most students take it after their third year.', 'Take it at least a year before you want to start dental school.', 'Plan your first try early enough for a second: there is a waiting period between tries and a yearly limit.', 'Set weekly study hours, then pick the date.'], src: [['ADEA: admissions', 'https://www.adea.org/godental/Apply/admissions-process']] },
-    pa: { name: 'GRE or PA-CAT', how: ['List your programs and the test each accepts.', 'Some accept neither or ask for another.', 'Set weekly study hours, then pick the date.'], src: [['PA program listings', 'https://paeaonline.org/']] }
+    dent: { name: 'DAT', how: ['Most students take it after their third year.', 'Take it at least a year before you want to start dental school.', 'Plan your first try early enough for a second: wait 60 days between tries, no more than four in 12 months, and after three tries you need permission.', 'Set weekly study hours, then pick the date.'], src: [['ADEA: admissions', 'https://www.adea.org/godental/Apply/admissions-process']] },
+    pa: { name: 'GRE, PA-CAT or none', how: ['List your programs and the test each asks for.', 'Some ask for none; some ask for another, such as CASPer.', 'Set weekly study hours, then pick the date.'], src: [['PA program listings', 'https://paeaonline.org/']] }
   };
 
   function load(k) { try { var v = JSON.parse(localStorage.getItem(k)); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } }
