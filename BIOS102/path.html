@@ -7,116 +7,119 @@
 <title>My Path | BIOS102</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,640&family=Source+Sans+3:wght@400;700&display=swap">
 <style>
-html,body{background:#f3f0e8;margin:0}
-body{font-family:'Source Sans 3',system-ui,sans-serif;color:#17241f;font-size:16px}
-main{max-width:1280px;margin:0 auto;padding:8px 12px 24px}
+html,body{background:#e9e4d8;margin:0}
+body{font-family:'Source Sans 3',system-ui,sans-serif;color:#17241f;font-size:15px;line-height:1.3}
+main{max-width:1500px;margin:0 auto;padding:6px}
 h1,h2,h3{font-family:Fraunces,Georgia,serif;margin:0}
-h1{font-size:1.7rem;padding:8px 0 2px}
-h2{font-size:1.25rem;padding:14px 0 6px}
-h3{font-size:1.05rem}
-p{margin:4px 0}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px;margin:0;padding:0;list-style:none}
-.card{background:#fffcf6;border:1px solid #e3d9c8;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
-.card .links{margin-top:auto;display:flex;flex-wrap:wrap;gap:6px}
-.tag{font-weight:700;color:#a24b28}
-.links a,.row a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid #1b4d3e;border-radius:10px;background:#f3f0e8;color:#1b4d3e;font-weight:700;text-decoration:none}
-.links a:hover,.row a:hover{background:#e8efe9}
-.row{display:flex;flex-wrap:wrap;gap:6px}
-.pick{display:flex;flex-wrap:wrap;gap:8px 18px;font-weight:700}
-select,input:not([type=checkbox]),button{font:inherit;min-height:44px;border:1px solid #1b4d3e;border-radius:10px;padding:0 10px;background:#fffcf6;color:#17241f}
-button{font-weight:700;color:#1b4d3e;cursor:pointer}
-form{display:flex;flex-direction:column;gap:6px}
-ul{margin:4px 0;padding-left:18px}
-li{margin:4px 0}
-#todo ul{list-style:none;padding:0}
-#todo li{padding:4px 0;border-top:1px solid #e3d9c8}
-#todo input{width:20px;height:20px;vertical-align:middle}
-#todo a{font-weight:700;color:#1b4d3e;white-space:nowrap}
-textarea{font:inherit;border:1px solid #1b4d3e;border-radius:10px;padding:6px 10px;background:#fffcf6;color:#17241f}
-.chip{display:inline-block;border:1px solid #e3d9c8;border-radius:999px;padding:2px 10px;margin:0 6px 6px 0}
-#entries{list-style:none;padding:0}
-#entries li{border-top:1px solid #e3d9c8;padding:6px 0}
-#entries button{min-height:32px}
-/* the copy a student takes away: goal, checklist, next step and log only */
-@media print{
-  nav,.noprint,.links,main>ol,main>ol~*,main>h2:not(:first-of-type),#asks,.row,#fit-fill,#bios-search-float{display:none!important}
-  main>h2:first-of-type,.mine h2{display:block!important}
-  main>.card{display:none!important}
-  .card{break-inside:avoid}
-}
+h1{font-size:1.15rem}
+h2,h3{font-size:1rem}
+p{margin:0}
+ul,ol{margin:0;padding:0;list-style:none}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;background:#1b4d3e;color:#fffcf6;border-radius:10px;padding:6px 10px;font-weight:700}
+.bar small{font-weight:400;font-size:.85rem;margin-left:auto}
+.sec{margin:8px 2px 4px;color:#a24b28}
+.row4,.board{display:grid;gap:6px;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch}
+.board{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:6px}
+#todo{display:contents}
+#todo>p{display:none}
+.card{background:#fffcf6;border:1px solid #d8ccb4;border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.card>h3,.card>.tag{background:#f3ead7;border-bottom:1px solid #d8ccb4;padding:4px 10px}
+.card>.tag{font-weight:700;color:#a24b28}
+.card>:not(h3):not(.tag){margin-left:10px;margin-right:10px}
+.card>p{margin-top:5px;margin-bottom:5px}
+.card .links{margin-top:auto;margin-bottom:8px;display:flex;flex-wrap:wrap;gap:4px}
 .card.now{border:2px solid #1b4d3e}
+.card.now>.tag{background:#1b4d3e;color:#fffcf6}
+.links a,.links button,.row a,button{display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:0 9px;border:1px solid #1b4d3e;border-radius:8px;background:#fffcf6;color:#1b4d3e;font:700 .9rem 'Source Sans 3',system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.links a:hover,.row a:hover,button:hover{background:#e8efe9}
+.row{display:flex;flex-wrap:wrap;gap:4px}
+select,input:not([type=checkbox]),textarea{font:inherit;min-width:0;min-height:32px;box-sizing:border-box;border:1px solid #b9ac91;border-radius:8px;padding:2px 8px;background:#fff;color:#17241f}
+#todo li{display:flex;align-items:flex-start;gap:6px;padding:4px 0;border-top:1px solid #ece3d0}
+#todo li:first-child{border:0}
+#todo label{flex:1}
+#todo input{width:17px;height:17px;margin:0 6px 0 0;vertical-align:-3px}
+#todo a{font-weight:700;color:#1b4d3e;font-size:.85rem;text-align:right;max-width:9em}
+form{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:6px;margin-bottom:8px}
+form .wide{grid-column:1/-1}
+#totals{margin-top:6px}
+.chip{display:inline-block;background:#f3ead7;border-radius:999px;padding:1px 9px;margin:0 4px 4px 0}
+#entries li{border-top:1px solid #ece3d0;padding:4px 0}
+#entries button{min-height:24px;font-size:.8rem}
+#asks{display:grid;grid-template-columns:1fr;margin-bottom:6px}
+#asks li{border-top:1px solid #ece3d0;padding:2px 0}
+#chapters{display:grid;gap:4px;grid-template-columns:repeat(auto-fill,minmax(360px,1fr))}
+#chapters li{background:#fffcf6;border:1px solid #d8ccb4;border-radius:8px;padding:4px 8px;display:flex;flex-direction:column;gap:3px}
+#chapters b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#chapters span{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+#chapters a{display:flex;justify-content:center;align-items:center;min-height:30px;border:1px solid #1b4d3e;border-radius:6px;color:#1b4d3e;font-weight:700;text-decoration:none}
+#todo>.card:first-of-type{grid-area:1/1/3/2}
+#todo>.card:last-of-type{grid-area:1/2/2/3}
+#nextCard{grid-area:2/2/3/3}
+#logCard{grid-area:1/3/3/4}
+.board{grid-template-rows:auto 1fr}
+@media (max-width:1000px){.board>.card,#todo>.card{grid-area:auto!important}.board{grid-template-rows:none}}
+@media (max-width:1000px){.row4{grid-template-columns:repeat(2,minmax(0,1fr))}.board{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){.row4{grid-template-columns:minmax(0,1fr)}#chapters{grid-template-columns:minmax(0,1fr)}.bar small{margin-left:0}}
+@media (pointer:coarse){.links a,.links button,.row a,button,#chapters a,select,input:not([type=checkbox]){min-height:44px}}
+@media print{
+  html,body{background:#fff}
+  nav,.noprint,.links,form,#fit-fill,#bios-search-float{display:none!important}
+  .row4,.board{display:block}
+  .card{break-inside:avoid;margin-bottom:6px}
+}
 </style>
-<link rel="manifest" href="/BIOS102/mypath.webmanifest"><link rel="apple-touch-icon" href="/BIOS102/icon-180.png"><meta name="apple-mobile-web-app-title" content="My Path">
 </head>
 <body>
 <main>
-<h1>My Path</h1>
-<p>Build research experience that strengthens your application to professional or graduate school. Nothing is submitted until you choose to.</p>
+<div class="bar"><h1>My Path</h1>
+  <label>I want to become <select id="goal"></select></label>
+  <label>I am in <select id="year"><option value="1">first year</option><option value="2">second year</option><option value="3">third year</option><option value="4">fourth year</option></select></label>
+  <small>Your experience strengthens your application. Nothing is submitted until you choose to.</small></div>
 
-<h2>Your goal</h2>
-<p class="pick"><label>I want to become <select id="goal"></select></label> <label>I am in <select id="year"><option value="1">first year</option><option value="2">second year</option><option value="3">third year</option><option value="4">fourth year</option></select></label></p>
-<div class="grid" id="todo"></div>
-
-<div class="mine">
-<h2>My four years</h2>
+<h2 class="sec">My four years</h2>
 <div id="road"></div>
+
+<div class="board">
+  <div id="todo"></div>
+  <div class="card" id="nextCard"><h3>My next step</h3>
+    <div id="nextShow"></div>
+    <form id="nextForm"><input class="wide" id="nextText" maxlength="200" placeholder="The next thing I will do" aria-label="The next thing I will do"><input id="nextBy" type="date" aria-label="By"><button type="submit">Save</button></form>
+  </div>
+  <div class="card" id="logCard"><h3>My experience log</h3>
+    <p id="totals"></p>
+    <form id="logForm">
+      <select id="kind" class="wide" aria-label="What kind"></select>
+      <input id="date" type="date" aria-label="Date"><input id="hours" type="number" min="0" max="999" step="0.5" placeholder="Hours" aria-label="Hours">
+      <textarea class="wide" id="what" rows="2" maxlength="600" required placeholder="What I did or was told. No patient names or details." aria-label="What I did or was told"></textarea>
+      <input id="who" maxlength="12" placeholder="Supervisor initials" aria-label="Supervisor or adviser initials"><button type="submit">Add to log</button>
+    </form>
+    <ul id="entries"></ul>
+    <div class="links"><button type="button" id="take">Print or save a copy</button></div></div>
 </div>
-
-<div class="mine">
-<h2>My next step</h2>
-<div class="card"><div id="nextShow"></div>
-  <form id="nextForm" class="noprint"><label for="nextText">The next thing I will do</label><input id="nextText" maxlength="200">
-  <label for="nextBy">By</label><input id="nextBy" type="date"><button type="submit">Save my next step</button></form></div>
-
-<h2>My experience log</h2>
-<div class="card"><p id="totals"></p>
-  <form id="logForm" class="noprint">
-    <label for="kind">What kind</label><select id="kind"></select>
-    <label for="date">Date</label><input id="date" type="date">
-    <label for="what">What I did or was told</label><textarea id="what" rows="3" maxlength="600" required></textarea>
-    <label for="hours">Hours</label><input id="hours" type="number" min="0" max="999" step="0.5">
-    <label for="who">Supervisor or adviser (initials)</label><input id="who" maxlength="12">
-    <p>Never write a patient’s name or details.</p>
-    <button type="submit">Add to my log</button>
-  </form>
-  <ul id="entries"></ul></div>
-
-<p class="noprint"><button type="button" id="take">Print or save a copy to take with me</button></p>
-</div>
-
-<h2>What summer research applications ask for</h2>
-<div class="card"><p>Of the <span id="askN"></span> current programs in the Application Hub, so you can start on these early:</p><ul id="asks"></ul></div>
-
-<h2>Your four steps</h2>
-<ol class="grid">
-  <li class="card"><span class="tag">1 · Know where you stand</span><h3>My Grades</h3>
-    <p>Your scores, your grade so far, and what you need on the final exam for each letter grade.</p>
-    <div class="links"><a href="/BIOS102/my-grades.html">Open My Grades</a></div></li>
-  <li class="card"><span class="tag">2 · Find a mentor</span><h3>Research Match</h3>
-    <p>Find a UW–Parkside biology professor whose research fits you, then set up and run your own interview. About 8 minutes to start.</p>
-    <div class="links"><a href="/BIOS102/research-match.html">Find my mentor</a></div></li>
-  <li class="card"><span class="tag">3 · Prepare, then apply when ready</span><h3>Application Hub</h3>
-    <p>See what each summer 2027 research program asks for, keep your information in one place, and get a packet ready to copy.</p>
-    <div class="links"><a href="/BIOS102/apply.html">Open the hub</a></div></li>
-  <li class="card"><span class="tag">4 · After you are accepted</span><h3>Summer Plan</h3>
-    <div id="summer"></div></li>
-</ol>
 
 <div class="noprint">
-<h2>Working with AI</h2>
-<div class="grid">
-  <div class="card"><h3>What stays yours</h3><p>AI will keep changing health care and research. It cannot do your hours, earn a supervisor’s trust or sit with a patient for you.</p></div>
-  <div class="card"><h3>Use it to learn</h3><p>Have it quiz you, explain an idea another way, or play an interviewer. Then check every fact against a real source and follow your course rules.</p></div>
-  <div class="card"><h3>Keep it honest</h3><p>Medical school applications (AMCAS) allow AI for brainstorming, proofreading and editing. The work must still be yours. Check the rules for your own application. Never give an AI tool patient information.</p>
+<h2 class="sec">Your research steps</h2>
+<ol class="row4">
+  <li class="card"><span class="tag">1 · Where you stand</span><p>Scores, grade so far, and what the final needs to be.</p>
+    <div class="links"><a href="/BIOS102/my-grades.html">My Grades</a></div></li>
+  <li class="card"><span class="tag">2 · Find a mentor</span><p>Match with a UW–Parkside biology professor and run your own interview.</p>
+    <div class="links"><a href="/BIOS102/research-match.html">Research Match</a></div></li>
+  <li class="card"><span class="tag">3 · Prepare and apply</span><p>See what each summer 2027 program asks for and build your packet.</p>
+    <div class="links"><a href="/BIOS102/apply.html">Application Hub</a></div></li>
+  <li class="card"><span class="tag">4 · Once accepted</span><div id="summer"></div></li>
+</ol>
+
+<h2 class="sec">Know this</h2>
+<div class="row4">
+  <div class="card"><h3>What applications ask for</h3><p>Of <span id="askN"></span> current research programs:</p><ul id="asks"></ul></div>
+  <div class="card"><h3>AI: use it to learn</h3><p>Have it quiz you, explain an idea another way, or play an interviewer. Check every fact and follow your course rules.</p><p>It cannot do your hours, earn a supervisor’s trust or sit with a patient.</p></div>
+  <div class="card"><h3>AI: keep it honest</h3><p>Medical school applications (AMCAS) allow AI for brainstorming, proofreading and editing. The work must be yours. Never give it patient information.</p>
     <div class="links"><a href="https://students-residents.aamc.org/applying-medical-school-amcas/publication-chapters/certification-statements" target="_blank" rel="noopener">AMCAS rule</a></div></div>
+  <div class="card"><h3>Keep it on your phone</h3><p><b>iPhone, Safari:</b> Share, then Add to Home Screen. Turn off “Open as Web App” if shown.</p><p><b>Android, Chrome:</b> ⋮, then Add to Home screen.</p></div>
 </div>
 
-<h2>Keep it on your phone</h2>
-<div class="card"><p><b>iPhone, in Safari:</b> Share, then Add to Home Screen. Turn off “Open as Web App” if you see it.</p><p><b>Android, in Chrome:</b> ⋮ menu, then Add to Home screen.</p></div>
-</div>
-
-<h2>Study for exams</h2>
-<div class="grid">
+<h2 class="sec">Study for exams</h2>
+<div class="row4">
   <div class="card"><h3>Lab Exam 1</h3><p>Exercises 1 to 6</p><div class="links">
     <a href="/BIOS102/study-guide.html">Study guide and sessions</a><a href="/BIOS102/mock-exam.html">Mock exam</a><a href="/BIOS102/exercise.html?exam=1">Review table</a><a href="/BIOS102/game.html?exam=1">Practice quiz</a><a href="/BIOS102/swipe.html?exam=1">Photo swipe</a></div></div>
   <div class="card"><h3>Lab Exam 2</h3><p>Exercises 7 and 8: sponges, cnidarians and worms</p><div class="links">
@@ -127,10 +130,10 @@ textarea{font:inherit;border:1px solid #1b4d3e;border-radius:10px;padding:6px 10
     <a href="/BIOS102/mock-quiz-2.html">Mock Quiz 2</a><a href="/BIOS102/mock-quiz-3.html">Mock Quiz 3</a><a href="/BIOS102/homosporous-heterosporous.html">Studio vs. Duplex</a><a href="/BIOS102/porifera-cnidaria.html">Sponges vs. Stingers</a></div></div>
 </div>
 
-<h2>Your chapters</h2>
-<div class="grid" id="chapters"></div>
+<h2 class="sec">Chapters</h2>
+<ul id="chapters"></ul>
 
-<h2>Class tools</h2>
+<h2 class="sec">Class tools</h2>
 <div class="row">
   <a href="/BIOS102/pilobolus.html">Pilobolus data sheet</a>
   <a href="/BIOS102/live.html">Live presentation</a>
@@ -140,15 +143,16 @@ textarea{font:inherit;border:1px solid #1b4d3e;border-radius:10px;padding:6px 10
   <a href="/BIOS102/follow-the-sperm.html">Follow the Sperm</a>
   <a href="/BIOS102/grades.html" id="gradebook" hidden>Gradebook (instructors)</a>
 </div>
+</div>
 </main>
 
 <script src="/assets/js/supabase-client.js"></script>
 <script src="/BIOS102/js/data.js"></script>
 <script src="/BIOS102/js/app.js"></script>
 <script src="/BIOS102/js/apply-programs.js"></script>
-<script src="/BIOS102/goal.js?v=1"></script>
-<script src="/BIOS102/mylog.js?v=1"></script>
-<script src="/BIOS102/roadmap.js?v=1"></script>
+<script src="/BIOS102/goal.js?v=2"></script>
+<script src="/BIOS102/mylog.js?v=2"></script>
+<script src="/BIOS102/roadmap.js?v=2"></script>
 <script src="/BIOS102/course/sync.js"></script>
 <script>
 (function () {
@@ -156,9 +160,8 @@ textarea{font:inherit;border:1px solid #1b4d3e;border-radius:10px;padding:6px 10
   if (!session) return;
   document.getElementById('chapters').innerHTML = BIOS.getExercises().map(function (x) {
     var n = x.number;
-    return '<div class="card"><span class="tag">Exercise ' + n + '</span><h3>' + BIOS.escapeHtml(x.title) + '</h3><div class="links">' +
-      '<a href="/BIOS102/lab.html?w=' + n + '">Week ' + n + '</a><a href="/BIOS102/exercise.html?ex=' + n + '">Comparison table</a>' +
-      '<a href="/BIOS102/game.html?ex=' + n + '">Practice quiz</a><a href="/BIOS102/swipe.html?ex=' + n + '">Photo swipe</a></div></div>';
+    return '<li><b>' + n + '. ' + BIOS.escapeHtml(x.title) + '</b><span><a href="/BIOS102/lab.html?w=' + n + '">Week</a><a href="/BIOS102/exercise.html?ex=' + n + '">Table</a>' +
+      '<a href="/BIOS102/game.html?ex=' + n + '">Quiz</a><a href="/BIOS102/swipe.html?ex=' + n + '">Swipe</a></span></li>';
   }).join('');
   Promise.resolve(window.sfSupabaseReady).then(function () { return window.sfSupabase.bios102GradesIsInstructor(session.sessionToken); })
     .then(function (yes) { if (yes === true) document.getElementById('gradebook').hidden = false; }).catch(function () {});

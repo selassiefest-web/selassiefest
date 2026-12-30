@@ -29,8 +29,7 @@
   };
   var box = document.getElementById('road'), goal = document.getElementById('goal'), year = document.getElementById('year');
   function draw() {
-    var steps = MAP[goal.value];
-    box.innerHTML = !steps ? '<p>Choose your goal to see all four years.</p>' : '<ol class="grid">' + steps.map(function (text, i) {
+    box.innerHTML = '<ol class="row4">' + MAP[goal.value || 'unsure'].map(function (text, i) {
       var now = String(i + 1) === year.value;
       return '<li class="card' + (now ? ' now' : '') + '"><span class="tag">Year ' + (i + 1) + (now ? ' · you are here' : '') + '</span><p>' + text + '</p></li>';
     }).join('') + '</ol>';

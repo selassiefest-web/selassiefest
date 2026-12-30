@@ -13,7 +13,7 @@
 
   function draw() {
     var next = S.next || {};
-    el('nextShow').innerHTML = next.text ? '<p><b>' + esc(next.text) + '</b>' + (next.by ? ' · by ' + esc(next.by) : '') + '</p>' : '<p>Nothing set yet. After you talk with someone, write the one thing you will do next.</p>';
+    el('nextShow').innerHTML = next.text ? '<p><b>' + esc(next.text) + '</b>' + (next.by ? ' · by ' + esc(next.by) : '') + '</p>' : '<p>After you talk with someone, write one thing here.</p>';
     el('nextText').value = next.text || '';
     el('nextBy').value = next.by || '';
     var list = Object.keys(S.entries).map(function (k) { var e = S.entries[k]; e.id = k; return e; }).filter(function (e) { return !e.del; })

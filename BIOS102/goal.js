@@ -50,8 +50,7 @@
       ['mentor', 3, 'Plan graduate school letters from the people who supervised your research.']
     ],
     unsure: [
-      ['two', 1, 'Shadow or talk with people in two different health or science careers.'],
-      ['ask', 1, 'Bring your questions to the pre-health adviser.', UWP + 'premedicine/', 'Pre-health contact']
+      ['two', 1, 'Shadow or talk with people in two different health or science careers.']
     ]
   };
 
@@ -62,7 +61,7 @@
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
   function item(x) {
-    var id = S.goal + '.' + x[0];
+    var id = (S.goal || 'unsure') + '.' + x[0];
     return '<li><label><input type="checkbox" data-id="' + id + '"' + (S.done[id] ? ' checked' : '') + '> ' + esc(x[2]) + '</label>' +
       (x[3] ? ' <a href="' + x[3] + '"' + (x[3].charAt(0) === '/' ? '' : ' target="_blank" rel="noopener"') + '>' + esc(x[4]) + '</a>' : '') + '</li>';
   }
@@ -70,18 +69,14 @@
   function draw() {
     el('goal').value = S.goal || '';
     el('year').value = S.year || '1';
-    var box = el('todo');
-    if (!S.goal) { box.innerHTML = '<p><b>Choose your goal above to see what to work on.</b></p>'; }
-    else {
-      var year = +(S.year || 1), all = TRACK[S.goal].concat(COMMON);
-      var now = all.filter(function (x) { return x[1] <= year; }), next = all.filter(function (x) { return x[1] > year; });
-      var done = now.filter(function (x) { return S.done[S.goal + '.' + x[0]]; }).length;
-      box.innerHTML = '<div class="card"><h3>Work on now · ' + done + ' of ' + now.length + ' done</h3><ul>' + now.map(item).join('') + '</ul></div>' +
-        (next.length ? '<div class="card"><h3>Coming next</h3><ul>' + next.map(item).join('') + '</ul></div>' : '');
-    }
+    var key = S.goal || 'unsure', year = +(S.year || 1), all = TRACK[key].concat(COMMON);
+    var now = all.filter(function (x) { return x[1] <= year; }), next = all.filter(function (x) { return x[1] > year; });
+    var done = now.filter(function (x) { return S.done[key + '.' + x[0]]; }).length;
+    el('todo').innerHTML = '<div class="card"><h3>Work on now · ' + done + ' of ' + now.length + ' done</h3><ul>' + now.map(item).join('') + '</ul></div>' +
+      '<div class="card"><h3>Coming next</h3><ul>' + (next.length ? next.map(item).join('') : '<li>Keep going with your list.</li>') + '</ul></div>';
     el('summer').innerHTML = S.won
       ? '<p><b>Congratulations: ' + esc(S.won) + '</b></p><div class="links"><a href="/BIOS102/summer.html">Open Summer Plan</a><button type="button" id="unwon">Change</button></div>'
-      : '<p>Opens when you report an acceptance.</p><form id="won"><label for="wonName">I have been accepted to…</label><input id="wonName" required maxlength="120"><button type="submit">Open my Summer Plan</button></form>';
+      : '<form id="won"><input class="wide" id="wonName" required maxlength="120" placeholder="I have been accepted to…" aria-label="I have been accepted to"><button class="wide" type="submit">Open Summer Plan</button></form>';
     if (el('won')) el('won').onsubmit = function (e) { e.preventDefault(); S.won = el('wonName').value.trim(); if (S.won) { save(); draw(); } };
     if (el('unwon')) el('unwon').onclick = function () { S.won = ''; save(); draw(); };
   }
@@ -100,7 +95,7 @@
     el('askN').textContent = P.length;
   }
 
-  el('goal').innerHTML = '<option value="">Choose…</option>' + Object.keys(GOALS).map(function (k) { return '<option value="' + k + '">' + GOALS[k] + '</option>'; }).join('');
+  el('goal').innerHTML = '<option value="">choose your goal</option>' + Object.keys(GOALS).map(function (k) { return '<option value="' + k + '">' + GOALS[k] + '</option>'; }).join('');
   el('goal').onchange = function () { S.goal = this.value; save(); draw(); };
   el('year').onchange = function () { S.year = this.value; save(); draw(); };
   el('todo').onchange = function (e) { var id = e.target.getAttribute('data-id'); if (id) { S.done[id] = e.target.checked ? 1 : 0; save(); draw(); } };
