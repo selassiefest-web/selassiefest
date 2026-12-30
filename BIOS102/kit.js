@@ -127,9 +127,9 @@
       var then = function (g4) { return ((gpa * credits + g4 * 15) / (credits + 15)).toFixed(2); };
       out = '<p>Now <b>' + gpa.toFixed(2) + '</b> after ' + credits + ' credits.</p>' +
         (need === null ? '<p>No credits left before ' + total + '.</p>' :
-          need > 4 ? '<p class="warn">' + target.toFixed(2) + ' is out of reach by ' + total + ' credits, even with all A’s. See your adviser now about your options.</p>' :
+          need > 4 ? '<p class="warn">' + target.toFixed(2) + ' is out of reach by ' + total + ' credits, even with all A’s. See your adviser now about your options. <a href="/BIOS102/help.html">One step today ›</a></p>' :
           need <= 0 ? '<p>You will finish above ' + target.toFixed(2) + ' if you keep passing.</p>' :
-          '<p' + (need > gpa ? ' class="warn"' : '') + '>To finish at ' + target.toFixed(2) + ' you need <b>' + need.toFixed(2) + '</b> on average for the other ' + left + ' credits.</p>') +
+          '<p' + (need > gpa ? ' class="warn"' : '') + '>To finish at ' + target.toFixed(2) + ' you need <b>' + need.toFixed(2) + '</b> on average for the other ' + left + ' credits.' + (need > gpa ? ' <a href="/BIOS102/help.html">One step today ›</a>' : '') + '</p>') +
         '<ul><li>Next 15 credits all A: <b>' + then(4) + '</b></li><li>All B: <b>' + then(3) + '</b></li><li>All C: <b>' + then(2) + '</b></li><li>All D: <b>' + then(1) + '</b></li></ul>';
     } else out = '<p>Enter your GPA and credits from your transcript, or add courses.</p>';
     var box = function (k, label, value, step, max) { return '<label>' + label + '<input data-f="' + k + '" type="number" min="0" max="' + max + '" step="' + step + '" value="' + esc(value) + '"></label>'; };
