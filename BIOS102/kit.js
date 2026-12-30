@@ -30,7 +30,7 @@
       tool: 'people', who: 'Place', hours: 'clinical', src: [['AAMC: getting experience', 'https://students-residents.aamc.org/getting-experience/get-experience-medical-field']] },
     shadow: { t: 'Shadowing', why: 'You see a normal working day before you commit years to it.',
       how: ['Start with people you know: your own clinic, family, faculty, the adviser.', 'Ask for one half day. Expect forms and privacy training.', 'Watch how they speak with people and what fills the day.', 'Send thanks the same day. Log the hours.'],
-      say: 'Greetings ____,\nI am a student exploring a career as a ____. Would you allow me to observe you for half a day? I will complete any privacy forms you require.\nThank you,\n____',
+      say: 'Greetings,\nMy name is ____ and I am a first-year student at UW–Parkside exploring a career as a ____. I would like to observe one at work to understand patient care and the daily job. I understand someone may need to agree to host me. How can an undergraduate find that person at your location, and what are the next steps? I can work around their schedule.\nThank you,\n____',
       tool: 'people', who: 'Professional or office', hours: 'shadow' },
     service: { t: 'Community service', why: 'Health careers are service. One long commitment says more than many single days.',
       how: ['Choose a need you care about: food, youth, elders, health education.', 'Pick one group and a regular time.', 'Stay at least a year if you can.', 'Take on a small responsibility.'],
@@ -63,6 +63,21 @@
       how: ['Talk with or shadow people in two health or science careers.', 'Ask what a normal day is, what training took, and what they would change.', 'Write what you liked and did not.', 'Choose a goal at the top of My Path when ready.'],
       tool: 'journal', prompts: ['Career one', 'Career two', 'What I think now'] }
   };
+  // physician shadowing near Kenosha. Checked on each organization's own page Dec 30, 2026, except those marked "not checked".
+  var PLACES = [
+    ['Froedtert South, Kenosha and Pleasant Prairie', 'Closest. We found no shadowing page: call the Kenosha Clinic, 262-656-2011, and ask who arranges student observers. The froedtert.com job shadow form belongs to a different Froedtert group and does not list Kenosha.', 'https://www.froedtertsouth.com/locations/'],
+    ['Aurora Health Care, Kenosha and Racine', 'Sends shadowing requests to volunteer.services@aah.org. Ask whether a first-year student may observe a physician; the page does not say.', 'https://www.aurorahealthcare.org/education/clinician-student-services/shadows-and-observerships'],
+    ['MCW Orthopaedic Surgery, Milwaukee', 'Welcomes college students. Find a provider who agrees to host you, then apply at least 4 weeks ahead: orthojobshadow@mcw.edu. Operating rooms are 18 and over.', 'https://www.mcw.edu/departments/orthopaedic-surgery/education/observers-and-shadowers'],
+    ['MCW Radiology, Milwaukee', 'Welcomes college students 16 and over to observe faculty. Background check and immunization records: radiology@mcw.edu.', 'https://www.mcw.edu/departments/radiology-medical-imaging/education/medical-observers'],
+    ['Lovell Federal Health Care Center, North Chicago', 'Not checked. Ask for the education or volunteer office.', 'https://www.va.gov/lovell-federal-health-care-va/'],
+    ['Advocate Condell, Libertyville', 'Not checked. Ask for volunteer services.', 'https://www.advocatehealth.com/condell/']
+  ];
+  function placesCard() {
+    if (id !== 'shadow' || ['md', 'pa', 'unsure'].indexOf(g) < 0) return '';
+    return card('Places near Kenosha', '<ul>' + PLACES.map(function (p, i) {
+      return '<li><b>' + esc(p[0]) + '</b><br>' + esc(p[1]) + '<br><a href="' + p[2] + '" target="_blank" rel="noopener">Their page</a> <button type="button" data-place="' + i + '">Add to my contacts</button></li>';
+    }).join('') + '</ul><p>Being welcome to apply is not a promised place.</p>');
+  }
   var COURSES = {
     md: ['Biology I and II with lab', 'General chemistry I and II with lab', 'Organic chemistry I and II with lab', 'Physics I and II with lab', 'Biochemistry', 'Statistics', 'English or writing', 'Psychology', 'Sociology'],
     dent: ['Biology I and II with lab', 'General chemistry I and II with lab', 'Organic chemistry I and II with lab', 'Physics I and II with lab', 'Biochemistry', 'Anatomy and physiology', 'English or writing'],
@@ -159,7 +174,7 @@
     var src = (kit.src || []).map(function (l) { return '<a href="' + l[1] + '" target="_blank" rel="noopener">' + esc(l[0]) + '</a>'; }).join(' · ');
     el('cards').innerHTML = '<div class="col">' + card('How to do it', how + (links ? '<p class="links">' + links + '</p>' : '') + (src ? '<p class="src">Source: ' + src + '</p>' : '')) +
       (kit.say ? card('Words you can use', '<textarea id="say" rows="8" aria-label="Words you can use">' + esc(f.say || kit.say) + '</textarea><p class="links"><button type="button" id="copy">Copy</button></p>') : '') + '</div>' +
-      '<div class="col">' + (TOOLS[kit.tool] ? TOOLS[kit.tool]() : '') + '</div>' + (kit.hours ? '<div class="col">' + hoursCard() + '</div>' : '');
+      '<div class="col">' + placesCard() + (TOOLS[kit.tool] ? TOOLS[kit.tool]() : '') + '</div>' + (kit.hours ? '<div class="col">' + hoursCard() + '</div>' : '');
   }
 
   var main = el('cards');
@@ -185,6 +200,8 @@
   main.addEventListener('click', function (e) {
     var t = e.target;
     if (t.id === 'copy') { el('say').select(); (navigator.clipboard ? navigator.clipboard.writeText(el('say').value) : Promise.reject()).then(function () { t.textContent = 'Copied'; }, function () { t.textContent = document.execCommand('copy') ? 'Copied' : 'Select and copy'; }); }
+    var p = t.getAttribute('data-place');
+    if (p !== null) { rows[uid()] = { who: PLACES[p][0], status: 'To contact', date: today(), note: '' }; save(); draw(); }
     var d = t.getAttribute('data-del');
     if (d && window.confirm('Remove this entry?')) { rows[d] = { del: 1 }; save(); draw(); }
   });
