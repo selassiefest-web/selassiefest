@@ -54,7 +54,7 @@
       var open = [];
       steps.forEach(function (s, k) {
         if (k === at) return;
-        var i = id(k), what = s.head || s.q;
+        var i = id(k), what = s.head || { cmp: 'Check your guess', draw: 'Sketch at the microscope', must: 'Look again', table: 'Record it', chi: 'Chi-square' }[s.type] || s.q;
         if (!S.done[i]) open.push([k, what, 'not done']);
         else if (s.type === 'ask' && !s.open && s.key && !S.had[i]) open.push([k, what, 'not yet']);
         else if (s.type === 'ask' && S.sure[i] === 0) open.push([k, what, 'you were guessing']);

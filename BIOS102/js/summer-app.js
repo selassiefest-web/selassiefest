@@ -64,10 +64,13 @@
   function flash(msg, err) { const el = $('#saved'); if (!el) return; el.textContent = msg; el.className = 'saved show' + (err ? ' err' : ''); clearTimeout(flash.t); if (!err) flash.t = setTimeout(() => { el.className = 'saved'; }, 1100); }
   function save() { S._t = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); flash('Saved on this device'); } catch (e) { flash('This browser blocked saving. Use "Save a backup file".', true); } }
   function setPath(o, path, v) { const p = path.split('.'); for (let i = 0; i < p.length - 1; i++) { if (o[p[i]] == null || typeof o[p[i]] !== 'object') o[p[i]] = {}; o = o[p[i]]; } o[p[p.length - 1]] = v; }
-  const today = () => new Date().toISOString().slice(0, 10);
-  const daysSince = (iso) => { if (!iso) return null; const t = new Date(iso).getTime(); return isNaN(t) ? null : Math.floor((Date.now() - t) / 86400000); };
-  const fmt = (iso, o) => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('en-US', o || { month: 'short', day: 'numeric' }); };
+  // A bare date (2027-06-07) means that day here, not midnight UTC (which shows a day early in the US).
+  const day = (iso) => new Date(/^\d{4}-\d{2}-\d{2}$/.test(iso) ? iso + 'T00:00:00' : iso);
+  const today = () => { const n = new Date(); return new Date(n.getTime() - n.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+  const daysSince = (iso) => { if (!iso) return null; const t = day(iso).getTime(); return isNaN(t) ? null : Math.floor((Date.now() - t) / 86400000); };
+  const fmt = (iso, o) => { const d = day(iso); return isNaN(d) ? '' : d.toLocaleDateString('en-US', o || { month: 'short', day: 'numeric' }); };
   const sentenceOk = (t) => { t = String(t || '').trim(); return t.length >= 25 && !/\[[^\]]*\]/.test(t); };
+  const filled = (d) => !/\[[^\]]*\]/.test(d.subject + d.body);   // no [program], [Your name]... left in the letter
   const canContact = (c) => c.verified === 'yes' && String(c.source || '').trim().length > 6 && String(c.name || '').trim();
 
   // ---------------- rules ----------------
@@ -224,7 +227,7 @@
       <p class="rm-lede">${st ? 'Built from your start date.' : 'Add your first day in Campus and me to put dates on the weeks.'} If your program is eight weeks, fold weeks 9 and 10 into week 8. Tasks are suggestions, and the lab always wins.</p>
       ${WEEKS.map((w, n) => {
         const num = n + 1; const from = st ? new Date(new Date(st + 'T00:00:00').getTime() + n * 7 * 86400000) : null; const to = from ? new Date(from.getTime() + 6 * 86400000) : null;
-        const cnt = from ? S.contacts.filter((c) => c.confirmedDate && new Date(c.confirmedDate) >= from && new Date(c.confirmedDate) <= new Date(to.getTime() + 86399999) && ['confirmed', 'completed', 'thanked', 'followup', 'ongoing'].indexOf(c.status) >= 0).length : 0;
+        const cnt = from ? S.contacts.filter((c) => c.confirmedDate && day(c.confirmedDate) >= from && day(c.confirmedDate) <= new Date(to.getTime() + 86399999) && ['confirmed', 'completed', 'thanked', 'followup', 'ongoing'].indexOf(c.status) >= 0).length : 0;
         return `<div class="rm-card ${wk === num ? 'green' : ''}"><div class="rm-spread"><div><h3 class="rm-h3" style="margin:0">Week ${num}: ${esc(w.t)}</h3><div class="rm-muted">${esc(w.i)}</div></div><div class="rm-muted">${from ? esc(fmt(from.toISOString())) + ' &ndash; ' + esc(fmt(to.toISOString())) : ''}${wk === num ? ' &middot; <strong>this week</strong>' : ''}${cnt ? ' &middot; ' + cnt + ' meeting' + (cnt === 1 ? '' : 's') : ''}${cnt > WEEK_CAP ? ' <span class="chip bad">over the ' + WEEK_CAP + ' limit</span>' : ''}</div></div>
           <div style="margin-top:8px">${w.k.map((t, j) => { const id = 'w' + num + '-' + j; return `<label class="q-item"><input type="checkbox" data-act="toggleTask" data-id="${id}" ${S.done[id] ? 'checked' : ''}> <span>${esc(t)}</span></label>`; }).join('')}</div></div>`;
       }).join('')}`;
@@ -259,7 +262,7 @@
     if (!S.contacts.length) return `<h1 class="rm-h1">Letters</h1><div class="rm-card warn"><p style="margin:0 0 10px">Add a verified person first.</p><button class="btn-p" data-act="go" data-v="people">Go to People</button></div>`;
     if (!ui.letterFor) ui.letterFor = S.contacts[0].id;
     const c = S.contacts.find((x) => x.id === ui.letterFor) || S.contacts[0];
-    const d = curDraft(); const first = FIRST.indexOf(d.id) >= 0; const ok = sentenceOk(ui.reason) && (!first || canContact(c));
+    const d = curDraft(); const first = FIRST.indexOf(d.id) >= 0; const ok = sentenceOk(ui.reason) && filled(d) && (!first || canContact(c));
     return `<h1 class="rm-h1">Letters</h1>
       <p class="rm-lede">One person, one letter, one reason. You write the specific sentence; the tool does the rest. It never sends anything: you open your own email and press send.</p>
       <div class="rm-card"><div class="rm-grid" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr))">
@@ -268,7 +271,7 @@
         <div><label class="f" for="ltm">When you are free (optional)</label><input type="text" id="ltm" data-letter="times" value="${esc(ui.times)}" placeholder="for example: Tuesday after 3 pm"></div></div>
         ${first && !canContact(c) ? `<p class="need" style="margin-top:10px">This person is not verified yet. Add their official page in People before you write to them.</p>` : ''}
         <label class="f" for="lr">Your specific reason (required, in your own words)</label><textarea id="lr" data-letter="reason" placeholder="${first ? 'One verified detail about this person, and why it matters to you' : d.id === 'thanks' ? 'Two specific things they said, and the one thing you will do because of it' : d.id === 'd60' ? 'What you have done since, and your one focused question' : 'One specific, real thing: a result, a milestone, or new context'}">${esc(ui.reason)}</textarea>
-        <p class="hint">Generic reasons mean do not send. No [brackets] may remain.</p>
+        <p class="hint">Generic reasons mean do not send. No [brackets] may remain: fill in Set up and your name first if the preview still shows any.</p>
         <label class="f">Preview</label><div class="preview" id="lprev"><b>To:</b> ${esc(d.to || '(add a public email, or use the office contact route)')}\n<b>Subject:</b> ${esc(d.subject)}\n\n${esc(d.body)}</div>
         <div class="rm-row"><button class="btn-p" data-act="lOutlook" ${ok ? '' : 'disabled'} data-lneeds="1">Open in Outlook (web)</button><button class="btn-s" data-act="lMail" ${ok ? '' : 'disabled'} data-lneeds="1">Open in my mail app</button><button class="btn-s" data-act="lCopy" ${ok ? '' : 'disabled'} data-lneeds="1">Copy it</button><button class="btn-s" data-act="lSent" ${ok ? '' : 'disabled'} data-lneeds="1">I sent it</button></div>
         <p class="hint">Check the details one more time, send it yourself, then tap &ldquo;I sent it&rdquo; so the tracker can remind you.</p></div>`;
@@ -343,7 +346,7 @@
       if (k === 'tpl') { ui.tpl = t.value; render(); return; }
       if (k === 'times') ui.times = t.value; if (k === 'reason') ui.reason = t.value;
       const d = curDraft(); const pv = $('#lprev'); if (pv && d) pv.innerHTML = '<b>To:</b> ' + esc(d.to || '(add a public email, or use the office contact route)') + '\n<b>Subject:</b> ' + esc(d.subject) + '\n\n' + esc(d.body);
-      const first = d && FIRST.indexOf(d.id) >= 0; const ok = sentenceOk(ui.reason) && (!first || canContact(d.c)); $$('[data-lneeds]').forEach((x) => { x.disabled = !ok; });
+      const first = d && FIRST.indexOf(d.id) >= 0; const ok = sentenceOk(ui.reason) && !!d && filled(d) && (!first || canContact(d.c)); $$('[data-lneeds]').forEach((x) => { x.disabled = !ok; });
       return;
     }
     if (t.id === 'restore') return;
@@ -352,11 +355,11 @@
     setPath(S, path, val); save();
     if (t.dataset.rerender && e.type === 'change') render();
   }
-  function handleRestore(e) { const f = e.target.files && e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const g = JSON.parse(String(r.result)); if (!g || g.v !== 1) throw new Error('bad'); localStorage.setItem(KEY, JSON.stringify(g)); load(); render(); flash('Restored from your backup'); } catch (er) { flash('That file is not a valid backup.', true); } }; r.readAsText(f); }
+  function handleRestore(e) { const f = e.target.files && e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const g = BIOS.cleanBackup(JSON.parse(String(r.result))); if (!g || g.v !== 1 || (g.contacts && !Array.isArray(g.contacts))) throw new Error('bad'); localStorage.setItem(KEY, JSON.stringify(g)); load(); render(); flash('Restored from your backup'); } catch (er) { flash('That file is not a valid backup.', true); } }; r.readAsText(f); }
 
   function boot() {
     $('#who').textContent = session.displayName || session.email || '';
-    $('#logout').addEventListener('click', () => { BIOS.clearSession(); window.location.href = '/BIOS102/index.html'; });
+    $('#logout').addEventListener('click', () => BIOS.logout('/BIOS102/index.html'));
     load();
     const v = $('#view'); v.addEventListener('click', handleClick); v.addEventListener('input', handleInput); v.addEventListener('change', (ev) => { if (ev.target.id === 'restore') handleRestore(ev); else handleInput(ev); });
     $('#steps').addEventListener('click', handleClick);

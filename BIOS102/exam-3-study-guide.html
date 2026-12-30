@@ -46,6 +46,9 @@ button {cursor:pointer}
   section[hidden], .print-status {display:block !important}
   .row {padding:.25rem 0}
 }
+
+.controls > *, .field {min-width:0; max-width:100%}
+select#next {width:100%; min-width:0; text-overflow:ellipsis}
 </style></head><body>
 <p style="margin:0;padding:8px 12px;font:700 16px system-ui,sans-serif;background:#1b4d3e"><a href="/BIOS102/" style="color:#fff">&larr; Weekly course</a></p><main>
 <header>
@@ -169,12 +172,23 @@ const session = (!params.has('nosave') && window.BIOS && BIOS.getSession) ? BIOS
 const useAccount = !!(session && session.sessionToken && window.sfSupabase && sfSupabase.bios102GradesStateGet);
 let saved = {};
 let saveTimer = null;
+let accountOk = false;
+// Marks made while the account could not be reached wait here (one slot per student) and are merged in next time.
+const pendingKey = session ? key + ':pending:' + (session.email || '') : '';
 async function loadSaved() {
   if (params.has('nosave')) { storageNote.textContent = 'Preview only: nothing you mark here is saved.'; return; }
   if (useAccount) {
     try {
       const st = await sfSupabase.bios102GradesStateGet(session.sessionToken);
       saved = (st && st.study) || {};
+      accountOk = true;
+      let waiting = null;
+      try { waiting = JSON.parse(localStorage.getItem(pendingKey) || 'null'); } catch {}
+      if (waiting) {
+        saved = {marks: Object.assign({}, saved.marks, waiting.marks), next: waiting.next || saved.next};
+        sfSupabase.bios102GradesStateSet(session.sessionToken, {study: saved})
+          .then(() => { try { localStorage.removeItem(pendingKey); } catch {} }).catch(() => {});
+      }
       storageNote.textContent = 'Your marks and your next task are saved to your account, so they follow you to any device.';
       return;
     } catch {
@@ -182,7 +196,7 @@ async function loadSaved() {
     }
   }
   try {
-    saved = JSON.parse(localStorage.getItem(key) || '{}') || {};
+    saved = JSON.parse(localStorage.getItem(useAccount ? pendingKey : key) || '{}') || {};
   } catch {
     storageNote.textContent = 'Saved progress could not be loaded in this browser.';
   }
@@ -213,7 +227,7 @@ function saveProgress() {
   const payload = {marks, next: next.value};
   if (params.has('nosave')) {
     // preview: keep nothing
-  } else if (useAccount && storageNote.textContent.indexOf('saved to your account') >= 0) {
+  } else if (useAccount && accountOk) {
     clearTimeout(saveTimer);
     saveTimer = setTimeout(() => {
       sfSupabase.bios102GradesStateSet(session.sessionToken, {study: payload}).catch(() => {
@@ -222,7 +236,7 @@ function saveProgress() {
     }, 600);
   } else {
     try {
-      localStorage.setItem(key, JSON.stringify(payload));
+      localStorage.setItem(useAccount ? pendingKey : key, JSON.stringify(payload));
     } catch {
       storageNote.textContent = 'Progress stays on this page until you close or reload it. Browser storage is unavailable.';
     }

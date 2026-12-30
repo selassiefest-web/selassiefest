@@ -62,11 +62,45 @@ window.BIOS = (() => {
     `;
     const btn = document.getElementById('bios-logout-btn');
     if (btn) {
-      btn.addEventListener('click', () => {
-        clearSession();
-        window.location.href = '/BIOS102/signin.html';
-      });
+      btn.addEventListener('click', () => logout('/BIOS102/signin.html'));
     }
+  }
+
+  // A backup file is untrusted: ids and similar fields are put into the page's markup, so they may
+  // not carry quotes or tags, and no value may be a script link.
+  function cleanBackup(v, key, depth) {
+    depth = depth || 0;
+    if (depth > 20) return null;
+    if (typeof v === 'string') {
+      if (/^[\s\u0000-\u001f]*(javascript|data|vbscript):/i.test(v)) return '';
+      return /(^id$|Id$|^ids$|^status$|^kind$|^type$|^key$|Key$|^cat$|^tier$)/.test(key || '') ? v.replace(/[<>"'`&]/g, '') : v;
+    }
+    if (Array.isArray(v)) return v.map((x) => cleanBackup(x, key, depth + 1));
+    if (v && typeof v === 'object') {
+      const out = {};
+      Object.keys(v).forEach((k) => {
+        if (k === '__proto__' || k === 'constructor' || k === 'prototype' || /[<>"'`]/.test(k)) return;
+        out[k] = cleanBackup(v[k], k, depth + 1);
+      });
+      return out;
+    }
+    return v;
+  }
+
+  // Logging out on a shared computer: offer to remove the plans saved only in this browser.
+  // Never removed without a yes, because for some of them this is the only copy.
+  function logout(dest) {
+    const s = getSession();
+    const email = s && s.email;
+    const keys = email ? ['ap_v1_', 'sd_v1_', 'rm_state_v1_', 'gs_state_v1_'].map((p) => p + email).filter((k) => localStorage.getItem(k) !== null) : [];
+    if (keys.length && window.confirm('Also remove your saved plans from this computer?\n\nOK: remove them (for a shared computer; save a backup file first if you want to keep them).\nCancel: keep them here.')) {
+      const wipe = () => keys.forEach((k) => localStorage.removeItem(k));
+      wipe();
+      window.addEventListener('pagehide', wipe);
+      document.addEventListener('visibilitychange', wipe);
+    }
+    clearSession();
+    window.location.href = dest || '/BIOS102/signin.html';
   }
 
   function escapeHtml(str) {
@@ -281,7 +315,7 @@ window.BIOS = (() => {
   return {
     cvFromData, EXTRA,
     loadGradeScale, getGradeScale, setGradeScaleLocal, bandOf, fmtGrade, clampNum, scaleText,
-    getSession, setSession, clearSession, requireSession, mountTopbar,
+    getSession, setSession, clearSession, requireSession, mountTopbar, cleanBackup, logout,
     escapeHtml, humanizeKey, getExercises, getExercise,
     getExamRanges, getExamRange, getExercisesForExam, isComparableKey, getExerciseCallout,
     collectCharacteristicKeys, formatValue, getGroupedOrganisms,

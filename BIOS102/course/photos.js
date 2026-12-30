@@ -1,4 +1,4 @@
-/* Reference photos from Wikimedia Commons, each checked by eye; credit shown under each. */
+/* Reference photos from Wikimedia Commons and CDC DPDx, each checked by eye; credit shown under each. */
 window.PHOTOS = {
  "1": {
   "II B": {
@@ -39,11 +39,11 @@ window.PHOTOS = {
    "url": "https://commons.wikimedia.org/wiki/File:Mikrofoto.de-volvox-8.jpg"
   },
   "2.1": {
-   "f": "02-2-1-1.jpg",
-   "what": "Trypanosoma cruzi among red cells (a relative of the sleeping sickness species)",
-   "by": "CDC",
+   "f": "b2-02-2-1.jpg",
+   "what": "Trypanosoma brucei among red blood cells, stained smear",
+   "by": "U.S. Centers for Disease Control and Prevention",
    "lic": "Public domain",
-   "url": "https://commons.wikimedia.org/wiki/File:T._cruzi_trypomastigotes_in_peripheral_blood_smear.jpg"
+   "url": "https://commons.wikimedia.org/wiki/File:Afric_tryp_1a_DPDxi.jpg"
   },
   "3.1": {
    "f": "02-3-1-0.jpg",
@@ -64,10 +64,51 @@ window.PHOTOS = {
    "what": "Paramecium caudatum, living",
    "by": "Deuterostome",
    "lic": "CC BY-SA 3.0",
-   "url": "https://commons.wikimedia.org/wiki/File:Paramecium_caudatum_Ehrenberg,_1833.jpg"
+   "url": "https://commons.wikimedia.org/wiki/File:Paramecium_caudatum_Ehrenberg,_1833.jpg",
+   "more": [
+    {
+     "f": "b2-02-3-2.jpg",
+     "what": "Paramecium caudatum, stained slide",
+     "by": "Doc. RNDr. Josef Reischig, CSc.",
+     "lic": "CC BY-SA 3.0",
+     "url": "https://commons.wikimedia.org/wiki/File:Paramecium_caudatum_(250_20)_Cultured.jpg"
+    }
+   ]
+  },
+  "1.1": {
+   "f": "b2-02-1-1a.jpg",
+   "what": "Chlamydomonas, labelled diagram (two flagella, one cup-shaped chloroplast)",
+   "by": "Nefronus",
+   "lic": "CC0",
+   "url": "https://commons.wikimedia.org/wiki/File:Chlamydomonas_reinhardtii_vector_scheme.svg",
+   "more": [
+    {
+     "f": "b2-02-1-1b.jpg",
+     "what": "Chlamydomonas cell, electron microscope (not what a light microscope shows)",
+     "by": "Dartmouth Electron Microscope Facility, Dartmouth College",
+     "lic": "Public domain",
+     "url": "https://commons.wikimedia.org/wiki/File:Chlamydomonas_TEM_02.jpg"
+    }
+   ]
   }
  },
  "3": {
+  "2": {
+   "f": "03-2-2.jpg",
+   "what": "Agaricus bisporus",
+   "by": "Fumikas Sagisavas",
+   "lic": "CC0",
+   "url": "https://commons.wikimedia.org/wiki/File:Agaricus_bisporus_(3).jpg",
+   "more": [
+    {
+     "f": "b2-03-2.jpg",
+     "what": "Agaricus mushrooms turned over: gills and stalk",
+     "by": "Andreas Kunze",
+     "lic": "CC BY-SA 4.0",
+     "url": "https://commons.wikimedia.org/wiki/File:Agaricus_campestris_gills_stems_2012-10-04.jpg"
+    }
+   ]
+  },
   "1a": {
    "f": "03-1a-0.jpg",
    "what": "Peziza cups",
@@ -81,13 +122,6 @@ window.PHOTOS = {
    "by": "Lukas from London, England",
    "lic": "CC BY-SA 2.0",
    "url": "https://commons.wikimedia.org/wiki/File:Peziza_petersii_asci_and_paraphyses_(44433341885).jpg"
-  },
-  "2": {
-   "f": "03-2-2.jpg",
-   "what": "Agaricus bisporus",
-   "by": "Fumikas Sagisavas",
-   "lic": "CC0",
-   "url": "https://commons.wikimedia.org/wiki/File:Agaricus_bisporus_(3).jpg"
   },
   "3A": {
    "f": "03-3a-2.jpg",
@@ -141,11 +175,20 @@ window.PHOTOS = {
    "url": "https://commons.wikimedia.org/wiki/File:Marchantia_sporophytes.jpg"
   },
   "B1c": {
-   "f": "04-b1c-3.jpg",
-   "what": "Male Polytrichum tips that hold antheridia",
-   "by": "Ian Sutton from Collinsville and Oberon, Australia",
-   "lic": "CC BY 2.0",
-   "url": "https://commons.wikimedia.org/wiki/File:Antheridia_polytrichum.jpg"
+   "f": "b2-04-b1c.jpg",
+   "what": "Section of the male (antheridial) head of Mnium",
+   "by": "Jon Houseman",
+   "lic": "CC BY-SA 3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Bryo1002.jpg",
+   "more": [
+    {
+     "f": "04-b1c-3.jpg",
+     "what": "Male moss tips from above (this is Polytrichum, not Mnium)",
+     "by": "Ian Sutton from Collinsville and Oberon, Australia",
+     "lic": "CC BY 2.0",
+     "url": "https://commons.wikimedia.org/wiki/File:Antheridia_polytrichum.jpg"
+    }
+   ]
   },
   "A1f": {
    "f": "b-04-a1f-0.jpg",
@@ -160,6 +203,48 @@ window.PHOTOS = {
    "by": "Jon Houseman",
    "lic": "CC BY-SA 3.0",
    "url": "https://commons.wikimedia.org/wiki/File:Marchantia_thallus.jpg"
+  },
+  "A1b": {
+   "f": "b2-04-a1b.jpg",
+   "what": "Section of a Marchantia thallus: air pore, scales and a rhizoid on the underside",
+   "by": "Jon Houseman",
+   "lic": "CC BY-SA 3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Marchantia_thallus.jpg"
+  },
+  "A1d": {
+   "f": "b2-04-a1d.jpg",
+   "what": "Section of a Marchantia gemma cup with gemmae inside",
+   "by": "Jon Houseman",
+   "lic": "CC BY-SA 3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Marchantia_gammae_cupule.jpg"
+  },
+  "B1a": {
+   "f": "b2-04-b1a.jpg",
+   "what": "Moss protonema, green branching filaments",
+   "by": "RENATIC",
+   "lic": "CC BY 4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:%D0%A0%D0%B0%D1%81%D1%82%D1%83%D1%89%D0%B0%D1%8F_%D0%BF%D1%80%D0%BE%D1%82%D0%BE%D0%BD%D0%B5%D0%BC%D0%B0_%D0%BC%D1%85%D0%B0.jpg"
+  },
+  "B1b": {
+   "f": "b2-04-b1b.jpg",
+   "what": "Section of the female (archegonial) head of Mnium",
+   "by": "Jon Houseman",
+   "lic": "CC BY-SA 3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Bryo1003.jpg"
+  },
+  "B1d": {
+   "f": "b2-04-b1d.jpg",
+   "what": "Polytrichum commune with sporophytes (stalks and capsules)",
+   "by": "Wojciech Urbańczyk",
+   "lic": "CC BY-SA 4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:P%C5%82onnik_pospolity_(Polytrichum_commune)_nad_Przemsz%C4%85,_Polska_03.jpg"
+  },
+  "B1e": {
+   "f": "b2-04-b1e.jpg",
+   "what": "Section of a moss capsule (this one is Mnium): columella, spores, operculum",
+   "by": "Jon Houseman",
+   "lic": "CC BY-SA 3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Bryo1009.jpg"
   }
  },
  "5": {
@@ -203,7 +288,16 @@ window.PHOTOS = {
    "what": "Fern fiddleheads",
    "by": "Michel Langeveld",
    "lic": "CC BY-SA 4.0",
-   "url": "https://commons.wikimedia.org/wiki/File:Dryopteris_dilatata_126932519.jpg"
+   "url": "https://commons.wikimedia.org/wiki/File:Dryopteris_dilatata_126932519.jpg",
+   "more": [
+    {
+     "f": "b2-05-c1.jpg",
+     "what": "Underside of a Polypodium frond showing the sori",
+     "by": "Dietzel",
+     "lic": "CC BY-SA 3.0",
+     "url": "https://commons.wikimedia.org/wiki/File:Polypodium_vulgare_sori.jpg"
+    }
+   ]
   },
   "C1a": {
    "f": "05-c1a-1.jpg",
@@ -232,6 +326,13 @@ window.PHOTOS = {
    "by": "EncycloPetey",
    "lic": "Public domain",
    "url": "https://commons.wikimedia.org/wiki/File:Psilotum_stem_xs.jpg"
+  },
+  "C1b": {
+   "f": "b2-05-c1b.jpg",
+   "what": "Fern prothallus drawing: Ar = archegonia, An = antheridia, R = rhizoids",
+   "by": "Marion Satterlee & Alice Josephine Smith (illustrators)",
+   "lic": "Public domain",
+   "url": "https://commons.wikimedia.org/wiki/File:How_to_Know_the_Ferns_7th_ed._p._33.jpg"
   }
  },
  "6": {
@@ -247,7 +348,16 @@ window.PHOTOS = {
    "what": "A male coontie (Zamia) with cones",
    "by": "Donald Albury",
    "lic": "CC BY-SA 4.0",
-   "url": "https://commons.wikimedia.org/wiki/File:Coontie_male_plant_with_cones.jpg"
+   "url": "https://commons.wikimedia.org/wiki/File:Coontie_male_plant_with_cones.jpg",
+   "more": [
+    {
+     "f": "b2-06-1-3.jpg",
+     "what": "Female cone of Zamia furfuracea",
+     "by": "tanetahi from far-north Queensland, Australia",
+     "lic": "CC BY 2.0",
+     "url": "https://commons.wikimedia.org/wiki/File:Zamia_furfuracea_Female_cone_1.jpg"
+    }
+   ]
   },
   "IB1": {
    "f": "06-ib1-2.jpg",
@@ -261,7 +371,16 @@ window.PHOTOS = {
    "what": "Pine shoot with male and female cones",
    "by": "Menchi ( talk · contribs )",
    "lic": "CC BY-SA 3.0",
-   "url": "https://commons.wikimedia.org/wiki/File:Pine_cones,_male_and_female.jpg"
+   "url": "https://commons.wikimedia.org/wiki/File:Pine_cones,_male_and_female.jpg",
+   "more": [
+    {
+     "f": "b2-06-ib3.jpg",
+     "what": "Mature, opened female cones of Scots pine",
+     "by": "USDA-NRCS PLANTS Database / Herman, D.E. et al. 1996. North Dakota tree handbook. USDA NRC",
+     "lic": "Public domain",
+     "url": "https://commons.wikimedia.org/wiki/File:Pinus_sylvestris_branch.jpg"
+    }
+   ]
   },
   "IB6": {
    "f": "06-ib6-3.jpg",
@@ -303,14 +422,39 @@ window.PHOTOS = {
    "what": "Lily ovary, cross section",
    "by": "Ilse Anahi Carrasco",
    "lic": "CC BY 4.0",
-   "url": "https://commons.wikimedia.org/wiki/File:Lilium_Ovary_10x-.25.png"
+   "url": "https://commons.wikimedia.org/wiki/File:Lilium_Ovary_10x-.25.png",
+   "more": [
+    {
+     "f": "b2-06-iib6.jpg",
+     "what": "Old textbook drawing of the lily embryo sac at fertilization",
+     "by": "From Wilson. After Guignard and Mottier.",
+     "lic": "Public domain",
+     "url": "https://commons.wikimedia.org/wiki/File:EB1911_Plants_(Cytology)_-_fertilization_in_the_lily.jpg"
+    }
+   ]
   },
   "IIC2": {
    "f": "06-iic2-3.jpg",
    "what": "Broad bean seed split open: the two cotyledons",
    "by": "Bodhi Peace",
    "lic": "CC BY-SA 4.0",
-   "url": "https://commons.wikimedia.org/wiki/File:Broad_bean_seed_split_in_half.jpg"
+   "url": "https://commons.wikimedia.org/wiki/File:Broad_bean_seed_split_in_half.jpg",
+   "more": [
+    {
+     "f": "b2-06-iic2a.jpg",
+     "what": "Bean embryo lying on a cotyledon",
+     "by": "Yuliya Krasylenko",
+     "lic": "CC BY 4.0",
+     "url": "https://commons.wikimedia.org/wiki/File:Phaseolus_embryo_on_the_cotyledon.tif"
+    },
+    {
+     "f": "b2-06-iic2b.jpg",
+     "what": "Peanuts in the shell, shelled and split",
+     "by": "Ivar Leidus",
+     "lic": "CC BY-SA 4.0",
+     "url": "https://commons.wikimedia.org/wiki/File:Peanuts_(Arachis_hypogaea)_-_in_shell,_shell_cracked_open,_shelled,_peeled.jpg"
+    }
+   ]
   },
   "1.2": {
    "f": "b-06-1-2-3.jpg",
@@ -332,6 +476,13 @@ window.PHOTOS = {
    "by": "Alex Abair",
    "lic": "CC BY 4.0",
    "url": "https://commons.wikimedia.org/wiki/File:Geranium_maculatum_128339069.jpg"
+  },
+  "MD": {
+   "f": "b2-06-md.jpg",
+   "what": "Apple blossom",
+   "by": "Jhenya4444",
+   "lic": "CC BY-SA 3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:%D0%A6%D0%B2%D1%96%D1%82_%D1%8F%D0%B1%D0%BB%D1%83%D0%BD%D1%96.jpg"
   }
  },
  "7": {
@@ -347,7 +498,16 @@ window.PHOTOS = {
    "what": "Drawing (1911) of calcareous sponge spicules",
    "by": "After E. A. Minchin. From Lankester's Treatise on Zoology .",
    "lic": "Public domain",
-   "url": "https://commons.wikimedia.org/wiki/File:EB1911_Sponges_-_Spicules_of_Calcareous_Sponges.jpg"
+   "url": "https://commons.wikimedia.org/wiki/File:EB1911_Sponges_-_Spicules_of_Calcareous_Sponges.jpg",
+   "more": [
+    {
+     "f": "b2-07-a2.jpg",
+     "what": "Panel d: sponge spicules under the light microscope (another sponge, Plakinastrella)",
+     "by": "van Soest, R.W.M., Meesters, E.H.W.G. & Becking, L.E. 2014. Deep-water sponges (Porifera)",
+     "lic": "CC BY 3.0",
+     "url": "https://commons.wikimedia.org/wiki/File:Plakinastrella_stinapa_(10.11646-zootaxa.3878.5.1)_Figure_2.png"
+    }
+   ]
   },
   "A4": {
    "f": "07-a4-3.jpg",
@@ -389,7 +549,16 @@ window.PHOTOS = {
    "what": "Obelia medusae",
    "by": "Circa24",
    "lic": "CC BY-SA 3.0",
-   "url": "https://commons.wikimedia.org/wiki/File:Obelia_Medusae.jpg"
+   "url": "https://commons.wikimedia.org/wiki/File:Obelia_Medusae.jpg",
+   "more": [
+    {
+     "f": "b2-07-727.jpg",
+     "what": "One Obelia medusa, stained slide, closer",
+     "by": "Daniel J. Drew",
+     "lic": "CC0",
+     "url": "https://commons.wikimedia.org/wiki/File:Obelia_(YPM_IZ_095687).jpeg"
+    }
+   ]
   },
   "7.2.8": {
    "f": "07-7-2-8-1.jpg",
@@ -420,11 +589,20 @@ window.PHOTOS = {
    "url": "https://commons.wikimedia.org/wiki/File:Hydra_TS_showing_spermaries.jpg"
   },
   "7.2.6": {
-   "f": "b-07-7-2-6-0.jpg",
-   "what": "Drawing of an Obelia colony with both kinds of polyp",
-   "by": "Ernst Haeckel",
-   "lic": "Public domain",
-   "url": "https://commons.wikimedia.org/wiki/File:Obelia_geniculata.jpg"
+   "f": "b2-07-726.jpg",
+   "what": "Obelia polyp colony, stained slide",
+   "by": "The Other 95%",
+   "lic": "CC BY-SA 4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Obelia_Polyps.jpg",
+   "more": [
+    {
+     "f": "b-07-7-2-6-0.jpg",
+     "what": "Drawing of an Obelia colony with both kinds of polyp",
+     "by": "Ernst Haeckel",
+     "lic": "Public domain",
+     "url": "https://commons.wikimedia.org/wiki/File:Obelia_geniculata.jpg"
+    }
+   ]
   },
   "7.2.10": {
    "f": "b-07-7-2-10-2.jpg",
@@ -432,6 +610,36 @@ window.PHOTOS = {
    "by": "Diego Delso",
    "lic": "CC BY-SA 4.0",
    "url": "https://commons.wikimedia.org/wiki/File:Tomate_de_mar_(Actinia_equina),_Set%C3%BAbal,_Portugal,_2020-08-01,_DD_11.jpg"
+  },
+  "A1b": {
+   "f": "b2-07-a1b.jpg",
+   "what": "Collar cells (choanocytes), scanning electron microscope",
+   "by": "Bonet ; King",
+   "lic": "CC BY 4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Coanocitos_SEM.jpg"
+  },
+  "A3": {
+   "f": "b2-07-a3a.jpg",
+   "what": "Natural bath sponge: what is left is the spongin skeleton",
+   "by": "Peng",
+   "lic": "CC BY-SA 3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Schwamm1.jpg",
+   "more": [
+    {
+     "f": "b2-07-a3b.jpg",
+     "what": "Bath sponge surface close up",
+     "by": "Prosthetic Head",
+     "lic": "CC BY-SA 4.0",
+     "url": "https://commons.wikimedia.org/wiki/File:Sponge_Macro.jpg"
+    }
+   ]
+  },
+  "7.2.2": {
+   "f": "b2-07-722.jpg",
+   "what": "Green Hydra drawn up short, tentacles shortened",
+   "by": "Dr. Ralf Wagner",
+   "lic": "CC BY 3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Hydra_viridis.jpg"
   }
  },
  "8": {
@@ -468,7 +676,17 @@ window.PHOTOS = {
    "what": "Head of a pinworm",
    "by": "author unknown",
    "lic": "Public domain",
-   "url": "https://commons.wikimedia.org/wiki/File:Head_of_Enterobius_vermicularis_human_pinworm_5230_lores.tif"
+   "url": "https://commons.wikimedia.org/wiki/File:Head_of_Enterobius_vermicularis_human_pinworm_5230_lores.tif",
+   "more": [
+    {
+     "f": "b-08-b4.jpg",
+     "what": "Tail end of a pinworm",
+     "by": "CDC DPDx",
+     "lic": "Public domain",
+     "url": "https://www.cdc.gov/dpdx/enterobiasis/",
+     "src": "CDC DPDx"
+    }
+   ]
   },
   "C-I": {
    "f": "08-c-i-0.jpg",
@@ -511,6 +729,28 @@ window.PHOTOS = {
    "by": "The Other 95%",
    "lic": "CC BY-SA 4.0",
    "url": "https://commons.wikimedia.org/wiki/File:Dugesia_Turbellaria_wm_(12)_anterior.jpg"
+  },
+  "A2a": {
+   "f": "b-08-a2a.jpg",
+   "what": "Echinococcus granulosus adult: 1 scolex, 2 immature, 3 mature, 4 gravid proglottid",
+   "by": "CDC DPDx",
+   "lic": "Public domain",
+   "url": "https://www.cdc.gov/dpdx/echinococcosis/",
+   "src": "CDC DPDx"
+  },
+  "C-D": {
+   "f": "b2-08-cd.jpg",
+   "what": "Earthworm opened and pinned for dissection",
+   "by": "Sahaquiel9102",
+   "lic": "CC BY 3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Lombriz_abierta.jpeg"
+  },
+  "C-III": {
+   "f": "b2-08-ciii.jpg",
+   "what": "Labelled model of the earthworm’s front end",
+   "by": "KDS4444",
+   "lic": "CC BY-SA 4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Earthworm_head.svg"
   }
  },
  "9": {
@@ -555,6 +795,38 @@ window.PHOTOS = {
    "by": "Tiziano Cossignani",
    "lic": "CC BY-SA 4.0",
    "url": "https://commons.wikimedia.org/wiki/File:Manupecten_nolani_Cossignani,_2022.jpg"
+  },
+  "A3": {
+   "f": "b2-09-a3a.jpg",
+   "what": "Freshwater mussel anatomy (labels are in German: Kieme = gill, Fuß = foot, Darm = intestine, Magen = stomach, Herz = heart)",
+   "by": "Original Designer: unknown Vectorized: Doc Taxon",
+   "lic": "CC0",
+   "url": "https://commons.wikimedia.org/wiki/File:Anatomy_of_Anodonta_cygnea.svg",
+   "more": [
+    {
+     "f": "b2-09-a3b.jpg",
+     "what": "Inside of one clam shell: umbo, hinge, muscle scars",
+     "by": "Muriel Gottrop",
+     "lic": "CC BY-SA 1.0",
+     "url": "https://commons.wikimedia.org/wiki/File:Valve-InternalView.png"
+    }
+   ]
+  },
+  "F": {
+   "f": "b2-09-f1.jpg",
+   "what": "Squid, Loligo vulgaris",
+   "by": "Hans Hillewaert",
+   "lic": "CC BY-SA 4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Loligo_vulgaris.jpg",
+   "more": [
+    {
+     "f": "b2-09-f2.jpg",
+     "what": "Octopus, Octopus vulgaris",
+     "by": "Diego Delso",
+     "lic": "CC BY-SA 4.0",
+     "url": "https://commons.wikimedia.org/wiki/File:Pulpo_com%C3%BAn_(Octopus_vulgaris),_Parque_natural_de_la_Arr%C3%A1bida,_Portugal,_2020-07-21,_DD_33.jpg"
+    }
+   ]
   }
  },
  "10": {
@@ -610,11 +882,20 @@ window.PHOTOS = {
  },
  "11": {
   "A1": {
-   "f": "11-a1-2.jpg",
-   "what": "A feather star: a crinoid without a stalk",
-   "by": "Alexander Vasenin",
-   "lic": "CC BY-SA 3.0",
-   "url": "https://commons.wikimedia.org/wiki/File:Crinoid_on_the_reef_of_Batu_Moncho_Island.JPG"
+   "f": "b2-11-a1.jpg",
+   "what": "Stalked sea lily (crinoid)",
+   "by": "NOAA Okeanos Explorer Program, INDEX-SATAL 2010 via NOAA Photo Library",
+   "lic": "CC BY 2.0",
+   "url": "https://commons.wikimedia.org/wiki/File:NOAA_stalked_crinoid.jpg",
+   "more": [
+    {
+     "f": "11-a1-2.jpg",
+     "what": "Feather star, a crinoid without a stalk",
+     "by": "Alexander Vasenin",
+     "lic": "CC BY-SA 3.0",
+     "url": "https://commons.wikimedia.org/wiki/File:Crinoid_on_the_reef_of_Batu_Moncho_Island.JPG"
+    }
+   ]
   },
   "A2": {
    "f": "11-a2-2.jpg",
@@ -642,7 +923,16 @@ window.PHOTOS = {
    "what": "Sea urchin",
    "by": "Diego Delso",
    "lic": "CC BY-SA 4.0",
-   "url": "https://commons.wikimedia.org/wiki/File:Erizo_de_mar_viol%C3%A1ceo_(Sphaerechinus_granularis),_Madeira,_Portugal,_2019-05-31,_DD_40.jpg"
+   "url": "https://commons.wikimedia.org/wiki/File:Erizo_de_mar_viol%C3%A1ceo_(Sphaerechinus_granularis),_Madeira,_Portugal,_2019-05-31,_DD_40.jpg",
+   "more": [
+    {
+     "f": "b2-11-a5.jpg",
+     "what": "Sand dollar skeleton",
+     "by": "Mateussf",
+     "lic": "CC BY-SA 4.0",
+     "url": "https://commons.wikimedia.org/wiki/File:Clypeasteroida-APA_de_Guadalupe-Mateussf(001).jpg"
+    }
+   ]
   },
   "B4a": {
    "f": "11-b4a-1.jpg",
@@ -670,7 +960,74 @@ window.PHOTOS = {
    "what": "Sea lampreys, jawless vertebrates",
    "by": "USFWS",
    "lic": "Public domain",
-   "url": "https://commons.wikimedia.org/wiki/File:Sea_lamprey_adults_9_December_2021.png"
+   "url": "https://commons.wikimedia.org/wiki/File:Sea_lamprey_adults_9_December_2021.png",
+   "more": [
+    {
+     "f": "b2-11-c2a.jpg",
+     "what": "Cartilaginous fish: Caribbean reef shark",
+     "by": "Dennis Hipp ( Zepto )",
+     "lic": "CC0",
+     "url": "https://commons.wikimedia.org/wiki/File:Full_Shot_of_a_Caribbean_Reef_Shark_at_Tiger_Beach_Bahamas.jpg"
+    },
+    {
+     "f": "b2-11-c2b.jpg",
+     "what": "Bony fish: yellow perch",
+     "by": "USFWS Mountain Prairie",
+     "lic": "Public domain",
+     "url": "https://commons.wikimedia.org/wiki/File:Yellow_Perch_(Perca_flavescens)_white_background.jpg"
+    },
+    {
+     "f": "b2-11-c2c.jpg",
+     "what": "Amphibian: spotted salamander",
+     "by": "Riley Stanton",
+     "lic": "CC BY-SA 4.0",
+     "url": "https://commons.wikimedia.org/wiki/File:Ambystoma_maculatum_Stanton_2.jpg"
+    },
+    {
+     "f": "b2-11-c2d.jpg",
+     "what": "Reptile: green sea turtle",
+     "by": "Brocken Inaglory",
+     "lic": "CC BY-SA 3.0",
+     "url": "https://commons.wikimedia.org/wiki/File:Hawaii_turtle_2.JPG"
+    },
+    {
+     "f": "b2-11-c2e.jpg",
+     "what": "Bird: great egret",
+     "by": "Timothy A. Gonsalves",
+     "lic": "CC BY-SA 4.0",
+     "url": "https://commons.wikimedia.org/wiki/File:Great_Egret_Perched_Side_Kollam_Kerala_Mar22_A7C_01480.jpg"
+    },
+    {
+     "f": "b2-11-c2f.jpg",
+     "what": "Mammal: spotted deer",
+     "by": "Davidvraju",
+     "lic": "CC BY-SA 4.0",
+     "url": "https://commons.wikimedia.org/wiki/File:Spotted_Deer_Kanha.jpg"
+    }
+   ]
+  },
+  "B1": {
+   "f": "b2-11-b1.jpg",
+   "what": "Leopard frog from the side",
+   "by": "wackybadger",
+   "lic": "CC BY-SA 2.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Leopard_Frog_(Rana_pipiens).jpg"
+  },
+  "B3": {
+   "f": "b2-11-b3a.jpg",
+   "what": "Frog opened for dissection",
+   "by": "Nik.vuk",
+   "lic": "CC BY-SA 4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Frog_Dissection.jpg",
+   "more": [
+    {
+     "f": "b2-11-b3b.jpg",
+     "what": "Dissected female frog: the black mass is eggs",
+     "by": "Mariafremlin",
+     "lic": "CC BY-SA 4.0",
+     "url": "https://commons.wikimedia.org/wiki/File:Dissected_female_frog.JPG"
+    }
+   ]
   }
  }
 };

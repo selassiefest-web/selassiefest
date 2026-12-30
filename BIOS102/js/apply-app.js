@@ -749,7 +749,7 @@ ${prof().email || ''}`;
   function handleRestore(e) {
     const f = e.target.files && e.target.files[0]; if (!f) return;
     const rd = new FileReader();
-    rd.onload = () => { try { const got = JSON.parse(String(rd.result)); if (!got || got.v !== 1) throw new Error('bad'); try { localStorage.setItem(KEY, JSON.stringify(got)); } catch (er) { /* ignore */ } loadState(); render(); flash('Restored from your backup'); } catch (er) { flash('That file is not a valid backup.', true); } };
+    rd.onload = () => { try { const got = BIOS.cleanBackup(JSON.parse(String(rd.result))); if (!got || got.v !== 1) throw new Error('bad'); try { localStorage.setItem(KEY, JSON.stringify(got)); } catch (er) { /* ignore */ } loadState(); render(); flash('Restored from your backup'); } catch (er) { flash('That file is not a valid backup.', true); } };
     rd.readAsText(f);
   }
 
@@ -757,7 +757,7 @@ ${prof().email || ''}`;
   function boot() {
     $('#who').textContent = session.displayName || session.email || '';
     $('#checked').textContent = D.CHECKED;
-    $('#logout').addEventListener('click', () => { BIOS.clearSession(); window.location.href = '/BIOS102/index.html'; });
+    $('#logout').addEventListener('click', () => BIOS.logout('/BIOS102/index.html'));
     loadState();
     const v$ = $('#view');
     v$.addEventListener('click', handleClick); v$.addEventListener('input', handleInput); v$.addEventListener('change', (ev) => { if (ev.target.id === 'restore') handleRestore(ev); else handleInput(ev); });

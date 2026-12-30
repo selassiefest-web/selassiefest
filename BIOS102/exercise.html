@@ -117,6 +117,9 @@
       const TABLE_NAME = 'My Comparison Table';
 
       // ---- Load any previously saved table for this exercise/exam ----
+      // Saving stays off until the load succeeds, so an empty table can never replace a saved one.
+      let loaded = false;
+      const NOT_LOADED = 'Your saved table could not be loaded, so saving is off to protect it. Reload the page to try again.';
       try {
         const tables = await window.sfSupabase.bios102LoadStudentTables(session.sessionToken);
         const existing = tables.find((t) => t.exercise_number === storageExerciseNumber && t.table_name === TABLE_NAME);
@@ -124,8 +127,12 @@
           if (Array.isArray(existing.columns) && existing.columns.length) columns = existing.columns;
           if (Array.isArray(existing.rows)) rows = existing.rows;
         }
+        loaded = true;
       } catch (err) {
         console.error('Could not load saved table', err);
+        const m = document.getElementById('save-msg');
+        m.textContent = NOT_LOADED;
+        m.className = 'form-msg error';
       }
 
       function organismByGenus(genus) {
@@ -478,6 +485,7 @@
 
       async function saveTable() {
         const msg = document.getElementById('save-msg');
+        if (!loaded) { msg.textContent = NOT_LOADED; msg.className = 'form-msg error'; return; }
         msg.textContent = 'Saving…';
         msg.className = 'form-msg';
         try {

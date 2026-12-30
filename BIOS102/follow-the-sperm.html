@@ -295,7 +295,9 @@ var FS = (function () {
     if (dirty) setTimeout(flush, 300);
   }
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') flush(); });
-  (async function () {
+  // Nothing is saved until the account copy has loaded; a failed load is retried, never written over.
+  var wait = 3000;
+  async function load() {
     if (!session) return;
     try {
       var tables = await window.sfSupabase.bios102LoadStudentTables(session.sessionToken);
@@ -304,16 +306,21 @@ var FS = (function () {
       if (remote && remote.v === 1) {
         // Keep the earliest times and every miss already on record.
         S.openedAt = remote.openedAt || S.openedAt;
-        S.found = !!remote.found; S.foundAt = remote.foundAt || 0;
-        S.fixed = !!remote.fixed; S.fixedAt = remote.fixedAt || 0;
-        S.picks = remote.picks || []; S.typos = remote.typos || [];
-        S.quiz = remote.quiz || {}; S.maxStop = remote.maxStop || 0;
+        S.found = S.found || !!remote.found; S.foundAt = remote.foundAt || S.foundAt;
+        S.fixed = S.fixed || !!remote.fixed; S.fixedAt = remote.fixedAt || S.fixedAt;
+        S.picks = (remote.picks || []).concat(S.picks); S.typos = (remote.typos || []).concat(S.typos);
+        S.quiz = Object.assign({}, S.quiz, remote.quiz || {}); S.maxStop = Math.max(S.maxStop, remote.maxStop || 0);
       }
-    } catch (err) { console.error('Could not load progress', err); }
+    } catch (err) {
+      console.error('Could not load progress', err);
+      setTimeout(load, wait); wait = Math.min(wait * 2, 60000);
+      return;
+    }
     ready = true;
     loaders.forEach(function (f) { f(S); });
     touch();   // records the first open
-  })();
+  }
+  load();
   return {
     onLoad: function (f) { if (ready) f(S); else loaders.push(f); },
     miss: function (w) { if (S.found) return; S.picks.push({ w: String(w).replace(/[^A-Za-z-]/g, '').slice(0, 40), at: Date.now() }); touch(); },

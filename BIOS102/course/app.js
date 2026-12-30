@@ -171,7 +171,9 @@
       app.innerHTML = '<div id="benchhost"></div>' + more;
       drawBench(i, $('#benchhost'), '<h2>' + esc(s.name) + '</h2><p>' + esc(s.how) + '</p>', foot);
     } else {
-      app.innerHTML = '<div class="w101"><div class="top"><h1>' + esc(s.name) + ' <em>· In-Lab, Week ' + n + '</em></h1></div></div><div id="flow"></div>' + more;
+      // a station with nothing to draw (the models) has no drawing step, so its picture sits under the steps
+      var look = s.noDraw && p ? '<div class="w101"><details class="card refpics"><summary>🔬 Show the picture</summary>' + figures(p, s) + '</details></div>' : '';
+      app.innerHTML = '<div class="w101"><div class="top"><h1>' + esc(s.name) + ' <em>· In-Lab, Week ' + n + '</em></h1></div></div><div id="flow"></div>' + look + more;
       window.LabFlow({ host: $('#flow'), steps: flow, state: d.flow = d.flow || {}, save: function () { save(n); }, next: onward(i),
         draw: function (el) { drawBench(i, el, '', ''); }, must: function (el) { must('in', el); },
         chi: function (el) {
@@ -184,6 +186,13 @@
     all('[data-val]', function (c) { c.oninput = function () { S.val[c.dataset.val] = c.value; save(n); chi(); }; });
     chi();
   }
+  // a station's picture, and any further views of the same specimen (p.more)
+  function shots(p) { return p ? [p].concat(p.more || []) : []; }
+  function figures(p, s) {
+    return shots(p).map(function (x) {
+      return '<figure><img src="/BIOS102/course/img/' + x.f + '" alt="Reference picture: ' + esc(s.name) + '"><figcaption>' + esc(x.what) + ' · ' + esc(x.by) + ', ' + esc(x.lic) + ', <a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.src || 'Wikimedia Commons') + '</a></figcaption></figure>';
+    }).join('');
+  }
   // the pad beside its tools, as big as the screen allows (BIOS101); the picture comes up on a button (Stephen, Dec 29, 2026)
   function drawBench(i, host, head, foot) {
     var s = W.stations[i], d = store(n).st[s.code], p = ((window.PHOTOS || {})[n] || {})[s.code];
@@ -192,7 +201,7 @@
       '<div class="drawticks"><p><b>Label these.</b> Tick each one when it is on your drawing.</p><ul class="tick labels">' + s.labels.map(function (l, k) {
         return '<li><label><input type="checkbox" data-tick="' + k + '"' + (d.seen[k] ? ' checked' : '') + '>' + esc(l) + '</label></li>';
       }).join('') + '</ul></div><ul class="paperlist" hidden></ul><div id="pad"></div>' + foot +
-      (p ? '<dialog class="picbox" aria-label="Reference picture"><figure><img src="/BIOS102/course/img/' + p.f + '" alt="Reference photo: ' + esc(s.name) + '"><figcaption>' + esc(p.what) + ' · ' + esc(p.by) + ', ' + esc(p.lic) + ', <a href="' + esc(p.url) + '" target="_blank" rel="noopener">Wikimedia Commons</a></figcaption></figure><form method="dialog"><button class="btn">Close</button></form></dialog>' : '') +
+      (p ? '<dialog class="picbox" aria-label="Reference picture">' + figures(p, s) + '<form method="dialog"><button class="btn">Close</button></form></dialog>' : '') +
       '</section>';
     if (p) $('#showpic').onclick = function () { $('.picbox').showModal(); };
     all('[data-tick]', function (c) { c.onchange = function () { d.seen[+c.dataset.tick] = c.checked; save(n); }; });
@@ -213,7 +222,7 @@
   // ---- the other Pre-Lab and Post-Lab steps (BIOS101's site map), built from this week's own data ----
   function seenStep(key) { var S = store(n); S.visit = S.visit || {}; if (!S.visit[key]) { S.visit[key] = 1; save(n); } }
   function photo(s) { return ((window.PHOTOS || {})[n] || {})[s.code]; }
-  function credit(p) { return '<small>' + esc(p.by) + ', ' + esc(p.lic) + ', <a href="' + esc(p.url) + '" target="_blank" rel="noopener">Wikimedia Commons</a></small>'; }
+  function credit(p) { return '<small>' + esc(p.by) + ', ' + esc(p.lic) + ', <a href="' + esc(p.url) + '" target="_blank" rel="noopener">' + esc(p.src || 'Wikimedia Commons') + '</a></small>'; }
   function img(p, alt) { return '<img src="/BIOS102/course/img/' + p.f + '" alt="' + esc(alt) + '">'; }
   function mix(list) { var a = list.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   // one step screen: the bar with this step lit, a title, the content, and the way to the next step
@@ -255,7 +264,7 @@
     seenStep('preSpec');
     screen('pre', 'preSpec', 'Specimens', '<p class="pages">Look at each one before lab: its name and the parts you will label.</p><div class="tiles">' + sketchable().map(function (s) {
       var p = photo(s);
-      return '<section class="tile">' + (p ? img(p, s.name) + credit(p) : '') + '<h2><a href="' + url(n, 'in', '&at=' + encodeURIComponent(s.code)) + '">' + esc(s.name) + '</a></h2><p>' + s.labels.map(esc).join(' · ') + '</p></section>';
+      return '<section class="tile">' + shots(p).map(function (x) { return img(x, s.name) + credit(x); }).join('') + '<h2><a href="' + url(n, 'in', '&at=' + encodeURIComponent(s.code)) + '">' + esc(s.name) + '</a></h2><p>' + s.labels.map(esc).join(' · ') + '</p></section>';
     }).join('') + '</div>', link(url(n, 'pre', '&at=words'), 'Next: Words'));
   }
   // pick the right name for each item; all right ticks the step

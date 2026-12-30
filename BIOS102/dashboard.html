@@ -29,6 +29,14 @@
   .sd-wrap footer{margin:4px 0 0!important;padding:4px 0!important}
   .sd-nav li a,.sd-nav .sd-group,.sd-nav .sd-brand span,.sd-nav button{font-size:16px!important}
   .sd-nav .sd-group{margin:6px 0 0!important}
+  /* phone: tools wrap into view, the on-page jump list goes, so the page starts near the top */
+  @media (max-width:800px){
+    .sd-nav ol{flex-wrap:wrap;overflow:visible;gap:2px;padding:2px 8px}
+    .sd-nav ol a{width:auto;min-height:44px;padding:0 8px}
+    .sd-nav .sd-group,.sd-nav #steps{display:none}
+    .sd-brand{padding:8px 16px 2px}
+    .sd-foot{padding:0 6px 4px}
+  }
 </style>
 </head>
 <body>
@@ -221,7 +229,7 @@
       const session = BIOS.requireSession();
       if (!session) return;
       document.getElementById('who').textContent = session.displayName || session.email || '';
-      document.getElementById('logout').addEventListener('click', () => { BIOS.clearSession(); window.location.href = '/BIOS102/index.html'; });
+      document.getElementById('logout').addEventListener('click', () => BIOS.logout('/BIOS102/index.html'));
       if (window.Docket) Docket.pageNav(document.getElementById('steps'), document.getElementById('view'));
       window.sfSupabase.bios102GradesIsInstructor(session.sessionToken).then((ok) => { if (ok) document.getElementById('grades-link').hidden = false; }).catch(() => {});
 

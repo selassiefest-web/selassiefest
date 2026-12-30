@@ -103,6 +103,7 @@
       // rows, across ANY of their saved tables, matched back to this deck's
       // organism pool by genus.
       const photosByGenus = {};
+      let loadFailed = false;
       try {
         const tables = await window.sfSupabase.bios102LoadStudentTables(session.sessionToken);
         const poolGenera = new Set(pool.map((o) => o.genus));
@@ -114,6 +115,7 @@
         }));
       } catch (err) {
         console.error('Could not load photos for swipe study', err);
+        loadFailed = true;
       }
 
       function shuffle(arr) {
@@ -164,11 +166,14 @@
 
       const fullDeck = buildDeck(pool);
       if (!fullDeck.length) {
-        document.getElementById('view-empty').hidden = false;
+        const empty = document.getElementById('view-empty');
+        if (loadFailed) empty.textContent = 'Your photos could not be loaded just now. Reload the page to try again.';
+        empty.hidden = false;
         return;
       }
 
       // ---------------- runner ----------------
+      let moving = false;   // true while a card is flying off, so it is counted once
       let deck, idx, revealed, knowCount, reviewCount, missed, dragging, startX, startY, dragX;
 
       const stackEl = document.getElementById('swipe-stack');
@@ -195,6 +200,7 @@
       function renderCard() {
         const card = deck[idx];
         revealed = false;
+        moving = false;
         cardEl.style.transition = 'none';
         cardEl.style.transform = '';
         cardEl.style.opacity = '';
@@ -222,7 +228,8 @@
       }
 
       function commit(outcome) {
-        if (!revealed) return;
+        if (!revealed || moving) return;
+        moving = true;
         if (outcome === 'know') knowCount++;
         else { reviewCount++; missed.push(deck[idx]); }
         cardEl.style.transition = 'transform 0.3s ease, opacity 0.3s ease';
@@ -276,6 +283,7 @@
 
       document.addEventListener('keydown', (e) => {
         if (document.getElementById('view-deck').hidden) return;
+        if (e.target.closest && e.target.closest('a, button, input')) return;
         if (!revealed) {
           if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); reveal(); }
           return;

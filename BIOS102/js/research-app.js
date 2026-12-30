@@ -930,7 +930,7 @@
   async function boot() {
     $('#who').textContent = session.displayName || session.email || '';
     $('#checked').textContent = D.CHECKED;
-    $('#logout').addEventListener('click', () => { BIOS.clearSession(); window.location.href = '/BIOS102/index.html'; });
+    $('#logout').addEventListener('click', () => BIOS.logout('/BIOS102/index.html'));
     await load();
     view = (S.stage && ['home', 'know', 'matches', 'meet', 'interview', 'decide', 'class'].indexOf(S.stage) >= 0) ? S.stage : 'home';
     if (view === 'class' && !isInstructor) view = 'home';

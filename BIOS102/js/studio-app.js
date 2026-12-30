@@ -481,7 +481,7 @@
   function onChange(e) { if (e.target.dataset && /^identityChecks\./.test(e.target.dataset.bind || '')) { onInput(e); revealIdentity(); return; } if (e.target.id === 'restore') return restore(e); if (e.target.dataset && (e.target.dataset.rerender || e.target.dataset.lab !== undefined)) onInput(e); }
   function restore(e) {
     const fl = e.target.files && e.target.files[0]; if (!fl) return; const rd = new FileReader();
-    rd.onload = () => { try { const got = JSON.parse(String(rd.result)); if (!got || got.v !== 1 || !got.plan || !got.proposal) throw new Error('bad'); S = got; saveNow(); render(); toast('Restored from your backup'); } catch (er) { toast('That file is not a Studio backup'); } };
+    rd.onload = () => { try { const got = BIOS.cleanBackup(JSON.parse(String(rd.result))); if (!got || got.v !== 1 || !got.plan || !got.proposal) throw new Error('bad'); S = got; saveNow(); render(); toast('Restored from your backup'); } catch (er) { toast('That file is not a Studio backup'); } };
     rd.readAsText(fl);
   }
   function zoomPhotos(e) { const img = e.target.closest && e.target.closest('img.fac-photo'); if (!img) return; const ov = document.createElement('div'); ov.className = 'gs-photo-zoom'; ov.innerHTML = '<img src="' + img.src + '" alt="' + esc(img.alt) + '">'; ov.addEventListener('click', () => ov.remove()); document.body.appendChild(ov); }
@@ -525,7 +525,7 @@
     window.StudioLab.init({ S: () => S, render, save: saveNow, toast, esc, go, sel, inp, ta, chk, sections: { identity: secIdentity, sources: secSources, resources: secResources } });
     document.addEventListener('focusin', (e) => { if (e.target && e.target.tagName === 'TEXTAREA' && e.target.dataset.bind) window.__lastTa = e.target; });
     $('#who').textContent = session.displayName || session.email || '';
-    $('#logout').addEventListener('click', () => { if (window.BIOS) BIOS.clearSession(); window.location.href = '/BIOS102/index.html'; });
+    $('#logout').addEventListener('click', () => { if (window.BIOS) BIOS.logout('/BIOS102/index.html'); else window.location.href = '/BIOS102/index.html'; });
     const v$ = $('#view'); v$.addEventListener('click', (e) => { zoomPhotos(e); const m = e.target.closest('[data-mic]'); if (m) return dictate(m); onClick(e); }); v$.addEventListener('input', onInput); v$.addEventListener('change', onChange);
     $('#nav').addEventListener('click', onClick);
     v$.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[role="button"][data-act]')) { e.preventDefault(); e.target.click(); } });

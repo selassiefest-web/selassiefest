@@ -142,14 +142,19 @@
       function checkOrgAnswer(input, org) {
         const n = norm(input);
         if (!n) return false;
-        const candidates = [org.genus, org.commonName].filter(Boolean).map(norm);
-        return candidates.some((c) => c === n || (n.length >= 3 && (c.includes(n) || n.includes(c))));
+        return [org.genus, org.commonName].filter(Boolean).some((c) => closeAnswer(input, c));
       }
-      function checkTextAnswer(input, correctText) {
-        const n = norm(input);
-        const c = norm(correctText);
-        if (!n) return false;
-        return n === c || c.includes(n) || n.includes(c);
+      function checkTextAnswer(input, correctText) { return closeAnswer(input, correctText); }
+      // Whole words only: a letter or a fragment is not an answer, and "not motile" is not "motile".
+      function words(s) { return norm(s).replace(/[^a-z0-9\- ]+/g, ' ').split(/\s+/).filter(Boolean); }
+      function closeAnswer(input, correct) {
+        const a = words(input), b = words(correct);
+        if (!a.length || !b.length) return false;
+        if (a.join(' ') === b.join(' ')) return true;
+        const neg = (w) => /^(no|not|non|without|never)$|^non-/.test(w);
+        if (a.some(neg) !== b.some(neg)) return false;
+        const [s, l] = a.length <= b.length ? [a, b] : [b, a];
+        return s.join(' ').length >= 4 && (' ' + l.join(' ') + ' ').includes(' ' + s.join(' ') + ' ');
       }
 
       // ---------------- question generators ----------------
@@ -183,12 +188,14 @@
         const roll = Math.random();
         if (roll < 0.34) {
           const images = photosByGenus[org.genus] || [];
+          const entries = comparableEntries(org);
+          const trait = entries.length ? pick(entries) : null;   // one trait: its name and its value belong together
           return {
             type: 'text',
             images,
-            promptHtml: images.length
+            promptHtml: images.length || !trait
               ? 'Name this organism.'
-              : `One word: what genus has this trait &mdash; ${BIOS.humanizeKey(pick(comparableEntries(org))[0])}: &ldquo;${BIOS.escapeHtml(BIOS.formatValue(pick(comparableEntries(org))[1]))}&rdquo;?`,
+              : `One word: what genus has this trait &mdash; ${BIOS.humanizeKey(trait[0])}: &ldquo;${BIOS.escapeHtml(BIOS.formatValue(trait[1]))}&rdquo;?`,
             matchOrg: org,
             points: 10,
           };
@@ -204,7 +211,7 @@
             points: 10,
           };
         }
-        return genTrueFalse(org, 10) || genLevel1(org);
+        return genTrueFalse(org, 10) || { type: 'text', images: photosByGenus[org.genus] || [], promptHtml: org.commonName ? `What is the genus of the ${BIOS.escapeHtml(org.commonName)}?` : 'Name this organism.', matchOrg: org, points: 10 };
       }
 
       function genLevel2(pair) {
@@ -213,6 +220,17 @@
         const keysA = comparableEntries(a).map(([k]) => k);
         const shared = keysA.filter((k) => b.characteristics && b.characteristics[k] != null);
         const differing = shared.filter((k) => norm(a.characteristics[k]) !== norm(b.characteristics[k]));
+        // Same-or-different question: both True and False can come up.
+        if (differing.length && Math.random() < 0.35) {
+          const key = pick(shared);
+          return {
+            type: 'tf', images,
+            promptHtml: `True or False: ${orgMarkup(a)} and ${orgMarkup(b)} have the same ${BIOS.humanizeKey(key)}.`,
+            options: [{ label: 'True', value: 'true' }, { label: 'False', value: 'false' }],
+            correct: String(!differing.includes(key)),
+            points: 20,
+          };
+        }
         if (differing.length) {
           const key = pick(differing);
           const askAbout = Math.random() < 0.5 ? a : b;
@@ -221,17 +239,6 @@
             promptHtml: `Which one is &ldquo;${BIOS.escapeHtml(BIOS.formatValue(askAbout.characteristics[key]))}&rdquo; for ${BIOS.humanizeKey(key)}?`,
             options: shuffle([{ label: displayName(a), value: a.genus }, { label: displayName(b), value: b.genus }]),
             correct: askAbout.genus,
-            points: 20,
-          };
-        }
-        const sharedSame = shared.filter((k) => !differing.includes(k));
-        if (sharedSame.length) {
-          const key = pick(sharedSame);
-          return {
-            type: 'tf', images,
-            promptHtml: `True or False: ${orgMarkup(a)} and ${orgMarkup(b)} have the same ${BIOS.humanizeKey(key)}.`,
-            options: [{ label: 'True', value: 'true' }, { label: 'False', value: 'false' }],
-            correct: 'true',
             points: 20,
           };
         }

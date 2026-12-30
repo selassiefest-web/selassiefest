@@ -358,6 +358,7 @@
   /* ---- events ---- */
   document.addEventListener('change', function (e) {
     var t = e.target; if (!D) return;
+    var keep = t.id; setTimeout(function () { if (keep && !document.contains(t) && $(keep)) $(keep).focus(); }, 0);   // redraws keep your place
     if (t.id === 'ex-item') { var d0 = defaults(+t.value); S.pick = { item: +t.value, status: d0.status, score: d0.score }; $('sec-excuse').outerHTML = excuseHTML(); }
     else if (t.id === 'ex-status') { S.pick.status = t.value; if (t.value === 'missing') S.pick.score = 0; $('sec-excuse').outerHTML = excuseHTML(); }
     else if (t.id === 'ex-score') {
@@ -374,7 +375,12 @@
     var t = e.target; if (!D || !t.dataset) return;
     if (t.id === 'lec-pct') {
       LEC = t.value === '' ? null : clampNum(t.value, 0, 100); lecSet(LEC);
-      var P0 = finalPlan(); if (P0.done || P0.excused) { $('sec-final').outerHTML = finalHTML(); return; } if ($('fin-dyn')) $('fin-dyn').innerHTML = finalDyn(P0);
+      var P0 = finalPlan(); if (P0.done || P0.excused) {
+        $('sec-final').outerHTML = finalHTML();
+        var fresh = $('lec-pct'); if (fresh && fresh !== t) { fresh.replaceWith(t); t.focus(); }   // keep the box being typed in
+        if ($('pj-out')) $('pj-out').innerHTML = pjOutHTML();
+        return;
+      } if ($('fin-dyn')) $('fin-dyn').innerHTML = finalDyn(P0);
       if ($('fin-out')) { var s0 = $('fin-score'); $('fin-out').innerHTML = finalOut(P0, s0 && s0.value !== '' ? clampNum(s0.value, 0, P0.M) : null); }
       if ($('want-out')) { var wp = $('want-pct'); $('want-out').innerHTML = wantOut(P0, wp && wp.value !== '' ? clampNum(wp.value, 0, 100) : null); }
       if ($('pj-out')) $('pj-out').innerHTML = pjOutHTML();
