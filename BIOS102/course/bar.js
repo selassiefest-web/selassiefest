@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var page = location.pathname.split('/').pop().replace('.html', '');
-  if (document.querySelector('nav.nav') || page === 'live') return;   // the slide show keeps the whole screen
+  if (document.querySelector('nav.nav') || page === 'live' || page === 'signin' || page === 'verify') return;   // the slide show keeps the whole screen
 
   function load(src) {
     return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
