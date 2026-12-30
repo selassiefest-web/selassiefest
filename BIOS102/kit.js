@@ -1,0 +1,196 @@
+/* My Path step kits: one working page for each line of the checklist (step.html?s=ID).
+   Records: bios102v2.kit (by step), hours: bios102v2.log, done ticks: bios102v2.goal. All follow the account through sync.js. */
+(function () {
+  'use strict';
+
+  // t: title, why, how: steps, say: words to copy, tool, links: inside this site, src: where a rule comes from
+  var K = {
+    adviser: { t: 'Meet your pre-health adviser', why: 'One early meeting keeps you from finding a missing course in year 4.',
+      how: ['At UW–Parkside the pre-medicine and pre-pharmacy contact is Dr. Bryan Lewis. Email to ask for a meeting.', 'Bring your goal, your courses so far and this dashboard.', 'Ask: what must I take, and in which order?', 'Ask: what do strong applicants from here have by year 3?', 'Write down the answers before you leave.'],
+      say: 'Greetings Dr. ____,\nI am a first-year student and my goal is ____. Could we meet for 20 minutes to plan my courses and experiences? I am free ____.\nThank you,\n____',
+      tool: 'journal', prompts: ['What I will ask', 'What I was told', 'What I will do'], src: [['UW–Parkside pre-medicine contact', 'https://www.uwp.edu/learn/programs/premedicine/']] },
+    gpa: { t: 'Protect your science grades', why: 'Early low grades take many later credits to lift. Watch the number every semester.',
+      how: ['Enter each course as you finish it.', 'Tick “science” for biology, chemistry, physics and math.', 'Before a term, ask what you can drop or move if the load is too heavy.', 'Get tutoring in week 3, not week 12.'],
+      tool: 'gpa', links: [['My Grades for this course', 'my-grades.html']] },
+    faculty: { t: 'Get known by two faculty members', why: 'Letters come from people who have watched you work.',
+      how: ['Pick two courses or research areas you care about.', 'Go to office hours with one real question.', 'Go back. Tell them what you tried.', 'Ask for a letter only after they know your work.'],
+      say: 'Greetings Professor ____,\nI am in your ____ course. I have a question about ____ and would like to hear how you came to study it. May I come to office hours on ____?\nThank you,\n____',
+      tool: 'people', who: 'Faculty member (initials)', links: [['Research Match', 'research-match.html']] },
+    record: { t: 'Your résumé and hours', why: 'Applications ask for places, dates and hours. Rebuilding them from memory loses them.',
+      how: ['Log each experience the same week.', 'Say what you did, not only where you were.', 'Keep a supervisor’s initials with each entry.', 'Print this page when someone asks for a résumé.'], tool: 'resume' },
+    story: { t: 'Why you want this career', why: 'Personal statements are built from moments you wrote down when they happened.',
+      how: ['Write five lines after something that moved or surprised you.', 'Describe what you saw and did before what it meant.', 'Reread each semester. Keep what is still true.', 'No patient names or details.'],
+      tool: 'journal', prompts: ['A moment that made me want this', 'Something hard I worked through', 'Who I want to serve and why', 'What changed my mind about something'] },
+    summer: { t: 'Summer research programs', why: 'A summer in a lab gives you work to show and someone to write for you.',
+      how: ['Open the Application Hub and fill in your profile once.', 'Pick programs you can do in your year.', 'Note each deadline and what it asks for.', 'Submit only when you are ready.'],
+      tool: 'people', who: 'Program', links: [['Application Hub', 'apply.html'], ['Summer Plan, once accepted', 'summer.html']] },
+    clin: { t: 'Clinical experience', why: 'It shows you, and schools, that you want to work with patients. Staying matters more than collecting places.',
+      how: ['List three nearby places: a hospital volunteer office, a free clinic, a hospice or care home. Paid options include nursing assistant, scribe or emergency medical technician.', 'Ask about training, health checks and the shortest commitment.', 'Choose one you can keep for a semester or more.', 'Log your hours each week.'],
+      say: 'Greetings,\nI am a student at UW–Parkside preparing for a health career. Do you accept student volunteers? I can commit ____ hours a week for at least one semester.\nThank you,\n____',
+      tool: 'people', who: 'Place', hours: 'clinical', src: [['AAMC: getting experience', 'https://students-residents.aamc.org/getting-experience/get-experience-medical-field']] },
+    shadow: { t: 'Shadowing', why: 'You see a normal working day before you commit years to it.',
+      how: ['Start with people you know: your own clinic, family, faculty, the adviser.', 'Ask for one half day. Expect forms and privacy training.', 'Watch how they speak with people and what fills the day.', 'Send thanks the same day. Log the hours.'],
+      say: 'Greetings ____,\nI am a student exploring a career as a ____. Would you allow me to observe you for half a day? I will complete any privacy forms you require.\nThank you,\n____',
+      tool: 'people', who: 'Professional or office', hours: 'shadow' },
+    service: { t: 'Community service', why: 'Health careers are service. One long commitment says more than many single days.',
+      how: ['Choose a need you care about: food, youth, elders, health education.', 'Pick one group and a regular time.', 'Stay at least a year if you can.', 'Take on a small responsibility.'],
+      say: 'Greetings,\nI would like to volunteer regularly. I can give ____ hours a week on ____. What do you need most?\nThank you,\n____',
+      tool: 'people', who: 'Group', hours: 'service' },
+    hours: { t: 'Patient care hours', why: 'Physician assistant programs ask for anything from none to several hundred hours, and some require them to be paid.',
+      how: ['Look at three programs and note each one’s hours and whether they must be paid.', 'Get a certificate if the job needs it: nursing assistant, medical assistant, emergency medical technician.', 'Work part time in school and more in summers.', 'Log every shift.'],
+      tool: 'people', who: 'Employer or program', hours: 'clinical', src: [['PA program listings', 'https://paeaonline.org/']] },
+    see: { t: 'See pharmacy work up close', why: 'Community, hospital and research pharmacy are very different days.',
+      how: ['Ask a pharmacist what they did today and what they wish they had known.', 'Look for a pharmacy technician job or a volunteer role.', 'Note which kind of pharmacy suits you.'],
+      say: 'Greetings,\nI am a pre-pharmacy student. Could I ask a pharmacist a few questions about the work, for 15 minutes at a quiet time?\nThank you,\n____',
+      tool: 'people', who: 'Pharmacy', hours: 'work' },
+    hands: { t: 'Fine hand skill', why: 'Dentistry is precise work with your hands.',
+      how: ['Pick one: drawing, sculpting, sewing, model building, an instrument.', 'Practice on a regular day.', 'Keep photos of your work and note what improved.'], tool: 'journal', prompts: ['What I practiced and what improved'], hours: 'other' },
+    early: { t: 'The Rosalind Franklin pharmacy route', why: 'UW–Parkside has an agreement that can start your Pharm.D. after year 3. You apply after year 2, so the courses must start now.',
+      how: ['Ask the pre-health adviser which courses must be done by the end of year 2.', 'Ask the GPA and interview requirements.', 'Put the application date in your next step.', 'Keep a regular route as your second plan.'],
+      tool: 'journal', prompts: ['Requirements I was told', 'My dates'], src: [['UW–Parkside pre-pharmacy', 'https://www.uwp.edu/learn/programs/pharmacy.cfm']] },
+    lab: { t: 'Join a lab or field project', why: 'Research is learned by doing part of one.',
+      how: ['Use Research Match to find a fit.', 'Read one page about their work before writing.', 'Ask what a first-year can do, and how many hours a week.', 'Keep your promised hours.'],
+      say: 'Greetings Professor ____,\nI read about your work on ____. I am a first-year student and can give ____ hours a week. Is there a task where I could start?\nThank you,\n____',
+      tool: 'people', who: 'Lab (faculty initials)', hours: 'research', links: [['Research Match', 'research-match.html']] },
+    notebook: { t: 'Lab notebook', why: 'A dated record is your evidence of what you did.',
+      how: ['Write the same day.', 'Record what you did, what you saw, what went wrong.', 'Never erase. Strike through and note why.', 'Follow your lab’s rules about data.'], tool: 'journal', prompts: ['What I did', 'What I saw', 'What went wrong', 'What is next'] },
+    poster: { t: 'Poster or talk', why: 'Explaining your work shows you understand it.',
+      how: ['State one question.', 'Show the method in a picture.', 'Show one or two results.', 'Say what it means and what you would do next.', 'Practice aloud for two minutes.'], tool: 'journal', prompts: ['Title', 'Question', 'Method', 'Result', 'What it means'] },
+    mentor: { t: 'Letters for graduate school', why: 'Research letters weigh most, and writers need time.',
+      how: ['Choose people who supervised your work.', 'Ask at least six weeks before the date.', 'Send your résumé, statement draft and deadlines.', 'Thank them, and tell them the result.'],
+      say: 'Greetings Professor ____,\nI am applying to ____ and the letter is due ____. Would you be able to write a strong letter about my work on ____?\nThank you,\n____', tool: 'people', who: 'Writer (initials)' },
+    two: { t: 'Try two careers', why: 'Choosing from real days beats choosing from a title.',
+      how: ['Talk with or shadow people in two health or science careers.', 'Ask what a normal day is, what training took, and what they would change.', 'Write what you liked and did not.', 'Choose a goal at the top of My Path when ready.'],
+      tool: 'journal', prompts: ['Career one', 'Career two', 'What I think now'] }
+  };
+  var COURSES = {
+    md: ['Biology I and II with lab', 'General chemistry I and II with lab', 'Organic chemistry I and II with lab', 'Physics I and II with lab', 'Biochemistry', 'Statistics', 'English or writing', 'Psychology', 'Sociology'],
+    dent: ['Biology I and II with lab', 'General chemistry I and II with lab', 'Organic chemistry I and II with lab', 'Physics I and II with lab', 'Biochemistry', 'Anatomy and physiology', 'English or writing'],
+    pharm: ['Biology I and II with lab', 'General chemistry I and II with lab', 'Organic chemistry I and II with lab', 'Physics', 'Anatomy and physiology', 'Microbiology', 'Calculus', 'Statistics', 'English or writing'],
+    pa: ['Anatomy', 'Physiology', 'General biology', 'Microbiology', 'Biochemistry', 'General chemistry', 'Organic chemistry', 'Statistics', 'Psychology']
+  };
+  var TEST = {
+    md: { name: 'MCAT', how: ['Finish the science courses it draws on first.', 'It has four parts: chemistry and physics; critical analysis and reading; biology and biochemistry; psychology and sociology.', 'Take a full practice test to find your start.', 'Set a study schedule in weekly hours, then pick the test date.'], src: [['AAMC', 'https://students-residents.aamc.org/']] },
+    dent: { name: 'DAT', how: ['Most students take it after their third year.', 'Take it at least a year before you want to start dental school.', 'Plan your first try early enough for a second: there is a waiting period between tries and a yearly limit.', 'Set weekly study hours, then pick the date.'], src: [['ADEA: admissions', 'https://www.adea.org/godental/Apply/admissions-process']] },
+    pa: { name: 'GRE or PA-CAT', how: ['List your programs and the test each accepts.', 'Some accept neither or ask for another.', 'Set weekly study hours, then pick the date.'], src: [['PA program listings', 'https://paeaonline.org/']] }
+  };
+
+  function load(k) { try { var v = JSON.parse(localStorage.getItem(k)); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } }
+  function el(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function today() { var d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
+  function uid() { return Date.now().toString(36) + Math.floor(Math.random() * 1000); }
+
+  var goal = load('bios102v2.goal'), g = goal.goal || 'unsure';
+  var id = (location.search.match(/[?&]s=([a-z]+)/) || [])[1];
+  var kit = K[id];
+  if (id === 'prereq') kit = { t: 'Plan your required courses', why: 'Courses come in chains. One missed term can move your application a year.',
+    how: ['Mark each course: planned, taking or done.', 'Put a term beside each one.', 'Check the order with your adviser.', 'Check each school’s own list: they differ.'], tool: 'courses' };
+  if (id === 'test') { var tt = TEST[g] || TEST.md; kit = { t: 'Entrance test: ' + tt.name, why: 'A test date chosen early sets your study plan and your application date.', how: tt.how, tool: 'test', src: tt.src }; }
+  if (!kit) { location.replace('/BIOS102/path.html'); return; }
+
+  var all = load('bios102v2.kit');
+  all[id] = all[id] || {};
+  var rows = all[id].rows = all[id].rows || {}, f = all[id].f = all[id].f || {};
+  function save() { localStorage.setItem('bios102v2.kit', JSON.stringify(all)); }
+  function live(o) { return Object.keys(o).map(function (k) { var r = o[k]; r.id = k; return r; }).filter(function (r) { return !r.del; }).sort(function (a, b) { return String(b.date).localeCompare(a.date) || b.id.localeCompare(a.id); }); }
+  function card(title, body, idAttr) { return '<div class="card"' + (idAttr ? ' id="' + idAttr + '"' : '') + '><h3>' + title + '</h3>' + body + '</div>'; }
+  function options(list, sel) { return list.map(function (o) { return '<option' + (o === sel ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join(''); }
+  function remove(rid) { return ' <button type="button" class="noprint" data-del="' + esc(rid) + '">Remove</button>'; }
+
+  var STATUS = ['To contact', 'Contacted', 'Waiting', 'Yes', 'No'];
+  var GRADES = { 'A': 4, 'A-': 3.67, 'B+': 3.33, 'B': 3, 'B-': 2.67, 'C+': 2.33, 'C': 2, 'C-': 1.67, 'D+': 1.33, 'D': 1, 'D-': 0.67, 'F': 0 };
+
+  var TOOLS = {
+    people: function () {
+      return card('My contacts', '<form data-add><input class="wide" name="who" required maxlength="80" placeholder="' + esc(kit.who) + '" aria-label="' + esc(kit.who) + '"><select name="status" aria-label="Status">' + options(STATUS) + '</select><input name="date" type="date" value="' + today() + '" aria-label="Date"><input class="wide" name="note" maxlength="200" placeholder="Note or follow-up" aria-label="Note"><button class="wide">Add</button></form><ul>' +
+        live(rows).map(function (r) { return '<li><b>' + esc(r.who) + '</b> · ' + esc(r.date) + ' <select data-status="' + esc(r.id) + '">' + options(STATUS, r.status) + '</select>' + (r.note ? '<br>' + esc(r.note) : '') + remove(r.id) + '</li>'; }).join('') + '</ul>');
+    },
+    journal: function () {
+      return card('My notes', '<form data-add><select class="wide" name="prompt" aria-label="About">' + options(kit.prompts) + '</select><textarea class="wide" name="note" rows="5" required maxlength="3000" aria-label="Note"></textarea><input name="date" type="date" value="' + today() + '" aria-label="Date"><button>Save note</button></form><ul>' +
+        live(rows).map(function (r) { return '<li><b>' + esc(r.prompt) + '</b> · ' + esc(r.date) + '<br>' + esc(r.note).replace(/\n/g, '<br>') + remove(r.id) + '</li>'; }).join('') + '</ul>');
+    },
+    courses: function () {
+      var list = COURSES[g] || COURSES.md;
+      return card('My course plan', '<ul>' + list.map(function (name, i) {
+        var r = f['c' + i] || {};
+        return '<li class="course"><span>' + esc(name) + '</span><select data-course="c' + i + '" data-k="s" aria-label="Status">' + options(['Not yet', 'Planned', 'Taking', 'Done'], r.s) + '</select><input data-course="c' + i + '" data-k="term" value="' + esc(r.term) + '" maxlength="20" placeholder="Term" aria-label="Term"></li>';
+      }).join('') + '</ul><p>A usual list. Each school sets its own.</p>');
+    },
+    gpa: function () {
+      var list = live(rows), sum = function (l) { var c = 0, p = 0; l.forEach(function (r) { c += +r.credits; p += r.credits * GRADES[r.grade]; }); return c ? (p / c).toFixed(2) + ' (' + c + ' credits)' : 'none yet'; };
+      return card('My GPA', '<p>All courses: <b>' + sum(list) + '</b></p><p>Science: <b>' + sum(list.filter(function (r) { return r.sci; })) + '</b></p><form data-add><input class="wide" name="course" required maxlength="60" placeholder="Course" aria-label="Course"><input name="credits" type="number" min="0.5" max="8" step="0.5" required placeholder="Credits" aria-label="Credits"><select name="grade" aria-label="Grade">' + options(Object.keys(GRADES)) + '</select><label class="wide"><input type="checkbox" name="sci"> science</label><button class="wide">Add course</button></form><ul>' +
+        list.map(function (r) { return '<li>' + esc(r.course) + ' · ' + esc(r.credits) + ' cr · <b>' + esc(r.grade) + '</b>' + (r.sci ? ' · science' : '') + remove(r.id) + '</li>'; }).join('') + '</ul><p>An estimate. Application services calculate their own.</p>');
+    },
+    test: function () {
+      return card('My test plan', '<form><label>Test date<input data-f="date" type="date" value="' + esc(f.date) + '"></label><label>Study hours a week<input data-f="hrs" type="number" min="0" max="60" value="' + esc(f.hrs) + '"></label><label>Practice score<input data-f="score" maxlength="12" value="' + esc(f.score) + '"></label><label class="wide">My study schedule<textarea data-f="plan" rows="5" maxlength="2000">' + esc(f.plan) + '</textarea></label></form>');
+    },
+    resume: function () {
+      var log = load('bios102v2.log').entries || {}, KINDS = { clinical: 'Clinical or patient care', shadow: 'Shadowing', research: 'Research', service: 'Community service', work: 'Work or leadership', other: 'Other' };
+      var list = live(log);
+      return card('My résumé', Object.keys(KINDS).map(function (k) {
+        var l = list.filter(function (e) { return e.kind === k; });
+        if (!l.length) return '';
+        var h = l.reduce(function (n, e) { return n + (+e.hours || 0); }, 0);
+        return '<p><b>' + KINDS[k] + ' · ' + Math.round(h * 10) / 10 + ' h</b></p><ul>' + l.map(function (e) { return '<li>' + esc(e.date) + ' · ' + esc(e.what) + (e.who ? ' · ' + esc(e.who) : '') + '</li>'; }).join('') + '</ul>';
+      }).join('') || '<p>Add entries to your experience log and they appear here.</p>') +
+        card('Also list', '<textarea data-f="also" rows="5" maxlength="2000" placeholder="Education, skills, awards, certificates">' + esc(f.also) + '</textarea>') +
+        card('Add an experience', hoursForm(Object.keys(KINDS), KINDS));
+    }
+  };
+  function hoursForm(kinds, names) {
+    return '<form data-log>' + (kinds.length > 1 ? '<select class="wide" name="kind" aria-label="What kind">' + kinds.map(function (k) { return '<option value="' + k + '">' + names[k] + '</option>'; }).join('') + '</select>' : '<input type="hidden" name="kind" value="' + kinds[0] + '">') +
+      '<input name="date" type="date" value="' + today() + '" aria-label="Date"><input name="hours" type="number" min="0" max="999" step="0.5" placeholder="Hours" aria-label="Hours"><textarea class="wide" name="what" rows="2" required maxlength="600" placeholder="What I did. No patient names." aria-label="What I did"></textarea><input name="who" maxlength="12" placeholder="Supervisor initials" aria-label="Supervisor initials"><button>Add to log</button></form>';
+  }
+  function hoursCard() {
+    if (!kit.hours) return '';
+    var l = live(load('bios102v2.log').entries || {}).filter(function (e) { return e.kind === kit.hours; });
+    var h = l.reduce(function (n, e) { return n + (+e.hours || 0); }, 0);
+    return card('My hours · ' + Math.round(h * 10) / 10, hoursForm([kit.hours]) + '<ul>' + l.map(function (e) { return '<li>' + esc(e.date) + (+e.hours ? ' · ' + esc(e.hours) + ' h' : '') + ' · ' + esc(e.what) + '</li>'; }).join('') + '</ul>');
+  }
+
+  function draw() {
+    var key = g + '.' + id;
+    el('title').textContent = kit.t;
+    el('done').checked = !!(load('bios102v2.goal').done || {})[key];
+    document.title = kit.t + ' | BIOS102';
+    var how = '<p>' + esc(kit.why) + '</p><ol>' + kit.how.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>';
+    var links = (kit.links || []).map(function (l) { return '<a href="/BIOS102/' + l[1] + '">' + esc(l[0]) + '</a>'; }).join('');
+    var src = (kit.src || []).map(function (l) { return '<a href="' + l[1] + '" target="_blank" rel="noopener">' + esc(l[0]) + '</a>'; }).join(' · ');
+    el('cards').innerHTML = '<div class="col">' + card('How to do it', how + (links ? '<p class="links">' + links + '</p>' : '') + (src ? '<p class="src">Source: ' + src + '</p>' : '')) +
+      (kit.say ? card('Words you can use', '<textarea id="say" rows="8" aria-label="Words you can use">' + esc(f.say || kit.say) + '</textarea><p class="links"><button type="button" id="copy">Copy</button></p>') : '') + '</div>' +
+      '<div class="col">' + (TOOLS[kit.tool] ? TOOLS[kit.tool]() : '') + '</div>' + (kit.hours ? '<div class="col">' + hoursCard() + '</div>' : '');
+  }
+
+  var main = el('cards');
+  main.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var form = e.target, v = {};
+    Array.prototype.forEach.call(form.elements, function (x) { if (x.name) v[x.name] = x.type === 'checkbox' ? (x.checked ? 1 : 0) : x.value.trim(); });
+    if (form.hasAttribute('data-log')) {
+      var log = load('bios102v2.log'); log.entries = log.entries || {}; log.entries[uid()] = v;
+      localStorage.setItem('bios102v2.log', JSON.stringify(log));
+    } else if (form.hasAttribute('data-add')) { v.date = v.date || today(); rows[uid()] = v; save(); }
+    draw();
+  });
+  main.addEventListener('change', function (e) {
+    var t = e.target;
+    if (t.dataset.f) f[t.dataset.f] = t.value;
+    else if (t.dataset.course) { var r = f[t.dataset.course] = f[t.dataset.course] || {}; r[t.dataset.k] = t.value; }
+    else if (t.dataset.status) rows[t.dataset.status].status = t.value;
+    else if (t.id === 'say') f.say = t.value;
+    else return;
+    save();
+  });
+  main.addEventListener('click', function (e) {
+    var t = e.target;
+    if (t.id === 'copy') { el('say').select(); (navigator.clipboard ? navigator.clipboard.writeText(el('say').value) : Promise.reject()).then(function () { t.textContent = 'Copied'; }, function () { t.textContent = document.execCommand('copy') ? 'Copied' : 'Select and copy'; }); }
+    var d = t.getAttribute('data-del');
+    if (d && window.confirm('Remove this entry?')) { rows[d] = { del: 1 }; save(); draw(); }
+  });
+  el('done').addEventListener('change', function () {
+    var v = load('bios102v2.goal'); v.done = v.done || {}; v.done[g + '.' + id] = this.checked ? 1 : 0;
+    localStorage.setItem('bios102v2.goal', JSON.stringify(v));
+  });
+  draw();
+})();

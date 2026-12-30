@@ -63,7 +63,7 @@
   function item(x) {
     var id = (S.goal || 'unsure') + '.' + x[0];
     return '<li><label><input type="checkbox" data-id="' + id + '"' + (S.done[id] ? ' checked' : '') + '> ' + esc(x[2]) + '</label>' +
-      (x[3] ? ' <a href="' + x[3] + '"' + (x[3].charAt(0) === '/' ? '' : ' target="_blank" rel="noopener"') + '>' + esc(x[4]) + '</a>' : '') + '</li>';
+      ' <a href="/BIOS102/step.html?s=' + x[0] + '">Open ›</a></li>';
   }
 
   function draw() {
