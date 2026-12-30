@@ -244,7 +244,16 @@ window.PHOTOS = {
    "what": "Section of a moss capsule (this one is Mnium): columella, spores, operculum",
    "by": "Jon Houseman",
    "lic": "CC BY-SA 3.0",
-   "url": "https://commons.wikimedia.org/wiki/File:Bryo1009.jpg"
+   "url": "https://commons.wikimedia.org/wiki/File:Bryo1009.jpg",
+   "more": [
+    {
+     "f": "b3-04-b1e.jpg",
+     "what": "Drawing of a moss capsule cut lengthwise",
+     "by": "unknown author",
+     "lic": "Public domain",
+     "url": "https://commons.wikimedia.org/wiki/File:Bryophyta_11.png"
+    }
+   ]
   }
  },
  "5": {
@@ -256,18 +265,43 @@ window.PHOTOS = {
    "url": "https://commons.wikimedia.org/wiki/File:Psilotum_nudum_edit.jpg"
   },
   "A1d": {
-   "f": "05-a1d-1.jpg",
-   "what": "Psilotum stem with sporangia",
-   "by": "Curtis Clark",
-   "lic": "CC BY-SA 3.0",
-   "url": "https://commons.wikimedia.org/wiki/File:Psilotum_stem_and_synangia.jpg"
+   "f": "b3-05-a1d.jpg",
+   "what": "Psilotum sporangia cut lengthwise on the side of the stem, full of spores",
+   "by": "Jon Houseman",
+   "lic": "CC BY-SA 4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Psil1000_Psilotum_sporangium.jpg",
+   "more": [
+    {
+     "f": "05-a1d-1.jpg",
+     "what": "Psilotum stem with sporangia",
+     "by": "Curtis Clark",
+     "lic": "CC BY-SA 3.0",
+     "url": "https://commons.wikimedia.org/wiki/File:Psilotum_stem_and_synangia.jpg"
+    },
+    {
+     "f": "b3-05-a1d-2.jpg",
+     "what": "A Psilotum sporangium cluster cut open: three chambers",
+     "by": "Kingfiser",
+     "lic": "CC BY-SA 4.0",
+     "url": "https://commons.wikimedia.org/wiki/File:Psilotum_synangium.jpg"
+    }
+   ]
   },
   "B1a": {
    "f": "05-b1a-1.jpg",
    "what": "Lycopodium clavatum",
    "by": "Salicyna",
    "lic": "CC BY-SA 4.0",
-   "url": "https://commons.wikimedia.org/wiki/File:Lycopodium_clavatum_2017-05-07_0066.jpg"
+   "url": "https://commons.wikimedia.org/wiki/File:Lycopodium_clavatum_2017-05-07_0066.jpg",
+   "more": [
+    {
+     "f": "b3-05-b1a.jpg",
+     "what": "Drawing of Lycopodium clavatum: note the creeping stem (rhizome) with roots below",
+     "by": "From Strasburger's Lehrbuch der Botanik : signatures (two) illegible",
+     "lic": "Public domain",
+     "url": "https://commons.wikimedia.org/wiki/File:EB1911_Pteridophyta_-_Lycopodium_clavatum.jpg"
+    }
+   ]
   },
   "B1b": {
    "f": "05-b1b-1.jpg",
@@ -296,6 +330,13 @@ window.PHOTOS = {
      "by": "Dietzel",
      "lic": "CC BY-SA 3.0",
      "url": "https://commons.wikimedia.org/wiki/File:Polypodium_vulgare_sori.jpg"
+    },
+    {
+     "f": "b3-05-c1.jpg",
+     "what": "Polypodium rhizome with its roots underneath",
+     "by": "Stefan.lefnaer",
+     "lic": "CC BY-SA 4.0",
+     "url": "https://commons.wikimedia.org/wiki/File:Polypodium_vulgare_s._str._sl13.jpg"
     }
    ]
   },
@@ -333,6 +374,24 @@ window.PHOTOS = {
    "by": "Marion Satterlee & Alice Josephine Smith (illustrators)",
    "lic": "Public domain",
    "url": "https://commons.wikimedia.org/wiki/File:How_to_Know_the_Ferns_7th_ed._p._33.jpg"
+  },
+  "B2a": {
+   "f": "b3-05-b2a.jpg",
+   "what": "Resurrection plant (Selaginella lepidophylla), green and open after rain",
+   "by": "Oscar Alejandro Morales Juárez",
+   "lic": "CC BY-SA 4.0",
+   "url": "https://www.inaturalist.org/photos/20827417",
+   "src": "Inaturalist",
+   "more": [
+    {
+     "f": "b3-05-b2a-2.jpg",
+     "what": "The same kind of plant after watering: the dry ball uncurls",
+     "by": "kaibara87",
+     "lic": "CC BY 2.0",
+     "url": "https://www.flickr.com/photos/34745138@N00/2538794629",
+     "src": "Flickr"
+    }
+   ]
   }
  },
  "6": {
@@ -483,6 +542,13 @@ window.PHOTOS = {
    "by": "Jhenya4444",
    "lic": "CC BY-SA 3.0",
    "url": "https://commons.wikimedia.org/wiki/File:%D0%A6%D0%B2%D1%96%D1%82_%D1%8F%D0%B1%D0%BB%D1%83%D0%BD%D1%96.jpg"
+  },
+  "FR": {
+   "f": "b3-06-fr.jpg",
+   "what": "A bean pod opened: the pod is the fruit, the beans are the seeds",
+   "by": "Schlaghecken Josef",
+   "lic": "CC BY-SA 4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Bohnen_H%C3%BClse_offen_mit_Samen-Josef_Schlaghecken.jpg"
   }
  },
  "7": {
@@ -521,7 +587,23 @@ window.PHOTOS = {
    "what": "Glass sponges (Euplectella)",
    "by": "National Oceanic and Atmospheric Administration (NOAA).",
    "lic": "Public domain",
-   "url": "https://commons.wikimedia.org/wiki/File:Glass-sponge,_Euplectella_aspergillum.jpg"
+   "url": "https://commons.wikimedia.org/wiki/File:Glass-sponge,_Euplectella_aspergillum.jpg",
+   "more": [
+    {
+     "f": "b3-07-a5.jpg",
+     "what": "Glass sponge (Euplectella) close enough to see the lattice",
+     "by": "NOAA/Monterey Bay Aquarium Research Institute",
+     "lic": "Public domain",
+     "url": "https://commons.wikimedia.org/wiki/File:Euplectella_aspergillum_(cropped).jpg"
+    },
+    {
+     "f": "b3-07-a5-2.jpg",
+     "what": "Glass sponge skeleton, the lattice and the sieve over the opening",
+     "by": "Owen Anderson NIWA/ Fisheries-Oceanography II",
+     "lic": "CC BY 4.0",
+     "url": "https://commons.wikimedia.org/wiki/File:Euplectella_aspergillum_regalis_01.jpg"
+    }
+   ]
   },
   "7.2.1": {
    "f": "07-7-2-1-0.jpg",
@@ -631,6 +713,13 @@ window.PHOTOS = {
      "by": "Prosthetic Head",
      "lic": "CC BY-SA 4.0",
      "url": "https://commons.wikimedia.org/wiki/File:Sponge_Macro.jpg"
+    },
+    {
+     "f": "b3-07-a3.jpg",
+     "what": "Drawing of sponge skeleton networks; panel D is spongin fibers alone",
+     "by": "After Minchin and Dendy. A, B, C from Lankester's Treatise on Zoology , D from Trans. of Z",
+     "lic": "Public domain",
+     "url": "https://commons.wikimedia.org/wiki/File:EB1911_Sponges_-_Evolution_of_the_Pseudoceratose_Reticulate_type_of_Skeleton.jpg"
     }
    ]
   },
@@ -835,7 +924,16 @@ window.PHOTOS = {
    "what": "Grasshopper from the side",
    "by": "Charles J. Sharp",
    "lic": "CC BY-SA 4.0",
-   "url": "https://commons.wikimedia.org/wiki/File:Variegated_grasshopper_(Zonocerus_variegatus).jpg"
+   "url": "https://commons.wikimedia.org/wiki/File:Variegated_grasshopper_(Zonocerus_variegatus).jpg",
+   "more": [
+    {
+     "f": "b3-10-a1.jpg",
+     "what": "Male and female lubber grasshoppers mating: the female is the larger one underneath, the male is on top",
+     "by": "http://www.birdphotos.com",
+     "lic": "CC BY 3.0",
+     "url": "https://commons.wikimedia.org/wiki/File:Two_eastern_Lubber_grasshopers_(Romalea_microptera),_mating.jpg"
+    }
+   ]
   },
   "B": {
    "f": "10-b-0.jpg",
@@ -912,11 +1010,20 @@ window.PHOTOS = {
    "url": "https://commons.wikimedia.org/wiki/File:Asterias_rubens.jpg"
   },
   "A4": {
-   "f": "11-a4-1.jpg",
-   "what": "Brittle star from underneath",
-   "by": "The Other 95%",
+   "f": "b3-11-a4.jpg",
+   "what": "A whole brittle star: small central disk and long arms",
+   "by": "Hans Hillewaert",
    "lic": "CC BY-SA 4.0",
-   "url": "https://commons.wikimedia.org/wiki/File:Brittle_Star_Ophiuroidea_Oral_Side.jpg"
+   "url": "https://commons.wikimedia.org/wiki/File:Ophiura_ophiura.jpg",
+   "more": [
+    {
+     "f": "11-a4-1.jpg",
+     "what": "Brittle star from underneath",
+     "by": "The Other 95%",
+     "lic": "CC BY-SA 4.0",
+     "url": "https://commons.wikimedia.org/wiki/File:Brittle_Star_Ophiuroidea_Oral_Side.jpg"
+    }
+   ]
   },
   "A5": {
    "f": "11-a5-1.jpg",
@@ -1014,20 +1121,56 @@ window.PHOTOS = {
    "url": "https://commons.wikimedia.org/wiki/File:Leopard_Frog_(Rana_pipiens).jpg"
   },
   "B3": {
-   "f": "b2-11-b3a.jpg",
-   "what": "Frog opened for dissection",
-   "by": "Nik.vuk",
-   "lic": "CC BY-SA 4.0",
-   "url": "https://commons.wikimedia.org/wiki/File:Frog_Dissection.jpg",
+   "f": "b3-11-b3-organs.jpg",
+   "what": "Labelled drawing of the organs, African clawed frog (left) and Rana, the kind in lab (right)",
+   "by": "Bonde, C. von.; Gilchrist, J. D. F.; University of Cape Town.",
+   "lic": "Public domain",
+   "url": "https://commons.wikimedia.org/wiki/File:Dissection_of_the_platana_and_the_frog_(Page_12,_Fig._5)_BHL41749778.jpg",
    "more": [
+    {
+     "f": "b3-11-b3-canal.jpg",
+     "what": "The digestive tract lifted out: African clawed frog (left), Rana (right)",
+     "by": "Bonde, C. von.; Gilchrist, J. D. F.; University of Cape Town.",
+     "lic": "Public domain",
+     "url": "https://commons.wikimedia.org/wiki/File:Dissection_of_the_platana_and_the_frog_(Page_24,_Fig._8)_BHL41749766.jpg"
+    },
+    {
+     "f": "b2-11-b3a.jpg",
+     "what": "Frog opened for dissection",
+     "by": "Nik.vuk",
+     "lic": "CC BY-SA 4.0",
+     "url": "https://commons.wikimedia.org/wiki/File:Frog_Dissection.jpg"
+    },
     {
      "f": "b2-11-b3b.jpg",
      "what": "Dissected female frog: the black mass is eggs",
      "by": "Mariafremlin",
      "lic": "CC BY-SA 4.0",
      "url": "https://commons.wikimedia.org/wiki/File:Dissected_female_frog.JPG"
+    },
+    {
+     "f": "b3-11-b3.jpg",
+     "what": "Male frog diagram (African clawed frog): the two small yellow ovals on the red kidneys are the testes; the finger-like tufts are fat bodies",
+     "by": "DataBase Center for Life Science (DBCLS)",
+     "lic": "CC BY 4.0",
+     "url": "https://commons.wikimedia.org/wiki/File:202107_Anatomy_of_an_African_clawed_frog_male_urinary_and_reproductive_system.svg"
     }
    ]
+  },
+  "B4b": {
+   "f": "b3-11-b4b.jpg",
+   "what": "Old drawing of a frog’s two lungs and their honeycomb wall (a drawing, not the slide)",
+   "by": "unknown author",
+   "lic": "CC BY 4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Illustration_of_the_lungs_of_a_frog_Wellcome_L0000102.jpg"
+  },
+  "B2": {
+   "f": "b3-11-b2.jpg",
+   "what": "Roof of the mouth, bones only: the vomers at the front carry the vomerine teeth (right side is Rana)",
+   "by": "Bonde, C. von.; Gilchrist, J. D. F.; University of Cape Town.",
+   "lic": "Public domain",
+   "url": "https://commons.wikimedia.org/wiki/File:Dissection_of_the_platana_and_the_frog_BHL41749743.jpg",
+   "more": []
   }
  }
 };
