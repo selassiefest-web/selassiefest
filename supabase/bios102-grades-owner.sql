@@ -14,7 +14,7 @@ declare r record;
 begin
   for r in select p.oid, p.proname, pg_get_functiondef(p.oid) as def from pg_proc p
     where p.pronamespace = 'public'::regnamespace
-      and p.proname in ('bios102_grades_load', 'bios102_grades_save', 'bios102_grades_delete', 'bios102_grades_view_as', 'bios102_grades_isolation_audit', 'bios102_grades_setting_set', 'bios102_video_quiz_results')
+      and p.proname in ('bios102_grades_load', 'bios102_grades_save', 'bios102_grades_delete', 'bios102_grades_view_as', 'bios102_grades_isolation_audit', 'bios102_grades_setting_set', 'bios102_video_quiz_results', 'bios102_grade_scale_set')
   loop
     if position('coalesce(bios102_session_is_instructor(p_session), false)' in r.def) > 0 then
       execute replace(r.def, 'coalesce(bios102_session_is_instructor(p_session), false)', 'bios102_grades_is_owner(p_session)');
