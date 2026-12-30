@@ -438,12 +438,12 @@
       3: [['mock-quiz-2.html', 'Mock Quiz 2'], ['pilobolus.html', 'Pilobolus data sheet']],
       4: [['mock-quiz-3.html', 'Mock Quiz 3'], ['morphemes-ex4.html', 'Word parts']],
       5: [['homosporous-heterosporous.html', 'Homosporous vs. heterosporous']],
-      6: [['study-guide.html', 'Exam 1 study guide'], ['mock-exam.html', 'Exam 1 mock'], ['live.html', 'Live presentation']],
+      6: [['study-guide.html', 'Exam 1 study guide'], ['mock-exam.html', 'Exam 1 mock'], ['live.html', 'Live presentation'], ['exercise.html?exam=1', 'Exam 1 review table'], ['game.html?exam=1', 'Exam 1 practice quiz'], ['swipe.html?exam=1', 'Exam 1 photo swipe']],
       7: [['porifera-cnidaria.html', 'Sponges vs. Stingers'], ['follow-the-sperm.html', 'Follow the Sperm'], ['cnidaria-video-quiz.html', 'Cnidaria video'], ['mock-exam-2.html', 'Exam 2 mock']],
-      8: [['mock-exam-2.html', 'Exam 2 mock'], ['worm-lab-makeup.html', 'Worm lab make-up']],
+      8: [['mock-exam-2.html', 'Exam 2 mock'], ['worm-lab-makeup.html', 'Worm lab make-up'], ['files/BIOS102_Mock_Lab_Exam_2_Practice.pdf', 'Exam 2 mock (printable)'], ['exercise.html?exam=2', 'Exam 2 review table'], ['game.html?exam=2', 'Exam 2 practice quiz'], ['swipe.html?exam=2', 'Exam 2 photo swipe']],
       9: [['exam-3-study-guide.html', 'Exam 3 study guide'], ['mock-exam-3.html', 'Exam 3 mock']],
       10: [['exam-3-study-guide.html', 'Exam 3 study guide'], ['mock-exam-3.html', 'Exam 3 mock']],
-      11: [['exam-3-study-guide.html', 'Exam 3 study guide'], ['mock-exam-3.html', 'Exam 3 mock']]
+      11: [['exam-3-study-guide.html', 'Exam 3 study guide'], ['mock-exam-3.html', 'Exam 3 mock'], ['exercise.html?exam=3', 'Exam 3 review table'], ['game.html?exam=3', 'Exam 3 practice quiz'], ['swipe.html?exam=3', 'Exam 3 photo swipe']]
     };
     var list = [['game.html?ex=' + w, 'Practice quiz'], ['swipe.html?ex=' + w, 'Photo swipe'], ['exercise.html?ex=' + w, 'Comparison table']].concat(more[w] || []);
     return '<section class="card more"><h2>More practice</h2><p>' + list.map(function (x) { return '<a class="btn" href="/BIOS102/' + x[0] + '">' + x[1] + '</a>'; }).join('') + '</p></section>';

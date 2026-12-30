@@ -12,7 +12,7 @@
   <div id="topbar" class="topbar"></div>
 
   <div class="wrap">
-    <p><a href="/BIOS102/dashboard.html">&larr; All chapters</a> &middot; <a href="#" id="quiz-link">Practice Quiz &rarr;</a> &middot; <a href="#" id="swipe-link">Swipe Study &rarr;</a></p>
+    <p><a href="/BIOS102/">&larr; BIOS102 home</a> &middot; <a href="#" id="quiz-link">Practice Quiz &rarr;</a> &middot; <a href="#" id="swipe-link">Swipe Study &rarr;</a></p>
     <h1 id="ex-title">Loading&hellip;</h1>
     <p class="lede" id="ex-meta"></p>
     <div id="ex-callout"></div>
@@ -71,7 +71,7 @@
         const exam = BIOS.getExamRange(examParam);
         includedExercises = BIOS.getExercisesForExam(examParam);
         if (!exam || !includedExercises.length) {
-          document.querySelector('.wrap').innerHTML = '<p><a href="/BIOS102/dashboard.html">&larr; All chapters</a></p><p class="form-msg error">That exam table wasn\'t found.</p>';
+          document.querySelector('.wrap').innerHTML = '<p><a href="/BIOS102/">&larr; BIOS102 home</a></p><p class="form-msg error">That exam table wasn\'t found.</p>';
           return;
         }
         storageExerciseNumber = exam.storageId;
@@ -83,7 +83,7 @@
       } else {
         const exercise = BIOS.getExercise(exParam);
         if (!exercise) {
-          document.querySelector('.wrap').innerHTML = '<p><a href="/BIOS102/dashboard.html">&larr; All chapters</a></p><p class="form-msg error">That exercise wasn\'t found.</p>';
+          document.querySelector('.wrap').innerHTML = '<p><a href="/BIOS102/">&larr; BIOS102 home</a></p><p class="form-msg error">That exercise wasn\'t found.</p>';
           return;
         }
         includedExercises = [exercise];

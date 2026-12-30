@@ -144,7 +144,7 @@
     return rpc('bios102_fish_is_grader').then(function (yes) {
       if (yes === true) return rpc('bios102_fish_all').then(function (rows) { review(rows || []); });
       return rpc('bios102_fish_mine').then(function (rows) { work = rows || []; draw(); });
-    }).catch(function () { app.textContent = 'Could not reach your account. Sign in again on the BIOS102 dashboard.'; });
+    }).catch(function () { app.textContent = 'Could not reach your account. Please sign in again.'; });
   }
 
   // opening the assignment ticks its step on the Week 1 list
