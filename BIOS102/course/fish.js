@@ -64,7 +64,7 @@
 
   // everything one submission holds: the reading work first, then the answers
   function reviewed(P, r) {
-    return Object.keys(r.answers).filter(function (k) { return r.answers[k].label; }).sort(function (a, b) { return r.answers[a].order - r.answers[b].order; })
+    return Object.keys(r.answers).filter(function (k) { return r.answers[k] && r.answers[k].label; }).sort(function (a, b) { return r.answers[a].order - r.answers[b].order; })
       .map(function (k) { return '<div class="card"><b>' + esc(r.answers[k].label) + '</b>' + words(r.answers[k]) + '</div>'; }).join('') +
       P.asks.map(function (q) { return '<div class="card"><b>' + q[2] + '</b>' + words(r.answers[q[0]] || {}) + '</div>'; }).join('');
   }
@@ -85,7 +85,7 @@
         : '<textarea required data-draft="' + q[0] + '" aria-label="Answer ' + (i + 1) + '">' + esc(now) + '</textarea>';
       return '<div class="card"><p><b>' + (i + 1) + '. ' + q[2] + '</b></p>' + entry +
         '<input required data-draft="' + q[0] + '.s" aria-label="Source ' + (i + 1) + '" placeholder="Where is this from? Reading and page, or video and time" value="' + esc(s === null ? old.source : s) + '"></div>';
-    }).join('') + '<p><button class="go"' + (live ? '' : ' disabled') + '>Submit Part ' + P.n + '</button> ' + (live ? 'You cannot change it after you submit unless it is returned.' : 'Preview: sign in on the BIOS102 dashboard to submit.') + '</p><p id="say" role="status"></p></form>';
+    }).join('') + '<p><button class="go"' + (live ? '' : ' disabled') + '>Submit Part ' + P.n + '</button> ' + (live ? 'Drafts stay on this device until you submit. You cannot change it after you submit unless it is returned.' : 'Preview: sign in on the BIOS102 dashboard to submit.') + '</p><p id="say" role="status"></p></form>';
   }
 
   function draw() {

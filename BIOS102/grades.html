@@ -850,7 +850,7 @@
       (missing.length ? '<div class="hint" style="background:var(--amber-soft);margin:10px 0"><b>' + missing.length + ' student' + (missing.length > 1 ? 's are' : ' is') + ' still missing a score.</b> ' + Object.keys(missing.reduce(function (m, o) { m[o.check] = 1; return m; }, {})).map(function (k) { return esc(k) + ': ' + missing.filter(function (o) { return o.check === k; }).map(function (o) { return esc(o.student); }).join(', '); }).join('. ') + '. Enter them on the Enter scores tab, or mark them excused.</div>' : '') +
       '<div class="ctl"><button class="b pri" type="button" id="fin-xlsx">Download Excel (.xlsx)</button><button class="b" type="button" id="fin-csv">Download CSV</button>' +
       (canMark ? '<button class="b" type="button" id="fin-mark">Mark lab scores final</button><button class="b" type="button" id="fin-unmark">Back to draft</button>' : '') + '</div>' +
-      '<div class="help">The file has one row per student: name, login email (to match your roster), status, lab score and its 50% share. Students who dropped or are on leave have no score.</div></div>';
+      '<div class="help">Other instructors see names and lab scores as they were when you last clicked “Mark lab scores final”. After changing a score, click it again. The file has one row per student: name, login email (to match your roster), status, lab score and its 50% share. Students who dropped or are on leave have no score.</div></div>';
     h += '<div class="scroll" style="margin-top:14px"><table class="t"><thead><tr>' + FINAL_HEAD.map(function (x, i) { return '<th' + (i < 3 ? ' class="l"' : '') + '>' + esc(x) + '</th>'; }).join('') + '</tr></thead><tbody>' +
       finalTable(rows).map(function (r) { return '<tr>' + r.map(function (x, i) { return '<td' + (i < 3 ? ' class="l"' : '') + '>' + esc(x) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
     $('view').innerHTML = h;
@@ -1108,7 +1108,7 @@
         // saving replaces the whole gradebook, so never write over a version someone else saved after this page loaded it
         var before = ((await window.sfSupabase.bios102GradesLoad(session.sessionToken)).sets || []).filter(function (x) { return x.id === cur.id; })[0];
         if (before && cur.stamp && before.updated_at !== cur.stamp) { say('Not saved: this gradebook was changed somewhere else after you opened it. Note your unsaved changes, reload the page, and enter them again.'); render(); return; }
-        await window.sfSupabase.bios102GradesSave(session.sessionToken, cur.name, cur.columns, cur.rows); cur.dirty = false; if (ui.labFinal) await publishFinal();
+        await window.sfSupabase.bios102GradesSave(session.sessionToken, cur.name, cur.columns, cur.rows); cur.dirty = false;
         sets = (await window.sfSupabase.bios102GradesLoad(session.sessionToken)).sets || [];
         var after = sets.filter(function (x) { return x.name === cur.name; })[0];
         if (after) { cur.id = after.id; cur.stamp = after.updated_at; cur.rows = JSON.parse(JSON.stringify(after.rows)); }
