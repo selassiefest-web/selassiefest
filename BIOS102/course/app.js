@@ -75,7 +75,7 @@
       : STEPS[n].map(function (g) { return { label: g[0], codes: g[1], href: stationUrl(byCode(g[1][0])), auto: g[1].every(stationDone) }; });
     // Week 1 only: the online activities before Lab 1, the method first and the rest around the lesson
     if (s === 'pre' && n === 1) {
-      var extra = window.PRELAB1.map(function (a) { return { key: a.key, label: a.label, href: url(1, 'pre', '&at=' + a.at), auto: been(a.key) }; });
+      var extra = window.PRELAB1.map(function (a) { return { key: a.key, label: a.label, href: a.href || url(1, 'pre', '&at=' + a.at), auto: been(a.key) }; });
       list.splice(1, 0, extra[0]); list.splice.apply(list, [3, 0].concat(extra.slice(1)));
     }
     return list.map(function (t, k) { t.key = t.key || s + k; t.done = S.tick[t.key] === undefined ? t.auto : !!S.tick[t.key]; return t; });
@@ -350,6 +350,7 @@
   // Week 1's online activities (prelab1.js): read or watch, then answer from memory. All keys opened ticks the step.
   function activity(i) {
     var list = window.PRELAB1, a = list[i];
+    if (a.href) return location.replace(a.href);
     var next = a.at === 'method' ? link(url(1, 'pre', '&at=lesson'), 'Next: Lesson') : i < list.length - 1 ? link(url(1, 'pre', '&at=' + list[i + 1].at), 'Next: ' + list[i + 1].label) : link(url(1, 'pre', '&at=specimens'), 'Next: Specimens');
     var tiles = (a.tiles || []).map(function (t) { return tile(t[0], t[1]); }).join('') + (a.asks ? tile('From memory', a.asks.map(function (q) { return recall(q[0], q[1], q[2]); }).join('')) : '');
     // a step with a quiz: one question on the screen, the reference folded away under it

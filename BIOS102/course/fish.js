@@ -1,0 +1,153 @@
+/* Read the paper, have AI summarize it (or write your own), check the summary against the pages, then answer with everything closed. The instructor approves each part before the next opens.
+   Signed out: a preview that saves and sends nothing. */
+(function () {
+  'use strict';
+  var F = window.FISH, app = document.getElementById('app'), session, work = [], part = 1, mode = 'read', level = 2, path = '';
+  try { session = JSON.parse(localStorage.getItem('bios102_session') || 'null'); } catch (e) { session = null; }
+  var live = !!(session && session.sessionToken && window.sfSupabase);
+  var who = live ? String(session.email).toLowerCase() : 'preview';
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function rpc(fn, args) { args = args || {}; args.p_session = session.sessionToken; return window.sfSupabase.bios102Rpc(fn, args); }
+  function all(s, fn) { app.querySelectorAll(s).forEach(fn); }
+  function draftKey(id) { return 'bios102fish.' + who + '.' + id; }
+  // newest submission of a part: rows come oldest first
+  function latest(n) { return work.filter(function (w) { return w.part === n; }).pop(); }
+  function open(n) { return n === 1 || !live || (latest(n - 1) || {}).status === 'approved'; }
+  function words(a) { return '<p class="ans">' + esc(a.text) + '</p>' + (a.source ? '<p><small>Source: ' + esc(a.source) + '</small></p>' : ''); }
+  path = localStorage.getItem(draftKey('path')) || '';
+  // a saved draft, or what was last sent (so a returned part is not blank on another device)
+  function val(id, last, src) {
+    var t = localStorage.getItem(draftKey(id + (src ? '.s' : '')));
+    return t !== null ? t : ((last && last.answers[id]) || {})[src ? 'source' : 'text'] || '';
+  }
+  // the reading work: [id, label, placeholder for the page box or null]
+  function prep(P) {
+    if (!P.read.length) return [];
+    var ai = path === 'ai', k = 'prep' + P.n, page = ai ? 'Page where you found it, or NOT FOUND' : 'Page or video time';
+    return [[k + 'first', 'After your own first reading, before any help: what did you understand, and what confused you?', null]]
+      .concat(ai ? [[k + 'tool', 'Which AI tool did you use?', null], [k + 'summary', 'Paste the AI summary here, unchanged.', null]]
+        : [[k + 'summary', 'Write your own summary: the subject, the main question, what happened or was found, why it matters.', null]])
+      .concat([1, 2, 3].map(function (i) { return [k + 'claim' + i, 'Check ' + i + ': copy one claim from the summary, then find it in the paper.', page]; }))
+      .concat([[k + 'gap', ai ? 'What did the AI leave out, change or add?' : 'What is still unclear to you?', null]]);
+  }
+  function box(f, last) {
+    return '<div class="card"><p><b>' + f[1] + '</b></p><textarea data-draft="' + f[0] + '" aria-label="' + f[1] + '">' + esc(val(f[0], last)) + '</textarea>' +
+      (f[2] ? '<input data-draft="' + f[0] + '.s" aria-label="' + f[2] + '" placeholder="' + f[2] + '" value="' + esc(val(f[0], last, true)) + '">' : '') + '</div>';
+  }
+
+  function reading(P) {
+    var names = ['Plain English', 'Scientific', 'Why it matters'], last = latest(P.n), boxes = prep(P);
+    var h = '<p><b>' + P.instructions + '</b></p>' + P.big.map(function (b) { return '<div class="card"><b>' + b[0] + '.</b> ' + b[1] + '</div>'; }).join('');
+    if (!P.read.length) return h + '<p class="rule">No AI and no new reading in this part. Use your own work from Parts 1 and 2.</p>';
+    h += '<h2>Step 1: Read it yourself</h2><p>Use your course copies.</p><ul>' + P.read.map(function (r) { return '<li><b>' + r[0] + '</b> · ' + r[1] + '</li>'; }).join('') + '</ul>' +
+      P.video.map(function (v) { return '<p><b>' + v[0] + '</b></p><iframe src="https://www.youtube-nocookie.com/embed/' + v[1] + '" title="' + v[0] + '" loading="lazy" allowfullscreen></iframe>'; }).join('') +
+      box(boxes[0], last) +
+      '<h2>Step 2: Choose how to get help</h2><p>Both ways have the same questions and the same grading. You do not have to explain your choice.</p><p class="tabs">' +
+      '<button type="button" data-path="ai" aria-pressed="' + (path === 'ai') + '">I will use AI</button> <button type="button" data-path="none" aria-pressed="' + (path === 'none') + '">I will not use AI</button></p>';
+    if (!path) return h;
+    if (path === 'ai') {
+      h += '<h2>Step 3: Have AI summarize the paper</h2><ol><li>Open your AI tool.</li><li>Attach your copy of one reading. Do one reading at a time.</li><li>Copy this request and send it.</li></ol>' +
+        '<div class="note" id="p-summary">' + esc(F.prompts.summary) + '</div><p><button type="button" data-copy="summary">Copy the request</button></p>' +
+        '<p>Stuck on a page? Ask one of these, with the page number filled in.</p>' + F.prompts.follow.map(function (x, i) {
+          return '<div class="card"><b>' + x[0] + '</b><p id="p-' + i + '">' + esc(x[1]) + '</p><button type="button" data-copy="' + i + '">Copy</button></div>';
+        }).join('') + '<p class="rule">The AI can be wrong, and it can add things that are not in your paper. A page number from the AI proves nothing until you find it yourself.</p>';
+    } else {
+      h += '<h2>Step 3: Work through the paper with these guides</h2><p>Help level: ' + names.map(function (n, i) {
+        return '<button type="button" data-level="' + (i + 2) + '" aria-pressed="' + (level === i + 2) + '">' + n + '</button>';
+      }).join(' ') + '</p>' + P.read.map(function (r) { return '<div class="card"><h3>' + r[0] + ' <small>· ' + r[1] + '</small></h3><p>' + r[level] + '</p></div>'; }).join('');
+    }
+    h += (P.words.length ? '<h2>Words</h2>' + P.words.map(function (w) { return '<div class="card"><b>' + w[0] + '</b>: ' + w[1] + '. <i>Here: ' + w[2] + '.</i></div>'; }).join('') : '');
+    return h + '<h2>' + (path === 'ai' ? 'Step 4: Get the summary, then check it against the pages' : 'Step 4: Write your summary, then check it against the pages') + '</h2>' +
+      boxes.slice(1).map(function (f) { return box(f, last); }).join('') + '<p>Done? Close everything else and open “2. Show what you know”.</p>';
+  }
+
+  // everything one submission holds: the reading work first, then the answers
+  function reviewed(P, r) {
+    return Object.keys(r.answers).filter(function (k) { return r.answers[k].label; }).sort(function (a, b) { return r.answers[a].order - r.answers[b].order; })
+      .map(function (k) { return '<div class="card"><b>' + esc(r.answers[k].label) + '</b>' + words(r.answers[k]) + '</div>'; }).join('') +
+      P.asks.map(function (q) { return '<div class="card"><b>' + q[2] + '</b>' + words(r.answers[q[0]] || {}) + '</div>'; }).join('');
+  }
+
+  // the test screen shows no help at all
+  function answering(P) {
+    var last = latest(P.n), h = '<p class="rule">' + F.rule + '</p><p><b>' + P.instructions + '</b></p>';
+    if (last) {
+      h += '<p><b>' + ({ submitted: 'Submitted. Waiting for your instructor.', approved: 'Approved.', returned: 'Returned. Revise and submit again.' })[last.status] + '</b></p>';
+      if (last.note) h += '<p class="note">Instructor: ' + esc(last.note) + '</p>';
+      if (last.status !== 'returned') return h + reviewed(P, last);
+    }
+    return h + '<form>' + P.asks.map(function (q, i) {
+      var old = (last && last.answers[q[0]]) || {};
+      var t = localStorage.getItem(draftKey(q[0])), s = localStorage.getItem(draftKey(q[0] + '.s'));
+      var now = t === null ? old.text : t;
+      var entry = q[3] ? q[3].map(function (c) { return '<label style="display:block;min-height:32px"><input type="radio" style="width:auto" required name="' + q[0] + '" data-draft="' + q[0] + '" value="' + esc(c) + '"' + (now === c ? ' checked' : '') + '> ' + esc(c) + '</label>'; }).join('')
+        : '<textarea required data-draft="' + q[0] + '" aria-label="Answer ' + (i + 1) + '">' + esc(now) + '</textarea>';
+      return '<div class="card"><p><b>' + (i + 1) + '. ' + q[2] + '</b></p>' + entry +
+        '<input required data-draft="' + q[0] + '.s" aria-label="Source ' + (i + 1) + '" placeholder="Where is this from? Reading and page, or video and time" value="' + esc(s === null ? old.source : s) + '"></div>';
+    }).join('') + '<p><button class="go"' + (live ? '' : ' disabled') + '>Submit Part ' + P.n + '</button> ' + (live ? 'You cannot change it after you submit unless it is returned.' : 'Preview: sign in on the BIOS102 dashboard to submit.') + '</p><p id="say" role="status"></p></form>';
+  }
+
+  function draw() {
+    var P = F.parts[part - 1];
+    app.innerHTML = '<p class="tabs">' + F.parts.map(function (p) {
+      var st = (latest(p.n) || {}).status;
+      return '<button type="button" data-part="' + p.n + '" aria-pressed="' + (p.n === part) + '"' + (open(p.n) ? '' : ' disabled') + '>' + p.title + (st ? ' (' + st + ')' : open(p.n) ? '' : ' (locked)') + '</button>';
+    }).join(' ') + '</p><p class="tabs"><button type="button" data-mode="read" aria-pressed="' + (mode === 'read') + '">1. Read</button> <button type="button" data-mode="answer" aria-pressed="' + (mode === 'answer') + '">2. Show what you know</button></p>' +
+      (mode === 'read' ? reading(P) : answering(P));
+    all('[data-part]', function (b) { b.onclick = function () { part = +b.dataset.part; mode = 'read'; draw(); }; });
+    all('[data-mode]', function (b) { b.onclick = function () { mode = b.dataset.mode; draw(); }; });
+    all('[data-level]', function (b) { b.onclick = function () { level = +b.dataset.level; draw(); }; });
+    all('[data-path]', function (b) { b.onclick = function () { path = b.dataset.path; localStorage.setItem(draftKey('path'), path); draw(); }; });
+    all('[data-copy]', function (b) { b.onclick = function () {
+      navigator.clipboard.writeText(app.querySelector('#p-' + b.dataset.copy).textContent).then(function () { b.textContent = 'Copied'; }, function () { b.textContent = 'Select the text and copy it'; });
+    }; });
+    all('[data-draft]', function (c) { c.oninput = function () { localStorage.setItem(draftKey(c.dataset.draft), c.value); }; });
+    var form = app.querySelector('form');
+    if (form) form.onsubmit = function (e) {
+      e.preventDefault();
+      if (!live) return;
+      var answers = {}, button = form.querySelector('button.go');
+      P.asks.forEach(function (q) { answers[q[0]] = { text: form.querySelector('[data-draft="' + q[0] + '"]' + (q[3] ? ':checked' : '')).value.trim(), source: form.querySelector('[data-draft="' + q[0] + '.s"]').value.trim() }; });
+      var boxes = prep(P), say = form.querySelector('#say');
+      var missing = P.read.length && (!path || boxes.some(function (f) { return !val(f[0], latest(P.n)).trim() || (f[2] && !val(f[0], latest(P.n), true).trim()); }));
+      if (missing) { say.textContent = 'Not sent. Finish every box on the “Read” screen first.'; return; }
+      boxes.forEach(function (f, i) { answers[f[0]] = { label: f[1], order: i + 1, text: val(f[0], latest(P.n)).trim(), source: f[2] ? val(f[0], latest(P.n), true).trim() : '' }; });
+      if (boxes.length) answers['prep' + P.n + 'path'] = { label: 'Path', order: 0, text: path === 'ai' ? 'Used AI' : 'Did not use AI', source: '' };
+      button.disabled = true;
+      rpc('bios102_fish_submit', { p_part: P.n, p_answers: answers }).then(load).catch(function () {
+        button.disabled = false;
+        form.querySelector('#say').textContent = 'Not sent. Your answers are still on this device. Sign in again, then submit.';
+      });
+    };
+  }
+
+  // instructor: every submission is kept; the newest one per student and part can be approved or returned
+  function review(rows) {
+    var newest = {};
+    rows.forEach(function (r) { newest[r.email + '|' + r.part] = r.id; });
+    app.innerHTML = '<h2>Review</h2>' + (rows.length ? rows.slice().reverse().map(function (r) {
+      var P = F.parts[r.part - 1], current = newest[r.email + '|' + r.part] === r.id;
+      return '<details class="card"><summary><b>' + esc(r.name || r.email) + '</b> · Part ' + r.part + ' · attempt ' + r.attempt + ' · ' + r.status + ' · ' + esc(String(r.submitted_at).slice(0, 10)) + '</summary>' +
+        reviewed(P, r) +
+        (current ? '<textarea data-note="' + r.id + '" aria-label="Your note" placeholder="Your note or follow-up question">' + esc(r.note) + '</textarea><p><button type="button" class="go" data-mark="approved" data-id="' + r.id + '">Approve</button> <button type="button" data-mark="returned" data-id="' + r.id + '">Return for revision</button></p>' : r.note ? '<p class="note">' + esc(r.note) + '</p>' : '') + '</details>';
+    }).join('') : '<p>Nothing submitted yet.</p>');
+    all('[data-mark]', function (b) {
+      b.onclick = function () {
+        b.disabled = true;
+        rpc('bios102_fish_review', { p_id: +b.dataset.id, p_status: b.dataset.mark, p_note: app.querySelector('[data-note="' + b.dataset.id + '"]').value }).then(load, function () { b.disabled = false; });
+      };
+    });
+  }
+
+  function load() {
+    return rpc('bios102_fish_is_grader').then(function (yes) {
+      if (yes === true) return rpc('bios102_fish_all').then(function (rows) { review(rows || []); });
+      return rpc('bios102_fish_mine').then(function (rows) { work = rows || []; draw(); });
+    }).catch(function () { app.textContent = 'Could not reach your account. Sign in again on the BIOS102 dashboard.'; });
+  }
+
+  // opening the assignment ticks its step on the Week 1 list
+  try { var w = JSON.parse(localStorage.getItem('bios102v2.w1')) || {}; w.visit = w.visit || {}; w.visit.preFish = 1; localStorage.setItem('bios102v2.w1', JSON.stringify(w)); } catch (e) {}
+  if (live) load(); else draw();
+})();

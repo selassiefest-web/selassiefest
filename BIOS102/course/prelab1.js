@@ -152,23 +152,6 @@ window.PRELAB1 = (function () {
       ] },
     { key: 'preEvo', at: 'evolution', label: 'Evolution', title: 'Evolution and Fossils', parts: EVOLUTION,
       lead: 'One part at a time. The video stops when there is a question.' },
-    { key: 'preFish', at: 'fish', label: 'Strange Fish', title: 'A Strange Fish Indeed',
-      lead: 'A three-part case by Robert H. Grant (National Center for Case Study Teaching in Science). Read each part in your course copy, then answer. The diary entries in it are mostly imagined by the author.',
-      tiles: [
-        ['Part I · The catch', '<p>December 1938, East London, South Africa. Museum curator Marjorie Courtenay-Latimer checks a trawler’s catch and finds a large blue fish with unusual fins.</p>'],
-        ['Part II · The name', '<p>She sends a sketch to the fish expert J.L.B. Smith. He identifies a coelacanth, a group then known only from fossils and thought to have died out with the dinosaurs.</p>'],
-        ['Part III · What came after', list(['The species was named <i>Latimeria chalumnae</i>.', 'The next one was found 14 years later, in the Comoros Islands.', 'A second species was found in Indonesia.', 'Local fishers already knew the fish.', 'Lungfishes, not coelacanths, are the closest living fish relatives of land vertebrates.'])]
-      ],
-      asks: [
-        ['f1', 'Part I: describe at least two features that might have told her this fish was special.', '~02af6b46c8'],
-        ['f2', 'Part I: she is not a fish expert. What should she do next?', '~e022f1480f'],
-        ['f3', 'Part II: why was there a gap of about 70 million years in its fossil record?', '~35e50a1f54'],
-        ['f4', 'Part II: did they capture the last coelacanth? What should scientists do, and why does it matter?', '~17d362105a'],
-        ['f5', 'Part II: why would someone studying evolution be so excited?', '~7dd8e6498d'],
-        ['f6', 'Part III: why might “discovery” be in quotation marks?', '~e89ef85595'],
-        ['f7', 'Part III: are coelacanths the direct ancestors of the first amphibians?', '~33b5573793'],
-        ['f8', 'Part III: give reasons no second living one was found for 14 years.', '~5b66d6bd27'],
-        ['f9', 'Part III: on the case’s tree, what is the most likely path to birds?', '~0cb7b97661']
-      ] }
+    { key: 'preFish', at: 'fish', label: 'Strange Fish', title: 'A Strange Fish Indeed', href: '/BIOS102/fish.html' }
   ];
 })();
