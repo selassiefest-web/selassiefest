@@ -58,6 +58,8 @@ form .wide{grid-column:1/-1}
 #logCard{grid-area:1/3/3/4}
 .board{grid-template-rows:auto 1fr}
 @media (max-width:1000px){.board>.card,#todo>.card{grid-area:auto!important}.board{grid-template-rows:none}}
+#gpaChip{background:#fffcf6;color:#1b4d3e;border-radius:8px;padding:4px 10px;text-decoration:none}
+#gpaChip.low{background:#a24b28;color:#fff}
 @media (max-width:1000px){.row4{grid-template-columns:repeat(2,minmax(0,1fr))}.board{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:600px){.row4{grid-template-columns:minmax(0,1fr)}#chapters{grid-template-columns:minmax(0,1fr)}.bar small{margin-left:0}}
 @media (pointer:coarse){.links a,.links button,.row a,button,#chapters a,select,input:not([type=checkbox]){min-height:44px}}
@@ -74,6 +76,7 @@ form .wide{grid-column:1/-1}
 <div class="bar"><h1>My Path</h1>
   <label>I want to become <select id="goal"></select></label>
   <label>I am in <select id="year"><option value="1">first year</option><option value="2">second year</option><option value="3">third year</option><option value="4">fourth year</option></select></label>
+  <a id="gpaChip" href="/BIOS102/step.html?s=gpa">Check my GPA ›</a>
   <small>Your experience strengthens your application. Nothing is submitted until you choose to.</small></div>
 
 <h2 class="sec">My four years</h2>
@@ -154,6 +157,20 @@ form .wide{grid-column:1/-1}
 <script src="/BIOS102/mylog.js?v=2"></script>
 <script src="/BIOS102/roadmap.js?v=3"></script>
 <script src="/BIOS102/course/sync.js"></script>
+<script>
+(function () {
+  try {
+    var v = JSON.parse(localStorage.getItem('bios102v2.kit')).gpa, f = v.f || {}, c = 0, p = 0;
+    var G = { 'A': 4, 'A-': 3.67, 'B+': 3.33, 'B': 3, 'B-': 2.67, 'C+': 2.33, 'C': 2, 'C-': 1.67, 'D+': 1.33, 'D': 1, 'D-': 0.67, 'F': 0 };
+    Object.keys(v.rows || {}).forEach(function (k) { var r = v.rows[k]; if (!r.del) { c += +r.credits; p += r.credits * G[r.grade]; } });
+    var g = +f.sofarC && f.sofarG ? +f.sofarG : (c ? p / c : null);
+    if (g === null) return;
+    var a = document.getElementById('gpaChip'), want = +f.target || 3;
+    a.textContent = 'My GPA ' + g.toFixed(2) + (g < want ? ' · below ' + want.toFixed(2) : '') + ' ›';
+    if (g < want) a.className = 'low';
+  } catch (e) {}
+})();
+</script>
 <script>
 (function () {
   var session = BIOS.requireSession();

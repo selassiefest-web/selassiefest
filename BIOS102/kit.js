@@ -10,7 +10,7 @@
       say: 'Greetings Dr. ____,\nI am a first-year student and my goal is ____. Could we meet for 20 minutes to plan my courses and experiences? I am free ____.\nThank you,\n____',
       tool: 'journal', prompts: ['What I will ask', 'What I was told', 'What I will do'], src: [['UW–Parkside pre-medicine contact', 'https://www.uwp.edu/learn/programs/premedicine/']] },
     gpa: { t: 'Protect your science grades', why: 'Early low grades take many later credits to lift. Watch the number every semester.',
-      how: ['Enter each course as you finish it.', 'Tick “science” for biology, chemistry, physics and math.', 'Before a term, ask what you can drop or move if the load is too heavy.', 'Get tutoring in week 3, not week 12.'],
+      how: ['Put your transcript GPA and credits in first. Check it every semester.', 'Enter each course as you finish it.', 'Tick “science” for biology, chemistry, physics and math.', 'Before a term, ask what you can drop or move if the load is too heavy.', 'Get tutoring in week 3, not week 12.'],
       tool: 'gpa', links: [['My Grades for this course', 'my-grades.html']] },
     faculty: { t: 'Get known by two faculty members', why: 'Letters come from people who have watched you work.',
       how: ['Pick two courses or research areas you care about.', 'Go to office hours with one real question.', 'Go back. Tell them what you tried.', 'Ask for a letter only after they know your work.'],
@@ -116,6 +116,27 @@
   var STATUS = ['To contact', 'Contacted', 'Waiting', 'Yes', 'No'];
   var GRADES = { 'A': 4, 'A-': 3.67, 'B+': 3.33, 'B': 3, 'B-': 2.67, 'C+': 2.33, 'C': 2, 'C-': 1.67, 'D+': 1.33, 'D': 1, 'D-': 0.67, 'F': 0 };
 
+  // what the average still to be earned must be; from the transcript numbers if given, else the courses entered
+  function forecast() {
+    var c = 0, p = 0;
+    live(rows).forEach(function (r) { c += +r.credits; p += r.credits * GRADES[r.grade]; });
+    var credits = +f.sofarC || c, gpa = +f.sofarC && f.sofarG !== '' && f.sofarG !== undefined ? +f.sofarG : (c ? p / c : null);
+    var target = +f.target || 3, total = +f.total || 120, out = '';
+    if (gpa !== null && credits) {
+      var left = total - credits, need = left > 0 ? (target * total - gpa * credits) / left : null;
+      var then = function (g4) { return ((gpa * credits + g4 * 15) / (credits + 15)).toFixed(2); };
+      out = '<p>Now <b>' + gpa.toFixed(2) + '</b> after ' + credits + ' credits.</p>' +
+        (need === null ? '<p>No credits left before ' + total + '.</p>' :
+          need > 4 ? '<p class="warn">' + target.toFixed(2) + ' is out of reach by ' + total + ' credits, even with all A’s. See your adviser now about your options.</p>' :
+          need <= 0 ? '<p>You will finish above ' + target.toFixed(2) + ' if you keep passing.</p>' :
+          '<p' + (need > gpa ? ' class="warn"' : '') + '>To finish at ' + target.toFixed(2) + ' you need <b>' + need.toFixed(2) + '</b> on average for the other ' + left + ' credits.</p>') +
+        '<ul><li>Next 15 credits all A: <b>' + then(4) + '</b></li><li>All B: <b>' + then(3) + '</b></li><li>All C: <b>' + then(2) + '</b></li><li>All D: <b>' + then(1) + '</b></li></ul>';
+    } else out = '<p>Enter your GPA and credits from your transcript, or add courses.</p>';
+    var box = function (k, label, value, step, max) { return '<label>' + label + '<input data-f="' + k + '" type="number" min="0" max="' + max + '" step="' + step + '" value="' + esc(value) + '"></label>'; };
+    return card('What it will take', '<form>' + box('sofarG', 'My GPA now', f.sofarG, '0.01', 4) + box('sofarC', 'Credits so far', f.sofarC, '0.5', 250) +
+      box('target', 'GPA I want', f.target || 3, '0.05', 4) + box('total', 'Credits to graduate', f.total || 120, '1', 250) + '</form>' + out);
+  }
+
   var TOOLS = {
     people: function () {
       return card('My contacts', '<form data-add><input class="wide" name="who" required maxlength="80" placeholder="' + esc(kit.who) + '" aria-label="' + esc(kit.who) + '"><select name="status" aria-label="Status">' + options(STATUS) + '</select><input name="date" type="date" value="' + today() + '" aria-label="Date"><input class="wide" name="note" maxlength="200" placeholder="Note or follow-up" aria-label="Note"><button class="wide">Add</button></form><ul>' +
@@ -134,7 +155,7 @@
     },
     gpa: function () {
       var list = live(rows), sum = function (l) { var c = 0, p = 0; l.forEach(function (r) { c += +r.credits; p += r.credits * GRADES[r.grade]; }); return c ? (p / c).toFixed(2) + ' (' + c + ' credits)' : 'none yet'; };
-      return card('My GPA', '<p>All courses: <b>' + sum(list) + '</b></p><p>Science: <b>' + sum(list.filter(function (r) { return r.sci; })) + '</b></p><form data-add><input class="wide" name="course" required maxlength="60" placeholder="Course" aria-label="Course"><input name="credits" type="number" min="0.5" max="8" step="0.5" required placeholder="Credits" aria-label="Credits"><select name="grade" aria-label="Grade">' + options(Object.keys(GRADES)) + '</select><label class="wide"><input type="checkbox" name="sci"> science</label><button class="wide">Add course</button></form><ul>' +
+      return forecast() + card('My GPA', '<p>All courses: <b>' + sum(list) + '</b></p><p>Science: <b>' + sum(list.filter(function (r) { return r.sci; })) + '</b></p><form data-add><input class="wide" name="course" required maxlength="60" placeholder="Course" aria-label="Course"><input name="credits" type="number" min="0.5" max="8" step="0.5" required placeholder="Credits" aria-label="Credits"><select name="grade" aria-label="Grade">' + options(Object.keys(GRADES)) + '</select><label class="wide"><input type="checkbox" name="sci"> science</label><button class="wide">Add course</button></form><ul>' +
         list.map(function (r) { return '<li>' + esc(r.course) + ' · ' + esc(r.credits) + ' cr · <b>' + esc(r.grade) + '</b>' + (r.sci ? ' · science' : '') + remove(r.id) + '</li>'; }).join('') + '</ul><p>An estimate. Application services calculate their own.</p>');
     },
     test: function () {
@@ -196,6 +217,7 @@
     else if (t.id === 'say') f.say = t.value;
     else return;
     save();
+    if (kit.tool === 'gpa' && t.dataset.f) draw();
   });
   main.addEventListener('click', function (e) {
     var t = e.target;
