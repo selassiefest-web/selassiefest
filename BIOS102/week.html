@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><script src="/BIOS102/gate.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>My week, honestly | BIOS102</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,640&family=Source+Sans+3:wght@400;700&display=swap">
+<style>
+html,body{background:#e9e4d8;margin:0}
+body{font-family:'Source Sans 3',system-ui,sans-serif;color:#17241f;font-size:16px;line-height:1.3}
+main{max-width:1100px;margin:0 auto;padding:6px}
+h1,h2{font-family:Fraunces,Georgia,serif;margin:0}
+h1{font-size:1.15rem}
+h2{font-size:1rem;background:#f3ead7;border-bottom:1px solid #d8ccb4;padding:4px 10px}
+p{margin:5px 10px}
+ul{margin:0 10px 8px;padding:0;list-style:none}
+li{border-top:1px solid #ece3d0;padding:4px 0}
+a{color:#1b4d3e;font-weight:700}
+.bar{display:flex;gap:14px;align-items:center;background:#1b4d3e;color:#fffcf6;border-radius:10px;padding:6px 10px}
+.bar a{color:#fffcf6}
+.cols{display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));margin-top:6px;align-items:start}
+.card{background:#fffcf6;border:1px solid #d8ccb4;border-radius:10px;overflow:hidden}
+form{display:grid;grid-template-columns:1fr 6em;gap:4px 8px;margin:6px 10px 8px;align-items:center}
+label{font-weight:700}
+input,button{font:inherit;min-height:38px;box-sizing:border-box;border:1px solid #b9ac91;border-radius:8px;padding:2px 8px;background:#fff;width:100%}
+button{width:auto;border-color:#1b4d3e;color:#1b4d3e;background:#fffcf6;font-weight:700;cursor:pointer;min-height:32px}
+.big{font-size:1.1rem;font-weight:700}
+.warn{background:#a24b28;color:#fff;border-radius:8px;padding:6px 8px;font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<div class="bar"><a href="/BIOS102/path.html">← My Path</a><h1>My week, honestly</h1></div>
+<div class="cols">
+  <div class="card"><h2>My numbers</h2>
+    <form id="f">
+      <label for="credits">Credits this term</label><input id="credits" type="number" min="0" max="24">
+      <label for="sleep">Sleep hours a night</label><input id="sleep" type="number" min="0" max="14" step="0.5">
+      <label for="job">Job hours a week</label><input id="job" type="number" min="0" max="80">
+      <label for="other">Commute and family hours a week</label><input id="other" type="number" min="0" max="100">
+      <label for="care">Meals and getting ready, hours a day</label><input id="care" type="number" min="0" max="8" step="0.5">
+      <label for="phone">Phone hours a day</label><input id="phone" type="number" min="0" max="20" step="0.5">
+    </form>
+    <p>Do not guess your phone time. iPhone: Settings, Screen Time. Android: Settings, Digital Wellbeing.</p></div>
+  <div class="card"><h2>What it adds up to</h2><div id="out" role="status"></div></div>
+  <div class="card"><h2>Pick one change for this week</h2>
+    <ul id="changes"></ul>
+    <p><a href="/BIOS102/help.html">Behind or anxious? One step today ›</a></p></div>
+  <div class="card"><h2>What the research says</h2>
+    <ul>
+      <li><b>Study time.</b> A credit hour is built on one hour in class and at least two outside it each week. 15 credits is about 45 hours. <a href="https://www.ecfr.gov/current/title-34/subtitle-B/chapter-VI/part-600" target="_blank" rel="noopener">Federal definition</a></li>
+      <li><b>Sleep.</b> Adults need at least 7 hours. <b>Movement:</b> about 150 minutes a week, plus strength work on 2 days. <a href="https://www.cdc.gov/physical-activity-basics/guidelines/adults.html" target="_blank" rel="noopener">CDC</a></li>
+      <li><b>Phones and laptops in class.</b> In an experiment, students who multitasked during a lecture scored lower, and so did students who could see their screens. <a href="https://news.yorku.ca/2013/03/13/multitasking-on-laptop-impedes-classroom-learning-york-u-study-shows/" target="_blank" rel="noopener">York University, 2013</a></li>
+      <li><b>Cutting social media.</b> Mixed. A two-week trial of a 30-minute daily cap lowered anxiety and loneliness; later experiments found no benefit, and most people did not keep the cap. Try it for yourself. <a href="https://www.sciencedaily.com/releases/2023/06/230614220707.htm" target="_blank" rel="noopener">The trial</a></li>
+    </ul></div>
+</div>
+</main>
+<script src="/assets/js/supabase-client.js"></script>
+<script>
+(function () {
+  var KEY = 'bios102v2.week', IDS = ['credits', 'sleep', 'job', 'other', 'care', 'phone'];
+  var CHANGES = ['Phone in my bag, not on the desk, in every class', 'Phone in another room while I study for 25 minutes', 'Phone charges outside my bedroom', 'Turn off social media notifications', 'A 30-minute daily limit on my biggest app for two weeks', 'A fixed wake-up time', 'Put my study blocks in my calendar like work shifts', 'A 20-minute walk three days this week'];
+  function load(k) { try { var v = JSON.parse(localStorage.getItem(k)); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } }
+  function el(id) { return document.getElementById(id); }
+  var S = load(KEY);
+  IDS.forEach(function (k) { el(k).value = S[k] === undefined ? (k === 'care' ? 2 : '') : S[k]; });
+
+  function draw() {
+    var n = function (k) { return +el(k).value || 0; };
+    if (!el('credits').value || !el('sleep').value) { el('out').innerHTML = '<p>Enter at least your credits and sleep.</p>'; return; }
+    var cls = n('credits'), study = 2 * n('credits'), sleep = 7 * n('sleep'), care = 7 * n('care'), phone = 7 * n('phone');
+    var left = 168 - cls - study - sleep - n('job') - n('other') - care;
+    var line = function (name, h) { return '<li>' + name + ': <b>' + Math.round(h) + ' h</b></li>'; };
+    el('out').innerHTML = '<p>A week has <b>168 hours</b>.</p><ul>' + line('Class', cls) + line('Study your credits call for', study) + line('Sleep', sleep) + line('Job', n('job')) + line('Commute and family', n('other')) + line('Meals and getting ready', care) + '</ul>' +
+      (left < 0 ? '<p class="warn">Your week is over full by ' + Math.round(-left) + ' hours. That is not a willpower problem. Something has to give: talk with your advisor about your load.</p>' : '<p class="big">' + Math.round(left) + ' hours are left for everything else.</p>') +
+      (phone ? '<p class="big">Your phone takes ' + Math.round(phone) + ' hours a week, about ' + Math.round(phone * 15) + ' in a 15-week semester.</p><p>Some of that is useful and some overlaps with other things. You know which.</p>' : '') +
+      (sleep && n('sleep') < 7 ? '<p class="warn">You are sleeping under 7 hours. Fix this first.</p>' : '');
+  }
+  el('changes').innerHTML = CHANGES.map(function (c, i) { return '<li>' + c + ' <button type="button" data-i="' + i + '">Choose</button></li>'; }).join('');
+  el('changes').onclick = function (e) {
+    var i = e.target.getAttribute('data-i');
+    if (i === null) return;
+    var log = load('bios102v2.log'), d = new Date(Date.now() + 7 * 864e5);
+    if (log.next && log.next.text && !window.confirm('Replace your next step: ' + log.next.text + '?')) return;
+    log.next = { text: CHANGES[i], by: new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10) };
+    localStorage.setItem('bios102v2.log', JSON.stringify(log));
+    e.target.textContent = 'This is my next step';
+  };
+  el('f').addEventListener('input', function () { IDS.forEach(function (k) { S[k] = el(k).value; }); localStorage.setItem(KEY, JSON.stringify(S)); draw(); });
+  el('f').onsubmit = function (e) { e.preventDefault(); };
+  draw();
+})();
+</script>
+<script src="/BIOS102/course/sync.js"></script>
+<script src="/BIOS102/course/fit.js"></script>
+</body>
+</html>
