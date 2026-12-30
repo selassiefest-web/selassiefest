@@ -32,6 +32,18 @@ li{margin:4px 0}
 #todo li{padding:4px 0;border-top:1px solid #e3d9c8}
 #todo input{width:20px;height:20px;vertical-align:middle}
 #todo a{font-weight:700;color:#1b4d3e;white-space:nowrap}
+textarea{font:inherit;border:1px solid #1b4d3e;border-radius:10px;padding:6px 10px;background:#fffcf6;color:#17241f}
+.chip{display:inline-block;border:1px solid #e3d9c8;border-radius:999px;padding:2px 10px;margin:0 6px 6px 0}
+#entries{list-style:none;padding:0}
+#entries li{border-top:1px solid #e3d9c8;padding:6px 0}
+#entries button{min-height:32px}
+/* the copy a student takes away: goal, checklist, next step and log only */
+@media print{
+  nav,.noprint,.links,main>ol,main>ol~*,main>h2:not(:first-of-type),#asks,.row,#fit-fill,#bios-search-float{display:none!important}
+  main>h2:first-of-type,.mine h2{display:block!important}
+  main>.card{display:none!important}
+  .card{break-inside:avoid}
+}
 </style>
 </head>
 <body>
@@ -42,6 +54,28 @@ li{margin:4px 0}
 <h2>Your goal</h2>
 <p class="pick"><label>I want to become <select id="goal"></select></label> <label>I am in <select id="year"><option value="1">first year</option><option value="2">second year</option><option value="3">third year</option><option value="4">fourth year</option></select></label></p>
 <div class="grid" id="todo"></div>
+
+<div class="mine">
+<h2>My next step</h2>
+<div class="card"><div id="nextShow"></div>
+  <form id="nextForm" class="noprint"><label for="nextText">The next thing I will do</label><input id="nextText" maxlength="200">
+  <label for="nextBy">By</label><input id="nextBy" type="date"><button type="submit">Save my next step</button></form></div>
+
+<h2>My experience log</h2>
+<div class="card"><p id="totals"></p>
+  <form id="logForm" class="noprint">
+    <label for="kind">What kind</label><select id="kind"></select>
+    <label for="date">Date</label><input id="date" type="date">
+    <label for="what">What I did or was told</label><textarea id="what" rows="3" maxlength="600" required></textarea>
+    <label for="hours">Hours</label><input id="hours" type="number" min="0" max="999" step="0.5">
+    <label for="who">Supervisor or adviser (initials)</label><input id="who" maxlength="12">
+    <p>Never write a patient’s name or details.</p>
+    <button type="submit">Add to my log</button>
+  </form>
+  <ul id="entries"></ul></div>
+
+<p class="noprint"><button type="button" id="take">Print or save a copy to take with me</button></p>
+</div>
 
 <h2>What summer research applications ask for</h2>
 <div class="card"><p>Of the <span id="askN"></span> current programs in the Application Hub, so you can start on these early:</p><ul id="asks"></ul></div>
@@ -93,6 +127,7 @@ li{margin:4px 0}
 <script src="/BIOS102/js/app.js"></script>
 <script src="/BIOS102/js/apply-programs.js"></script>
 <script src="/BIOS102/goal.js?v=1"></script>
+<script src="/BIOS102/mylog.js?v=1"></script>
 <script src="/BIOS102/course/sync.js"></script>
 <script>
 (function () {
