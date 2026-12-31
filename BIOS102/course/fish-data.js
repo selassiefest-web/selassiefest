@@ -16,7 +16,7 @@ window.FISH = {
       n: 1, title: 'Strange Fish (Part I)',
       instructions: 'Read through "Strange Fish  (Part I) and answer the following questions.',
       big: [['Before you read', 'This part is a curator’s diary. Watch what gets noticed, and keep what is seen apart from what is felt or guessed.']],
-      read: [['Strange Fish (Part I)', 'pages 1–3, with the picture',
+      read: [['Strange Fish (Part I)', 'pages 1–3. The model picture for question 1 is on page 3 (Handout I)',
         'A diary entry about a day at a museum. Read the footnote on page 1 first.',
         'Collect observations: what the words and the picture let you see.',
         'Science starts from observations, so sort them from impressions.']],
@@ -35,7 +35,7 @@ window.FISH = {
         'More diary entries, over several weeks.',
         'Trace the chain from a sketch to an identification.',
         'Notice how one finding can change what people thought they knew.']],
-      video: [],
+      video: [['Never extinct (video)', 'LhyQ5z5f-m8'], ['Coelacanth (video)', '4jl_txxYQEA']],
       words: [['cable', 'a telegram', 'how the reply arrives'], ['taxidermist', 'someone who preserves and mounts animals', 'who helps with the fish']],
       asks: [
         ['f3', '', 'Why was there a gap of 70 million years in the coelacanth’s fossil record? (think about the process of fossilization and where coelacanths are found).'],
@@ -51,7 +51,7 @@ window.FISH = {
         'A list of things learned later, then a picture of how animal groups branch.',
         'Read the diagram from the bottom up and follow one branch at a time.',
         'Later evidence can keep or change an earlier idea.']],
-      video: [],
+      video: [['Never extinct (video)', 'LhyQ5z5f-m8'], ['Coelacanth (video)', '4jl_txxYQEA']],
       words: [['extant', 'still living', 'used for one group of fishes'], ['phylogeny', 'how groups are related by descent', 'what the diagram shows']],
       asks: [
         ['f6', '', 'Look again at the title of this case: “A Strange Fish Indeed: The ‘Discovery’ of a Living Fossil” Why might the word “discovery” be in quotation marks?'],
