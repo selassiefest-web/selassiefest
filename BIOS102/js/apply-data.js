@@ -10,11 +10,12 @@
 //   - Summer 2027 Research Application Playbook (priority list and the A/B/C/housing lists)
 //   - the correction notes supplied by the instructor
 // Eight programs were also re-read on their own official pages (checked: "page").
+// Deadlines were re-checked against official pages on December 30, 2026.
 // Each program carries `checked`: 'page' | 'supplement' | 'directory' | 'note'. Only 'page' and
 // 'supplement' were individually confirmed; the others must be confirmed on the official page.
 // Rule: never fill a gap with a guess. A blank means "check the official page".
 window.AP_DATA = (() => {
-  const CHECKED = 'November 19, 2026';
+  const CHECKED = 'December 30, 2026';
   const YEAR = 2027;
   const PROGRAMS = window.AP_PROGRAMS || [];
   const RELATED = window.AP_RELATED || [];
@@ -40,8 +41,8 @@ window.AP_DATA = (() => {
 
   // The playbook's timeline, in plain steps.
   const PREP = [
-    { when: 'Now through early December', text: 'Check the earliest dates first. Request your unofficial transcript and two recommendations. Start the UW or MCW form that fits. Note the programs that announce openings later, so you do not miss them.' },
-    { when: 'December', text: 'Draft one statement you can adapt, then write a research-specific paragraph for each program. When a form has a live picker, check that the host, the program and Summer 2027 all appear before you submit. Check Marshfield’s update window (opens November 23) before you use an old page.' },
+    { when: 'Now', text: 'Check the earliest dates first. Request your unofficial transcript and two recommendations. Start the UW or MCW form that fits. Note the programs that announce openings later, so you do not miss them.' },
+    { when: 'Right after', text: 'Draft one statement you can adapt, then write a research-specific paragraph for each program. When a form has a live picker, check that the host, the program and Summer 2027 all appear before you submit.' },
     { when: 'January', text: 'Submit before the deadline, ideally at least seven days early for portals that email your references only after you submit. DOE SULI closes January 6. Save every confirmation and confirm each recommender’s letter arrived.' },
     { when: 'Early to mid-February', text: 'Take the February 1 cluster one program at a time, then the February 10 and later ones. Freshwater@UW needs five project choices and at least one recommendation; a mentor email is not the application.' },
     { when: 'March and April', text: 'Compare written offers and waitlists by what you would actually keep after costs, by research fit, and by mentoring. If you get no offer, ask a Parkside faculty mentor about a summer-plus-fall Thomson project (use Research Match) instead of paying for a program that is mostly shadowing.' },
