@@ -1,285 +1,235 @@
-/* My 4-year schedule: a term-by-term sample to 120 credits, built from each student's answers. week-plan.js draws each week.
-   Prerequisites, credits and terms offered are from catalog.uwp.edu course descriptions, read Dec 31, 2026.
-   The courses are the Biological Sciences major, Pre-Health Professions concentration, plus the physics,
-   psychology and sociology on UW–Parkside's pre-medicine list, core general education (35 credits, 11 courses),
-   the language requirement and free electives. Kept in bios102v2.courses. */
+/* My 4-year schedule: five sample students (students.js), and a plan the student builds from every UW–Parkside course (catalog.js).
+   Rules are from catalog.uwp.edu, read Dec 31, 2026. The student's plan is kept in bios102v2.courses.mine:
+   { from, start: 2027, lang: 'done'|'no', at: { 'BIOS 101': 'F2027' or '' when taken out } }. week-plan.js draws each week. */
 (function (root) {
   'use strict';
-  // c: credits. need: taken in an earlier term. with: may be the same term. in: F fall, S spring, M summer.
-  // odd: 1 only odd years, 0 only even years
-  var C = {
-    M111: { n: 'MATH 111 College Algebra I', c: 5, need: [], 'in': 'FS', off: 1 },
-    M114: { n: 'MATH 114 College Algebra II/Trigonometry', c: 5, need: ['M111'], 'in': 'FS' },
-    B101: { n: 'BIOS 101 Bioscience', c: 4, need: [], with: ['M111'], 'in': 'FS' },
-    B102: { n: 'BIOS 102 Organismal Biology', c: 4, need: [], with: ['M111'], 'in': 'FS' },
-    CH101: { n: 'CHEM 101 General Chemistry I', c: 5, need: [], with: ['M111'], 'in': 'FS' },
-    CH102: { n: 'CHEM 102 and 104 General Chemistry II with lab', c: 5, need: ['CH101'], 'in': 'FSM' },
-    B210: { n: 'BIOS 210 Biostatistics', c: 4, need: ['B101', 'B102', 'M114'], 'in': 'FS' },
-    B260: { n: 'BIOS 260 General Genetics', c: 4, need: ['B101', 'B102', 'CH102'], with: ['B210'], 'in': 'FS' },
-    CH321: { n: 'CHEM 321 Organic Chemistry I', c: 4, need: ['CH102'], 'in': 'FS' },
-    CH322: { n: 'CHEM 322 Organic Chemistry II', c: 4, need: ['CH321'], 'in': 'FS' },
-    CH323: { n: 'CHEM 323 Organic Chemistry Lab', c: 2, need: [], with: ['CH322'], 'in': 'FSM' },
-    P105: { n: 'PHYS 105 College Physics I', c: 5, need: ['M114'], 'in': 'F' },
-    P106: { n: 'PHYS 106 College Physics II', c: 5, need: ['P105'], 'in': 'S' },
-    B300: { n: 'BIOS 300 Human Functional Anatomy', c: 4, need: ['B101', 'B102'], 'in': 'FS' },
-    B303: { n: 'BIOS 303 Microbiology', c: 4, need: ['B260'], 'in': 'S' },
-    B307: { n: 'BIOS 307 Biochemical Metabolism', c: 3, need: ['B101', 'B102', 'CH322'], 'in': 'F' },
-    B317: { n: 'BIOS 317 Developmental Biology', c: 3, need: ['B101', 'B102'], 'in': 'S' },
-    B341: { n: 'BIOS 341 Human Physiology', c: 4, need: ['B210', 'CH321'], 'in': 'F' },
-    B435: { n: 'BIOS 435 Biochemistry Laboratory (instructor’s consent)', c: 2, need: ['B210', 'B260', 'CH322'], 'in': 'FS' },
-    PSY: { n: 'PSYC 101 Psychological Science', c: 3, need: [], 'in': 'FS' },
-    SOC: { n: 'SOCA 101 Sociology', c: 3, need: [], 'in': 'FSM' },
-    // general education, language and writing: placed around the science
-    E100: { n: 'ENGL 100 Fundamentals of English', c: 3, need: [], 'in': 'F', g: 1 },
-    E101: { n: 'ENGL 101 Composition and Reading', c: 3, need: ['E100'], 'in': 'FS', g: 1, off: 1 },
-    L1: { n: 'Language I: SPAN 103, or French or Italian', c: 3, need: [], 'in': 'FS', g: 1 },
-    L2: { n: 'Language II: SPAN 104, or French or Italian', c: 3, need: ['L1'], 'in': 'FS', g: 1 },
-    CL: { n: 'Communication course, such as COMM 105 Public Speaking', c: 3, need: [], 'in': 'FS', g: 1 },
-    MQ: { n: 'Math and quantitative reasoning course above MATH 114', c: 4, need: [], 'in': 'FS', g: 1 },
-    HA1: { n: 'Humanities and arts course: you choose', c: 3, need: [], 'in': 'FS', g: 1 },
-    HA2: { n: 'Second humanities and arts course: you choose', c: 3, need: [], 'in': 'FS', g: 1 },
-    CP1: { n: 'Civics and perspectives course: you choose', c: 3, need: [], 'in': 'FS', g: 1 },
-    CP2: { n: 'Second civics and perspectives course: you choose', c: 3, need: [], 'in': 'FS', g: 1 },
-    // the six electives the concentration lists; 6 credits are required
-    B301: { n: 'BIOS 301 Cell Biology', c: 3, need: ['B260'], with: ['CH322'], 'in': 'S', odd: 1, el: 'cells' },
-    B309: { n: 'BIOS 309 Molecular Biology', c: 3, need: ['B260'], with: ['CH322'], 'in': 'S', el: 'genes' },
-    B311: { n: 'BIOS 311 Parasitology', c: 4, need: ['B101', 'B102'], 'in': 'F', odd: 1, el: 'germs' },
-    B314: { n: 'BIOS 314 Evolutionary Biology', c: 3, need: ['B101', 'B102', 'B260'], 'in': 'S', el: 'change' },
-    B351: { n: 'BIOS 351 Virology (offered only now and then)', c: 3, need: ['B260', 'CH321'], 'in': '', el: 'germs' },
-    B355: { n: 'BIOS 355 Biology of Cancer', c: 3, need: ['B260'], with: ['CH322'], 'in': 'F', odd: 0, el: 'cancer' }
-  };
-  var CORE = ['M111', 'M114', 'B101', 'B102', 'CH101', 'CH102', 'B210', 'B260', 'CH321', 'CH322', 'CH323', 'P105', 'P106', 'B300', 'B303', 'B307', 'B317', 'B341', 'B435', 'PSY', 'SOC'];
-  var LIKES = { germs: 'Germs and disease', cancer: 'Cancer', genes: 'Genes and molecules', cells: 'How cells work', change: 'How living things change' };
-  var PICKS = { germs: ['B311', 'B351'], cancer: ['B355', 'B301'], genes: ['B309', 'B314'], cells: ['B301', 'B309'], change: ['B314', 'B311'] };
-  var GEN = ['E100', 'E101', 'L1', 'L2', 'CL', 'MQ', 'HA1', 'CP1', 'HA2', 'CP2'];
+  var node = typeof module !== 'undefined' && module.exports, cat = node ? require('./catalog.js') : root.Catalog, C = {};
+  (cat ? cat.courses : []).forEach(function (x) { C[x[0]] = { id: x[0], n: x[1], c: x[2], low: x[3], when: x[4], ge: x[5] ? x[5].split(' ') : [], pre: x[6] }; });
   var NAMES = { F: 'Fall', S: 'Spring', M: 'Summer' };
-  var MCAT = ['B101', 'B102', 'CH101', 'CH102', 'CH321', 'CH322', 'P105', 'P106', 'B307', 'PSY', 'SOC'];
+  // earlier term: need; same term is fine: near. A list inside a list means any one of them
+  var A = 'MATH 111', B = 'BIOS 101', D = 'BIOS 102', TRIG = ['MATH 114', 'MATH 113', 'MATH 221'];
+  var RULE = {
+    'MATH 114': { need: [A] }, 'BIOS 101': { near: [[A, 'MATH 114', 'MATH 221']] }, 'BIOS 102': { near: [[A, 'MATH 114', 'MATH 221']] }, 'CHEM 101': { near: [[A, 'MATH 114', 'MATH 221', 'CHEM 100']] },
+    'CHEM 102': { need: ['CHEM 101'], near: ['CHEM 104'] }, 'CHEM 104': { need: ['CHEM 101'], near: ['CHEM 102'] }, 'BIOS 210': { need: [B, D, TRIG] }, 'BIOS 260': { need: [B, D, 'CHEM 102', 'CHEM 104'], near: ['BIOS 210'] },
+    'CHEM 321': { need: ['CHEM 102', 'CHEM 104'] }, 'CHEM 322': { need: ['CHEM 321'] }, 'CHEM 323': { near: ['CHEM 322'] }, 'PHYS 105': { need: [TRIG] }, 'PHYS 106': { need: ['PHYS 105'] },
+    'BIOS 300': { need: [B, D] }, 'BIOS 303': { need: ['BIOS 260'] }, 'BIOS 307': { need: [B, D, 'CHEM 322'] }, 'BIOS 317': { need: [B, D] }, 'BIOS 341': { need: ['BIOS 210', 'CHEM 321'] }, 'BIOS 435': { need: ['CHEM 322', 'BIOS 210', 'BIOS 260'] },
+    'BIOS 301': { need: ['BIOS 260'], near: ['CHEM 322'] }, 'BIOS 309': { need: ['BIOS 260'], near: ['CHEM 322'] }, 'BIOS 311': { need: [B, D] }, 'BIOS 314': { need: [B, D, 'BIOS 260'] }, 'BIOS 351': { need: ['BIOS 260', 'CHEM 321'] }, 'BIOS 355': { need: ['BIOS 260'], near: ['CHEM 322'] },
+    'BIOS 207': { need: [[B, D]] }, 'BIOS 494': { need: ['BIOS 210'] }, 'SPAN 104': { need: ['SPAN 103'] }, 'FREN 104': { need: ['FREN 103'] }, 'ITAL 104': { need: ['ITAL 103'] }, 'SOCA 207': { need: ['SOCA 101'] },
+    'PSYC 205': { need: ['PSYC 101'] }, 'PSYC 210': { need: ['PSYC 101'] }, 'PSYC 220': { need: ['PSYC 101'] }, 'PSYC 360': { need: [['PSYC 205', 'PSYC 210', 'PSYC 220', 'PSYC 260']] }, 'ENGL 202': { need: ['ENGL 101'] }
+  };
+  var MAJOR = [B, D, 'BIOS 210', 'BIOS 260', 'CHEM 101', 'CHEM 102', 'CHEM 104', 'CHEM 321', 'CHEM 322', 'CHEM 323', 'BIOS 300', 'BIOS 303', 'BIOS 307', 'BIOS 317', 'BIOS 341', 'BIOS 435'];
+  var ELECT = ['BIOS 301', 'BIOS 309', 'BIOS 311', 'BIOS 314', 'BIOS 351', 'BIOS 355'];
+  var MCAT = [B, D, 'CHEM 101', 'CHEM 102', 'CHEM 104', 'CHEM 321', 'CHEM 322', 'PHYS 105', 'PHYS 106', 'BIOS 307', 'PSYC 101', 'SOCA 101'];
+  var GE = [['MQR', 'Math and quantitative reasoning', 4, 1], ['CL', 'Communication and literacy', 6, 2], ['SBS', 'Social and behavioral science', 6, 2], ['HA', 'Humanities and the arts', 6, 2], ['NSW', 'Natural science and wellness', 7, 2], ['CP', 'Civics and perspectives', 6, 2]];
+  // below college level: not counted here toward the 120
+  var BELOW = { 'MATH 100': 1, 'ENGL 100': 1 };
 
-  // a: { math: 'start'|'111'|'114', load: 'light'|'usual', summers: bool, start: 'S2027'|'F2027'..., done: {id:1}, electives: [ids] }
-  function build(a) {
-    var done = {}, want, terms = [], cap = a.load === 'light' ? 9 : 12, full = a.load === 'light' ? 12 : 15;
-    Object.keys(a.done || {}).forEach(function (k) { if (a.done[k]) done[k] = 1; });
-    // math already covered by a course or by placement
-    if (a.math === '111') done.M111 = 1;
-    if (a.math === '114') { done.M111 = 1; done.M114 = 1; }
-    if (a.eng !== '100') done.E100 = 1;
-    if (a.eng === 'done') done.E101 = 1;
-    // a language finished in high school meets the rule with no credit, so another communication course is needed
-    if (a.lang === 'done') { done.L1 = 1; done.L2 = 1; } else done.CL = 1;
-    if (!(a.math === '114' && a.placed)) done.MQ = 1;
-    // a finished course means the ones it requires are finished too
-    function before(id) { (C[id] ? C[id].need.concat(C[id].with || []) : []).forEach(function (n) { if (!done[n]) { done[n] = 1; before(n); } }); }
-    Object.keys(done).forEach(before);
-    want = CORE.concat(a.electives || []).filter(function (id) { return C[id] && !done[id]; });
-    var gen = GEN.filter(function (id) { return !done[id]; });
-    // credits already on the transcript: placement and skipped courses carry none
-    var ticked = a.done || {}, none = { M111: a.placed, M114: a.placed && a.math === '114', E100: 1, L1: a.lang === 'done', L2: a.lang === 'done', CL: !ticked.CL, MQ: !ticked.MQ };
-    var had = Object.keys(done).reduce(function (n, id) { return n + (C[id] && !none[id] ? C[id].c : 0); }, 0) + (+a.other || 0);
-    var upper = Object.keys(done).concat(want).reduce(function (n, id) { return n + (/ [34]\d\d /.test(C[id] ? C[id].n : '') ? C[id].c : 0); }, 0);
-    var free = Math.max(0, 120 - had - want.concat(gen).reduce(function (n, id) { return n + C[id].c; }, 0)), freeAll = free, regular = 0, most = a.load === 'light' ? 12 : 17;
-    // how long a chain still hangs on a course: the longest goes first
-    function height(id, seen) {
-      return 1 + Math.max.apply(null, [0].concat(want.filter(function (w) {
-        return !seen[w] && (C[w].need.indexOf(id) >= 0 || (C[w].with || []).indexOf(id) >= 0);
-      }).map(function (w) { seen[w] = 1; var h = height(w, seen); delete seen[w]; return h; })));
-    }
-    var rank = {};
-    want.forEach(function (id) { rank[id] = height(id, {}) + (C[id]['in'].length === 1 ? 0.5 : 0); });
-    // no prerequisites, but the MCAT draws on them: not to be left for last
-    ['PSY', 'SOC'].forEach(function (id) { if (rank[id]) rank[id] = 2.5; });
-    // chemistry is the longest chain to the MCAT, so it wins ties; a course run every other year is taken when it comes
-    ['CH101', 'CH102', 'CH321', 'CH322'].forEach(function (id) { if (rank[id]) rank[id] += 0.75; });
-    want.forEach(function (id) { if (C[id].odd !== undefined) rank[id] = 3.75; });
-    // biology starts in year one, beside chemistry
-    if (rank.B101) rank.B101 = Math.max(rank.B101, (rank.CH101 || 0) - 0.1);
-    if (rank.B102) rank.B102 = Math.max(rank.B102, (rank.CH102 || 0) - 0.1);
-    // a fall-only MCAT course is not pushed back a year by psychology or sociology
-    if (rank.B307) rank.B307 = 3;
-    var season = String(a.start || 'F2027').charAt(0), year = +String(a.start || 'F2027').slice(1);
-    for (var i = 0; i < 48 && (want.length || gen.length || free > 0); i++) {
-      if (season !== 'M' || a.summers) {
-        var now = {}, credits = 0, max = season === 'M' ? 6 : cap, list = [], added = true;
-        var ready = function (id) {
-          var x = C[id];
-          // psychology asks for ENGL 100 first or at the same time
-          if (id === 'PSY' && !terms.length && want.length > 1) return false;
-          if (x['in'].indexOf(season) < 0 || (x.odd !== undefined && year % 2 !== x.odd)) return false;
-          return x.need.every(function (n) { return done[n]; }) && (x.with || []).every(function (n) { return done[n] || now[n]; });
-        };
-        while (added) {
-          added = false;
-          want.filter(function (id) { return !now[id] && ready(id); }).sort(function (p, q) { return rank[q] - rank[p]; }).some(function (id) {
-            if (credits + C[id].c > max) return false;
-            now[id] = 1; credits += C[id].c; list.push(id); added = true; return true;
-          });
-        }
-        var spare = 0;
-        if (season !== 'M') {
-          // what is left, spread evenly over the semesters left of eight
-          var left = want.concat(gen).reduce(function (n, id) { return n + C[id].c; }, free) , aim = Math.max(full, Math.min(most, Math.ceil(left / Math.max(1, 8 - regular))));
-          if (a.load === 'light') aim = most;
-          gen.slice().forEach(function (id) {
-            if (C[id]['in'].indexOf(season) < 0 || !C[id].need.every(function (n) { return done[n]; })) return;
-            // writing and the first language course come first and may go a little over
-            if (credits + C[id].c > (id === 'E100' || id === 'E101' ? most : aim)) return;
-            now[id] = 1; credits += C[id].c; list.push(id);
-          });
-          // free electives wait until the required general education has its place
-          var waiting = gen.filter(function (id) { return !now[id]; }).length;
-          while (free > 0 && !waiting && credits < aim) { var bit = Math.min(3, free, most - credits); if (bit < 1 || (bit < 3 && bit < free && credits >= 12)) break; free -= bit; spare += bit; credits += bit; }
-          regular++;
-        }
-        if (list.length || spare) {
-          list.forEach(function (id) { done[id] = 1; });
-          want = want.filter(function (id) { return !now[id]; });
-          gen = gen.filter(function (id) { return !now[id]; });
-          terms.push({ name: NAMES[season] + ' ' + year, key: season + year, ids: list, free: spare, credits: credits, at: year * 3 + 'SMF'.indexOf(season), mcat: MCAT.every(function (m) { return done[m]; }) });
-        }
+  function num(k) { return +k.slice(1) * 3 + 'SMF'.indexOf(k.charAt(0)); }
+  function label(k) { return NAMES[k.charAt(0)] + ' ' + k.slice(1); }
+  function credits(id) { return C[id] && !BELOW[id] ? C[id].c : 0; }
+  // eight semesters and the three summers between them, from the fall of the given year
+  function terms(y) { var o = []; for (var i = 0; i < 4; i++) { o.push('F' + (y + i), 'S' + (y + i + 1)); if (i < 3) o.push('M' + (y + i + 1)); } return o; }
+  function runs(id, k) {
+    var w = C[id].when, s = k.charAt(0), y = +k.slice(1);
+    if (!w || /Yearly|Occasionally/.test(w)) return null;
+    if (w.indexOf(NAMES[s]) < 0) return false;
+    if (/odd/.test(w)) return y % 2 === 1;
+    if (/even/.test(w)) return y % 2 === 0;
+    return true;
+  }
+
+  // everything still wrong or missing in a plan. stop: must change. look: check it yourself. gap: still to add
+  function check(at, lang, year) {
+    var ids = Object.keys(at).filter(function (id) { return at[id] && C[id]; }), stop = [], look = [], gap = [], sum = {}, total = 0, upper = 0;
+    function when(id) { return at[id] && C[id] ? num(at[id]) : Infinity; }
+    ids.forEach(function (id) {
+      var k = at[id], r = RULE[id], t = num(k);
+      sum[k] = (sum[k] || 0) + C[id].c; total += credits(id);
+      if (+id.split(' ')[1].slice(0, 3) >= 300) upper += credits(id);
+      var ok = runs(id, k);
+      if (ok === false) stop.push(id + ' is not offered in ' + label(k) + '. The catalog says: ' + C[id].when + '.');
+      if (ok === null) look.push(id + ': the catalog does not say which term it runs. Ask before you count on it.');
+      function any(x) { return [].concat(x); }
+      if (r) {
+        (r.need || []).forEach(function (n) { if (!any(n).some(function (z) { return when(z) < t; })) stop.push(id + ' needs ' + any(n).join(' or ') + ' in an earlier term.'); });
+        (r.near || []).forEach(function (n) { if (!any(n).some(function (z) { return when(z) <= t; })) stop.push(id + ' needs ' + any(n).join(' or ') + ' before it or in the same term.'); });
+      } else {
+        var named = (C[id].pre.match(/[A-Z]{2,4} \d{3}/g) || []);
+        // a placement test, or ENGL 101 itself, stands in for ENGL 100
+        if (id === 'MATH 111' && !at['MATH 100'] || id === 'ENGL 101' && !at['ENGL 100']) { look.push('Your placement test decides whether you can start in ' + id + '.'); named = []; }
+        if (named.indexOf('ENGL 100') >= 0 && (when('ENGL 101') < Infinity || named.length === 1)) named = [];
+        if (named.length && !named.some(function (z) { return when(z) <= t; })) look.push(id + ' asks for: ' + C[id].pre + '.');
       }
-      // spring, summer, fall, then the next year
-      if (season === 'S') season = 'M'; else if (season === 'M') season = 'F'; else { season = 'S'; year++; }
-    }
-    return { terms: terms, left: want.concat(gen), had: had, upper: upper, free: freeAll, total: had + terms.reduce(function (n, t) { return n + t.credits; }, 0) };
+      if (/consent of instructor|instructor consent|consent of/i.test(C[id].pre) && !/or consent/i.test(C[id].pre)) look.push(id + ' needs someone to say yes first: ' + C[id].pre + '.');
+    });
+    terms(year || 2027).forEach(function (k) {
+      if (k.charAt(0) === 'M' ? sum[k] > 12 : sum[k] > 20) stop.push(label(k) + ' has ' + sum[k] + ' credits. That needs special permission.');
+      else if (k.charAt(0) !== 'M' && sum[k] > 17) look.push(label(k) + ' has ' + sum[k] + ' credits. That is a lot.');
+      else if (k.charAt(0) !== 'M' && (sum[k] || 0) < 12) look.push(label(k) + ' has ' + (sum[k] || 0) + ' credits. Under 12 is part time, which can change financial aid.');
+    });
+    function has(id) { return !!(at[id] && C[id]); }
+    var miss = MAJOR.filter(function (id) { return !has(id); });
+    if (miss.length) gap.push(['Major courses', miss.join(', ')]);
+    var el = ELECT.filter(has).reduce(function (n, id) { return n + C[id].c; }, 0);
+    if (el < 6) gap.push(['Biology electives: ' + el + ' of 6 credits', 'Choose from ' + ELECT.join(', ')]);
+    if (!ids.some(function (id) { return TRIG.indexOf(id) >= 0; })) gap.push(['Math', 'MATH 114, for statistics and physics']);
+    var pm = ['PHYS 105', 'PHYS 106', 'PSYC 101', 'SOCA 101'].filter(function (id) { return !has(id); });
+    if (pm.length) gap.push(['For the MCAT', pm.join(', ')]);
+    // each course counts in one category; the ones with the fewest choices are placed first
+    var used = {};
+    GE.forEach(function (g) {
+      var list = ids.filter(function (id) { return !used[id] && C[id].ge.indexOf(g[0]) >= 0; }).sort(function (a, b) { return C[a].ge.length - C[b].ge.length || C[b].c - C[a].c; }), cr = 0, n = 0, lab = false;
+      if (g[0] === 'CL') list.sort(function (a, b) { return key(b) - key(a); });
+      function key(id) { return id === 'ENGL 101' ? 2 : C[id].ge.indexOf('LANG') >= 0 ? 1 : 0; }
+      if (g[0] === 'NSW') list.sort(function (a, b) { return (C[b].ge.indexOf('LAB') >= 0) - (C[a].ge.indexOf('LAB') >= 0); });
+      list.forEach(function (id) { if (cr >= g[2] && n >= g[3]) return; used[id] = 1; cr += C[id].c; n++; if (C[id].ge.indexOf('LAB') >= 0) lab = true; });
+      if (cr < g[2] || n < g[3]) gap.push([g[1] + ': ' + n + ' of ' + g[3] + (g[3] > 1 ? ' courses' : ' course'), g[0], g[0]]);
+      else if (g[0] === 'NSW' && !lab) gap.push(['A natural science course with a lab', 'NSW', 'NSW']);
+    });
+    if (!has('ENGL 101')) gap.push(['Writing', 'ENGL 101, unless you place past it']);
+    if (lang !== 'done' && !ids.some(function (id) { return C[id].ge.indexOf('LANG') >= 0; })) gap.push(['Language', 'Two semesters of one language, ending in SPAN, FREN or ITAL 104']);
+    if (upper < 36) gap.push(['Courses numbered 300 or above: ' + upper + ' of 36 credits', 'Add upper-level courses']);
+    if (total < 120) gap.push(['Credits: ' + total + ' of 120', (120 - total) + ' more, in anything you like']);
+    var last = MCAT.every(has) ? Math.max.apply(null, MCAT.map(function (id) { return num(at[id]); })) : 0;
+    return { stop: stop, look: look, gap: gap, sum: sum, total: total, upper: upper, mcat: last ? at[MCAT.filter(function (id) { return num(at[id]) === last; })[0]] : '' };
   }
 
-  // electives that fit what the student likes without making the plan longer than it has to be
-  function suggest(a) {
-    var els = Object.keys(C).filter(function (id) { return C[id].el && C[id]['in']; }), best = null, score = null, fast = null, soon = Infinity;
-    var likes = a.likes || [];
-    for (var m = 1; m < 1 << els.length; m++) {
-      var set = els.filter(function (x, i) { return m & 1 << i; }), cr = set.reduce(function (n, x) { return n + C[x].c; }, 0);
-      // 6 credits, with nothing in the set that could be left out
-      if (cr < 6 || set.some(function (x) { return cr - C[x].c >= 6; })) continue;
-      var p = build(mix(a, set));
-      if (p.left.length || !p.terms.length) continue;
-      var end = p.terms[p.terms.length - 1].at, hit = likes.filter(function (l) { return set.some(function (x) { return PICKS[l].indexOf(x) >= 0; }); }).length;
-      var first = set.reduce(function (n, x) { return n + likes.reduce(function (t, l) { return t + (PICKS[l][0] === x ? 1 : 0); }, 0); }, 0);
-      // something liked comes first, then the earliest finish, then how much is liked
-      var s = [hit ? 0 : 1, end, -hit, -first, cr];
-      if (score === null || String(s.map(pad)) < String(score.map(pad))) { score = s; best = set; }
-      if (end < soon) { soon = end; fast = set; }
-    }
-    return { pick: best || ['B309', 'B314'], fast: fast, soon: soon };
-  }
-  function pad(n) { return ('000000' + (n + 100000)).slice(-7); }
-  function mix(a, set) { var o = {}; for (var k in a) o[k] = a[k]; o.electives = set; return o; }
-
-  var api = { courses: C, core: CORE, likes: LIKES, gen: GEN, suggest: suggest, build: build };
-  if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
+  var api = { courses: C, check: check, terms: terms, label: label, runs: runs, num: num };
+  if (node) { module.exports = api; return; }
   root.CoursePlan = api;
 
-  var KEY = 'bios102v2.courses';
+  var KEY = 'bios102v2.courses', S = root.Students || [];
   function load() { try { var v = JSON.parse(localStorage.getItem(KEY)); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } }
   function save(v) { localStorage.setItem(KEY, JSON.stringify(v)); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  // answers are objects keyed by name, so sync.js can merge two devices
-  function answers() {
-    var v = load(), likes = Object.keys(v.likes || {}).filter(function (k) { return v.likes[k]; });
-    var a = { math: v.math || 'start', placed: !!v.placed, eng: v.eng || '101', lang: v.lang || 'no', other: Math.max(0, Math.min(90, +v.other || 0)), load: v.load || 'usual', summers: !!v.summers, start: v.start || 'F2027', done: v.done || {}, likes: likes, chosen: !!v.own };
-    a.best = suggest(a);
-    a.electives = a.chosen ? Object.keys(v.el || {}).filter(function (k) { return v.el[k] && C[k]; }) : a.best.pick;
-    return a;
-  }
-  // two semesters make a year; a summer goes with the year before it
-  function years(terms) {
-    var out = [], n = 0;
-    terms.forEach(function (t) {
-      if (t.key.charAt(0) !== 'M') { if (n % 2 === 0) out.push([]); n++; t.n = n; }
-      (out[out.length - 1] || (out.push([]), out[0])).push(t);
-    });
-    return out;
-  }
-  function lines(t) {
-    return t.ids.map(function (id) { return { id: id, n: C[id].n, c: C[id].c }; }).concat(t.free ? [{ id: 'FREE', n: 'Free electives: you choose', c: t.free }] : []);
-  }
-  api.load = load; api.save = save; api.answers = answers; api.years = years; api.lines = lines; api.esc = esc;
+  api.load = load; api.save = save; api.esc = esc;
 
-  // My Path: the same schedule, short, under "My four years"
+  // My Path: the five students and the student's own plan
   var small = document.getElementById('fourYears');
   if (small) {
     var brief = function () {
-      var p = build(answers());
-      small.innerHTML = '<ol class="row4">' + years(p.terms).map(function (y, i) {
-        return '<li class="card"><span class="tag">Year ' + (i + 1) + '</span>' + y.map(function (t) {
-          return '<p><b>' + t.name + ' · ' + t.credits + ' credits</b><br>' + lines(t).map(function (x) { return esc(x.id === 'FREE' ? 'Free electives' : /^[A-Z]{4} \d/.test(x.n) ? x.n.match(/^[A-Z]{4} \d+( and \d+)?/)[0] : x.n.replace(/[:,].*/, '')); }).join(', ') + '</p>';
-        }).join('') + '</li>';
-      }).join('') + '</ol>' + ({ sci: 1, pharm: 1 }[(document.getElementById('goal') || {}).value] ? '<p>This is the pre-health version of the Biological Sciences major. ' + (document.getElementById('goal').value === 'sci' ? 'A research route can use another concentration' : 'The early pharmacy route has its own course order') + ': ask your adviser.</p>' : '');
+      var m = load().mine;
+      small.innerHTML = '<ol class="row5">' + S.map(function (s) { return '<li class="card"><span class="tag">' + s.name + '</span><p>' + esc(s.line) + '</p><p>Medical school: ' + s.med + '</p><div class="links"><a href="/BIOS102/courses.html?s=' + s.id + '">See ' + s.name + '’s four years</a></div></li>'; }).join('') +
+        '<li class="card now"><span class="tag">Me</span><p>' + (m ? 'My plan is started.' : 'Start from the student most like you, then change anything.') + '</p><div class="links"><a href="/BIOS102/courses.html?s=mine">' + (m ? 'Open my plan' : 'Build my own') + '</a></div></li></ol>';
     };
-    if (document.getElementById('goal')) document.getElementById('goal').addEventListener('change', brief);
-    window.addEventListener('mypath-draw', brief);
     window.addEventListener('pageshow', brief);
     brief();
   }
 
   var box = document.getElementById('plan');
   if (!box) return;
-  function choice(name, value, text, on, many) {
-    return '<label class="pick"><input type="' + (many ? 'checkbox' : 'radio') + '" name="' + name + '" value="' + value + '"' + (on ? ' checked' : '') + '> ' + esc(text) + '</label>';
+  var who = new URLSearchParams(location.search).get('s') || (load().mine ? 'mine' : 'avery'), find = { q: '', sub: '', ge: '', term: '' }, said = '';
+  function student(id) { return S.filter(function (s) { return s.id === id; })[0]; }
+  if (who !== 'mine' && !student(who)) who = 'avery';
+  function current() {
+    if (who !== 'mine') { var s = student(who); return { at: s.at, year: 2027, lang: s.lang, s: s }; }
+    var m = load().mine;
+    return m ? { at: m.at || {}, year: +m.start || 2027, lang: m.lang || 'no', mine: m } : null;
   }
-  function set(title, inner) { return '<fieldset class="card"><legend>' + title + '</legend>' + inner + '</fieldset>'; }
+  // the terms week-plan.js draws
+  function list(cur) {
+    return terms(cur.year).map(function (k) {
+      return { key: k, name: label(k), ids: Object.keys(cur.at).filter(function (id) { return cur.at[id] === k && C[id]; }) };
+    }).filter(function (t) { return t.ids.length || t.key.charAt(0) !== 'M'; });
+  }
+  api.lines = function (t) { return t.ids.map(function (id) { return { id: id, n: C[id].n, c: C[id].c, short: id }; }); };
+  function option(v, text, on) { return '<option value="' + esc(v) + '"' + (on ? ' selected' : '') + '>' + esc(text) + '</option>'; }
+
+  function cards(cur) {
+    var all = list(cur), mine = !!cur.mine, r = check(cur.at, cur.lang, cur.year), n = 0;
+    return '<div class="years">' + [0, 1, 2, 3].map(function (y) {
+      var from = num('F' + (cur.year + y)), part = all.filter(function (t) { return num(t.key) >= from && num(t.key) < from + 3; });
+      return '<div class="year"><h3 class="yr">Year ' + (y + 1) + '</h3><div class="terms">' + part.map(function (t) {
+        if (t.key.charAt(0) !== 'M') n++;
+        return '<section class="card"><h4>' + (t.key.charAt(0) === 'M' ? '' : 'Semester ' + n + ' · ') + t.name + '</h4>' + (cur.s ? '<p class="why">' + esc(cur.s.terms[t.key][1]) + '</p>' : '') + '<table>' +
+          t.ids.map(function (id) {
+            return '<tr><td><b>' + id + '</b> ' + esc(C[id].n) + (BELOW[id] ? ' (not counted in the 120)' : '') + (mine ? '<br><select data-move="' + id + '" aria-label="Move ' + id + '">' + terms(cur.year).map(function (k) { return option(k, k === t.key ? label(k) : 'Move to ' + label(k), k === t.key); }).join('') + option('', 'Take it out') + '</select>' : '') + '</td><td>' + C[id].c + '</td></tr>';
+          }).join('') + '<tr class="sum"><td>Credits</td><td>' + (r.sum[t.key] || 0) + '</td></tr></table>' + (r.mcat === t.key ? '<p class="mark">MCAT courses done after this term.</p>' : '') +
+          '<p class="noprint">' + (t.ids.length ? '<button type="button" data-week="' + t.key + '" aria-label="See a week in ' + t.name + '">See a week</button> ' : '') + (mine ? '<button type="button" data-add="' + t.key + '" aria-label="Add a course to ' + t.name + '">Add a course</button>' : '') + '</p></section>';
+      }).join('') + '</div>' + (cur.s ? '<p><b>Beyond class:</b> ' + esc(cur.s.beyond[y]) + '</p>' : '') + '</div>';
+    }).join('') + '</div>';
+  }
+
+  function results(cur) {
+    var words = find.q.toLowerCase().split(/\s+/).filter(Boolean), hits = Object.keys(C).filter(function (id) {
+      var x = C[id];
+      if (find.sub && id.split(' ')[0] !== find.sub) return false;
+      if (find.ge && x.ge.indexOf(find.ge) < 0) return false;
+      if (find.fit && runs(id, find.term) === false) return false;
+      var text = (id + ' ' + x.n).toLowerCase();
+      return words.every(function (w) { return text.indexOf(w) >= 0; });
+    });
+    if (!words.length && !find.sub && !find.ge) return '<p>Type a word, or pick a subject or a requirement. All ' + Object.keys(C).length + ' undergraduate courses in the catalog are here.</p>';
+    return '<p>' + hits.length + ' found' + (hits.length > 40 ? '; the first 40 are shown. Add a word to narrow it.' : '.') + '</p><ul class="found">' + hits.slice(0, 40).map(function (id) {
+      var x = C[id], on = cur.at[id];
+      return '<li><b>' + id + '</b> ' + esc(x.n) + ' · ' + (x.low ? x.low + ' to ' : '') + x.c + ' cr · ' + esc(x.when || 'term not listed') + (x.pre ? '<br>Needs: ' + esc(x.pre) : '') + '<br>' + (on ? '<b>In your plan: ' + label(on) + '</b>' : '<button type="button" data-put="' + id + '">Add to ' + label(find.term) + '</button>') + '</li>';
+    }).join('') + '</ul>';
+  }
 
   function draw() {
-    var a = answers(), p = build(a), six = a.electives.reduce(function (n, id) { return n + (C[id]['in'] ? C[id].c : 0); }, 0), mcat = false;
-    var was = {}; Array.prototype.forEach.call(box.querySelectorAll('details[id]'), function (d) { was[d.id] = d.open; });
-    var q = set('1. Math: where do you start?', choice('math', 'start', 'Not sure, or before college algebra', a.math === 'start') + choice('math', '111', 'MATH 111 is behind me', a.math === '111') + choice('math', '114', 'Algebra and trigonometry are behind me', a.math === '114') +
-      (a.math === 'start' ? '' : choice('placed', '1', 'I placed past it, so I have no credits for it', a.placed, true)) +
-      '<p>MATH 111 needs MATH 100 or placement. Not there yet? See your adviser first.</p>') +
-      set('2. English and language', choice('eng', '100', 'I start in ENGL 100', a.eng === '100') + choice('eng', '101', 'I start in ENGL 101', a.eng === '101') + choice('eng', 'done', 'ENGL 101 is finished', a.eng === 'done') +
-        choice('lang', 'done', 'I had two years of one language in high school, C- or better', a.lang === 'done', true)) +
-      set('3. How much can you carry each term?', choice('load', 'light', 'Lighter, 12 credits: I work or care for family', a.load === 'light') + choice('load', 'usual', 'Usual, about 15 credits', a.load === 'usual') + choice('summers', '1', 'I can take summer courses', a.summers, true)) +
-      set('4. When does your first semester on this plan start?', ['S2027', 'F2027', 'S2028', 'F2028'].map(function (s) { return choice('start', s, NAMES[s.charAt(0)] + ' ' + s.slice(1), a.start === s); }).join('')) +
-      set('5. What pulls at you? Tap any.', Object.keys(LIKES).map(function (k) { return choice('likes', k, LIKES[k], a.likes.indexOf(k) >= 0, true); }).join('')) +
-      set('6. Biology electives: you choose (6 credits needed)', Object.keys(C).filter(function (id) { return C[id].el; }).map(function (id) {
-        var why = a.likes.indexOf(C[id].el) >= 0 ? ' · matches “' + LIKES[C[id].el] + '”' : '';
-        return choice('el', id, C[id].n + ' (' + C[id].c + ' cr)' + why + (C[id]['in'] ? '' : ' · not counted: no set term'), a.electives.indexOf(id) >= 0, true);
-      }).join('') + '<p>' + (a.chosen ? '' : 'Ticked for you to start with. Change them. ') + six + ' credits ticked; 6 needed.' + (six < 6 ? ' <b>Pick more.</b>' : '') + '</p>' +
-        (a.chosen ? '<p><button type="button" id="again">Suggest from my interests again</button></p>' : '')) +
-      set('7. Courses I have already finished', CORE.concat(GEN).filter(function (id) { return !C[id].off && ['E100', 'MQ'].indexOf(id) < 0 && (id !== 'CL' || a.lang === 'done') && (C[id].n.indexOf('Language') || a.lang !== 'done'); }).map(function (id) { return choice('done', id, C[id].n, a.done[id], true); }).join('') +
-        '<label class="pick">Other credits I have: <input type="number" name="other" min="0" max="90" value="' + (a.other || '') + '"></label>');
-    var out = years(p.terms).map(function (y, i) {
-      return '<div class="year"><h3 class="yr">Year ' + (i + 1) + '</h3><div class="terms">' + y.map(function (t) {
-        var note = '';
-        if (t.mcat && !mcat) { mcat = true; var late = t.at > (a.start.charAt(0) === 'S' ? (+a.start.slice(1) + 2) * 3 + 2 : (+a.start.slice(1) + 3) * 3); note = '<p class="mark">After this term the MCAT courses on this plan are done. ' + (late ? 'That is late for starting medical school straight after college. A year in between is normal; ask your adviser about summers or a heavier term.' : 'Plan your test with your adviser.') + '</p>'; }
-        return '<section class="card"><h4>' + (t.n ? 'Semester ' + t.n + ' · ' : '') + t.name + '</h4><table>' + lines(t).map(function (x) { return '<tr><td>' + esc(x.n) + '</td><td>' + x.c + '</td></tr>'; }).join('') + '<tr class="sum"><td>Credits</td><td>' + t.credits + '</td></tr></table>' + note +
-          '<p class="noprint"><button type="button" data-week="' + t.key + '" aria-label="See a week in ' + t.name + '">See a week in this term</button></p></section>';
-      }).join('') + '</div></div>';
-    }).join('');
-    out = '<div class="years">' + out + '</div>';
-    if (p.left.length) out += '<section class="card"><h4>Not placed yet</h4><ul>' + p.left.map(function (id) { return '<li>' + esc(C[id].n) + '</li>'; }).join('') + '</ul><p>Ask your adviser when these run.</p></section>';
-    var last = p.terms[p.terms.length - 1], count = p.terms.filter(function (t) { return t.n; }).length, soon = '';
-    if (last && last.at > a.best.soon) soon = '<p>With ' + a.best.fast.map(function (id) { return esc(C[id].n); }).join(' and ') + ' you could finish sooner. Your choice.</p>';
-    var told = '<p class="printonly">My answers: ' + esc((a.math === '114' ? 'algebra and trigonometry behind me' : a.math === '111' ? 'MATH 111 behind me' : 'starting at or before college algebra') + (a.placed && a.math !== 'start' ? ' by placement' : '') + '; ' + (a.eng === 'done' ? 'ENGL 101 finished' : 'starting in ENGL ' + a.eng) + '; language ' + (a.lang === 'done' ? 'met in high school' : 'still to do') + '; ' + (a.load === 'light' ? 'lighter load' : 'usual load') + (a.summers ? '; summers' : '; no summers') + '; finished: ' + (Object.keys(a.done).filter(function (k) { return a.done[k] && C[k]; }).map(function (k) { return C[k].n; }).join(', ') || 'none ticked')) + '</p>';
-    box.innerHTML = told + '<h2>' + (last ? count + ' semesters, ' + NAMES[a.start.charAt(0)] + ' ' + a.start.slice(1) + ' to ' + last.name : 'Nothing left to place') + '</h2>' +
-      '<p><b>' + p.total + ' of 120 credits.</b>' + (p.had ? ' You already have ' + p.had + '.' : '') + ' ' + p.upper + ' of the 36 credits needed at the 300 level or above' + (p.upper < 36 ? ': <b>choose upper-level free electives for the rest</b>' : '') + '.' + (count > 8 ? ' <b>This is longer than four years.</b> A lighter load does that. Summers can shorten it.' : '') + '</p>' + soon +
-      '<details class="card noprint" id="mine"' + (was.mine ? ' open' : '') + '><summary>Make it mine: answer 7 short questions</summary><div class="qs">' + q + '</div></details>' + out;
-    if (root.WeekPlan) root.WeekPlan.draw(p);
+    var cur = current(), was = box.querySelector('#look') && box.querySelector('#look').open;
+    var html = '<div class="tabs noprint" role="group" aria-label="Whose plan">' + S.map(function (s) { return '<button type="button" data-who="' + s.id + '" aria-pressed="' + (who === s.id) + '">' + s.name + '</button>'; }).join('') + '<button type="button" data-who="mine" aria-pressed="' + (who === 'mine') + '">Build my own</button></div>';
+    if (cur && cur.s) {
+      var s = cur.s, r = check(cur.at, cur.lang, cur.year);
+      html += '<div class="card"><h4>' + s.name + ': ' + esc(s.line) + '</h4><div class="me"><p>' + esc(s.back) + '</p><p><b>Good at:</b> ' + esc(s.good) + '</p><p><b>Hard for me:</b> ' + esc(s.hard) + '</p><p><b>I like:</b> ' + esc(s.like) + '</p><p><b>I do not like:</b> ' + esc(s.not) + '</p>' +
+        '<p><b>I start with:</b> 0 credits' + (s.lang === 'done' ? '; two years of a language in high school' : '') + '</p></div></div>' +
+        '<ol class="road"><li><b>Start</b>Fall 2027, 0 credits</li><li><b>MCAT</b>' + s.mcat + '</li><li><b>Apply</b>' + s.apply + '</li><li><b>Graduate</b>Spring 2031, B.S. in Biological Sciences</li><li><b>First year of medical school</b>' + s.med + '</li></ol>' +
+        '<h2>8 semesters, Fall 2027 to Spring 2031 · ' + r.total + ' credits</h2><p>' + s.route + '. ' + r.upper + ' credits are numbered 300 or above; 36 are needed. <button type="button" class="noprint" data-copy="' + s.id + '">Start my own from ' + s.name + '’s plan</button></p>' + cards(cur);
+    } else if (!cur) {
+      html += '<div class="card"><h4>Build my own from every course at UW–Parkside</h4><p>Start from the student most like you, then move, take out or add anything. Or start empty.</p><p>' + S.map(function (s) { return '<button type="button" data-copy="' + s.id + '">' + s.name + ': ' + esc(s.line) + '</button>'; }).join(' ') + ' <button type="button" data-copy="">Start empty</button></p></div>';
+    } else {
+      if (terms(cur.year).indexOf(find.term) < 0) find.term = 'F' + cur.year;
+      var k = check(cur.at, cur.lang, cur.year), good = !k.stop.length && !k.gap.length;
+      html += '<h2>My plan: ' + label('F' + cur.year) + ' to ' + label('S' + (cur.year + 4)) + ' · ' + k.total + ' of 120 credits</h2>' +
+        '<p class="noprint"><label>First fall <select data-set="start">' + [2025, 2026, 2027, 2028].map(function (y) { return option(y, String(y), y === cur.year); }).join('') + '</select></label> <label class="in"><input type="checkbox" data-set="lang"' + (cur.lang === 'done' ? ' checked' : '') + '> I had two years of one language in high school, C- or better</label></p>' +
+        '<div class="card" id="checks"><h4>' + (good ? 'Everything the degree and the MCAT need is here' : 'What to fix or add') + '</h4><div role="status">' + (said ? '<p><b>' + esc(said) + '</b></p>' : '') + '</div>' +
+        (k.stop.length ? '<p><b>Fix these:</b></p><ul>' + k.stop.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') +
+        (k.gap.length ? '<p><b>Still to add:</b></p><ul>' + k.gap.map(function (g) { return '<li>' + esc(g[0]) + (g[2] ? ' <button type="button" class="noprint" data-ge="' + g[2] + '">Show courses that count</button>' : ': ' + esc(g[1])) + '</li>'; }).join('') + '</ul>' : '') +
+        (k.mcat ? '<p>MCAT courses finish in <b>' + label(k.mcat) + '</b>. ' + (num(k.mcat) <= num('S' + (cur.year + 3)) ? 'That can fit starting medical school the fall after you graduate.' : 'Plan a year between college and medical school. That is a real plan, and Jordan and Casey do it.') + '</p>' : '') +
+        (k.look.length ? '<details id="look"' + (was ? ' open' : '') + '><summary>Check these yourself (' + k.look.length + ')</summary><ul>' + k.look.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></details>' : '') + '</div>' +
+        '<div class="card noprint" id="finder"><h4>Find any course</h4><p class="ask"><label>Word or number <input type="search" id="q" value="' + esc(find.q) + '" placeholder="for example ethics"></label> <label>Subject <select data-find="sub">' + option('', 'All subjects', !find.sub) + Object.keys(cat.subjects).sort(function (a, b) { return cat.subjects[a] < cat.subjects[b] ? -1 : 1; }).map(function (x) { return option(x, cat.subjects[x] + ' (' + x + ')', find.sub === x); }).join('') + '</select></label> <label>Counts for <select data-find="ge">' + option('', 'Anything', !find.ge) + GE.map(function (g) { return option(g[0], g[1], find.ge === g[0]); }).join('') + '</select></label> <label>Add to <select data-find="term">' + terms(cur.year).map(function (t) { return option(t, label(t), t === find.term); }).join('') + '</select></label> <label class="in"><input type="checkbox" data-find="fit"' + (find.fit ? ' checked' : '') + '> Hide courses not offered that term</label></p><div id="hits">' + results(cur) + '</div></div>' +
+        cards(cur) + '<p class="noprint"><button type="button" data-redo="1">Start over from another student</button></p>';
+    }
+    box.innerHTML = html;
+    if (root.WeekPlan) root.WeekPlan.draw(cur ? { terms: list(cur).filter(function (t) { return t.ids.length; }), student: cur.s, mine: !!cur.mine } : null);
   }
+  function change(fn) { var v = load(); v.mine = v.mine || { at: {} }; v.mine.at = v.mine.at || {}; fn(v.mine, v); save(v); draw(); }
+  function focus(sel) { var e = box.querySelector(sel); if (e) e.focus(); }
 
-  box.addEventListener('change', function (e) {
-    var t = e.target, v = load(), n = t.name;
-    if (n === 'likes' || n === 'done') { v[n] = v[n] || {}; v[n][t.value] = t.checked ? 1 : 0; }
-    else if (n === 'el') {
-      v.el = v.el || {};
-      v.own = 1;
-      // the box is already in its new state
-      Array.prototype.forEach.call(box.querySelectorAll('input[name=el]'), function (x) { v.el[x.value] = x.checked ? 1 : 0; });
-    } else if (n === 'summers' || n === 'placed') v[n] = t.checked ? 1 : 0;
-    else if (n === 'lang') v.lang = t.checked ? 'done' : 'no';
-    else v[n] = t.value;
-    save(v);
-    draw();
-    var again = box.querySelector(n === 'other' ? 'input[name=other]' : 'input[name="' + n + '"][value="' + t.value + '"]');
-    if (again) again.focus();
-  });
   box.addEventListener('click', function (e) {
-    var w = e.target.getAttribute('data-week');
-    if (w && root.WeekPlan) { root.WeekPlan.show(w); return; }
-    if (e.target.id !== 'again') return;
-    var v = load(); v.own = 0; save(v);
-    draw();
-    var first = box.querySelector('input[name="el"]'); if (first) first.focus();
+    var b = e.target.closest('button'); if (!b) return;
+    var g = function (n) { return b.getAttribute('data-' + n); };
+    if (g('who')) { who = g('who'); said = ''; history.replaceState(null, '', '?s=' + who); draw(); focus('[data-who="' + who + '"]'); }
+    else if (g('week')) root.WeekPlan.show(g('week'));
+    else if (g('copy') !== null) {
+      var s = student(g('copy')), old = load().mine;
+      if (old && s && !b.hasAttribute('data-sure')) { b.setAttribute('data-sure', '1'); b.textContent = 'This replaces my own plan. Tap again to do it'; return; }
+      who = 'mine'; said = s ? 'Copied from ' + s.name + '. Change anything.' : 'Empty plan. Add your first course below.';
+      history.replaceState(null, '', '?s=mine');
+      change(function (m, v) {
+        // courses from the old plan are marked out, not dropped, so another device does not bring them back
+        var at = {}; Object.keys(m.at).forEach(function (id) { at[id] = ''; });
+        if (s) Object.keys(s.at).forEach(function (id) { at[id] = s.at[id]; });
+        v.mine = { from: s ? s.id : 'empty', start: 2027, lang: s ? s.lang : 'no', at: at };
+      });
+      focus('[data-who="mine"]'); box.scrollIntoView();
+    } else if (g('put')) { var id = g('put'); said = id + ' added to ' + label(find.term) + '.'; change(function (m) { m.at[id] = find.term; }); focus('#q'); }
+    else if (g('add')) { find.term = g('add'); draw(); box.querySelector('#finder').scrollIntoView(); focus('#q'); }
+    else if (g('ge')) { find.ge = g('ge'); find.q = ''; find.sub = ''; draw(); box.querySelector('#finder').scrollIntoView(); focus('[data-find="ge"]'); }
+    else if (g('redo')) { who = 'avery'; said = ''; draw(); box.scrollIntoView(); focus('[data-who="avery"]'); }
   });
-  window.addEventListener('pageshow', draw);
+  box.addEventListener('input', function (e) { if (e.target.id === 'q') { find.q = e.target.value; box.querySelector('#hits').innerHTML = results(current()); } });
+  box.addEventListener('change', function (e) {
+    var t = e.target, id = t.getAttribute('data-move'), f = t.getAttribute('data-find'), s = t.getAttribute('data-set');
+    if (id) { said = t.value ? id + ' moved to ' + label(t.value) + '.' : id + ' taken out.'; change(function (m) { m.at[id] = t.value; }); focus('[data-move="' + id + '"]'); }
+    if (f) { find[f] = t.type === 'checkbox' ? t.checked : t.value; box.querySelector('#hits').innerHTML = results(current()); }
+    if (s === 'lang') { said = ''; change(function (m) { m.lang = t.checked ? 'done' : 'no'; }); focus('[data-set=lang]'); }
+    if (s === 'start') {
+      said = 'Every course moved with your first fall. Check the list below.';
+      change(function (m) { var by = +t.value - (+m.start || 2027); m.start = +t.value; Object.keys(m.at).forEach(function (x) { if (m.at[x]) m.at[x] = m.at[x].charAt(0) + (+m.at[x].slice(1) + by); }); });
+      focus('[data-set=start]');
+    }
+  });
   document.addEventListener('DOMContentLoaded', draw);
   draw();
 })(typeof window !== 'undefined' ? window : this);

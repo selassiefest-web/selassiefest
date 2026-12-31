@@ -98,7 +98,7 @@
       }).join('');
       if (n === 1 && goals().indexOf('pharm') >= 0 && +(load('bios102v2.goal').year || 1) < 3) out += '<p class="now"><b>Do not wait on this one.</b> The early pharmacy route has courses that start right away. ' +
         'Ask your adviser now: ' + outside('find the address', ADVISER.pharm) + '</p>';
-      if (n === 2 && goals().indexOf('md') >= 0) out += '<p><a href="/BIOS102/courses.html">See my 4-year schedule, semester by semester</a></p>';
+      if (n === 2 && goals().indexOf('md') >= 0) out += '<p><a href="/BIOS102/courses.html">See how five different students get there in four years, then build my own</a></p>';
       if (n === 2 && ['md', 'dent', 'pharm', 'pa'].indexOf(g) >= 0) out += '<p><a href="/BIOS102/step.html?s=prereq">List my courses</a></p>';
     } else if (n === 3) {
       var left = free(), gpa = (load('bios102v2.kit').gpa || {}).f, mine = gpa && gpa.sofarG;

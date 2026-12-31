@@ -4,11 +4,11 @@
 (function (root) {
   'use strict';
   var DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-  // [lecture and discussion hours a week, lab hours a week]; anything not listed is a three-hour lecture
-  var HOURS = { M111: [5, 0], M114: [5, 0], B101: [3, 3], B102: [3, 3], CH101: [4, 3], CH102: [4, 3], B210: [3, 3], B260: [3, 3], CH321: [4, 0], CH322: [4, 0], CH323: [0, 4],
-    P105: [4, 3], P106: [4, 3], B300: [3, 3], B303: [3, 3], B341: [3, 2], B435: [0, 4], B301: [4, 0], B311: [3, 3], MQ: [4, 0] };
+  // [lecture and discussion hours a week, lab hours a week]; anything not listed is counted as one lecture hour a credit
+  var HOURS = { 'MATH 111': [5, 0], 'MATH 114': [5, 0], 'BIOS 101': [3, 3], 'BIOS 102': [3, 3], 'CHEM 101': [4, 3], 'CHEM 102': [4, 0], 'CHEM 104': [0, 3], 'BIOS 210': [3, 3], 'BIOS 260': [3, 3], 'CHEM 321': [4, 0], 'CHEM 322': [4, 0], 'CHEM 323': [0, 4],
+    'PHYS 105': [4, 3], 'PHYS 106': [4, 3], 'BIOS 300': [3, 3], 'BIOS 303': [3, 3], 'BIOS 341': [3, 2], 'BIOS 435': [0, 4], 'BIOS 301': [4, 0], 'BIOS 311': [3, 3] };
   // sample only: these often fit online
-  var ONLINE = { PSY: 1, SOC: 1, FREE: 1 };
+  var ONLINE = { 'PSYC 101': 1, 'SOCA 101': 1, 'BIOS 494': 1, 'BIOS 499': 1 };
   // published by the Registrar; other terms are not posted yet
   var DATES = { S2027: { first: '2027-01-27', last: '2027-05-10', off: ['2027-03-22', '2027-03-28'], finals: ['2027-05-11', '2027-05-14'] } };
   var INK = ['#8c2f2b', '#1b5e46', '#7a4b00', '#1f4f8f', '#5b3a8c', '#0b5c6b', '#8a2d5f', '#4b5320'];
@@ -16,8 +16,8 @@
   function hit(list, d, s, e) { return list.some(function (x) { return x.d === d && s < x.e && e > x.s; }); }
 
   // classes with sample times, no two at once; saved: the student's own times by course part
-  function meetings(items, saved) {
-    var taken = [], rows = [];
+  function meetings(items, saved, busy) {
+    var taken = (busy || []).slice(), rows = [];
     function row(x, part, days, s, e) { rows.push({ id: x.id, part: part, name: x.short, days: days, s: s, e: e, online: !days.length, own: false }); days.forEach(function (d) { taken.push({ d: d, s: s, e: e }); }); }
     items.forEach(function (x) {
       ['class', 'lab'].forEach(function (part) {
@@ -28,7 +28,7 @@
     });
     var todo = [];
     items.forEach(function (x) {
-      var h = HOURS[x.id] || [x.c > 4 ? 3 : Math.min(3, x.c), 0];
+      var h = HOURS[x.id] || [Math.min(5, x.c), 0];
       if (h[0]) todo.push([x, 'class', h[0]]);
       if (h[1]) todo.push([x, 'lab', h[1]]);
     });
@@ -118,42 +118,40 @@
   function hhmm(m) { return pad(Math.floor(m / 60)) + ':' + pad(m % 60); }
   function mins(t) { var m = /^(\d\d):(\d\d)/.exec(t || ''); return m ? +m[1] * 60 + +m[2] : 0; }
   function nice(iso) { return new Date(iso + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); }
-  function short(x) {
-    var m = /^[A-Z]{4} \d+( and \d+)?/.exec(x.n);
-    return m ? m[0] : x.id === 'FREE' ? 'Free electives' : x.n.replace(/[:,].*/, '');
-  }
   // during the term, open on this week
   function now(k) { var d = new Date(), t = new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10), w = weeks(k), i = w.length - 1; while (i > 0 && w[i] > t) i--; return i > 0 && day(w[i], 6) < t ? 0 : Math.max(i, 0); }
   function put(v, path, value) { var o = v; path.slice(0, -1).forEach(function (k) { o = o[k] = o[k] && typeof o[k] === 'object' ? o[k] : {}; }); o[path[path.length - 1]] = value; }
 
-  function steps(x, note, id) {
+  function steps(x, note, id, st) {
     var three = x.kind === 'focus';
-    return '<ol>' + (three ? ['25 min: the hardest part first', '5 min: stand up, drink water', '25 min: keep going', '5 min: break, phone away', '25 min: check it and tidy up', '5 min: write down the next step'] :
+    return '<ol>' + (three ? ['25 min: the hardest part first', st && st.move ? '5 min: walk, stairs or one song' : '5 min: stand up, drink water', '25 min: keep going', '5 min: break, phone away', '25 min: check it and tidy up', '5 min: write down the next step'] :
       ['10 min: write what you remember, notes closed', '15 min: check your notes and fill the gaps', '5 min: write down what you still do not get']).map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ol>' +
-      '<label>My plan for this block<input type="text" maxlength="160" data-note="' + id + '" value="' + root.CoursePlan.esc(note || '') + '"></label>';
+      (st ? '' : '<label>My plan for this block<input type="text" maxlength="160" data-note="' + id + '" value="' + root.CoursePlan.esc(note || '') + '"></label>');
   }
 
   function draw(p) {
-    if (p) P = p;
+    if (arguments.length) P = p;
     box = box || document.getElementById('week');
-    if (!box || !P) return;
+    if (!box) return;
+    if (!P) { box.innerHTML = ''; return; }
     var esc = root.CoursePlan.esc, keep = P.terms.filter(function (t) { return t.key === key; })[0] || P.terms[0];
     if (!keep) { box.innerHTML = ''; return; }
     if (keep.key !== key) { key = keep.key; wk = now(key); }
-    var v = root.CoursePlan.load(), saved = (v.times || {})[key] || {}, notes = (v.notes || {})[key] || {};
-    var items = root.CoursePlan.lines(keep).map(function (x) { x.short = short(x); return x; });
+    var st = P.student, v = st ? {} : root.CoursePlan.load(), saved = (v.times || {})[key] || {}, notes = (v.notes || {})[key] || {};
+    var items = root.CoursePlan.lines(keep);
     var rows, b = saved.busy, busy = [];
     if (b && mins(b.s) < mins(b.e)) [0, 1, 2, 3, 4, 5, 6].forEach(function (d) { if (b.d && b.d[d]) busy.push({ d: d, s: mins(b.s), e: mins(b.e) }); });
-    rows = api.rows(items, saved);
+    (st && st.busy || []).forEach(function (x) { busy.push({ d: x[0], s: x[1], e: x[2] }); });
+    rows = api.rows(items, saved, busy);
     var list = weeks(key), sun = list[wk], r = plan(items, rows, busy, wk, !!sun && wk === 0), ink = {};
     items.forEach(function (x, i) { ink[x.id] = INK[i % INK.length]; });
     var clash = r.all.filter(function (x, i) { return (x.kind === 'class' || x.kind === 'busy') && r.all.some(function (y, j) { return j > i && (y.kind === 'class' || y.kind === 'busy') && y.d === x.d && y.s < x.e && y.e > x.s; }); });
     var openTimes = box.querySelector('#times') && box.querySelector('#times').open;
-    var html = '<h2>A week in ' + keep.name + '</h2><div class="tabs noprint" role="group" aria-label="Semester">' + P.terms.map(function (t) { return '<button type="button" data-term="' + t.key + '" aria-pressed="' + (t.key === key) + '">' + t.name + '</button>'; }).join('') + '</div>';
+    var html = '<h2>' + (st ? st.name + '’s week' : 'My week') + ' in ' + keep.name + '</h2>' + (st ? '<p>' + esc(st.study) + '</p>' : '') + (key.charAt(0) === 'M' ? '<p>A summer session can be shorter and fuller than this. Check its dates.</p>' : '') + '<div class="tabs noprint" role="group" aria-label="Semester">' + P.terms.map(function (t) { return '<button type="button" data-term="' + t.key + '" aria-pressed="' + (t.key === key) + '">' + t.name + '</button>'; }).join('') + '</div>';
     if (sun) html += '<div class="tabs"><button type="button" class="noprint" data-go="-1"' + (wk ? '' : ' disabled') + '>‹ Week before</button><b>Week ' + (wk + 1) + ' · ' + nice(sun) + ' to ' + nice(day(sun, 6)) + '</b><button type="button" class="noprint" data-go="1"' + (wk < list.length - 1 ? '' : ' disabled') + '>Next week ›</button></div>';
     else html += '<p>One typical week. The Registrar has not posted dates for this term yet.</p>';
     var some = rows.some(function (x) { return !x.own; });
-    html += '<p>' + (some ? '<b>Class times marked “sample” are made up</b> to show how the week fits. Put in your real ones below when the schedule is posted. ' : '') + 'Studying placed: about ' + Math.round(r.study) + ' hours. The usual guide for ' + r.credits + ' credits is ' + 2 * r.credits + ', so use catch-up time, and more in exam weeks. Tap a study block for its steps.</p>';
+    html += '<p>' + (some ? '<b>Class times marked “sample” are made up</b> to show how the week fits. ' + (st ? 'In your own plan you put in the real ones. ' : 'Put in your real ones below when the schedule is posted. ') : '') + 'Studying placed: about ' + Math.round(r.study) + ' hours. The usual guide for ' + r.credits + ' credits is ' + 2 * r.credits + ', so use catch-up time, and more in exam weeks. Tap a study block for its steps.</p>';
     if (clash.length) html += '<p class="warn"><b>Two things overlap:</b> ' + clash.map(function (x) { return esc(x.text) + ' on ' + DAYS[x.d]; }).join(', ') + '. Check the times below.</p>';
     var web = rows.filter(function (x) { return x.online; });
     if (web.length) html += '<p><b>No set class time in this sample:</b> ' + web.map(function (x) { return esc(x.name + (x.part === 'lab' ? ' lab' : '')); }).join(', ') + '. Study blocks cover them.</p>';
@@ -163,20 +161,20 @@
       else body = r.all.filter(function (x) { return x.d === d; }).map(function (x) {
         var time = clock(x.s) + ' to ' + clock(x.e), id = d + '-' + x.s + '-' + (x.id || '');
         if (x.kind === 'class') { var m = rows.filter(function (y) { return y.id === x.id && (y.part === 'lab') === / lab$/.test(x.text); })[0]; return '<div class="slot cls" style="background:' + ink[x.id] + ';border-color:' + ink[x.id] + '">' + time + '<br>' + esc(x.text) + (m.own ? '' : ' (sample)') + '</div>'; }
-        if (x.kind === 'focus' || x.kind === 'review') return '<details class="slot" style="border-color:' + ink[x.id] + '"><summary><b>' + time + '</b><br>' + (x.kind === 'focus' ? '🍅 ' : '🧠 ') + esc(x.text) + (notes[id] ? '<br><i>' + esc(notes[id]) + '</i>' : '') + '</summary>' + steps(x, notes[id], id) + '</details>';
+        if (x.kind === 'focus' || x.kind === 'review') return '<details class="slot" style="border-color:' + ink[x.id] + '"><summary><b>' + time + '</b><br>' + (x.kind === 'focus' ? '🍅 ' : '🧠 ') + esc(x.text) + (notes[id] ? '<br><i>' + esc(notes[id]) + '</i>' : '') + '</summary>' + steps(x, notes[id], id, st) + '</details>';
         return '<div class="slot"><b>' + time + '</b><br>' + esc(x.text) + '</div>';
       }).join('') || '<p>Free.</p>';
       return '<section class="card"><h4>' + dn + (iso ? ' ' + nice(iso) : '') + '</h4>' + body + '</section>';
     }).join('') + '</div><p>🍅 is 90 minutes of focus: 25 on, 5 off, three times. 🧠 is 30 minutes of remembering, right after class.</p>';
-    html += '<details class="card noprint" id="times"' + (openTimes ? ' open' : '') + '><summary>Put in my real class and work times</summary><div class="times">' + rows.map(function (x) { return times(x.id + '-' + x.part, x.name + (x.part === 'lab' ? ' lab' : ''), x.days, x.s, x.e, x.online, x.own); }).join('') +
+    if (!st) html += '<details class="card noprint" id="times"' + (openTimes ? ' open' : '') + '><summary>Put in my real class and work times</summary><div class="times">' + rows.map(function (x) { return times(x.id + '-' + x.part, x.name + (x.part === 'lab' ? ' lab' : ''), x.days, x.s, x.e, x.online, x.own); }).join('') +
       times('busy', 'Work, family or travel', [0, 1, 2, 3, 4, 5, 6].filter(function (d) { return b && b.d && b.d[d]; }), b ? mins(b.s) : 0, b ? mins(b.e) : 0, null, !!b) + '</div></details>';
     box.innerHTML = html;
   }
   // saved times are "HH:MM"; the planner works in minutes
-  api.rows = function (items, saved) {
+  api.rows = function (items, saved, busy) {
     var m = {};
     Object.keys(saved).forEach(function (k) { if (k !== 'busy' && saved[k] && typeof saved[k] === 'object') m[k] = { d: saved[k].d, s: mins(saved[k].s), e: mins(saved[k].e), online: saved[k].online }; });
-    return meetings(items, m);
+    return meetings(items, m, busy);
   };
   function times(id, name, days, s, e, online, own) {
     return '<fieldset data-row="' + id + '"><legend>' + root.CoursePlan.esc(name) + (own || online === null ? '' : ' (sample)') + '</legend>' + [1, 2, 3, 4, 5, 6, 0].map(function (d) { return '<label><input type="checkbox" data-d="' + d + '"' + (days.indexOf(d) >= 0 ? ' checked' : '') + '>' + DAYS[d] + '</label>'; }).join('') +

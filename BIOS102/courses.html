@@ -58,6 +58,21 @@ td:last-child{text-align:right;padding-left:10px;font-weight:700}
 .times label{display:inline-flex;gap:4px;align-items:center;min-height:44px}
 .times input[type=checkbox]{width:20px;height:20px;margin:0}
 .times input[type=time]{font:inherit;min-height:44px}
+.me{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.why{font-style:italic}
+#plan,#week,#finder{scroll-margin-top:52px}
+.road{list-style:none;margin:6px 0;padding:0;display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.road li{background:#1b4d3e;color:#fffcf6;border-radius:8px;padding:6px 10px}
+.road b{display:block}
+.card select{font:inherit;min-height:44px;max-width:100%}
+.ask{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:end}
+.ask label{display:flex;flex-direction:column;font-weight:700;min-width:0}
+.ask input[type=search]{font:inherit;min-height:44px;box-sizing:border-box}
+label.in{display:inline-flex;flex-direction:row;gap:6px;align-items:center;min-height:44px}
+label.in input{width:20px;height:20px;margin:0}
+.found{list-style:none;padding:0;display:grid;gap:6px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.found li{border:1px solid #d8ccb4;border-radius:8px;padding:6px 8px}
+#look summary{min-height:44px;margin:0 10px}
 @media (max-width:1000px){.wkgrid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}}
 @media (max-width:560px){.wkgrid{grid-template-columns:minmax(0,1fr)}}
 @media print{.printonly{display:block}html,body{background:#fff}.noprint,nav,#fit-fill,#bios-search-float{display:none!important}.card{break-inside:avoid}}
@@ -66,16 +81,18 @@ td:last-child{text-align:right;padding-left:10px;font-weight:700}
 <body>
 <main>
 <div class="bar"><a href="/BIOS102/path.html">← My Path</a><h1>My 4-year schedule</h1><a href="#week">My week ↓</a></div>
-<p class="warn"><b>Sample, not official. Check it with your adviser before you register.</b> It is the Biological Sciences major with the Pre-Health Professions concentration, for medicine, dentistry, physician assistant and the regular pharmacy route. The early pharmacy route and a research route need a different plan: ask your adviser.</p>
+<p class="warn"><b>Five invented students. Same start: 0 credits. Same finish: a biology degree, the MCAT and the first year of medical school.</b> Different people, different roads. Find the one most like you, then build your own from every course at UW–Parkside. These are samples, not official, and nobody is promised a place in medical school. Check your plan with your adviser before you register.</p>
 <div id="plan" class="sp"></div>
 <div id="week" class="sp"></div>
-<p>Built from the UW–Parkside 2026–2027 catalog, read Dec 31, 2026: <a href="https://catalog.uwp.edu/programs/biological-sciences/biological-sciences-major/" target="_blank" rel="noopener">the major and the 120-credit rule</a>, <a href="https://catalog.uwp.edu/policies/" target="_blank" rel="noopener">general education and language rules</a>, <a href="https://catalog.uwp.edu/programs/general-education-program/" target="_blank" rel="noopener">courses that count for general education</a>, <a href="https://catalog.uwp.edu/course-descriptions/" target="_blank" rel="noopener">prerequisites and terms</a>, the <a href="https://www.uwp.edu/learn/programs/premedicine/" target="_blank" rel="noopener">pre-medicine course list</a> and the <a href="https://www.uwp.edu/live/offices/registrars-office/academic-calendar/" target="_blank" rel="noopener">academic calendar</a>. Terms offered can change.</p>
+<p>Built from the UW–Parkside 2026–2027 catalog, read Dec 31, 2026: <a href="https://catalog.uwp.edu/programs/biological-sciences/biological-sciences-major/" target="_blank" rel="noopener">the major and the 120-credit rule</a>, <a href="https://catalog.uwp.edu/policies/" target="_blank" rel="noopener">general education and language rules</a>, <a href="https://catalog.uwp.edu/programs/general-education-program/" target="_blank" rel="noopener">courses that count for general education</a>, <a href="https://catalog.uwp.edu/course-descriptions/" target="_blank" rel="noopener">prerequisites and terms</a>, the <a href="https://www.uwp.edu/learn/programs/premedicine/" target="_blank" rel="noopener">pre-medicine course list</a>, the <a href="https://www.uwp.edu/live/offices/registrars-office/academic-calendar/" target="_blank" rel="noopener">academic calendar</a> and, for the MCAT, the <a href="https://students-residents.aamc.org/whats-mcat-exam/publication-chapters/whats-mcat-exam" target="_blank" rel="noopener">AAMC</a>. The degree is the Biological Sciences major with the Pre-Health Professions concentration. Courses, terms and test dates can change.</p>
 </main>
 <script src="/assets/js/supabase-client.js"></script>
 <script src="/BIOS102/js/data.js"></script>
 <script src="/BIOS102/js/app.js"></script>
-<script src="/BIOS102/week-plan.js?v=1"></script>
-<script src="/BIOS102/courses.js?v=5"></script>
+<script src="/BIOS102/catalog.js?v=1"></script>
+<script src="/BIOS102/students.js?v=1"></script>
+<script src="/BIOS102/week-plan.js?v=2"></script>
+<script src="/BIOS102/courses.js?v=6"></script>
 <script src="/BIOS102/course/sync.js"></script>
 <script>BIOS.requireSession();</script>
 <script src="/BIOS102/course/fit.js"></script>
