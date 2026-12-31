@@ -189,6 +189,7 @@
     var key = g + '.' + id;
     el('title').textContent = kit.t;
     el('done').checked = !!(load('bios102v2.goal').done || {})[key];
+    el('due').value = (load('bios102v2.goal').due || {})[key] || '';
     document.title = kit.t + ' | BIOS102';
     var how = '<p>' + esc(kit.why) + '</p><ol>' + kit.how.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>';
     var links = (kit.links || []).map(function (l) { return '<a href="/BIOS102/' + l[1] + '">' + esc(l[0]) + '</a>'; }).join('');
@@ -226,6 +227,11 @@
     if (p !== null) { rows[uid()] = { who: PLACES[p][0], status: 'To contact', date: today(), note: '' }; save(); draw(); }
     var d = t.getAttribute('data-del');
     if (d && window.confirm('Remove this entry?')) { rows[d] = { del: 1 }; save(); draw(); }
+  });
+  el('due').addEventListener('change', function () {
+    var v = load('bios102v2.goal'), key = g + '.' + id; v.due = v.due || {}; v.dueName = v.dueName || {};
+    v.due[key] = this.value; v.dueName[key] = kit.t;
+    localStorage.setItem('bios102v2.goal', JSON.stringify(v));
   });
   el('done').addEventListener('change', function () {
     var v = load('bios102v2.goal'); v.done = v.done || {}; v.done[g + '.' + id] = this.checked ? 1 : 0;

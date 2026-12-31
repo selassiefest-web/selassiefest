@@ -181,5 +181,9 @@ footer p+p{margin-top:6px}footer a{color:#1b4d3e}
 </script>
 <script>try{if(!(JSON.parse(localStorage.getItem('bios102v2.goal'))||{}).goal)document.querySelectorAll('.me-card a[href="/BIOS102/path.html"]').forEach(function(a){a.textContent='Set your career goal'})}catch(e){document.querySelectorAll('.me-card a[href="/BIOS102/path.html"]').forEach(function(a){a.textContent='Set your career goal'})}</script>
 <script>(function(){try{var n=(JSON.parse(localStorage.getItem('bios102v2.log'))||{}).next,c=document.querySelector('.me-card');if(!n||!n.text||!c)return;var p=document.createElement('p');p.style.cssText='flex-basis:100%;margin:6px 0 0;font-weight:700';p.textContent='My next step: '+n.text+(n.by?' · by '+n.by:'');c.appendChild(p)}catch(e){}})()</script>
+<script>(function(){try{var v=JSON.parse(localStorage.getItem('bios102v2.goal'))||{},c=document.querySelector('.me-card'),g=(v.goal||'unsure')+'.',d=v.due||{};
+var k=Object.keys(d).filter(function(k){return k.indexOf(g)===0&&d[k]&&!(v.done||{})[k]}).sort(function(a,b){return d[a].localeCompare(d[b])})[0];if(!k||!c)return;
+var p=document.createElement('p'),a=document.createElement('a');p.style.cssText='flex-basis:100%;margin:2px 0 0;font-weight:700';a.href='/BIOS102/step.html?s='+k.slice(g.length);a.style.color='inherit';
+a.textContent='Next due: '+((v.dueName||{})[k]||'a step')+' · '+new Date(d[k]+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});p.appendChild(a);c.appendChild(p)}catch(e){}})()</script>
 </body>
 </html>

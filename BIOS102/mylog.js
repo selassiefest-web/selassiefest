@@ -6,7 +6,7 @@
   var KINDS = { advice: 'Advice I was given', clinical: 'Clinical or patient care', shadow: 'Shadowing', research: 'Research', service: 'Community service', work: 'Work or leadership', other: 'Other' };
   function read() { try { var v = JSON.parse(localStorage.getItem(KEY)); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } }
   var S = read(); S.entries = S.entries || {};
-  function save() { localStorage.setItem(KEY, JSON.stringify(S)); }
+  function save() { localStorage.setItem(KEY, JSON.stringify(S)); window.dispatchEvent(new Event('bios-log')); }
   function el(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function today() { var d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); }

@@ -60,9 +60,28 @@
   function el(id) { return document.getElementById(id); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
+  var HOURS = { clin: 'clinical', shadow: 'shadow', service: 'service', hours: 'clinical', see: 'work', hands: 'other', lab: 'research' };
+  function stored(k) { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } }
+  function today() { var d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
+  function short(iso) { return new Date(iso + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); }
+  // hours, contacts, notes, courses, last entry and due date already recorded for a line
+  function record(step, id) {
+    var rows = (stored('bios102v2.kit')[step] || {}).rows || {}, entries = stored('bios102v2.log').entries || {};
+    var h = 0, last = '', n = { who: 0, course: 0, note: 0 }, out = [];
+    var seen = function (d) { if (d && d > last) last = d; };
+    Object.keys(rows).forEach(function (k) { var r = rows[k]; if (r.del) return; n[r.who ? 'who' : r.course ? 'course' : 'note']++; seen(r.date); });
+    Object.keys(entries).forEach(function (k) { var e = entries[k]; if (e.del || e.kind !== HOURS[step]) return; h += +e.hours || 0; seen(e.date); });
+    if (h) out.push(Math.round(h * 10) / 10 + ' h');
+    [['who', 'contact'], ['course', 'course'], ['note', 'note']].forEach(function (t) { if (n[t[0]]) out.push(n[t[0]] + ' ' + t[1] + (n[t[0]] > 1 ? 's' : '')); });
+    if (last) out.push('last ' + short(last));
+    var due = (S.due || {})[id];
+    if (due && !S.done[id]) out.push(due < today() ? '<b class="late">overdue ' + short(due) + '</b>' : '<b>due ' + short(due) + '</b>');
+    return out.length ? '<small class="rec">' + out.join(' · ') + '</small>' : '';
+  }
+
   function item(x) {
     var id = (S.goal || 'unsure') + '.' + x[0];
-    return '<li><label><input type="checkbox" data-id="' + id + '"' + (S.done[id] ? ' checked' : '') + '> ' + esc(x[2]) + '</label>' +
+    return '<li><label><input type="checkbox" data-id="' + id + '"' + (S.done[id] ? ' checked' : '') + '> ' + esc(x[2]) + record(x[0], id) + '</label>' +
       ' <a href="/BIOS102/step.html?s=' + x[0] + '">Open ›</a></li>';
   }
 
@@ -99,6 +118,7 @@
   el('goal').onchange = function () { S.goal = this.value; save(); draw(); };
   el('year').onchange = function () { S.year = this.value; save(); draw(); };
   el('todo').onchange = function (e) { var id = e.target.getAttribute('data-id'); if (id) { S.done[id] = e.target.checked ? 1 : 0; save(); draw(); } };
+  window.addEventListener('bios-log', draw);
   draw();
   asks();
 })();
