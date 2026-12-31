@@ -98,7 +98,7 @@
       }).join('');
       if (n === 1 && goals().indexOf('pharm') >= 0 && +(load('bios102v2.goal').year || 1) < 3) out += '<p class="now"><b>Do not wait on this one.</b> The early pharmacy route has courses that start right away. ' +
         'Ask your adviser now: ' + outside('find the address', ADVISER.pharm) + '</p>';
-      if (n === 2 && goals().indexOf('md') >= 0) out += '<p><a href="/BIOS102/courses.html">See my sample course plan, term by term</a></p>';
+      if (n === 2 && goals().indexOf('md') >= 0) out += '<p><a href="/BIOS102/courses.html">See my 4-year schedule, semester by semester</a></p>';
       if (n === 2 && ['md', 'dent', 'pharm', 'pa'].indexOf(g) >= 0) out += '<p><a href="/BIOS102/step.html?s=prereq">List my courses</a></p>';
     } else if (n === 3) {
       var left = free(), gpa = (load('bios102v2.kit').gpa || {}).f, mine = gpa && gpa.sofarG;
@@ -178,7 +178,7 @@
     '#guide ul{list-style:disc;padding-left:18px}#guide li{padding:2px 0}#guide h4{margin:8px 10px 2px}#guide .small{font-size:1rem;color:#4b5a52}#guide .links{margin-top:8px}' +
     '#guide .links [aria-pressed="true"],#guide .links .go{background:#1b4d3e;color:#fffcf6}#guide .plain{border:0;background:none;text-decoration:underline;padding:0}' +
     '#guide .now{border:2px solid #a24b28;border-radius:8px;padding:6px 8px}' +
-    'body.guiding .bar>label,body.guiding .bar>a,body.guiding .bar>small,body.guiding main>.sec,body.guiding #road,body.guiding #nowCard,body.guiding .board,body.guiding main>.noprint,body.guiding nav{display:none!important}';
+    'body.guiding .bar>label,body.guiding .bar>a:not(#planChip),body.guiding .bar>small,body.guiding main>.sec,body.guiding #road,body.guiding #fourYears,body.guiding #nowCard,body.guiding .board,body.guiding main>.noprint,body.guiding nav{display:none!important}';
   document.head.appendChild(css);
   // a step page, another tab or the account may have changed something
   window.addEventListener('pageshow', function () { draw(); });
