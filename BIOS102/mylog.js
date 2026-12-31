@@ -11,9 +11,16 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function today() { var d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
 
+  function nice(iso) { return new Date(iso + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); }
+  // a saved step is shown once; the form comes back with Change
+  function edit(on) { el('nextForm').hidden = !on; el('nextShow').hidden = on; }
+
   function draw() {
-    var next = S.next || {};
-    el('nextShow').innerHTML = next.text ? '<p><b>' + esc(next.text) + '</b>' + (next.by ? ' · by ' + esc(next.by) : '') + '</p>' : '<p>After you talk with someone, write one thing here.</p>';
+    var next = S.next || {}, late = next.by && next.by < today();
+    el('nextShow').innerHTML = next.text ? '<p><b>' + esc(next.text) + '</b></p>' +
+      (next.by ? '<p' + (late ? ' class="late">Overdue since ' : '>Due ') + esc(nice(next.by)) + '</p>' : '') +
+      '<button type="button" class="noprint">Change</button>' : '';
+    edit(!next.text);
     el('nextText').value = next.text || '';
     el('nextBy').value = next.by || '';
     var list = Object.keys(S.entries).map(function (k) { var e = S.entries[k]; e.id = k; return e; }).filter(function (e) { return !e.del; })
@@ -30,6 +37,7 @@
   el('kind').innerHTML = Object.keys(KINDS).map(function (k) { return '<option value="' + k + '">' + KINDS[k] + '</option>'; }).join('');
   el('date').value = today();
   el('nextForm').onsubmit = function (e) { e.preventDefault(); S.next = { text: el('nextText').value.trim(), by: el('nextBy').value }; save(); draw(); };
+  el('nextShow').onclick = function (e) { if (e.target.tagName === 'BUTTON') { edit(true); el('nextText').focus(); } };
   el('logForm').onsubmit = function (e) {
     e.preventDefault();
     var what = el('what').value.trim();
