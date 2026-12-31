@@ -49,7 +49,7 @@ window.SHEETS = {
   ['Pilobolus hypothesis (manual p. 38)', 'Think about how the sporangium is shot when moisture and light are right.', ['My hypothesis', 'My prediction']],
   ['Table 1: my group, after the first week (p. 39)', 'Date each set of counts.', ['Date'], [['Grid squares with mycelium', 'Developing sporangiophores', 'Developed sporangiophores', 'Sporangia shot toward light', 'Other observations'], ['Constant light', 'No light']]],
   ['Table 2: pooled class data (p. 40)', 'Use the class averages.', ['Date'], [['Grid squares with mycelium', 'Developing sporangiophores', 'Developed sporangiophores', 'Sporangia shot toward light', 'Other observations'], ['Constant light, average', 'No light, average']]],
-  ['Write-up notes (p. 40, handed in on Canvas)', 'Draft here, then copy it to Canvas.', ['What we tested and why', 'What we did', 'What we found', 'What it means for the hypothesis']]
+  ['Write-up notes (p. 40)', 'Draft here, then hand it in the way your instructor tells you.', ['What we tested and why', 'What we did', 'What we found', 'What it means for the hypothesis']]
  ],
  10: [
   ['Habitat preference (manual p. 125)', 'Isopods live in moist, decaying litter with little light.', ['Null hypothesis', 'Hypothesis', 'Prediction', 'Independent variable', 'Dependent variable']],
@@ -59,7 +59,7 @@ window.SHEETS = {
   ['Light preference (p. 126)', '', ['Null hypothesis', 'Hypothesis', 'Prediction', 'Independent variable', 'Dependent variable']],
   ['Light data (p. 128)', 'Expected = class total ÷ 2.', [], [['My group, observed', 'Class, observed', 'Class, expected'], ['No light', 'Visible light', 'Total']]],
   ['My own preference test (pp. 126, 128)', 'No chi-square for this one: describe the result in words.', ['The preference I test', 'Hypothesis', 'Prediction', 'Independent variable', 'Dependent variable'], [['Variable', 'Observed'], ['Choice 1', 'Choice 2', 'Choice 3', 'Choice 4', 'Total']]],
-  ['Animal behavior write-up notes (p. 131, handed in on Canvas)', 'Draft here, then copy it to Canvas.', ['Introduction', 'Methods', 'Results', 'Discussion']]
+  ['Animal behavior write-up notes (p. 131)', 'Draft here, then hand it in the way your instructor tells you.', ['Introduction', 'Methods', 'Results', 'Discussion']]
  ],
  11: [
   ['Echinoderm film notes: "Shape of Life" (manual p. 138)', 'Fill these in while you watch.', ['Which echinoderm is a five-part tube?', 'Which echinoderm is a five-part sphere?', 'What coordinates the five-part plan instead of a brain?', 'What do sea urchins eat, and how do they find it?', 'Which small echinoderm catches prey with feathery arms?', 'The canals that push water through a sea star\'s arms', 'True or false: special tube feet let sea stars sense light and see images', 'What does a sea star put into a gap in a mussel?', 'What service do sea cucumbers give an ecosystem?', 'Pycnopodia: what does it eat and how many arms?']],
