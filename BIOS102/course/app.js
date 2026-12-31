@@ -126,7 +126,7 @@
       } else rate('The word is <b>' + esc(c.word) + '</b>. You typed “' + esc(typed) + '”. Check the spelling.');
     };
     all('[data-sure]', function (b) {
-      b.onclick = function () { rate((b.dataset.sure === '1' ? '' : '<span class="note">You were not sure: read this twice.</span><br>') + '<b>Answer key:</b> ' + esc(c.a)); };
+      b.onclick = function () { rate((b.dataset.sure === '1' ? '' : '<span class="note">You were not sure: read this twice.</span><br>') + (c.a ? '<b>Answer key:</b> ' + esc(c.a) : 'The lab manual does not print this answer. Check your textbook or ask your instructor.')); };
     });
   }
 

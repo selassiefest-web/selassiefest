@@ -3,10 +3,10 @@
 (function () {
   'use strict';
   var ASK = {
-    pre: { key: '~d7cf78d180', opts: ["Fixes nitrogen", "Holds the nucleus for the filament", "Photosynthesizes and releases oxygen", "Reproduces, like a spore"], head: 'Before lab', q: 'What is the job of a heterocyst?' },
-    in: { key: '~de2fcc8ae6', opts: ["No. It fixes nitrogen, and oxygen would wreck that job", "No. It is a dead cell", "Yes. It is green like its neighbors, so it photosynthesizes", "Yes. It makes oxygen and fixes nitrogen together"], head: 'At the microscope: find the bigger, clearer cell', q: 'Is that cell making oxygen?' },
-    post: { key: '~2d41549210', opts: ["Fewer of them form", "More of them form", "Nothing changes", "They switch to photosynthesis"], head: 'After lab', q: 'A pond runs out of usable nitrogen. What happens to the heterocysts in Anabaena?' },
-    later: { key: '~5ae6d14f1b', opts: ["Heterocysts need more light than other cells", "Nitrogen fixation needs a nucleus", "Photosynthesis makes oxygen, and oxygen destroys the nitrogen-fixing enzyme", "The other cells have no room for it"], head: 'One week later: still with you?', q: 'Why does Anabaena use a separate cell to fix nitrogen?' }
+    pre: { key: '~aba58f6f8c', opts: ["Fixes nitrogen from the air", "Forms new cells by fission", "Holds the nucleus for the filament", "Photosynthesizes"], head: 'Before lab', q: 'What is the job of a heterocyst?' },
+    in: { key: '~29c1f3a650', opts: ["No. It has turned photosynthesis off and fixes nitrogen instead", "No. It is a dead cell", "Yes, and it fixes nitrogen at the same time", "Yes, like every other cell in the chain"], head: 'At the microscope: find the larger cell', q: 'Is that cell doing photosynthesis?' },
+    post: { key: '~40b3dca07a', opts: ["Fission", "Fragmentation", "Movement", "Photosynthesis"], head: 'After lab', q: 'In times of environmental stress, heterocysts are common sites of what?' },
+    later: { key: '~dae88973d6', opts: ["Nitrogen is more readily available in the air", "They are dormant", "They are smaller than the other cells", "They have no nucleus"], head: 'One week later: still with you?', q: 'Why do heterocysts fix nitrogen instead of doing photosynthesis?' }
   };
   var TABLE = '';
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -26,7 +26,7 @@
         : (sure === 'Sure' ? 'You were sure, and it is not so. This is exactly how the point gets lost.' : 'Not this one.');
       after.innerHTML = '<div class="key' + (ok ? '' : ' no') + '"><b>' + esc(head) + '</b>' + (ok ? '' : ' ' + esc(x.wrong[picked]) + ' The answer: <b>' + esc(x.a) + '</b>.') + '</div>' + TABLE +
         '<label>Say why, in your own words, as if to your lab partner:<textarea data-why>' + esc(v.why || '') + '</textarea></label>' +
-        '<p><b>Heterocyst = nitrogen. Never oxygen.</b>' + (ok ? '' : ' <button type="button" data-again>Try it again</button>') + '</p>';
+        '<p><b></b>' + (ok ? '' : ' <button type="button" data-again>Try it again</button>') + '</p>';
       after.querySelector('[data-why]').oninput = function () { v.why = this.value; o.keep(v); };
     }
     host.onclick = function (e) {

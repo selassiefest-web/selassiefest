@@ -3,7 +3,7 @@
    station: { c: code, n: name, p: page, g: [guess question, choices], a: [[head, say, button, tick list, page]],
               d: what to sketch, l: [labels], dh: sketch heading, q: [[head, question, key, page]],
               t: [data tables and other steps], note }
-   A question without a key is only saved. A key with no page is a course answer, not the manual's. */
+   A question without a key is only saved. A key with no manual page is never shown. */
 (function () {
   'use strict';
   window.BENCH = window.BENCH || {};
@@ -14,8 +14,8 @@
     (s.a || []).forEach(function (a, k) { out.push({ type: 'act', id: 'a' + k, head: a[0], say: a[1] || undefined, btn: a[2], list: a[3], page: a[4] || (a[1] ? s.p : undefined) }); });
     if (s.d) out.push({ type: 'draw', id: 'draw', head: s.dh || 'Sketch it', say: s.d, page: s.p });
     (s.q || []).forEach(function (q, k) {
-      var from = q[3] ? 'The lab manual, p. ' + q[3] : 'Course answer (not printed in the manual)';
-      out.push({ type: 'ask', id: 'q' + (k + 1), head: q[0], q: q[1], key: q[2] || undefined, keyFrom: from, page: s.p, note: s.note });
+      var from = q[3] ? 'The lab manual, p. ' + q[3] : undefined;
+      out.push({ type: 'ask', id: 'q' + (k + 1), head: q[0], q: q[1], key: q[3] ? q[2] : undefined, keyFrom: from, page: s.p, note: s.note || (q[2] && !q[3] ? 'The lab manual does not print this answer. Saved in My Sheet.' : undefined) });
     });
     (s.t || []).forEach(function (t, k) { t.id = t.id || 't' + k; t.page = t.page || s.p; out.push(t); });
     if (s.g) out.push({ type: 'cmp', id: 'cmp', of: 'g' });

@@ -17,19 +17,11 @@
       { c: '1.2c', n: 'Volvox', p: 25, g: ['Before you look: will every cell in a Volvox colony do the same job?'],
         a: [['Go to the demonstration microscope', 'The instructor will prepare a wet mount of these organisms on a depression slide since they are large. Locate the slide on the demonstration microscope and sketch below.', 'I am looking at it']],
         d: 'Locate the slide on the demonstration microscope and sketch below.', l: ['Outer envelope of mother colony', 'Daughter colonies'],
-        q: [['Movement', 'Describe the movement of Volvox (if possible):']] },
+        q: [['Movement', 'Describe the movement of Volvox (if possible):']] }]],
+    ['Spirogyra', [
       { c: '1.2d', n: 'Spirogyra', p: 26, g: ['Before you look: what shape is the chloroplast?', ['A cup', 'A ribbon zigzagging through the cell', 'Many small discs']],
         a: [['Go to the demonstration microscope', 'Observe this specimen at 400X by locating the slide on the demonstration microscope that the instructor has prepared.', 'I am looking at it']],
-        d: 'Sketch below.', dh: 'Sketch at 400X', l: ['Cell wall partitions between the ends of the cells', 'Chloroplast (ribbon-like structure zigzagging through cell)', 'Pyrenoid bodies (function: aids in process of starch formation/storage during photosynthesis)', 'Nucleus (sketch from stained slide)'] },
-      R('R1', 'Review: green algae', 26, [
-        ['One of the most interesting questions in biology is the origin of the eukaryotic cell. Describe the process of endosymbiosis that contributed to the origin of eukaryotes.', '~285a76b841'],
-        ['Chlamydomonas can undergo asexual or sexual reproduction. Explain what triggers sexual reproduction.', '~aa9b8fb35a'],
-        ['What are some key differences between the Domains Archaea and Bacteria?', '~f7f9118c7d'],
-        ['(a) The formation of colonies as seen in Volvox has led to an increase in what two characteristics for Protists? (b) (TRUE or FALSE)? Volvox cells if isolated from their colony are still able to reproduce.', '~8230ae8465'],
-        ['What is syngamy and how is it important to the sexual life cycle of protists?', '~a92e346519'],
-        ['What evidence exists for the close relationship between green algae and plants?', '~54ef794906'],
-        ['Are the cells of Spirogyra eukaryotic or prokaryotic? Describe two visual observations that serve as evidence for your choice.', '~9786a55027'],
-        ['What specific pigment is responsible for the red color of red algae? What is the function of accessory pigments?', '~67e4d5ba78']])]],
+        d: 'Sketch below.', dh: 'Sketch at 400X', l: ['Cell wall partitions between the ends of the cells', 'Chloroplast (ribbon-like structure zigzagging through cell)', 'Pyrenoid bodies (function: aids in process of starch formation/storage during photosynthesis)', 'Nucleus (sketch from stained slide)'] }]],
     ['Trypanosoma', [{ c: '2.1', n: 'Trypanosoma', p: 28, g: ['Before you look: will the parasites be inside the red blood cells or between them?', ['Inside them', 'Between them']],
       a: [['Go to the oil immersion demonstration', 'Find the demonstration microscope of infected blood set up with an oil immersion lens, which magnifies 1000X. The organisms are the snake-like shapes located between the pale round red blood cells.', 'I see the snake-like shapes']],
       d: 'Sketch below.', dh: 'Sketch at 1000X', l: ['Red blood cells', 'Trypanosoma: nucleus and flagellum'] }]],
@@ -39,16 +31,7 @@
     ['Paramecium', [
       { c: '3.2', n: 'Paramecium', p: 29, g: ['Before you look: how many nuclei does one Paramecium have?', ['One', 'Two kinds', 'None']],
         a: [['Get the slide', 'Find the prepared slide of this organism and sketch below.', 'It is in focus']],
-        d: 'Find the prepared slide of this organism and sketch below.', l: ['Macronucleus', 'Micronucleus', 'Cilia'] },
-      R('R2', 'Review: protozoa', 29, [
-        ['What are the three types of nutrition found in protists?', '~dc951cc3b6'],
-        ['Is the protist Euglena an autotroph or a heterotroph? Explain your answer.', '~836c18297c'],
-        ['Which protist causes malaria?', '~d6357322c0'],
-        ['Which protist causes African sleeping sickness? Is this parasite found between or within red blood cells?', '~2342e558ad'],
-        ['What do Trypanosoma use for locomotion?', '~15b618ae21'],
-        ['What does a Paramecium use for locomotion?', '~be8440683a'],
-        ['Is the protist Paramecium an autotroph or a heterotroph? Explain your answer.', '~ec21cfd0f3'],
-        ['Besides size, what is the difference (in function) between the micronucleus and macronucleus of Paramecium?', '~70c4f7135a']])]]
+        d: 'Find the prepared slide of this organism and sketch below.', l: ['Macronucleus', 'Micronucleus', 'Cilia'] }]]
   ]);
 
   var cols = ['Extent of mycelium growth (squares/grid)', 'Number of developing sporangiophores (without sporangia)', 'Number of developed sporangiophores (with sporangia)', 'Number of sporangia “shot” toward light', 'Other observations'];

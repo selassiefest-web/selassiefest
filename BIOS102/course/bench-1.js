@@ -31,9 +31,8 @@
       { type: 'ask', id: 'q1', head: 'Question: heterocysts', page: 20, card: 'r6',
         q: 'Under certain environmental conditions Anabaena produces larger cells called heterocysts. What is the function of these cells?',
         key: '~97759eabc2', keyFrom: P18 },
-      { type: 'ask', id: 'q2', head: 'Question: Archaea', page: 20, card: 'r7',
-        q: 'The prokaryotes that you viewed today are members of the Domain Bacteria. The other domain that contains prokaryotes is Archaea. Name a defining feature of the domain Archaea. (Hint: Think about where these organisms live).',
-        key: '~1e267eb80d', keyFrom: 'Course answer (not printed in the manual)' },
+      { type: 'ask', id: 'q2', head: 'Question: Archaea', page: 20, note: 'The lab manual does not print this answer. Saved in My Sheet.',
+        q: 'The prokaryotes that you viewed today are members of the Domain Bacteria. The other domain that contains prokaryotes is Archaea. Name a defining feature of the domain Archaea. (Hint: Think about where these organisms live).' },
       { type: 'look' }
     ],
     'P1': [
@@ -51,15 +50,8 @@
     ]
   };
   var B = window.BENCH[1];
-  function ask(id, head, q, key, page, card) { return { type: 'ask', id: id, head: head, q: q, key: key, keyFrom: card ? 'Course answer (not printed in the manual)' : undefined, page: page }; }
-  B['TAXA'] = [ask('q1', 'Rank the taxa', 'Name the other seven taxa in hierarchical fashion, from the most inclusive to least inclusive.', 'Kingdom, Phylum, Class, Order, Family, Genus, Species (under Domain, the most inclusive).', 16, true), { type: 'look', prompt: 'Say the eight out loud, top to bottom, without looking.' }];
-  var Q = [
-    ['Name the traditional five kingdoms.', '~515b420df0'],
-    ['What are two major challenges to the traditional five-kingdom system?', '~99e70db01b'],
-    ['What is a domain? How does the three-domain system differ from the traditional five-kingdom system?', '~30c9bfe2af'],
-    ['What is homology? Explain why the greater the number of homologous parts between two species, the more closely the species are related.', '~65390ce139'],
-    ['Give an example of an advantage that molecular systematics has over traditional comparative anatomy or other nonmolecular methods to assess phylogenetic relationships.', '~2fa9764ff4']];
-  B['R1'] = Q.map(function (q, k) { return ask('q' + (k + 1), 'Question ' + (k + 1) + ' of 5', q[0], q[1], 17, true); }).concat([{ type: 'look', prompt: 'Say out loud: which one would you still miss on the exam?' }]);
+  B['TAXA'] = [{ type: 'ask', id: 'q1', head: 'Rank the taxa', page: 16, note: 'The lab manual leaves these blank for you. Saved in My Sheet.',
+    q: 'Name the other seven taxa in hierarchical fashion, from the most inclusive to least inclusive.' }, { type: 'look', prompt: 'Say the eight out loud, top to bottom, without looking.' }];
   B['P2'] = [
     { type: 'act', head: 'Read before you predict', page: 38, btn: 'I read it', say: ['Hypothesis/Prediction Worksheet EXTRA CREDIT (up to 2 points). To be done on CANVAS: Due by the beginning of your lab period NEXT WEEK', 'When setting up your predictions, think about what you have learned about Pilobolus crystallinus: the sporangium (capsule with spores) is discharged as a unit when moisture and light conditions are appropriate. The sticky sporangium is propelled as far as 2 meters, reaching and sticking to grass leaves that will be eaten by an animal –horse, cow or rabbit. The intact sporangia pass through the animal’s digestive tract and are excreted, and the spores germinate in the fresh dung, thus completing the life cycle.'] },
     { type: 'ask', id: 'h', head: 'Your hypothesis', q: 'Write your hypothesis.' },
@@ -72,8 +64,8 @@
   W.stations.push({ code: 'P1', name: 'Pilobolus set-up', how: 'Set up two dishes for your group. Manual pages 36–37.', labels: [], noDraw: true });
   function words(code, name, how) { return { code: code, name: name, how: how, labels: [], noDraw: true }; }
   W.stations.unshift(words('TAXA', 'Taxa', 'Lab manual p. 16.'));
-  W.stations.push(words('R1', 'Review questions', 'Lab manual p. 17.'), words('P2', 'Pilobolus hypothesis', 'Lab manual p. 38.'));
+  W.stations.push(words('P2', 'Pilobolus hypothesis', 'Lab manual p. 38.'));
   W.pages = '15–20, 36–38';
   window.STEPS[1].unshift(['Taxa', ['TAXA']]);
-  window.STEPS[1].push(['Review', ['R1']], ['Pilobolus set-up', ['P1']], ['Pilobolus hypothesis', ['P2']]);
+  window.STEPS[1].push(['Pilobolus set-up', ['P1']], ['Pilobolus hypothesis', ['P2']]);
 })();
