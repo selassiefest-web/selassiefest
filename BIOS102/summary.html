@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><script src="/BIOS102/gate.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>My progress | BIOS102</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,640&family=Source+Sans+3:wght@400;700&display=swap">
+<style>
+html,body{background:#e9e4d8;margin:0}
+body{font-family:'Source Sans 3',system-ui,sans-serif;color:#17241f;font-size:16px;line-height:1.35}
+main{max-width:820px;margin:0 auto;padding:6px}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;margin:0}
+h1{font-size:1.2rem}
+h2{font-size:1.05rem}
+h3{font-size:1rem;margin-top:6px}
+p{margin:4px 0}
+ul{margin:4px 0;padding-left:24px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 14px;background:#1b4d3e;color:#fffcf6;border-radius:10px;padding:6px 10px}
+.bar a{color:#fffcf6;font-weight:700;min-height:44px;display:inline-flex;align-items:center}
+.card{background:#fffcf6;border:1px solid #d8ccb4;border-radius:10px;margin-top:6px;overflow:hidden}
+.head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px;background:#f3ead7;border-bottom:1px solid #d8ccb4;padding:4px 10px}
+.head label{display:inline-flex;align-items:center;gap:6px;min-height:44px}
+input[type=checkbox]{width:20px;height:20px;margin:0}
+.body{padding:2px 10px 6px}
+.off .body{display:none}
+.card.off{opacity:.75}
+input[type=text],textarea{font:inherit;width:100%;box-sizing:border-box;min-height:44px;border:1px solid #6d624c;border-radius:8px;padding:6px 8px;background:#fff;color:#17241f}
+button{min-height:44px;padding:0 14px;border:1px solid #1b4d3e;border-radius:8px;background:#1b4d3e;color:#fffcf6;font:700 1rem 'Source Sans 3',system-ui,sans-serif;cursor:pointer}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #2f6ac0;outline-offset:2px}
+table{border-collapse:collapse;width:100%;margin:4px 0}
+caption{text-align:left;font-weight:700}
+th,td{border-bottom:1px solid #d8ccb4;text-align:left;padding:3px 4px}
+td{text-align:right}
+thead th:not(:first-child){text-align:right}
+.wrap{overflow-x:auto}
+#name{max-width:420px;display:block}
+#hours{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:0 24px;align-items:start}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.printonly{display:none}
+#qPrint,#namePrint{white-space:pre-wrap;overflow-wrap:anywhere}
+li,p,th,td{overflow-wrap:anywhere}
+@media print{
+  html,body{background:#fff;font-size:11pt}
+  nav,.noprint,#fit-fill,#bios-search-float,.card.off{display:none!important}
+  .printonly{display:block}
+  .bar{background:#fff;color:#000;padding:0}
+  .card{border:0;border-top:1px solid #000;border-radius:0;background:#fff}
+  .head{background:#fff;border:0;padding:4px 0}
+  .body{padding:0}
+  .wrap{overflow:visible}
+  h2,h3,caption{break-after:avoid}
+  tr{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<main>
+<div class="bar"><h1>My progress</h1><a class="noprint" href="/BIOS102/path.html">‹ Back to My Path</a></div>
+<p><b>Self-reported by the student.</b> It has not been checked or approved by UW–Parkside or an instructor.</p>
+<p class="noprint">Print this or save it as a PDF to bring to your adviser. This page sends it to no one. Untick anything you want to leave out. Your journal notes are never included.</p>
+<p class="noprint"><label for="name">Your name (optional, not saved)</label><input type="text" id="name" maxlength="80" autocomplete="name"></p>
+<p class="printonly" id="namePrint"></p>
+<p id="who"></p>
+
+<section class="card" aria-labelledby="h-plan"><div class="head"><h2 id="h-plan">My plan</h2><label class="noprint"><input type="checkbox" checked> Include<span class="sr"> my plan</span></label></div><div class="body" id="plan"></div></section>
+<section class="card" aria-labelledby="h-next"><div class="head"><h2 id="h-next">My next step</h2><label class="noprint"><input type="checkbox" checked> Include<span class="sr"> my next step</span></label></div><div class="body" id="next"></div></section>
+<section class="card" aria-labelledby="h-done"><div class="head"><h2 id="h-done">What I have done</h2><label class="noprint"><input type="checkbox" checked> Include<span class="sr"> what I have done</span></label></div><div class="body">
+  <div id="done"></div>
+  <p class="noprint" id="notesRow" hidden><label><input type="checkbox" id="notes"> Also show the notes I wrote on finished steps</label></p>
+</div></section>
+<section class="card" aria-labelledby="h-hours"><div class="head"><h2 id="h-hours">My hours, self-reported</h2><label class="noprint"><input type="checkbox" checked> Include<span class="sr"> my hours</span></label></div><div class="body" id="hours"></div></section>
+<section class="card off" aria-labelledby="h-people"><div class="head"><h2 id="h-people">My contacts</h2><label class="noprint"><input type="checkbox"> Include<span class="sr"> my contacts</span></label></div><div class="body" id="people"></div></section>
+<section class="card" aria-labelledby="h-ask"><div class="head"><h2 id="h-ask">Questions for my adviser</h2><label class="noprint"><input type="checkbox" checked> Include<span class="sr"> my questions</span></label></div><div class="body">
+  <div class="noprint"><textarea id="q" rows="5" maxlength="3000" aria-labelledby="h-ask" aria-describedby="qNote"></textarea><p id="qNote">Starts from the questions in your plan. Changes made here are not saved, so print first.</p></div>
+  <p class="printonly" id="qPrint"></p>
+</div></section>
+
+<p class="noprint"><button type="button" id="print">Print or save as PDF</button></p>
+</main>
+
+<script src="/assets/js/supabase-client.js"></script>
+<script src="/BIOS102/js/data.js"></script>
+<script src="/BIOS102/js/app.js"></script>
+<script src="/BIOS102/course/sync.js"></script>
+<script>
+(function () {
+  'use strict';
+  var GOALS = { md: 'Doctor (MD or DO)', dent: 'Dentist', pharm: 'Pharmacist', pa: 'Physician Assistant', sci: 'Basic science researcher', unsure: 'Not sure yet' };
+  var YEARS = { 1: 'First year', 2: 'Second year', 3: 'Third year', 4: 'Fourth year' };
+  var KINDS = { clinical: 'Clinical or patient care', shadow: 'Shadowing', research: 'Research', service: 'Community service', work: 'Work or leadership', other: 'Other', advice: 'Advice' };
+  // short names for the lines of the My Path checklist (goal.js)
+  var COMMON = { adviser: 'Meet the pre-health adviser', gpa: 'Protect science grades', faculty: 'Get to know two faculty members', record: 'Start a résumé and hours log', story: 'Write why I want this career', summer: 'Choose summer research programs' };
+  var TRACK = {
+    md: { clin: 'Start clinical experience', shadow: 'Shadow a physician', service: 'Keep a community service commitment', prereq: 'Map prerequisite courses', test: 'Decide when to take the MCAT' },
+    dent: { shadow: 'Shadow a dentist', service: 'Keep a community service commitment', hands: 'Practice fine hand skill', prereq: 'Plan required courses', test: 'Take the Dental Admission Test' },
+    pharm: { early: 'Ask about the Rosalind Franklin pharmacy route', see: 'See pharmacy work up close', prereq: 'Check required courses' },
+    pa: { hours: 'Start patient care hours', shadow: 'Shadow a physician assistant', prereq: 'Plan required courses', test: 'Check which entrance test programs ask for' },
+    sci: { lab: 'Help in a lab or on field work', notebook: 'Keep a lab notebook', poster: 'Present a poster or talk', mentor: 'Plan graduate school letters' },
+    unsure: { two: 'Talk with people in two careers' }
+  };
+
+  function el(id) { return document.getElementById(id); }
+  function obj(v) { return v && typeof v === 'object' ? v : {}; }
+  function load(k) { try { return obj(JSON.parse(localStorage.getItem(k))); } catch (e) { return {}; } }
+  function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function today() { var d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
+  function nice(iso) {
+    var d = new Date(iso + 'T12:00:00');
+    return /^\d{4}-\d\d-\d\d$/.test(iso) && !isNaN(d) ? d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : String(iso);
+  }
+  function list(items) { return '<ul>' + items.join('') + '</ul>'; }
+  function round(n) { return Math.round(n * 10) / 10; }
+
+  // Jan-May spring, Jun-Aug summer, Sep-Dec fall
+  function term(date) {
+    var m = /^(\d{4})-(\d\d)-\d\d$/.exec(String(date || ''));
+    if (!m || +m[2] < 1 || +m[2] > 12) return { key: '0', name: 'No date' };
+    var t = +m[2] <= 5 ? 1 : +m[2] <= 8 ? 2 : 3;
+    return { key: m[1] + t, name: ['Spring', 'Summer', 'Fall'][t - 1] + ' ' + m[1] };
+  }
+
+  // goal.js: these two tick again each term (done["all.gpa@fall2026"]); these have no tick at all
+  var TERMLY = ['gpa', 'faculty'], ONGOING = ['clin', 'shadow', 'service', 'hours', 'hands', 'lab', 'record', 'story', 'notebook'];
+
+  var filled = false;
+  function draw() {
+    var G = load('bios102v2.goal'), L = load('bios102v2.log'), K = load('bios102v2.kit');
+    var goal = has(GOALS, G.goal) ? G.goal : 'unsure', done = obj(G.done), due = obj(G.due), at = obj(G.at), note = obj(G.note), names = obj(G.dueName);
+
+    el('who').innerHTML = '<b>Goal:</b> ' + esc(has(GOALS, G.goal) ? GOALS[G.goal] : 'not chosen') +
+      ' · <b>Year:</b> ' + esc(YEARS[G.year || 1] || G.year) + ' · <b>Prepared:</b> ' + esc(nice(today()));
+
+    // the plan from the eight guided steps (guide.js)
+    var P = load('bios102v2.plan');
+    var parts = [['Also considering', has(GOALS, P.goal2) ? GOALS[P.goal2] : ''], ['First', P.s1], ['If there is time', P.s2], ['This year and next', P.m1], ['Summers', P.m2], ['Test and letters', P.l1], ['I will apply', P.l2], ['Backup', P.l3]].filter(function (x) { return x[1]; });
+    var free = load('bios102v2.week'), n = function (k) { return +free[k] || 0; };
+    if (free.credits && free.sleep) { var left = Math.round(168 - 3 * n('credits') - 7 * n('sleep') - n('job') - n('other') - 7 * (free.care === undefined ? 2 : n('care'))); parts.push(['Free hours a week', left < 0 ? 'none; over full by ' + -left : String(left)]); }
+    el('plan').innerHTML = parts.length ? list(parts.map(function (x) { return '<li><b>' + x[0] + ':</b> ' + esc(x[1]) + '</li>'; })) : '<p>No plan written yet. Build it on My Path.</p>';
+    var asked = [P.q1, P.q2, P.q3].filter(Boolean).join('\n');
+    if (asked && !filled && !el('q').value) { filled = true; el('q').value = asked; el('qPrint').textContent = asked; }
+
+    // steps for this goal; a step is saved as all.<step> or <goal>.<step>
+    var steps = [];
+    [TRACK[goal], COMMON].forEach(function (set) {
+      Object.keys(set).forEach(function (s) {
+        var shared = set === COMMON, keys = ['all.' + s, goal + '.' + s];
+        // a shared step ticked under an earlier goal still counts
+        if (shared) Object.keys(GOALS).forEach(function (g) { if (g !== goal) keys.push(g + '.' + s); });
+        var on = has(done, keys[0]) ? keys[0] : has(done, keys[1]) ? keys[1] : keys.filter(function (k) { return done[k]; })[0];
+        var ticked = !!done[on], stamp = '', dueOn = has(due, keys[0]) ? due[keys[0]] : due[keys[1]];
+        // a term step: only this term's tick counts; done["all.gpa"] can still hold last term's
+        var terms = TERMLY.indexOf(s) < 0 ? [] : Object.keys(done).filter(function (k) { return k.indexOf('all.' + s + '@') === 0; });
+        if (TERMLY.indexOf(s) >= 0) {
+          var t = term(today()), key = t.name.toLowerCase().replace(' ', '');
+          // an unstamped tick was made in fall 2026
+          var old = !terms.length && ticked;
+          ticked = terms.length ? !!done['all.' + s + '@' + key] : ticked && key === 'fall2026';
+          if (ticked) stamp = t.name;
+          var start = t.key.slice(0, 4) + ['-01-01', '-06-01', '-09-01'][t.key.slice(4) - 1];
+          if (dueOn < start && (old || terms.some(function (k) { return done[k]; }))) dueOn = '';
+        }
+        var r = { date: at[on] || at[keys[0]] || at[keys[1]], note: note[on] || note[keys[0]] || note[keys[1]] };
+        steps.push({ name: set[s], done: ticked, ongoing: ONGOING.indexOf(s) >= 0, stamp: stamp, rec: r, due: dueOn });
+      });
+    });
+
+    var counted = steps.filter(function (s) { return !s.ongoing; });
+    var finished = counted.filter(function (s) { return s.done; });
+    var marked = steps.filter(function (s) { return s.ongoing && s.done; });
+    var noted = finished.some(function (s) { return s.rec.note; });
+    el('notesRow').hidden = !noted;
+    el('done').innerHTML = finished.length ? '<p>' + finished.length + ' of ' + counted.length + ' one-time and each-term steps for this goal marked done.</p>' + list(finished.map(function (s) {
+      return '<li>' + esc(s.name) + (s.stamp ? ' · ' + esc(s.stamp) : '') + (s.rec.date ? ' · ' + esc(nice(s.rec.date)) : '') +
+        (s.rec.note && el('notes').checked ? '<br>' + esc(s.rec.note) : '') + '</li>';
+    })) : '<p>No one-time or each-term steps marked done yet.</p>';
+    if (marked.length) el('done').innerHTML += '<p>Ongoing, marked by me: ' + marked.map(function (s) { return esc(s.name); }).join('; ') + '.</p>';
+
+    var next = obj(L.next), soon = steps.filter(function (s) { return s.due && !s.done; })
+      .sort(function (a, b) { return String(a.due).localeCompare(b.due); });
+    el('next').innerHTML = (next.text ? '<p><b>' + esc(next.text) + '</b>' + (next.by ? ' · ' + (next.by < today() ? 'set for ' : 'due ') + esc(nice(next.by)) : '') + '</p>' : '<p>No next step saved yet.</p>') +
+      (soon.length ? '<h3>Dates I set</h3>' + list(soon.map(function (s) {
+        return '<li>' + esc(s.name) + ' · ' + (s.due < today() ? 'set for ' : 'due ') + esc(nice(s.due)) + '</li>';
+      })) : '');
+
+    var terms = {}, totals = {}, all = 0, entries = obj(L.entries);
+    Object.keys(entries).forEach(function (id) {
+      var e = obj(entries[id]), h = +e.hours;
+      if (e.del || !(h > 0) || !isFinite(h)) return;
+      var t = term(e.date), k = has(KINDS, e.kind) ? e.kind : 'other';
+      var box = terms[t.key] = terms[t.key] || { name: t.name, kinds: {} };
+      box.kinds[k] = (box.kinds[k] || 0) + h;
+      totals[k] = (totals[k] || 0) + h; all += h;
+    });
+    function table(title, kinds) {
+      return '<table><caption>' + esc(title) + '</caption><thead class="sr"><tr><th scope="col">Kind</th><th scope="col">Hours</th></tr></thead><tbody>' +
+        Object.keys(KINDS).filter(function (k) { return kinds[k]; }).map(function (k) {
+          return '<tr><th scope="row">' + KINDS[k] + '</th><td>' + round(kinds[k]) + ' h</td></tr>';
+        }).join('') + '</tbody></table>';
+    }
+    el('hours').innerHTML = all ? Object.keys(terms).sort().reverse().map(function (k) { return table(terms[k].name, terms[k].kinds); }).join('') +
+      table('All terms · ' + round(all) + ' h', totals) : '<p>No hours logged yet.</p>';
+
+    // contacts only: rows with a name and a status. Notes and journal rows are never read out.
+    var people = [];
+    Object.keys(K).forEach(function (step) {
+      var rows = obj(obj(K[step]).rows);
+      Object.keys(rows).forEach(function (id) { var r = obj(rows[id]); if (!r.del && r.who && r.status) people.push(r); });
+    });
+    people.sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
+    el('people').innerHTML = people.length ? list(people.map(function (r) {
+      return '<li>' + esc(r.who) + ' · ' + esc(r.status) + (r.date ? ' · ' + esc(nice(r.date)) : '') + '</li>';
+    })) : '<p>No contacts saved yet.</p>';
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('.head input'), function (box) {
+    function set() { box.closest('section').classList.toggle('off', !box.checked); }
+    box.addEventListener('change', set);
+    set(); // the browser may restore a tick after Back
+  });
+  // copy typed text for paper, so long answers are not cut off by the box
+  function copy() {
+    el('qPrint').textContent = el('q').value.trim() || ' \n\n\n\n';
+    var n = el('name').value.trim();
+    el('namePrint').textContent = n ? 'Name: ' + n : '';
+  }
+  el('q').addEventListener('input', copy);
+  el('name').addEventListener('input', copy);
+  window.addEventListener('beforeprint', copy);
+  el('notes').addEventListener('change', draw);
+  el('print').addEventListener('click', function () { copy(); window.print(); });
+  window.addEventListener('storage', draw);
+  window.addEventListener('pageshow', draw);
+  copy();
+  draw();
+})();
+</script>
+<script>
+(function () {
+  BIOS.requireSession();
+})();
+</script>
+<script src="/BIOS102/course/fit.js"></script>
+</body>
+</html>

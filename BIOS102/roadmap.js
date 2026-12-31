@@ -36,5 +36,7 @@
   }
   goal.addEventListener('change', draw);
   year.addEventListener('change', draw);
+  // goal or year changed somewhere else (another tab, the Back button)
+  window.addEventListener('mypath-draw', draw);
   draw();
 })();

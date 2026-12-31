@@ -54,18 +54,36 @@
     q: 'Name the other seven taxa in hierarchical fashion, from the most inclusive to least inclusive.' }, { type: 'look', prompt: 'Say the eight out loud, top to bottom, without looking.' }];
   B['P2'] = [
     { type: 'act', head: 'Read before you predict', page: 38, btn: 'I read it', say: ['Hypothesis/Prediction Worksheet EXTRA CREDIT (up to 2 points). To be done on CANVAS: Due by the beginning of your lab period NEXT WEEK', 'When setting up your predictions, think about what you have learned about Pilobolus crystallinus: the sporangium (capsule with spores) is discharged as a unit when moisture and light conditions are appropriate. The sticky sporangium is propelled as far as 2 meters, reaching and sticking to grass leaves that will be eaten by an animal –horse, cow or rabbit. The intact sporangia pass through the animal’s digestive tract and are excreted, and the spores germinate in the fresh dung, thus completing the life cycle.'] },
-    { type: 'ask', id: 'h', head: 'Your hypothesis', q: 'Write your hypothesis.' },
-    { type: 'ask', id: 'p', head: 'Your prediction', q: 'Write your prediction.' },
+    { type: 'ask', id: 'h', head: 'Your hypothesis', q: 'Write one general hypothesis: how does light relate to the growth of Pilobolus? Leave the separate parts for your predictions.' },
+    { type: 'ask', id: 'p', head: 'Your prediction: constant light (control)', q: 'What will you see in the dish under constant light? Cover all four: mycelium, sporangiophores, sporangia, and sporangia shot.' },
+    { type: 'ask', id: 'p2', head: 'Your prediction: no light (foil)', q: 'What will you see in the dish under foil? Cover the same four: mycelium, sporangiophores, sporangia, and sporangia shot.' },
     { type: 'look', prompt: 'Look back: does your prediction say what you will see in each dish?' }
+  ];
+
+  // three ideas the manual does not print; answers researched, sources on each step
+  B['IDEAS'] = [
+    { type: 'ask', id: 'q1', head: 'Natural selection', q: 'Who worked out natural selection as the way evolution happens? Then say in one line how it works.',
+      check: '~5bd9bce63e',
+      key: ['~b0f982bda6'],
+      src: ['The Linnean Society, 1858 reading', 'https://www.linnean.org/news/2018/07/01/1st-july-2018-160th-anniversary-of-the-presentation-of-on-the-tendency-of-species-to-form-varieties'] },
+    { type: 'ask', id: 'q2', head: 'Two kinds of reasoning', q: 'Name the reasoning that builds a general idea from many observations. Then name the reasoning that uses a general idea to predict a result. Which one do you use to test a hypothesis?',
+      check: '~5eabc71a99',
+      key: ['~4bd0a63bab'],
+      src: ['OpenStax Biology 2e, 1.1 The Science of Biology', 'https://openstax.org/books/biology-2e/pages/1-1-the-science-of-biology'] },
+    { type: 'ask', id: 'q3', head: 'Hypothesis or prediction?', q: 'Statement 1: Light is related to how Pilobolus shoots its sporangia. Statement 2: If light affects shooting, then more sporangia will land on the lighted side. Which statement is the hypothesis, what is the other one, and how can you tell?',
+      check: '~dacfb9d3e8',
+      key: ['~f32fc0b442'],
+      src: ['OpenStax Biology 2e, 1.1 The Science of Biology', 'https://openstax.org/books/biology-2e/pages/1-1-the-science-of-biology'] },
+    { type: 'look', prompt: 'Say out loud: which of the three could you teach to your lab partner?' }
   ];
 
   // the set-up is a Lab 1 task with nothing to sketch (manual p. 13); its data are collected in the Fungi week
   var W = window.WEEKS[0];
   W.stations.push({ code: 'P1', name: 'Pilobolus set-up', how: 'Set up two dishes for your group. Manual pages 36–37.', labels: [], noDraw: true });
   function words(code, name, how) { return { code: code, name: name, how: how, labels: [], noDraw: true }; }
-  W.stations.unshift(words('TAXA', 'Taxa', 'Lab manual p. 16.'));
+  W.stations.unshift(words('TAXA', 'Taxa', 'Lab manual p. 16.'), words('IDEAS', 'Science ideas', 'Three questions, checked as you go.'));
   W.stations.push(words('P2', 'Pilobolus hypothesis', 'Lab manual p. 38.'));
   W.pages = '15–20, 36–38';
-  window.STEPS[1].unshift(['Taxa', ['TAXA']]);
+  window.STEPS[1].unshift(['Taxa', ['TAXA']], ['Science ideas', ['IDEAS']]);
   window.STEPS[1].push(['Pilobolus set-up', ['P1']], ['Pilobolus hypothesis', ['P2']]);
 })();

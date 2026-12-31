@@ -5,11 +5,19 @@
   BK.week(2, '23–30', [
     ['Chlamydomonas', [{ c: '1.1', n: 'Chlamydomonas', p: 24, g: ['Before you look: will you be able to see its flagella at 40X?'],
       a: [['Make a wet mount', 'Make a wet mount of Chlamydomonas.', 'My wet mount is ready'], ['Find one that stays put', 'Find a cell that is staying in one place and observe with the 40X lens. The flagella are difficult to see at this magnification so consult the textbook for a TEM (Transmission Electron Microscope) picture of their location on each cell.', 'I have a cell in focus']],
-      d: 'Find a cell that is staying in one place and observe with the 40X lens.', l: ['Cell wall', 'Flagella (may not be visible)'] }]],
+      d: 'Find a cell that is staying in one place and observe with the 40X lens.', l: ['Cell wall', 'Flagella (may not be visible)'],
+      t: [{ type: 'ask', id: 'catchall', head: 'The “catch-all” kingdom', q: 'Protista was called the “catch-all” kingdom. What kind of cells do all its members have, and why did so many different organisms end up in it?',
+        check: '~e6f5614847',
+        key: ['~37ba639b21'],
+        src: ['Introduction to Protists (OpenStax text on Lumen)', 'https://courses.lumenlearning.com/suny-mcc-biology2/chapter/introduction-to-protists'] }] }]],
     ['Green colonies', [
       { c: '1.2a', n: 'Scenedesmus', p: 24, g: ['Before you look: will this colony swim?'],
         a: [['Make a wet mount', 'Make a wet mount of Scenedesmus. This small non-motile colony is usually formed by four cells stacked together with spines extending from each end.', 'My wet mount is ready']],
-        d: 'Sketch below using 400X magnification.', dh: 'Sketch at 400X', l: ['Spines (visible on end cells)', 'Individual cell'] },
+        d: 'Sketch below using 400X magnification.', dh: 'Sketch at 400X', l: ['Spines (visible on end cells)', 'Individual cell'],
+        t: [{ type: 'ask', id: 'spines', head: 'What are the spines for?', q: 'Where on the colony are the spines, and how could they help Scenedesmus survive?',
+          check: '~23fa0b10fd',
+          key: ['~f096b13301'],
+          src: ['Aquatic Ecology (2004), spines and grazing in Scenedesmus', 'https://link.springer.com/doi/10.1007/s10452-004-0329-1'] }] },
       { c: '1.2b', n: 'Eudorina', p: 25, g: ['Before you look: how many cells will your colony have?', ['4 to 16', '17 to 64', 'More than 64']],
         a: [['Lower the light', 'These small spherical colonies can vary in size having anywhere between 4 and 64 cells. Reduce the light intensity to be able to see the clear gelatinous envelope that surrounds all the cells of the colony.', 'I see the envelope'], ['Choose a slow one', 'Prepare a wet mount. Observe how they move; choose a slow colony to sketch below using the 40X lens.', 'I have a slow colony']],
         d: 'Choose a slow colony to sketch below using the 40X lens.', dh: 'Sketch at 40X', l: ['Outer envelope of colony (add dotted line if you don’t see a membrane)', 'Individual cells'],
@@ -57,12 +65,12 @@
       R('R1', 'Review: fungi', 34, [
         ['Describe in detail how fungi “feed”; include how fungi digest the food and how they obtain the nutrients.', '~5ef723ca97'],
         ['Most fungi are decomposers (saprobes), but some are parasitic or mutualistic. Differentiate between these three types of heterotrophs.', '~a3bee52b7c'],
-        ['What is a lichen?', '~385397b2a6'],
+        ['What is a lichen?', '~385397b2a6', 34],
         ['What is a mycorrhiza?', '~80eb643d46'],
         ['Name three diseases that fungi cause in humans.', '~3feb5c6b6e'],
         ['What is the commercial use of molds?', '~5b00720ad3'],
         ['What is the commercial use of yeasts?', '~276df49936'],
-        ['Are fungi more related to plants or to animals? Explain the evidence that supports your answer.', '~7a5600e4e2']])]],
+        ['Are fungi more related to plants or to animals? Explain the evidence that supports your answer.', '~84efb68c22', '23 and 33']])]],
     ['Pilobolus results', [{ c: 'II', n: 'Pilobolus results', p: 36, g: ['Look back to your set-up: which dish will have more sporangia shot off toward light?', ['The lighted dish', 'The foil-covered dish', 'No difference']],
       a: [['1. Mycelium', 'Observe the growth of the mycelium: use a stereomicroscope (dissecting scope) and focus beneath the agar surface. Look for thread-like lines coming off the cube of agar you inoculated. If unable to find them ask the instructor for help.', 'I found the threads'],
         ['2. Count the squares', 'Using the supplied transparency grid, count how many squares have mycelia contained in them. Record your observations in Data Sheet Table 1.', 'Counted', null, 37],
@@ -72,6 +80,10 @@
       t: [T('Table 1: your group, after the first week', cols, ['Constant fluorescent light', 'No light'], 'Growth of Pilobolus after FIRST week (INDIVIDUAL GROUP DATA)', 39, 'Light conditions'),
         T('Table 2: pooled class data', cols, ['Constant fluorescent light', 'Constant fluorescent light AVERAGE', 'No light', 'No light AVERAGE'], 'Record data on board to obtain class data!', 40, 'Light conditions'),
         { type: 'act', head: '6 and 7. Clean up', say: ['Clean all work areas with ethanol.', 'At the completion of this exercise, dispose of culture dishes and all other materials in the autoclavable disposal bag. Wash your hands.'], page: 37, btn: 'Bench is clean' },
+        { type: 'ask', id: 'use', head: 'Use it: natural selection', q: 'Spores that land close to the dung are rarely eaten by a grazing animal. Some Pilobolus shoot farther than others. Use natural selection to explain how far shooting could become common.',
+          check: '~9651ddf6a1',
+          key: ['~5363fe660b'],
+          src: ['The life cycle is on lab manual p. 38; natural selection is the Week 1 video, Evolution 101', '/BIOS102/lab.html?w=1&s=pre&at=evolution'] },
         { type: 'act', head: 'The write-up', say: 'Pilobolus Lab Write-Up: (15 points) To be done on CANVAS: Due by the beginning of your lab period NEXT WEEK', page: 40, btn: 'I know when it is due' }] }]]
   ]);
 })();

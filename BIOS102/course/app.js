@@ -44,7 +44,13 @@
     });
     return out;
   }
-  var cards = REVIEW ? WEEKS.reduce(function (a, x) { return a.concat(cardsFor(x.n, 'pre'), cardsFor(x.n, 'post'), benchCards(x.n)); }, []).filter(isDue)
+  // a specimen the student has sketched and compared comes back as its picture, without its name
+  function photoCards(w) {
+    var P = (window.PHOTOS || {})[w] || {};
+    return WEEKS[w - 1].stations.filter(function (s) { return P[s.code]; }).map(function (s) { return { w: w, id: 's.' + s.code, photo: P[s.code], q: 'What is this? Name one feature that tells you.', a: s.name }; });
+  }
+  // Review mixes the weeks, so look-alikes are not met one lab at a time
+  var cards = REVIEW ? mix(WEEKS.reduce(function (a, x) { return a.concat(cardsFor(x.n, 'pre'), cardsFor(x.n, 'post'), benchCards(x.n), photoCards(x.n)); }, []).filter(isDue))
     : stage === 'pre' || stage === 'post' ? cardsFor(n, stage) : [];
   var seen = {}, at = -1;
   function learned(c) { return REVIEW ? !!seen[c.w + c.id] : !!store(c.w).done[c.id]; }
@@ -102,7 +108,7 @@
     var c = cards[at], body;
     if (!c) body = finished();
     else if (c.word) body = '<div class="ask"><div><p>Which word means this?</p><p class="q">' + esc(c.clue) + '</p></div><div><form class="line"><input type="text" id="ans" aria-label="Your word" autocomplete="off" spellcheck="false" placeholder="Type the word"><button class="go">Check</button></form><div id="fb" aria-live="polite"></div></div></div>';
-    else body = '<div class="ask"><p class="q">' + esc(c.q) + '</p><div><textarea id="ans" aria-label="Your answer" placeholder="Say it in your own words. A wrong try still helps."></textarea><div class="line"><span>Show the key. I was:</span><button type="button" data-sure="1">Sure</button><button type="button" data-sure="0">Not sure</button></div><div id="fb" aria-live="polite"></div></div></div>';
+    else body = '<div class="ask">' + (c.photo ? '<div class="refpics"><figure><img src="/BIOS102/course/img/' + c.photo.f + '" alt="Specimen to name"><figcaption>' + esc(c.photo.by) + ', ' + esc(c.photo.lic) + '</figcaption></figure><p class="q">' + esc(c.q) + '</p></div>' : '<p class="q">' + esc(c.q) + '</p>') + '<div><textarea id="ans" aria-label="Your answer" placeholder="Say it in your own words. A wrong try still helps."></textarea><div class="line"><span>Show the key. I was:</span><button type="button" data-sure="1">Sure</button><button type="button" data-sure="0">Not sure</button></div><div id="fb" aria-live="polite"></div></div></div>';
     if (REVIEW) drawNav(0, 'review'); else navSteps();
     app.innerHTML = '<section class="card">' + body + '</section>' + about(c);
     if ($('#skip')) $('#skip').onclick = function () { var next = nextOpen(at < 0 ? 0 : at); cardScreen(next < 0 ? (at + 1) % cards.length : next); };
@@ -126,7 +132,7 @@
       } else rate('The word is <b>' + esc(c.word) + '</b>. You typed “' + esc(typed) + '”. Check the spelling.');
     };
     all('[data-sure]', function (b) {
-      b.onclick = function () { rate((b.dataset.sure === '1' ? '' : '<span class="note">You were not sure: read this twice.</span><br>') + (c.a ? '<b>Answer key:</b> ' + esc(c.a) : 'The lab manual does not print this answer. Check your textbook or ask your instructor.')); };
+      b.onclick = function () { rate((b.dataset.sure === '1' ? '' : '<span class="note">You were not sure: read this twice.</span><br>') + (c.photo ? '<b>' + esc(c.a) + '</b><br><small>' + esc(c.photo.what) + ', <a href="' + esc(c.photo.url) + '" target="_blank" rel="noopener">' + esc(c.photo.src || 'Wikimedia Commons') + '</a></small>' : c.a ? '<b>Answer key:</b> ' + esc(c.a) : 'The lab manual does not print this answer. Check your textbook or ask your instructor.')); };
     });
   }
 
@@ -148,7 +154,22 @@
       var total = v.reduce(function (a, x) { return a + +x; }, 0), e = total / v.length;
       if (!e) { out.textContent = 'The total is zero.'; return; }
       var c = v.reduce(function (a, x) { return a + (x - e) * (x - e) / e; }, 0);
-      out.innerHTML = 'Expected ' + +e.toFixed(2) + ' each. χ² = <b>' + c.toFixed(2) + '</b>. ' + (c > t[2] ? 'Greater than ' + t[2] + ': reject the null hypothesis.' : 'Not greater than ' + t[2] + ': keep the null hypothesis.');
+      // the student works it out first; the answer shows once both are given
+      var mine = store(n).val['c' + i] || {}, no = c > t[2], counts = v.join();
+      if (mine.v !== counts) mine = { v: counts }; // a corrected count is a new problem: ask again
+      if (mine.x === undefined || mine.x === '' || mine.no === undefined) {
+        out.innerHTML = 'Work it out: find the expected number, then χ².<br><label>My χ² <input type="number" step="0.01" min="0" data-chi="' + i + '" value="' + esc(mine.x || '') + '"></label> Compare with ' + t[2] + ', then: <button type="button" data-chino="1">Reject the null</button> <button type="button" data-chino="0">Keep the null</button><br><span class="say" role="status"></span>';
+        var box = out.querySelector('[data-chi]');
+        box.oninput = function () { mine.x = box.value; store(n).val['c' + i] = mine; save(n); };
+        [].forEach.call(out.querySelectorAll('[data-chino]'), function (b) {
+          b.onclick = function () {
+            if (!box.value) { out.querySelector('.say').textContent = 'Type your χ² first.'; return; }
+            mine.x = box.value; mine.no = +b.dataset.chino; store(n).val['c' + i] = mine; save(n); chi();
+          };
+        });
+        return;
+      }
+      out.innerHTML = (Math.abs(+mine.x - c) < 0.05 && !mine.no === !no ? '<b>Yours matches.</b> ' : '<b>Check yours.</b> You had χ² = ' + esc(mine.x) + ' and chose to ' + (mine.no ? 'reject' : 'keep') + ' the null. ') + 'Expected ' + +e.toFixed(2) + ' each. χ² = <b>' + c.toFixed(2) + '</b>. ' + (no ? 'Greater than ' + t[2] + ': reject the null hypothesis.' : 'Not greater than ' + t[2] + ': keep the null hypothesis.');
     });
   }
   function drawn(code) { var x = store(n).st[code]; return !!(x && ((x.pad && x.pad.items && x.pad.items.length) || (x.paper && x.paper.on))); }
@@ -164,6 +185,9 @@
     var S = store(n), s = W.stations[i], d = S.st[s.code] = S.st[s.code] || {}, p = ((window.PHOTOS || {})[n] || {})[s.code], flow = benchSteps(s.code);
     S.at = i; save(n);
     d.seen = d.seen || [];
+    // a checkpoint station gets its coach step just before the last one
+    var cp = (window.CHECKPOINTS || {})[n + ':' + s.code];
+    if (flow && cp) { flow = flow.slice(); flow.splice(flow.length - 1, 0, { type: 'coach', id: 'coach' }); }
     navStations(i);
     var foot = '<div class="line">' + (i ? '<a class="btn" href="' + stationUrl(i - 1) + '">Back: ' + esc(W.stations[i - 1].name) + '</a>' : '') + onward(i) + '</div>';
     var more = !flow && stepIndex(i) === STEPS[n].length - 1 ? extras() : '';
@@ -173,15 +197,23 @@
     } else {
       // a station with nothing to draw (the models) has no drawing step, so its picture sits under the steps
       var look = s.noDraw && p ? '<div class="w101"><details class="card refpics"><summary>🔬 Show the picture</summary>' + figures(p, s) + '</details></div>' : '';
-      app.innerHTML = '<div class="w101"><div class="top"><h1>' + esc(s.name) + ' <em>· In-Lab, Week ' + n + '</em></h1></div></div><div id="flow"></div>' + look + more;
+      app.innerHTML = '<div class="w101"><div class="top"><h1>' + esc(s.name) + ' <em>· In-Lab, Week ' + n + '</em></h1></div></div>' + (cp && cp.cut ? '<p class="wsay">Dissection is done live in the lab with your instructor. Do not cut unless your instructor is with you.</p>' : '') + '<div id="flow"></div>' + look + more;
       window.LabFlow({ host: $('#flow'), steps: flow, state: d.flow = d.flow || {}, save: function () { save(n); }, next: onward(i),
-        draw: function (el) { drawBench(i, el, '', ''); }, must: function (el) { must('in', el); },
+        draw: function (el) { drawBench(i, el, '', '', true); }, must: function (el) { must('in', el); },
+        coach: function (el) { window.CoachStep(el, { week: n, code: s.code, keep: function (v) { if (d.coached !== v) { d.coached = v; save(n); } } }); },
+        coached: function () { return d.coached; },
+        compared: function (ok) { (ok ? got : missed)({ w: n, id: 's.' + s.code }); },
+        // something is on the pad, or tapped off as drawn on paper
+        tried: function () { var p = d.pad || {}, pp = d.paper || {}; return !!(p.base || (p.items || []).length || (pp.ticks || []).some(Boolean) || pp.photo); },
+        pictures: function () { return p ? '<div class="refpics">' + figures(p, s) + '</div>' : ''; },
+        aim: s.noDraw || !s.labels.length ? '' : 'find, sketch and label: ' + s.labels.join(', ') + '.',
         chi: function (el) {
           el.innerHTML = extras();
           el.querySelectorAll('[data-val]').forEach(function (c) { c.oninput = function () { S.val[c.dataset.val] = c.value; save(n); chi(); }; });
           chi();
         },
-        miss: function (id) { missed({ w: n, id: 'b.' + s.code + '.' + id }); }, finish: function () { navStations(i); } });
+        // a step that names a Post-Lab card (r5, p2) sends that card back; any other step sends its own
+        miss: function (id) { missed({ w: n, id: /^[wpr]\d+$/.test(id) ? id : 'b.' + s.code + '.' + id }); }, finish: function () { navStations(i); } });
     }
     all('[data-val]', function (c) { c.oninput = function () { S.val[c.dataset.val] = c.value; save(n); chi(); }; });
     chi();
@@ -194,8 +226,9 @@
     }).join('');
   }
   // the pad beside its tools, as big as the screen allows (BIOS101); the picture comes up on a button (Stephen, Dec 29, 2026)
-  function drawBench(i, host, head, foot) {
-    var s = W.stations[i], d = store(n).st[s.code], p = ((window.PHOTOS || {})[n] || {})[s.code];
+  // closed: in a step-by-step station the picture waits until the sketch is made
+  function drawBench(i, host, head, foot, closed) {
+    var s = W.stations[i], d = store(n).st[s.code], p = closed ? null : ((window.PHOTOS || {})[n] || {})[s.code];
     host.innerHTML = '<section class="card bench">' + head +
       (p ? '<p><button type="button" class="btn" id="showpic" aria-haspopup="dialog">🔬 Show the picture</button></p>' : '') +
       '<div class="drawticks"><p><b>Label these.</b> Tick each one when it is on your drawing.</p><ul class="tick labels">' + s.labels.map(function (l, k) {
@@ -349,9 +382,14 @@
     var host = document.createElement('div'); app.appendChild(host);
     window.Ladder({ host: host, only: only, saved: store(1).ladder, keep: function (v) { store(1).ladder = v; save(1); }, miss: function () { missed({ w: 1, id: 'p0' }); } });
   }
+  function lessonTiles() {
+    return '<div class="tiles">' + LESSONS[n].map(function (x) {
+      return tile(esc(x[0]), '<ul>' + x[2].map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul><p class="pages">Manual pages ' + x[1] + '</p>');
+    }).join('') + '</div>';
+  }
   function lessonScreen() {
     seenStep('preLesson');
-    if (n === 1) { screen('pre', 'preLesson', 'Phylogeny', '', link(url(n, 'pre', '&at=trees'), 'Next: Trees')); return ladder(); }
+    if (n === 1) { screen('pre', 'preLesson', 'Phylogeny', '', link(url(n, 'pre', '&at=trees'), 'Next: Trees')); ladder(); app.insertAdjacentHTML('beforeend', '<div class="w101">' + lessonTiles() + '</div>'); return; }
     screen('pre', 'preLesson', 'Lesson', '<div class="tiles">' + LESSONS[n].map(function (x) {
       return tile(esc(x[0]), '<ul>' + x[2].map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul><p class="pages">Manual pages ' + x[1] + '</p>');
     }).join('') + '</div>', link(url(n, 'pre', '&at=specimens'), 'Next: Specimens'));
@@ -439,14 +477,16 @@
       4: [['mock-quiz-3.html', 'Mock Quiz 3'], ['morphemes-ex4.html', 'Word parts']],
       5: [['homosporous-heterosporous.html', 'Homosporous vs. heterosporous']],
       6: [['study-guide.html', 'Exam 1 study guide'], ['mock-exam.html', 'Exam 1 mock'], ['live.html', 'Live presentation'], ['exercise.html?exam=1', 'Exam 1 review table'], ['game.html?exam=1', 'Exam 1 practice quiz'], ['swipe.html?exam=1', 'Exam 1 photo swipe']],
-      7: [['porifera-cnidaria.html', 'Sponges vs. Stingers'], ['follow-the-sperm.html', 'Follow the Sperm'], ['cnidaria-video-quiz.html', 'Cnidaria video'], ['mock-exam-2.html', 'Exam 2 mock']],
-      8: [['mock-exam-2.html', 'Exam 2 mock'], ['worm-lab-makeup.html', 'Worm lab make-up'], ['files/BIOS102_Mock_Lab_Exam_2_Practice.pdf', 'Exam 2 mock (printable)'], ['exercise.html?exam=2', 'Exam 2 review table'], ['game.html?exam=2', 'Exam 2 practice quiz'], ['swipe.html?exam=2', 'Exam 2 photo swipe']],
+      7: [['porifera-cnidaria.html', 'Sponges vs. Stingers'], ['follow-the-sperm.html', 'Follow the Sperm'], ['cnidaria-video-quiz.html', 'Cnidaria video'], ['mock-exam-2.html', 'Exam 2 mock'], ['exam-3-study-guide.html', 'Exam 3 study guide']],
+      8:[['mock-exam-2.html', 'Exam 2 mock'], ['worm-lab-makeup.html', 'Worm lab make-up'], ['files/BIOS102_Mock_Lab_Exam_2_Practice.pdf', 'Exam 2 mock (printable)'], ['exercise.html?exam=2', 'Exam 2 review table'], ['game.html?exam=2', 'Exam 2 practice quiz'], ['swipe.html?exam=2', 'Exam 2 photo swipe'], ['exam-3-study-guide.html', 'Exam 3 study guide']],
       9: [['exam-3-study-guide.html', 'Exam 3 study guide'], ['mock-exam-3.html', 'Exam 3 mock']],
       10: [['exam-3-study-guide.html', 'Exam 3 study guide'], ['mock-exam-3.html', 'Exam 3 mock']],
       11: [['exam-3-study-guide.html', 'Exam 3 study guide'], ['mock-exam-3.html', 'Exam 3 mock'], ['exercise.html?exam=3', 'Exam 3 review table'], ['game.html?exam=3', 'Exam 3 practice quiz'], ['swipe.html?exam=3', 'Exam 3 photo swipe']]
     };
     var list = [['game.html?ex=' + w, 'Practice quiz'], ['swipe.html?ex=' + w, 'Photo swipe'], ['exercise.html?ex=' + w, 'Comparison table']].concat(more[w] || []);
-    return '<section class="card more"><h2>More practice</h2><p>' + list.map(function (x) { return '<a class="btn" href="/BIOS102/' + x[0] + '">' + x[1] + '</a>'; }).join('') + '</p></section>';
+    var watch = (window.VIDEOS || {})[w] || [];
+    return (watch.length ? '<section class="card more"><h2>Videos and readings</h2><p>' + watch.map(function (x) { return '<a class="btn" href="' + esc(x[0]) + '"' + (x[0].charAt(0) === '/' ? '' : ' target="_blank" rel="noopener"') + '>' + esc(x[1]) + '</a>'; }).join('') + '</p></section>' : '') +
+      '<section class="card more"><h2>More practice</h2><p>' + list.map(function (x) { return '<a class="btn" href="/BIOS102/' + x[0] + '">' + x[1] + '</a>'; }).join('') + '</p></section>';
   }
 
   // laid out like a BIOS101 lab overview: title, three step lists, then the objectives. No filler photos.

@@ -63,17 +63,17 @@ summary{min-height:44px;display:flex;align-items:center;font-weight:700;color:#1
   <div id="all"><div class="path" id="path"></div></div>
   <div id="gap" hidden></div>
 </main>
-<script src="/BIOS102/course/weeks-1-6.js"></script>
-<script src="/BIOS102/course/weeks-7-11.js"></script>
+<script src="/BIOS102/course/weeks-1-6.js?v=1231b"></script>
+<script src="/BIOS102/course/weeks-7-11.js?v=1231c"></script>
 <script src="/BIOS102/course/steps.js?v=1230a"></script>
-<script src="/BIOS102/course/bench-1.js?v=1229i"></script>
-<script src="/BIOS102/course/bench-kit.js?v=1229i"></script>
-<script src="/BIOS102/course/bench-2.js?v=1229i"></script>
-<script src="/BIOS102/course/bench-4.js?v=1230a"></script>
-<script src="/BIOS102/course/bench-7.js?v=1229i"></script>
-<script src="/BIOS102/course/bench-10.js?v=1229i"></script>
+<script src="/BIOS102/course/bench-1.js?v=1231s"></script>
+<script src="/BIOS102/course/bench-kit.js?v=1231g"></script>
+<script src="/BIOS102/course/bench-2.js?v=1231s"></script>
+<script src="/BIOS102/course/bench-4.js?v=1231s"></script>
+<script src="/BIOS102/course/bench-7.js?v=1231s"></script>
+<script src="/BIOS102/course/bench-10.js?v=1231m"></script>
 <script src="/BIOS102/course/photos.js?v=1230a"></script>
-<script src="/BIOS102/course/more-data.js"></script>
+<script src="/BIOS102/course/more-data.js?v=1231v"></script>
 <script>
 (function () {
   'use strict';
@@ -86,11 +86,13 @@ summary{min-height:44px;display:flex;align-items:center;font-weight:700;color:#1
   // pages that belong to one week, besides its steps
   var MORE = {
     2: [['Mock Quiz 2', 'mock-quiz-2.html'], ['Word parts', 'morphemes.html']],
-    3: [['Mock Quiz 2', 'mock-quiz-2.html'], ['Pilobolus data sheet', 'pilobolus.html'], ['Word parts', 'morphemes.html']],
+    3: [['Mock Quiz 2', 'mock-quiz-2.html'], ['Pilobolus data sheet', 'pilobolus.html'], ['Fungus cannon video quiz', 'video-quiz.html?w=3'], ['Word parts', 'morphemes.html']],
     4: [['Mock Quiz 3', 'mock-quiz-3.html'], ['Word parts', 'morphemes-ex4.html']],
     5: [['Homosporous vs. heterosporous', 'homosporous-heterosporous.html'], ['Studio vs. Duplex', 'Studio_vs._Duplex__Homosporous_vs._Heterosporous.html']],
+    6: [['Flowering plant video quiz', 'video-quiz.html?w=6']],
     7: [['Sponges vs. Stingers', 'porifera-cnidaria.html'], ['Sponge systems map', 'sponge-systems.html'], ['Follow the Sperm', 'follow-the-sperm.html'], ['Cnidaria video', 'cnidaria-video-quiz.html'], ['Word parts', 'morphemes-ex7.html']],
-    8: [['Worm lab make-up', 'worm-lab-makeup.html']]
+    8: [['Earthworm video quiz', 'video-quiz.html?w=8'], ['Worm lab make-up', 'worm-lab-makeup.html']],
+    9: [['Clam video quiz', 'video-quiz.html?w=9']]
   };
   // Lab manual check: [manual pages, topic, 2 = on the site | 1 = partly | 0 = not on the site, links or a note]
   // Checked page by page against the printed manual. "On the site" means a screen, card or page covers it.
@@ -206,15 +208,15 @@ summary{min-height:44px;display:flex;align-items:center;font-weight:700;color:#1
   }
   function exam(k, weeks, links) { return stop(' exam', 'exam' + k, '<h2>Lab Exam ' + k + '</h2><span>Covers Weeks ' + weeks + '</span><span>Your instructor gives the date.</span>', row(links)); }
   WEEKS.sort(function (x, y) { return x.n - y.n; });
-  var h = stop('', '', '<h2>Start here</h2>', row([['Course home', ''], ['Sign in', 'signin.html'], ['My Path', 'path.html'], ['One step today', 'help.html'], ['My week, honestly', 'week.html'], ['My grades', 'my-grades.html'], ['Review', 'review.html'], ['My Study Plan', 'plan.html'], ['My Biology Map', 'map.html'], ['My Slides', 'slides.html'], ['Take It With Me', 'keep.html'], ['Search', 'search.html'], ['Pronunciation guide', 'pronounce.html'], ['Live slides', 'live.html']]));
+  var h = stop('', '', '<h2>Start here</h2>', row([['Course home', ''], ['Lab safety and course guide', 'course-info.html'],['Sign in', 'signin.html'], ['My Path', 'path.html'], ['One step today', 'help.html'], ['My week, honestly', 'week.html'], ['My grades', 'my-grades.html'], ['Review', 'review.html'], ['My Study Plan', 'plan.html'], ['My Biology Map', 'map.html'], ['My Slides', 'slides.html'], ['Take It With Me', 'keep.html'], ['Search', 'search.html'], ['Pronunciation guide', 'pronounce.html'], ['Live slides', 'live.html']]));
   WEEKS.forEach(function (w) {
     h += week(w);
     if (w.n === 6) h += exam(1, '1 to 6', [['Study guide', 'study-guide.html'], ['Mock exam', 'mock-exam.html']]);
     if (w.n === 8) h += exam(2, '7 and 8', [['Mock exam', 'mock-exam-2.html']]);
-    if (w.n === 11) h += exam(3, '9 to 11', [['Study guide', 'exam-3-study-guide.html'], ['Mock exam', 'mock-exam-3.html']]);
+    if (w.n === 11) h += exam(3, '7 to 11', [['Study guide', 'exam-3-study-guide.html'], ['Mock exam', 'mock-exam-3.html']]);
   });
   h += stop('', 'research', '<h2>Beyond the labs</h2>', row([['Research Match', 'research-match.html'], ['Research-to-Grant Studio', 'grant-studio.html'], ['Summer Plan', 'summer.html'], ['Application Hub', 'apply.html']]));
-  h += stop('', 'teach', '<h2>Instructors</h2>', row([['Instructors home', 'instructor.html'], ['Gradebook', 'grades.html']]));
+  h += stop('', 'teach', '<h2>Instructors</h2>', row([['Instructors home', 'instructor.html'], ['Gradebook', 'grades.html'], ['Coach queue', 'coach.html']]));
   document.getElementById('path').innerHTML = h;
 
   // "Not finished yet": manual topics not fully covered, then sketch screens with no photo

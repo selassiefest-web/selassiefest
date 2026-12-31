@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><script src="/BIOS102/gate.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1b4d3e">
+<title>Video quiz | BIOS102</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,640&family=Source+Sans+3:wght@400;700&display=swap">
+<link rel="stylesheet" href="/BIOS102/course/course.css?v=1231e">
+</head>
+<body class="course">
+<nav class="nav" aria-label="Course weeks"></nav>
+<main id="app"></main>
+<script src="/BIOS102/course/weeks-1-6.js?v=1231b"></script>
+<script src="/BIOS102/course/weeks-7-11.js?v=1231c"></script>
+<script src="/BIOS102/course/nav.js?v=1230c"></script>
+<script src="/BIOS102/course/vquiz.js?v=1231c"></script>
+<script src="/BIOS102/course/video-quizzes.js?v=1231a"></script>
+<script>
+(function () {
+  'use strict';
+  var all = window.VIDEO_QUIZZES, n = parseInt(new URLSearchParams(location.search).get('w'), 10);
+  if (!all[n]) n = 3;
+  var KEY = 'bios102v2.w' + n, app = document.getElementById('app');
+  // the same saved week the lab pages use, read fresh each time so nothing else in it is lost
+  function week() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
+  drawNav(n, 'week');
+  app.innerHTML = '<div class="w101"><div class="top"><h1>Video quiz <em>· Week ' + n + '</em></h1><a class="btn go" href="/BIOS102/lab.html?w=' + n + '">Back to Week ' + n + '</a></div>' +
+    '<p class="pages">The video stops when there is a question. Practice only: this does not count toward your grade.</p><div id="vq"></div>' +
+    '<p>Other video quizzes: ' + Object.keys(all).filter(function (k) { return +k !== n; }).map(function (k) { return '<a class="btn" href="/BIOS102/video-quiz.html?w=' + k + '">Week ' + k + '</a>'; }).join(' ') + '</p></div>';
+  VideoQuiz({ host: document.getElementById('vq'), parts: all[n], saved: (week().vq || {}).film,
+    keep: function (v) { var S = week(); S.vq = S.vq || {}; S.vq.film = v; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage is full or blocked */ } },
+    done: function () {} });
+})();
+</script>
+<script src="/assets/js/supabase-client.js"></script>
+<script src="/BIOS102/course/sync.js"></script>
+</body>
+</html>

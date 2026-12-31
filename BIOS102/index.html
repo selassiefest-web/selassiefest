@@ -106,7 +106,7 @@ footer p+p{margin-top:6px}footer a{color:#1b4d3e}
 
 <div class="band">
   <section aria-label="All weeks">
-    <div class="pills"><a href="/BIOS102/review.html">Review</a><a href="/BIOS102/plan.html">My Study Plan</a></div>
+    <div class="pills"><a href="/BIOS102/review.html">Review</a><a href="/BIOS102/plan.html">My Study Plan</a><a href="/BIOS102/course-info.html">Lab safety and course guide</a></div>
     <div class="labs" id="labs"></div>
   </section>
 </div>
@@ -116,15 +116,15 @@ footer p+p{margin-top:6px}footer a{color:#1b4d3e}
   <p><a href="/BIOS102/review.html">Review</a> · <a href="/BIOS102/search.html">Search</a> · <a href="/BIOS102/site-map.html">Site Map</a> · <a href="/BIOS102/plan.html">My Study Plan</a> · <a href="/BIOS102/map.html">My Biology Map</a> · <a href="/BIOS102/slides.html">My Slides</a> · <a href="/BIOS102/keep.html">Take It With Me</a> · <a href="/BIOS102/signin.html">Sign in</a></p>
 </footer>
 
-<script src="/BIOS102/course/weeks-1-6.js"></script>
-<script src="/BIOS102/course/weeks-7-11.js"></script>
+<script src="/BIOS102/course/weeks-1-6.js?v=1231b"></script>
+<script src="/BIOS102/course/weeks-7-11.js?v=1231c"></script>
 <script src="/BIOS102/course/steps.js?v=1230a"></script>
-<script src="/BIOS102/course/bench-1.js?v=1229i"></script>
-<script src="/BIOS102/course/bench-kit.js?v=1229i"></script>
-<script src="/BIOS102/course/bench-2.js?v=1229i"></script>
-<script src="/BIOS102/course/bench-4.js?v=1230a"></script>
-<script src="/BIOS102/course/bench-7.js?v=1229i"></script>
-<script src="/BIOS102/course/bench-10.js?v=1229i"></script>
+<script src="/BIOS102/course/bench-1.js?v=1231s"></script>
+<script src="/BIOS102/course/bench-kit.js?v=1231g"></script>
+<script src="/BIOS102/course/bench-2.js?v=1231s"></script>
+<script src="/BIOS102/course/bench-4.js?v=1231s"></script>
+<script src="/BIOS102/course/bench-7.js?v=1231s"></script>
+<script src="/BIOS102/course/bench-10.js?v=1231m"></script>
 <script src="/BIOS102/course/nav.js?v=1230c"></script>
 <script>
 (function () {
@@ -180,10 +180,15 @@ footer p+p{margin-top:6px}footer a{color:#1b4d3e}
 })();
 </script>
 <script>try{if(!(JSON.parse(localStorage.getItem('bios102v2.goal'))||{}).goal)document.querySelectorAll('.me-card a[href="/BIOS102/path.html"]').forEach(function(a){a.textContent='Set your career goal'})}catch(e){document.querySelectorAll('.me-card a[href="/BIOS102/path.html"]').forEach(function(a){a.textContent='Set your career goal'})}</script>
-<script>(function(){try{var n=(JSON.parse(localStorage.getItem('bios102v2.log'))||{}).next,c=document.querySelector('.me-card');if(!n||!n.text||!c)return;var p=document.createElement('p');p.style.cssText='flex-basis:100%;margin:6px 0 0;font-weight:700';p.textContent='My next step: '+n.text+(n.by?' · by '+n.by:'');c.appendChild(p)}catch(e){}})()</script>
-<script>(function(){try{var v=JSON.parse(localStorage.getItem('bios102v2.goal'))||{},c=document.querySelector('.me-card'),g=(v.goal||'unsure')+'.',d=v.due||{};
-var k=Object.keys(d).filter(function(k){return k.indexOf(g)===0&&d[k]&&!(v.done||{})[k]}).sort(function(a,b){return d[a].localeCompare(d[b])})[0];if(!k||!c)return;
-var p=document.createElement('p'),a=document.createElement('a');p.style.cssText='flex-basis:100%;margin:2px 0 0;font-weight:700';a.href='/BIOS102/step.html?s='+k.slice(g.length);a.style.color='inherit';
-a.textContent='Next due: '+((v.dueName||{})[k]||'a step')+' · '+new Date(d[k]+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});p.appendChild(a);c.appendChild(p)}catch(e){}})()</script>
+<script>(function(){try{var n=(JSON.parse(localStorage.getItem('bios102v2.log'))||{}).next,c=document.querySelector('.me-card');if(!n||!n.text||!c)return;var p=document.createElement('p');p.style.cssText='flex-basis:100%;margin:6px 0 0;font-weight:700';var day=/^\d{4}-\d\d-\d\d$/.test(n.by||'')?new Date(n.by+'T12:00:00'):null,late=day&&day<new Date(new Date().setHours(0,0,0,0));p.textContent='My next step: '+n.text+(day?' · '+(late?'you had set ':'by ')+day.toLocaleDateString('en-US',{month:'short',day:'numeric'}):'');c.appendChild(p)}catch(e){}})()</script>
+<script>(function(){try{var v=JSON.parse(localStorage.getItem('bios102v2.goal'))||{},c=document.querySelector('.me-card'),g=(v.goal||'unsure')+'.',d=v.due||{},S={adviser:1,gpa:1,faculty:1,record:1,story:1,summer:1};
+var now=new Date(),m=now.getMonth(),y=now.getFullYear(),term=(m<5?'spring':m<8?'summer':'fall')+y,start=y+(m<5?'-01-01':m<8?'-06-01':'-09-01'),done=v.done||{};
+var k=Object.keys(d).filter(function(k){var s=k.slice(k.indexOf('.')+1),id=S[s]?'all.'+s:k;
+if(!d[k]||!(k.indexOf('all.')===0||(k.indexOf(g)===0&&!(S[s]&&d[id]!==undefined))))return false;
+if(s==='gpa'||s==='faculty'){var t=Object.keys(done).filter(function(x){return x.indexOf(id+'@')===0});if(t.length)return !done[id+'@'+term]&&!(d[k]<start&&t.some(function(x){return done[x]}));
+if(done[k]||done[id])return term!=='fall2026'&&d[k]>=start}
+return !done[k]&&!done[id]}).sort(function(a,b){return d[a].localeCompare(d[b])})[0];if(!k||!c)return;
+var p=document.createElement('p'),a=document.createElement('a');p.style.cssText='flex-basis:100%;margin:2px 0 0;font-weight:700';a.href='/BIOS102/step.html?s='+k.slice(k.indexOf('.')+1);a.style.color='inherit';
+var now=new Date(),late=d[k]<new Date(now-now.getTimezoneOffset()*60000).toISOString().slice(0,10);a.textContent=(late?'Still open: ':'Next due: ')+((v.dueName||{})[k]||'a step')+' · '+new Date(d[k]+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});p.appendChild(a);c.appendChild(p)}catch(e){}})()</script>
 </body>
 </html>

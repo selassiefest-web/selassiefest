@@ -153,13 +153,13 @@
       show(); tick = setInterval(show, 1000);
     };
   }
-  // ---- Mock exam 3: a fresh draw from the Week 9 to 11 words and questions. Practice only, self-marked. ----
+  // ---- Mock exam 3: a fresh draw from the Week 7 to 11 words and questions, the same number from each week. Practice only, self-marked. ----
   function exam3() {
-    var pool = function (key) { return [9, 10, 11].reduce(function (a, n) { var w = WEEKS[n - 1]; return a.concat(key === 'words' ? w.words : w.pre.concat(w.post)); }, []); };
     var draw = function (list, n) { var a = list.slice(), out = []; while (a.length && out.length < n) out.push(a.splice(Math.floor(Math.random() * a.length), 1)[0]); return out; };
-    var words = draw(pool('words'), 10), qs = draw(pool('quest'), 15), right = {};
+    var each = function (n, list) { return draw([7, 8, 9, 10, 11].reduce(function (a, k) { return a.concat(draw(list(WEEKS[k - 1]), n)); }, []), 5 * n); }; // the outer draw mixes the weeks
+    var words = each(2, function (w) { return w.words; }), qs = each(3, function (w) { return w.pre.concat(w.post).filter(function (q) { return q[1]; }); }), right = {}; // a self-marked question needs a key
     var norm = function (s) { return String(s).toLowerCase().replace(/[^a-z]/g, ''); };
-    page('Mock Exam 3', 'Weeks 9 to 11. A new mix each time. Practice only: it never changes your grade.', '<div class="tiles">' +
+    page('Mock Exam 3', 'Weeks 7 to 11. A new mix each time. Practice only: it never changes your grade.', '<div class="tiles">' +
       words.map(function (w, i) { return tile('Word ' + (i + 1), '<p>' + esc(w[1]) + '</p><input type="text" data-w="' + i + '" aria-label="The word" autocomplete="off" spellcheck="false"><p class="mark"></p>'); }).join('') +
       qs.map(function (q, i) { return tile('Question ' + (i + 1), '<p>' + esc(q[0]) + '</p><textarea aria-label="Your answer"></textarea><p class="key" data-k="' + i + '" hidden>' + esc(q[1]) + '</p><p data-m="' + i + '" hidden><button type="button" data-ok="' + i + '">I had it</button> <button type="button" data-no="' + i + '">I missed it</button></p>'); }).join('') +
       '</div><p><button type="button" class="go" id="hand">Show the answers</button> <button type="button" id="new">New mix</button> <b id="score" role="status"></b></p>');

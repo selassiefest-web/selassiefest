@@ -8,7 +8,7 @@
     adviser: { t: 'Meet your pre-health adviser', why: 'One early meeting keeps you from finding a missing course in year 4.',
       how: ['UW–Parkside lists Dr. Bryan Lewis as the contact for pre-medicine, pre-dental and pre-pharmacy. Email to ask for a meeting. For physician assistant, ask who advises.', 'Bring your goal, your courses so far and this dashboard.', 'Ask: what must I take, and in which order?', 'Ask: what do strong applicants from here have by year 3?', 'Write down the answers before you leave.'],
       say: 'Greetings Dr. ____,\nI am a first-year student and my goal is ____. Could we meet for 20 minutes to plan my courses and experiences? I am free ____.\nThank you,\n____',
-      tool: 'journal', prompts: ['What I will ask', 'What I was told', 'What I will do'], src: [['UW–Parkside pre-medicine contact', 'https://www.uwp.edu/learn/programs/premedicine/']] },
+      tool: 'journal', prompts: ['What I will ask', 'What I was told', 'What I will do'], src: [['UW–Parkside pre-medicine contact', 'https://www.uwp.edu/learn/programs/premedicine/', 1], ['pre-dental contact', 'https://www.uwp.edu/learn/programs/dental/', 1], ['pre-pharmacy contact', 'https://www.uwp.edu/learn/programs/pharmacy.cfm', 1]] },
     gpa: { t: 'Protect your science grades', why: 'Early low grades take many later credits to lift. Watch the number every semester.',
       how: ['Put your transcript GPA and credits in first. Check it every semester.', 'Enter each course as you finish it.', 'Tick “science” for biology, chemistry, physics and math.', 'Before a term, ask what you can drop or move if the load is too heavy.', 'Get tutoring in week 3, not week 12.'],
       tool: 'gpa', links: [['My Grades for this course', 'my-grades.html']] },
@@ -27,7 +27,7 @@
     clin: { t: 'Clinical experience', why: 'It shows you, and schools, that you want to work with patients. AAMC says admissions officers look for depth and a long commitment.',
       how: ['List three nearby places: a hospital volunteer office, a free clinic, a hospice or care home. Paid options include nursing assistant, scribe or emergency medical technician.', 'Ask about training, health checks and the shortest commitment.', 'Choose one you can keep for a semester or more.', 'Log your hours each week.'],
       say: 'Greetings,\nI am a student at UW–Parkside preparing for a health career. Do you accept student volunteers? I can commit ____ hours a week for at least one semester.\nThank you,\n____',
-      tool: 'people', who: 'Place', hours: 'clinical', src: [['AAMC: gaining experience', 'https://students-residents.aamc.org/aspiring-docs-fact-sheets-get-experience/five-ways-gain-experience-without-shadowing']] },
+      tool: 'people', who: 'Place', hours: 'clinical', src: [['AAMC: gaining experience', 'https://students-residents.aamc.org/aspiring-docs-fact-sheets-get-experience/five-ways-gain-experience-without-shadowing', 1]] },
     shadow: { t: 'Shadowing', why: 'You see a normal working day before you commit years to it.',
       how: ['Start with people you know: your own clinic, family, faculty, the adviser.', 'Ask for one half day. Expect forms and privacy training.', 'Watch how they speak with people and what fills the day.', 'Send thanks the same day. Log the hours.'],
       say: 'Greetings,\nMy name is ____ and I am a first-year student at UW–Parkside exploring a career as a ____. I would like to observe one at work to understand patient care and the daily job. I understand someone may need to agree to host me. How can an undergraduate find that person at your location, and what are the next steps? I can work around their schedule.\nThank you,\n____',
@@ -36,9 +36,9 @@
       how: ['Choose a need you care about: food, youth, elders, health education.', 'Pick one group and a regular time.', 'Stay at least a year if you can.', 'Take on a small responsibility.'],
       say: 'Greetings,\nI would like to volunteer regularly. I can give ____ hours a week on ____. What do you need most?\nThank you,\n____',
       tool: 'people', who: 'Group', hours: 'service' },
-    hours: { t: 'Patient care hours', why: 'Patient care hours asked by physician assistant programs range from none to 1,000 or more, and some require paid work.',
+    hours: { t: 'Patient care hours', why: 'Physician assistant programs differ: PAEA listings show 160 hours at Augusta University and 1,000 at UNC–Chapel Hill, both requiring paid patient care.',
       how: ['Look at three programs and note each one’s hours and whether they must be paid.', 'Get a certificate if the job needs it: nursing assistant, medical assistant, emergency medical technician.', 'Work part time in school and more in summers.', 'Log every shift.'],
-      tool: 'people', who: 'Employer or program', hours: 'clinical', src: [['PA program listings', 'https://paeaonline.org/']] },
+      tool: 'people', who: 'Employer or program', hours: 'clinical', src: [['PAEA: Augusta University', 'https://paeaonline.org/program/augusta-university', 1], ['PAEA: UNC–Chapel Hill', 'https://paeaonline.org/program/university-of-north-carolina-chapel-hill', 1]] },
     see: { t: 'See pharmacy work up close', why: 'Community, hospital and research pharmacy are very different days.',
       how: ['Ask a pharmacist what they did today and what they wish they had known.', 'Look for a pharmacy technician job or a volunteer role.', 'Note which kind of pharmacy suits you.'],
       say: 'Greetings,\nI am a pre-pharmacy student. Could I ask a pharmacist a few questions about the work, for 15 minutes at a quiet time?\nThank you,\n____',
@@ -47,7 +47,7 @@
       how: ['Pick one: drawing, sculpting, sewing, model building, an instrument.', 'Practice on a regular day.', 'Keep photos of your work and note what improved.'], tool: 'journal', prompts: ['What I practiced and what improved'], hours: 'other' },
     early: { t: 'The Rosalind Franklin pharmacy route', why: 'For Biological Sciences majors, UW–Parkside’s agreement lets you apply to Rosalind Franklin’s Pharm.D. after year 2 and, if accepted, start after year 3. The courses must start now.',
       how: ['Check that your major is Biological Sciences.', 'Ask the pre-health adviser which courses must be done by the end of year 2.', 'Ask the GPA and interview requirements.', 'Put the application date in your next step.', 'Keep a regular route as your second plan.'],
-      tool: 'journal', prompts: ['Requirements I was told', 'My dates'], src: [['UW–Parkside pre-pharmacy', 'https://www.uwp.edu/learn/programs/pharmacy.cfm']] },
+      tool: 'journal', prompts: ['Requirements I was told', 'My dates'], src: [['UW–Parkside pre-pharmacy', 'https://www.uwp.edu/learn/programs/pharmacy.cfm', 1]] },
     lab: { t: 'Join a lab or field project', why: 'Research is learned by doing part of one.',
       how: ['Use Research Match to find a fit.', 'Read one page about their work before writing.', 'Ask what a first-year can do, and how many hours a week.', 'Keep your promised hours.'],
       say: 'Greetings Professor ____,\nI read about your work on ____. I am a first-year student and can give ____ hours a week. Is there a task where I could start?\nThank you,\n____',
@@ -56,26 +56,29 @@
       how: ['Write the same day.', 'Record what you did, what you saw, what went wrong.', 'Never erase. Strike through and note why.', 'Follow your lab’s rules about data.'], tool: 'journal', prompts: ['What I did', 'What I saw', 'What went wrong', 'What is next'] },
     poster: { t: 'Poster or talk', why: 'Explaining your work shows you understand it.',
       how: ['State one question.', 'Show the method in a picture.', 'Show one or two results.', 'Say what it means and what you would do next.', 'Practice aloud for two minutes.'], tool: 'journal', prompts: ['Title', 'Question', 'Method', 'Result', 'What it means'] },
-    mentor: { t: 'Letters for graduate school', why: 'Research letters weigh most, and writers need time.',
+    mentor: { t: 'Letters for graduate school', why: 'People who supervised your research can describe it, and writers need time.',
       how: ['Choose people who supervised your work.', 'Ask at least six weeks before the date.', 'Send your résumé, statement draft and deadlines.', 'Thank them, and tell them the result.'],
       say: 'Greetings Professor ____,\nI am applying to ____ and the letter is due ____. Would you be able to write a strong letter about my work on ____?\nThank you,\n____', tool: 'people', who: 'Writer (initials)' },
     two: { t: 'Try two careers', why: 'Choosing from real days beats choosing from a title.',
       how: ['Talk with or shadow people in two health or science careers.', 'Ask what a normal day is, what training took, and what they would change.', 'Write what you liked and did not.', 'Choose a goal at the top of My Path when ready.'],
       tool: 'journal', prompts: ['Career one', 'Career two', 'What I think now'] }
   };
+  var SUBJECT = { adviser: 'Meeting to plan my courses', faculty: 'Office hours question', clin: 'Student volunteer question', shadow: 'Request to observe', service: 'Volunteering', see: 'Questions about pharmacy work', lab: 'Research question', mentor: 'Letter request' };
   // physician shadowing near Kenosha. Checked on each organization's own page Dec 30, 2026, except those marked "not checked".
   var PLACES = [
-    ['Froedtert South, Kenosha and Pleasant Prairie', 'Closest. We found no shadowing page: call the Kenosha Clinic, 262-656-2011, and ask who arranges student observers. The froedtert.com job shadow form belongs to a different Froedtert group and does not list Kenosha.', 'https://www.froedtertsouth.com/locations/'],
-    ['Aurora Health Care, Kenosha and Racine', 'Its page says to ask Volunteer Services about shadowing: volunteer.services@aah.org. It gives no observerships for academic credit and does not say who is eligible.', 'https://www.aurorahealthcare.org/education/clinician-student-services/shadows-and-observerships'],
-    ['MCW Orthopaedic Surgery, Milwaukee', 'Welcomes college students. Find a provider who agrees to host you, then apply at least 4 weeks ahead: orthojobshadow@mcw.edu. Operating rooms are 18 and over.', 'https://www.mcw.edu/departments/orthopaedic-surgery/education/observers-and-shadowers'],
-    ['MCW Radiology, Milwaukee', 'Welcomes college students 16 and over to observe faculty. Background check and immunization records: radiology@mcw.edu.', 'https://www.mcw.edu/departments/radiology-medical-imaging/education/medical-observers'],
-    ['Lovell Federal Health Care Center, North Chicago', 'We found no student shadowing information on its page. Ask for the education or volunteer office.', 'https://www.va.gov/lovell-federal-health-care-va/'],
-    ['Advocate Condell, Libertyville', 'We found no student shadowing information on its pages. Call 847-362-2900 and ask for volunteer services.', 'https://www.advocatehealth.com/condell/']
+    ['Froedtert South, Kenosha and Pleasant Prairie', 'Closest. We found no shadowing page: call the Kenosha Clinic, 262-656-2011, and ask who arranges student observers. The job shadow form on froedtert.com is headed Froedtert ThedaCare Health South Region and does not mention Kenosha.', 'https://www.froedtertsouth.com/locations/', 1, 'https://www.froedtert.com/health-care-professionals/education/job-shadow-observer'],
+    ['Aurora Health Care, Kenosha and Racine', 'Its page says to ask Volunteer Services about shadowing: volunteer.services@aah.org. It gives no observerships for academic credit and does not say who is eligible.', 'https://www.aurorahealthcare.org/education/clinician-student-services/shadows-and-observerships', 1],
+    ['MCW Orthopaedic Surgery, Milwaukee', 'Welcomes college students. Find a provider who agrees to host you, then apply at least 4 weeks ahead: orthojobshadow@mcw.edu. Operating rooms are 18 and over.', 'https://www.mcw.edu/departments/orthopaedic-surgery/education/observers-and-shadowers', 1],
+    ['MCW Radiology, Milwaukee', 'Welcomes college students 16 and over to observe faculty. Background check and immunization records: radiology@mcw.edu.', 'https://www.mcw.edu/departments/radiology-medical-imaging/education/medical-observers', 1],
+    ['Lovell Federal Health Care Center, North Chicago', 'We found no student shadowing information on its page. Ask for the education or volunteer office.', 'https://www.va.gov/lovell-federal-health-care-va/', 1],
+    ['Advocate Condell, Libertyville', 'We found no student shadowing information on its pages. Call 847-362-2900 and ask for volunteer services.', 'https://www.advocatehealth.com/condell/', 1]
   ];
+  // only on sources opened and found to say what is claimed beside them
+  var CHECKED = ' <span class="src">Checked Dec 31, 2026</span>';
   function placesCard() {
     if (id !== 'shadow' || ['md', 'pa', 'unsure'].indexOf(g) < 0) return '';
     return card('Places near Kenosha', '<ul>' + PLACES.map(function (p, i) {
-      return '<li><b>' + esc(p[0]) + '</b><br>' + esc(p[1]) + '<br><a href="' + p[2] + '" target="_blank" rel="noopener">Their page</a> <button type="button" data-place="' + i + '">Add to my contacts</button></li>';
+      return '<li><b>' + esc(p[0]) + '</b><br>' + esc(p[1]) + '<br><a href="' + p[2] + '" target="_blank" rel="noopener" aria-label="Their page: ' + esc(p[0]) + '">Their page</a>' + (p[4] ? ' · <a href="' + p[4] + '" target="_blank" rel="noopener">froedtert.com form</a>' : '') + (p[3] ? CHECKED : '') + ' <button type="button" data-place="' + i + '" aria-label="Add to my contacts: ' + esc(p[0]) + '">Add to my contacts</button></li>';
     }).join('') + '</ul><p>Being welcome to apply is not a promised place.</p>');
   }
   var COURSES = {
@@ -85,9 +88,9 @@
     pa: ['Anatomy', 'Physiology', 'General biology', 'Microbiology', 'Biochemistry', 'General chemistry', 'Organic chemistry', 'Statistics', 'Psychology', 'Genetics', 'Medical terminology', 'English or writing']
   };
   var TEST = {
-    md: { name: 'MCAT', how: ['Finish the science courses it draws on first.', 'It has four parts: chemistry and physics; critical analysis and reading; biology and biochemistry; psychology and sociology.', 'Take a full practice test to find your start.', 'Set a study schedule in weekly hours, then pick the test date.'], src: [['AAMC', 'https://students-residents.aamc.org/']] },
-    dent: { name: 'DAT', how: ['Most students take it after their third year.', 'Take it at least a year before you want to start dental school.', 'Plan your first try early enough for a second: wait 60 days between tries, no more than four in 12 months, and after three tries you need permission.', 'Set weekly study hours, then pick the date.'], src: [['ADEA: admissions', 'https://www.adea.org/godental/Apply/admissions-process']] },
-    pa: { name: 'GRE, PA-CAT or none', how: ['List your programs and the test each asks for.', 'Some ask for none; some ask for another, such as CASPer.', 'Set weekly study hours, then pick the date.'], src: [['PA program listings', 'https://paeaonline.org/']] }
+    md: { name: 'MCAT', how: ['Finish the science courses it draws on first.', 'It has four parts: chemistry and physics; critical analysis and reading; biology and biochemistry; psychology and sociology.', 'Take a full practice test to find your start.', 'Set a study schedule in weekly hours, then pick the test date.'], src: [['AAMC: the four MCAT sections', 'https://students-residents.aamc.org/whats-mcat-exam/publication-chapters/whats-mcat-exam', 1]] },
+    dent: { name: 'DAT', how: ['The ADA says to take it in spring of junior year or the summer right after.', 'Take it after the courses it covers.', 'Plan your first try early enough for a second: wait 60 days between tries, no more than four in 12 months, and after three tries you must apply for permission.', 'Set weekly study hours, then pick the date.'], src: [['ADA: when to take the DAT and retest rules', 'https://www.ada.org/en/education-careers/dental-admission-test', 1]] },
+    pa: { name: 'GRE, PA-CAT or none', how: ['List your programs and the test each asks for.', 'Some ask for none (UNC–Chapel Hill lists none); some ask for others, such as CASPer (Augusta University).', 'Set weekly study hours, then pick the date.'], src: [['PAEA: UNC–Chapel Hill', 'https://paeaonline.org/program/university-of-north-carolina-chapel-hill', 1], ['PAEA: Augusta University', 'https://paeaonline.org/program/augusta-university', 1]] }
   };
 
   function load(k) { try { var v = JSON.parse(localStorage.getItem(k)); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } }
@@ -96,17 +99,60 @@
   function today() { var d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
   function uid() { return Date.now().toString(36) + Math.floor(Math.random() * 1000); }
 
+  // Items every career goal has: kept as "all.<step>" so they survive a change of goal. Same rule in goal.js and kit.js.
+  var SHARED = ['adviser', 'gpa', 'faculty', 'record', 'story', 'summer'];
+  var ONGOING = ['clin', 'shadow', 'service', 'hours', 'hands', 'lab', 'record', 'story', 'notebook'];
+  var TERMLY = ['gpa', 'faculty'];
+  function kindOf(step) { return ONGOING.indexOf(step) >= 0 ? 'ongoing' : TERMLY.indexOf(step) >= 0 ? 'term' : 'once'; }
+  function keyOf(step, goal) { return (SHARED.indexOf(step) >= 0 ? 'all' : goal || 'unsure') + '.' + step; }
+  // Jan to May spring, Jun to Aug summer, Sep to Dec fall
+  function term() { var d = new Date(), m = d.getMonth(); return (m < 5 ? 'spring' : m < 8 ? 'summer' : 'fall') + d.getFullYear(); }
+  function termName() { return term().replace(/(\d+)$/, ' $1'); }
+  // copies old "<goal>.<step>" marks of shared items to "all.<step>"; the old ones are left in place. True if anything changed.
+  function migrate(v) {
+    var changed = false, done = v.done = v.done || {}, due = v.due || {}, names = v.dueName || {};
+    var goals = [v.goal || 'unsure', 'md', 'dent', 'pharm', 'pa', 'sci', 'unsure'];
+    SHARED.forEach(function (step) {
+      var all = 'all.' + step;
+      if (done[all] === undefined && goals.some(function (g) { return done[g + '.' + step]; })) { done[all] = 1; changed = true; }
+      if (due[all] === undefined) {
+        var from = goals.map(function (g) { return g + '.' + step; }).filter(function (k) { return due[k]; });
+        // the date under the goal now chosen, otherwise the earliest
+        var k = from[0] === goals[0] + '.' + step ? from[0] : from.sort(function (a, b) { return due[a].localeCompare(due[b]); })[0];
+        if (k) { v.due = due; due[all] = due[k]; if (names[k]) { v.dueName = names; names[all] = names[k]; } changed = true; }
+      }
+    });
+    // a term item: the tick belongs to one term. done["all.gpa"] only mirrors this term, for pages that read it.
+    TERMLY.forEach(function (step) {
+      var all = 'all.' + step, has = Object.keys(done).some(function (k) { return k.indexOf(all + '@') === 0; });
+      // a tick saved before terms were stamped was made in fall 2026, whenever it is first read
+      if (!has) { if (!done[all]) return; done[all + '@fall2026'] = 1; changed = true; }
+      var now = done[all + '@' + term()] ? 1 : 0;
+      if (done[all] !== now) { done[all] = now; changed = true; }
+    });
+    return changed;
+  }
+  // written a few seconds late, so sync.js can first bring down a newer copy from the account
+  setTimeout(function () {
+    try { var v = JSON.parse(localStorage.getItem('bios102v2.goal')); if (v && migrate(v)) localStorage.setItem('bios102v2.goal', JSON.stringify(v)); } catch (e) {}
+  }, 5000);
+  function goalData() { var v = load('bios102v2.goal'); migrate(v); return v; }
+  function keepGoal(v) { localStorage.setItem('bios102v2.goal', JSON.stringify(v)); }
+
   var goal = load('bios102v2.goal'), g = goal.goal || 'unsure';
   var id = (location.search.match(/[?&]s=([a-z]+)/) || [])[1];
   var kit = K[id];
   if (id === 'prereq') kit = { t: 'Plan your required courses', why: 'Courses come in chains. One missed term can move your application a year.',
     how: ['Mark each course: planned, taking or done.', 'Put a term beside each one.', 'Check the order with your adviser.', 'Check each school’s own list: they differ.'], tool: 'courses' };
+  if (id === 'prereq' && g === 'dent') kit.src = [['ADEA: usually at least a year each of biology, general and organic chemistry, and physics', 'https://www.adea.org/GoDental/health-professions-advisors/preparing-to-apply/application-timeline', 1]];
+  if (id === 'prereq' && g === 'pharm') kit.src = [['PharmCAS: the PCAT is no longer used', 'https://www.pharmcas.org/application-instructions/standardized-tests', 1]];
   if (id === 'test') { var tt = TEST[g] || TEST.md; kit = { t: 'Entrance test: ' + tt.name, why: 'A test date chosen early sets your study plan and your application date.', how: tt.how, tool: 'test', src: tt.src }; }
   if (!kit) { location.replace('/BIOS102/path.html'); return; }
 
-  var all = load('bios102v2.kit');
-  all[id] = all[id] || {};
-  var rows = all[id].rows = all[id].rows || {}, f = all[id].f = all[id].f || {};
+  var all, rows, f;
+  // re-read before every use: all steps share one record, and another tab may have saved since this page opened
+  function fresh() { all = load('bios102v2.kit'); all[id] = all[id] || {}; rows = all[id].rows = all[id].rows || {}; f = all[id].f = all[id].f || {}; }
+  fresh();
   function save() { localStorage.setItem('bios102v2.kit', JSON.stringify(all)); }
   function live(o) { return Object.keys(o).map(function (k) { var r = o[k]; r.id = k; return r; }).filter(function (r) { return !r.del; }).sort(function (a, b) { return String(b.date).localeCompare(a.date) || b.id.localeCompare(a.id); }); }
   function card(title, body, idAttr) { return '<div class="card"' + (idAttr ? ' id="' + idAttr + '"' : '') + '><h3>' + title + '</h3>' + body + '</div>'; }
@@ -163,14 +209,14 @@
     },
     resume: function () {
       var log = load('bios102v2.log').entries || {}, KINDS = { clinical: 'Clinical or patient care', shadow: 'Shadowing', research: 'Research', service: 'Community service', work: 'Work or leadership', other: 'Other' };
-      var list = live(log);
+      var list = live(log).filter(function (e) { return !e.done; });
       return card('My résumé', Object.keys(KINDS).map(function (k) {
         var l = list.filter(function (e) { return e.kind === k; });
         if (!l.length) return '';
         var h = l.reduce(function (n, e) { return n + (+e.hours || 0); }, 0);
         return '<p><b>' + KINDS[k] + ' · ' + Math.round(h * 10) / 10 + ' h</b></p><ul>' + l.map(function (e) { return '<li>' + esc(e.date) + ' · ' + esc(e.what) + (e.who ? ' · ' + esc(e.who) : '') + '</li>'; }).join('') + '</ul>';
       }).join('') || '<p>Add entries to your experience log and they appear here.</p>') +
-        card('Also list', '<textarea data-f="also" rows="5" maxlength="2000" placeholder="Education, skills, awards, certificates">' + esc(f.also) + '</textarea>') +
+        card('Also list', '<textarea data-f="also" aria-label="Also list" rows="5" maxlength="2000" placeholder="Education, skills, awards, certificates">' + esc(f.also) + '</textarea>') +
         card('Add an experience', hoursForm(Object.keys(KINDS), KINDS));
     }
   };
@@ -185,57 +231,119 @@
     return card('My hours · ' + Math.round(h * 10) / 10, hoursForm([kit.hours]) + '<ul>' + l.map(function (e) { return '<li>' + esc(e.date) + (+e.hours ? ' · ' + esc(e.hours) + ' h' : '') + ' · ' + esc(e.what) + '</li>'; }).join('') + '</ul>');
   }
 
+  var kind = kindOf(id), key = keyOf(id, g);
+  var ics = document.createElement('button');
+  ics.type = 'button'; ics.className = 'noprint'; ics.textContent = 'Add to phone calendar';
+  el('due').parentNode.parentNode.appendChild(ics);
+  function showIcs() { ics.style.display = el('due').value ? '' : 'none'; }
+  ics.addEventListener('click', function () { if (window.ICS && el('due').value) window.ICS.download(kit.t, el('due').value); });
+
+  // once: tick. term: tick for this term. ongoing: no tick, except to show or undo an old one.
+  function showDone(v) {
+    var box = el('done'), label = box.parentNode;
+    box.checked = !!v.done[kind === 'term' ? key + '@' + term() : key];
+    if (kind === 'term') label.lastChild.textContent = ' Done for ' + termName();
+    if (kind === 'ongoing') {
+      label.lastChild.textContent = ' You said so';
+      label.style.display = box.checked ? '' : 'none';
+    }
+  }
+  function doneCard(v) {
+    if (kind !== 'once') return '';
+    return card('What happened (optional)', '<form><label>Date<input data-at type="date" value="' + esc((v.at || {})[key]) + '"></label><label class="wide">Who you met, what was agreed<input data-agreed maxlength="160" value="' + esc((v.note || {})[key]) + '"></label></form>');
+  }
+
+  // a term step's date from before this term is finished if that term was ticked
+  function dueNow(v) {
+    var d = (v.due || {})[key] || '';
+    if (kind !== 'term' || !d) return d;
+    var n = new Date(), m = n.getMonth(), start = n.getFullYear() + (m < 5 ? '-01-01' : m < 8 ? '-06-01' : '-09-01');
+    return d < start && Object.keys(v.done || {}).some(function (k) { return k.indexOf(key + '@') === 0 && v.done[k]; }) ? '' : d;
+  }
+
   function draw() {
-    var key = g + '.' + id;
+    fresh();
+    var v = goalData();
     el('title').textContent = kit.t;
-    el('done').checked = !!(load('bios102v2.goal').done || {})[key];
-    el('due').value = (load('bios102v2.goal').due || {})[key] || '';
+    showDone(v);
+    el('due').value = dueNow(v);
+    showIcs();
     document.title = kit.t + ' | BIOS102';
     var how = '<p>' + esc(kit.why) + '</p><ol>' + kit.how.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>';
     var links = (kit.links || []).map(function (l) { return '<a href="/BIOS102/' + l[1] + '">' + esc(l[0]) + '</a>'; }).join('');
-    var src = (kit.src || []).map(function (l) { return '<a href="' + l[1] + '" target="_blank" rel="noopener">' + esc(l[0]) + '</a>'; }).join(' · ');
+    var src = (kit.src || []).map(function (l) { return '<a href="' + l[1] + '" target="_blank" rel="noopener">' + esc(l[0]) + '</a>' + (l[2] ? CHECKED : ''); }).join(' · ');
     el('cards').innerHTML = '<div class="col">' + card('How to do it', how + (links ? '<p class="links">' + links + '</p>' : '') + (src ? '<p class="src">Source: ' + src + '</p>' : '')) +
-      (kit.say ? card('Words you can use', '<textarea id="say" rows="8" aria-label="Words you can use">' + esc(f.say || kit.say) + '</textarea><p class="links"><button type="button" id="copy">Copy</button></p>') : '') + '</div>' +
+      (kit.say ? card('Words you can use', '<textarea id="say" rows="8" aria-label="Words you can use">' + esc(f.say || kit.say) + '</textarea><p class="links"><button type="button" id="copy">Copy</button><button type="button" id="mail">Open in email</button></p>') : '') + doneCard(v) + '</div>' +
       '<div class="col">' + placesCard() + (TOOLS[kit.tool] ? TOOLS[kit.tool]() : '') + '</div>' + (kit.hours ? '<div class="col">' + hoursCard() + '</div>' : '');
   }
 
   var main = el('cards');
+  function all$(sel) { return Array.prototype.slice.call(main.querySelectorAll(sel)); }
+  function focus(x) { if (x) x.focus(); }
+  function field(n) { var f = all$('form')[n]; return f && f.querySelector('input:not([type=hidden]),select,textarea'); }
   main.addEventListener('submit', function (e) {
     e.preventDefault();
-    var form = e.target, v = {};
+    fresh();
+    var form = e.target, v = {}, n = all$('form').indexOf(form);
+    // spaces alone do not fill a required box
+    var blank = Array.prototype.filter.call(form.elements, function (x) { return x.required && !x.value.trim(); })[0];
+    if (blank) { blank.value = ''; blank.focus(); return; }
     Array.prototype.forEach.call(form.elements, function (x) { if (x.name) v[x.name] = x.type === 'checkbox' ? (x.checked ? 1 : 0) : x.value.trim(); });
     if (form.hasAttribute('data-log')) {
       var log = load('bios102v2.log'); log.entries = log.entries || {}; log.entries[uid()] = v;
       localStorage.setItem('bios102v2.log', JSON.stringify(log));
     } else if (form.hasAttribute('data-add')) { v.date = v.date || today(); rows[uid()] = v; save(); }
     draw();
+    focus(field(n));
   });
   main.addEventListener('change', function (e) {
     var t = e.target;
+    fresh();
+    if (t.hasAttribute('data-at') || t.hasAttribute('data-agreed')) {
+      var v = goalData(), field = t.hasAttribute('data-at') ? 'at' : 'note';
+      v[field] = v[field] || {}; v[field][key] = t.value.trim(); keepGoal(v);
+      return;
+    }
     if (t.dataset.f) f[t.dataset.f] = t.value;
     else if (t.dataset.course) { var r = f[t.dataset.course] = f[t.dataset.course] || {}; r[t.dataset.k] = t.value; }
-    else if (t.dataset.status) rows[t.dataset.status].status = t.value;
+    else if (t.dataset.status) (rows[t.dataset.status] || {}).status = t.value;
     else if (t.id === 'say') f.say = t.value;
     else return;
     save();
-    if (kit.tool === 'gpa' && t.dataset.f) draw();
+    // after Tab has moved on, redraw and go back to wherever the focus is
+    if (kit.tool === 'gpa' && t.dataset.f) setTimeout(function () {
+      var at = all$('input,select,textarea,button,a').indexOf(document.activeElement);
+      draw();
+      focus(all$('input,select,textarea,button,a')[at]);
+    }, 0);
   });
   main.addEventListener('click', function (e) {
     var t = e.target;
+    fresh();
     if (t.id === 'copy') { el('say').select(); (navigator.clipboard ? navigator.clipboard.writeText(el('say').value) : Promise.reject()).then(function () { t.textContent = 'Copied'; }, function () { t.textContent = document.execCommand('copy') ? 'Copied' : 'Select and copy'; }); }
+    if (t.id === 'mail') window.location.href = 'mailto:?subject=' + encodeURIComponent(SUBJECT[id] || kit.t) + '&body=' + encodeURIComponent(el('say').value.replace(/\r?\n/g, '\r\n'));
     var p = t.getAttribute('data-place');
-    if (p !== null) { rows[uid()] = { who: PLACES[p][0], status: 'To contact', date: today(), note: '' }; save(); draw(); }
+    if (p !== null) { rows[uid()] = { who: PLACES[p][0], status: 'To contact', date: today(), note: '' }; save(); draw(); focus(main.querySelector('[data-place="' + p + '"]')); }
     var d = t.getAttribute('data-del');
-    if (d && window.confirm('Remove this entry?')) { rows[d] = { del: 1 }; save(); draw(); }
+    if (d && window.confirm('Remove this entry?')) {
+      var at = all$('[data-del]').indexOf(t);
+      rows[d] = { del: 1 }; save(); draw();
+      var left = all$('[data-del]');
+      if (left.length) focus(left[Math.min(at, left.length - 1)]); else focus(main.querySelector('form[data-add] input, form[data-add] select'));
+    }
   });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) draw(); });
   el('due').addEventListener('change', function () {
-    var v = load('bios102v2.goal'), key = g + '.' + id; v.due = v.due || {}; v.dueName = v.dueName || {};
+    var v = goalData(); v.due = v.due || {}; v.dueName = v.dueName || {};
     v.due[key] = this.value; v.dueName[key] = kit.t;
-    localStorage.setItem('bios102v2.goal', JSON.stringify(v));
+    keepGoal(v);
+    showIcs();
   });
   el('done').addEventListener('change', function () {
-    var v = load('bios102v2.goal'); v.done = v.done || {}; v.done[g + '.' + id] = this.checked ? 1 : 0;
-    localStorage.setItem('bios102v2.goal', JSON.stringify(v));
+    var v = goalData(), on = this.checked ? 1 : 0;
+    if (kind === 'term') v.done[key + '@' + term()] = on;
+    v.done[key] = on;
+    keepGoal(v);
   });
   draw();
 })();

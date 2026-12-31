@@ -50,9 +50,9 @@ button{width:auto;border-color:#1b4d3e;color:#1b4d3e;background:#fffcf6;font-wei
   <div class="card"><h2>What the research says</h2>
     <ul>
       <li><b>Study time.</b> A credit hour is built on one hour in class and at least two outside it each week. 15 credits is about 45 hours. <a href="https://www.ecfr.gov/current/title-34/subtitle-B/chapter-VI/part-600" target="_blank" rel="noopener">Federal definition</a></li>
-      <li><b>Sleep.</b> Adults need at least 7 hours. <b>Movement:</b> about 150 minutes a week, plus strength work on 2 days. <a href="https://www.cdc.gov/physical-activity-basics/guidelines/adults.html" target="_blank" rel="noopener">CDC</a></li>
+      <li><b>Sleep.</b> Adults need at least 7 hours. <b>Movement:</b> about 150 minutes a week, plus strength work on 2 days. <a href="https://www.cdc.gov/physical-activity-basics/guidelines/adults.html" target="_blank" rel="noopener">CDC: activity</a> · <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">CDC: sleep</a></li>
       <li><b>Phones and laptops in class.</b> In an experiment, students who multitasked during a lecture scored lower, and so did students who could see their screens. <a href="https://news.yorku.ca/2013/03/13/multitasking-on-laptop-impedes-classroom-learning-york-u-study-shows/" target="_blank" rel="noopener">York University, 2013</a></li>
-      <li><b>Cutting social media.</b> Mixed. A two-week trial of a 30-minute daily cap lowered anxiety and loneliness; later experiments found no benefit, and most people did not keep the cap. Try it for yourself. <a href="https://www.sciencedaily.com/releases/2023/06/230614220707.htm" target="_blank" rel="noopener">The trial</a></li>
+      <li><b>Cutting social media.</b> Mixed. A two-week trial of a 30-minute daily cap lowered anxiety and loneliness; a 2026 set of four studies trying to repeat such results found no benefit, and most people did not keep the limit. Try it for yourself. <a href="https://www.sciencedaily.com/releases/2023/06/230614220707.htm" target="_blank" rel="noopener">The trial</a> · <a href="https://doi.org/10.1177/21677026261466634" target="_blank" rel="noopener">The 2026 studies</a></li>
     </ul></div>
 </div>
 </main>
@@ -77,15 +77,21 @@ button{width:auto;border-color:#1b4d3e;color:#1b4d3e;background:#fffcf6;font-wei
       (phone ? '<p class="big">Your phone takes ' + Math.round(phone) + ' hours a week, about ' + Math.round(phone * 15) + ' in a 15-week semester.</p><p>Some of that is useful and some overlaps with other things. You know which.</p>' : '') +
       (sleep && n('sleep') < 7 ? '<p class="warn">You are sleeping under 7 hours. Fix this first.</p>' : '');
   }
-  el('changes').innerHTML = CHANGES.map(function (c, i) { return '<li>' + c + ' <button type="button" data-i="' + i + '">Choose</button></li>'; }).join('');
+  // a daily habit, kept with this page's numbers; it is not the next step on My Path
+  function habits() {
+    el('changes').innerHTML = CHANGES.map(function (c, i) {
+      var on = S.habit === c;
+      return '<li>' + (on ? '<b>' + c + '</b>' : c) + ' <button type="button" data-i="' + i + '" aria-pressed="' + on + '" aria-label="' + (on ? 'Chosen for this week: ' : 'Choose: ') + c + '">' + (on ? 'Chosen for this week' : 'Choose') + '</button></li>';
+    }).join('');
+  }
+  habits();
   el('changes').onclick = function (e) {
     var i = e.target.getAttribute('data-i');
     if (i === null) return;
-    var log = load('bios102v2.log'), d = new Date(Date.now() + 7 * 864e5);
-    if (log.next && log.next.text && !window.confirm('Replace your next step: ' + log.next.text + '?')) return;
-    log.next = { text: CHANGES[i], by: new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10) };
-    localStorage.setItem('bios102v2.log', JSON.stringify(log));
-    e.target.textContent = 'This is my next step';
+    S.habit = CHANGES[i];
+    localStorage.setItem(KEY, JSON.stringify(S));
+    habits();
+    el('changes').querySelector('[data-i="' + i + '"]').focus();
   };
   el('f').addEventListener('input', function () { IDS.forEach(function (k) { S[k] = el(k).value; }); localStorage.setItem(KEY, JSON.stringify(S)); draw(); });
   el('f').onsubmit = function (e) { e.preventDefault(); };

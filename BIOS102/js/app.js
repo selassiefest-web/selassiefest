@@ -135,7 +135,7 @@ window.BIOS = (() => {
   const EXAM_RANGES = [
     { number: 1, label: 'Exam 1 Master Table', range: [1, 6], storageId: 9001 },
     { number: 2, label: 'Exam 2 Master Table', range: [7, 8], storageId: 9002 },
-    { number: 3, label: 'Exam 3 Master Table', range: [9, 999], storageId: 9003 },
+    { number: 3, label: 'Exam 3 Master Table', range: [7, 999], storageId: 9003 },
   ];
 
   function getExamRanges() {
@@ -280,6 +280,31 @@ window.BIOS = (() => {
     const v = d ? d[EXTRA.key] : null;
     return typeof v === 'number' && isFinite(v) ? Math.max(0, Math.min(EXTRA.max, v)) : 0;
   }
+  // Lowest quiz dropped (the Canvas rule), for every gradebook after Fall 2026. Fall 2026 was graded and finalized with
+  // all seven quizzes counted, so it is listed here and never changes. A page names its gradebook with setGradebook;
+  // until it does, or if the name is missing, nothing is dropped.
+  const ALL_QUIZZES_COUNT = ['BIOS 102 L082 - Fall 2026'];
+  let quizDrop = false;
+  function setGradebook(name) { const n = String(name || '').trim(); quizDrop = !!n && ALL_QUIZZES_COUNT.indexOf(n) < 0; }
+  function dropsQuiz() { return quizDrop; }
+  // The one quiz that does not count: a quiz with no score yet, otherwise the lowest percent. An excused quiz is already
+  // out of the course, and a student's only quiz is never dropped. Returns the item itself, or null.
+  function droppedQuiz(d) {
+    if (!quizDrop || !d || !Array.isArray(d.items)) return null;
+    const qs = d.items.filter((it) => it.g === 'quizzes' && !it.x && it.p > 0);
+    if (qs.length < 2) return null;
+    const rank = (it) => (typeof it.s === 'number' && isFinite(it.s) ? it.s / it.p : -1);
+    return qs.reduce((low, it) => (rank(it) < rank(low) ? it : low));
+  }
+  // Points the drop takes out of the whole course, given the full list of its items.
+  function dropPoints(items) {
+    const ps = quizDrop ? (items || []).filter((it) => (it.gk || it.g) === 'quizzes' && it.p > 0).map((it) => it.p) : [];
+    return ps.length > 1 ? Math.min.apply(null, ps) : 0;
+  }
+  // What-if totals: change(item) returns a replacement item, or nothing to keep it. The drop is worked out again.
+  function cvWith(d, change) {
+    return cvFromData(Object.assign({}, d, { items: d.items.map((it, i) => change(it, i) || it) }));
+  }
   function cvFromData(d) {
     const t = baseTotals(d), e = extraOf(d);
     if (!t) return null;
@@ -292,9 +317,10 @@ window.BIOS = (() => {
     const ok = (v) => typeof v === 'number' && isFinite(v);
     const g = {};
     ['assignments', 'participation', 'labs', 'quizzes', 'exams'].forEach((k) => { g[k] = { cp: 0, cd: 0, fp: 0, fd: 0 }; });
+    const drop = droppedQuiz(d);
     items.forEach((it) => {
       const x = g[it.g];
-      if (!x || it.x) return;
+      if (!x || it.x || it === drop) return;
       x.fd += it.p;
       if (ok(it.s)) { x.cp += it.s; x.cd += it.p; x.fp += it.s; }
     });
@@ -313,7 +339,7 @@ window.BIOS = (() => {
   }
 
   return {
-    cvFromData, EXTRA,
+    cvFromData, EXTRA, setGradebook, dropsQuiz, droppedQuiz, dropPoints, cvWith,
     loadGradeScale, getGradeScale, setGradeScaleLocal, bandOf, fmtGrade, clampNum, scaleText,
     getSession, setSession, clearSession, requireSession, mountTopbar, cleanBackup, logout,
     escapeHtml, humanizeKey, getExercises, getExercise,

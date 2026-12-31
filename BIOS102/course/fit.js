@@ -195,7 +195,7 @@
       var P = window.PHOTOS || {}, q = new URLSearchParams(location.search), wk = +(q.get('w') || q.get('ex'));
       // each page shows the specimens of its own lab
       var LABS = { 'sponge-systems': [7], 'porifera-cnidaria': [7], 'cnidaria-video-quiz': [7], 'morphemes-ex7': [7], 'follow-the-sperm': [7], 'morphemes-ex4': [4], 'mock-quiz-2': [2, 3], 'mock-quiz-3': [4],
-        pilobolus: [3], 'Studio_vs._Duplex__Homosporous_vs._Heterosporous': [5], 'homosporous-heterosporous': [5], live: [6], 'worm-lab-makeup': [8], 'mock-exam-2': [7, 8], 'exam-3-study-guide': [9, 10, 11], 'mock-exam': [1, 2, 3, 4, 5, 6], 'study-guide': [1, 2, 3, 4, 5, 6] };
+        pilobolus: [3], 'Studio_vs._Duplex__Homosporous_vs._Heterosporous': [5], 'homosporous-heterosporous': [5], live: [6], 'worm-lab-makeup': [8], 'mock-exam-2': [7, 8], 'exam-3-study-guide': [7, 8, 9, 10, 11], 'mock-exam': [1, 2, 3, 4, 5, 6], 'study-guide': [1, 2, 3, 4, 5, 6] };
       var keys = P[wk] ? [wk] : LABS[location.pathname.split('/').pop().replace('.html', '')] || Object.keys(P);
       keys.forEach(function (k) { Object.keys(P[k]).forEach(function (c) { photos.push(P[k][c]); }); });
       // a different starting picture on each page, the same every visit

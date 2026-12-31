@@ -1,0 +1,77 @@
+/* Video quizzes for weeks 3, 6, 8 and 9, shown by video-quiz.html?w=N. Practice only, not graded.
+   Each part plays the owner's own YouTube video: nothing is copied. Questions are in our own words, from what the video says,
+   checked against the lab manual pages named. Q(question, right answer, wrong answers, why, stop at second, replay from second). */
+window.VIDEO_QUIZZES = (function () {
+  'use strict';
+  function I(q, opts, at, from) { return { q: q, opts: opts, at: at, from: from }; }
+  return {
+    3: [{ id: 'fungus', label: 'Fungus cannon', yt: 'T8OAmcUnm4g', key: '~8da3040df7', items: [
+      I("Where does Pilobolus grow?", ["Inside tree bark", "On living grass blades", "On the dung of plant-eating animals", "On the skin of cattle"], 52, 31),
+      I("Why must the spores land away from the dung?", ["Dung is too cold for them", "Light would kill them", "They need soil to germinate", "They need to reach grass that will be eaten"], 64, 48),
+      I("The shotgun pellets are far heavier than the spores. What does the video say they have much more of?", ["Light", "Momentum", "Osmosis", "Water pressure"], 165, 150),
+      I("About how long does the spore cap take to reach top speed?", ["Two millionths of a second", "Two minutes", "Two seconds", "Two tenths of a second"], 236, 222),
+      I("How does the pressure build in the swollen end of the stalk?", ["Air is pumped in", "Muscles squeeze it", "The spores swell", "Water moves in by osmosis"], 277, 256),
+      I("What is most extreme about the shot?", ["Its acceleration", "Its distance", "Its top speed", "Its weight"], 297, 273),
+      I("What comes out behind the spores and pushes them away?", ["Cell sap", "Digestive juice", "More spores", "Smoke"], 309, 291)] }],
+    6: [{ id: 'flower', label: 'Flowering plant life cycle', yt: 'AykzPemLs7Q',
+      read: '<p>One correction before you watch. At 5:05 the video calls five cells synergids. Your lab manual (p. 78) names only the <b>two beside the egg</b> synergids. The <b>three at the far end</b> are antipodal cells. Use the manual’s names.</p>', key: '~99670b3084', items: [
+      I("Which parts make up the stamen?", ["Anther and filament", "Ovary and ovule", "Sepal and petal", "Stigma and style"], 48, 39),
+      I("Which three parts make up the female part of the flower?", ["Anther, filament and petal", "Sepal, petal and stamen", "Stigma, anther and ovule", "Stigma, style and ovary"], 67, 45),
+      I("How does a diploid mother cell in the anther make microspores?", ["By budding", "By fertilization", "By meiosis", "By mitosis"], 115, 94),
+      I("What does the generative cell do?", ["It makes the egg", "It makes the pollen tube", "It makes the seed coat", "It makes the sperm"], 158, 138),
+      I("What is a pollen grain?", ["A male spore mother cell", "A sperm cell", "A zygote", "The male gametophyte"], 168, 152),
+      I("How many of the megaspores usually survive?", ["Eight", "Four", "One", "Two"], 240, 223),
+      I("There are eight nuclei but only seven cells. Why?", ["One cell holds two nuclei", "One nucleus dies", "The egg has no nucleus", "Two cells share a wall"], 305, 255),
+      I("By your lab manual, which cells are the synergids?", ["All five small cells", "The three at the far end", "The two beside the egg", "The two polar nuclei"], 326, 299),
+      I("Why do flowers have petals, nectar and scent?", ["To attract pollinators", "To make sperm", "To protect the seed", "To store water"], 402, 378),
+      I("In double fertilization, one sperm joins the egg. What does the other join?", ["A second egg", "The cell with two nuclei", "The seed coat", "The tube cell"], 507, 477),
+      I("How many sets of chromosomes does the endosperm have?", ["Four", "One", "Three", "Two"], 525, 494),
+      I("What does the ovary become?", ["The embryo", "The fruit", "The pollen tube", "The seed"], 632, 610),
+      I("What is the main job of a fruit, according to the video?", ["To attract pollinators", "To help spread the seeds", "To make food for the parent plant", "To make pollen"], 752, 717)] }],
+    8: [{ id: 'wormdemo', label: 'Earthworm: step by step', yt: '8p-GAX4Xb2A',
+      read: '<p>In lab, follow your manual (p. 103), not the video, where they differ: use scissors, start in the middle of the worm, cut just to one side of the dorsal midline, and pin at about 45°. The manual also says seminal vesicles store sperm while it matures.</p>', key: '~172316c8cd', items: [
+      I("What does the pharynx do?", ["Grinds food", "Pulls food in", "Pumps blood", "Stores sperm"], 36, 17),
+      I("How do the crop and gizzard differ?", ["Both only absorb", "Both pump blood", "The crop grinds, the gizzard stores", "The crop stores, the gizzard grinds"], 83, 41),
+      I("What does the infolding of the intestine give the worm?", ["A place to store eggs", "A second mouth", "More surface for absorbing food", "Stronger muscles"], 148, 110),
+      I("Which way does the dorsal vessel carry blood?", ["Into the crop", "Out through the skin", "Toward the anus", "Toward the head"], 168, 149),
+      I("Which vessel runs along with the nerve cord?", ["None", "The aortic arches", "The dorsal blood vessel", "The ventral blood vessel"], 236, 197),
+      I("What do the seminal receptacles hold?", ["Its own eggs", "Sperm from another worm", "The worm’s own sperm", "Undigested soil"], 311, 281),
+      I("What does the clitellum make?", ["Digestive enzymes", "Red blood", "Setae", "The cocoon for the eggs"], 335, 307),
+      I("What do the septa do?", ["Carry nerve signals", "Cover the outside", "Divide the body into compartments", "Grind soil"], 378, 339),
+      I("Which side faces up in the tray?", ["Either one", "The dark, dorsal side", "The left side", "The pale, ventral side"], 440, 410),
+      I("Dark soil leaks out as you cut. What does it mean?", ["The worm is spoiled", "You cut the cuticle", "You cut too deep, into the intestine", "You found the brain"], 575, 548),
+      I("What does the clear, wrap-like cuticle protect against?", ["Bleeding", "Digestion", "Drying out and scraping", "Light and sound"], 832, 807),
+      I("What does the brain look like in the dissection?", ["A soft pouch", "Five black threads", "One dark tube", "Two small white structures at the front"], 966, 937),
+      I("How can you tell the gizzard from the crop by touch?", ["The crop is firm", "The gizzard is firm", "The gizzard is soft", "They feel the same"], 1032, 990),
+      I("What must be rolled aside to see the nerve cord?", ["The brain", "The clitellum", "The cuticle", "The intestine"], 1268, 1183)] },
+    { id: 'wormsdpb', label: 'Earthworm: with a biologist', yt: 'n0QF50BbG1k', key: '~3ed844564f', items: [
+      I("How does an earthworm breathe?", ["Through its moist skin", "Through its mouth", "With gills", "With lungs"], 117, 98),
+      I("What did segments give the worm?", ["A harder skeleton", "A larger brain", "Better eyesight", "Finer control of its movement"], 156, 138),
+      I("What happens to a segment when its circular muscles contract?", ["It gets longer", "It gets shorter", "It splits", "Nothing"], 171, 156),
+      I("An earthworm makes both eggs and sperm. Does it fertilize its own eggs?", ["No, it needs no sperm", "No, it trades sperm with another worm", "Yes, always", "Yes, only in winter"], 241, 213),
+      I("What do the bristle-like setae do?", ["Carry blood", "Grip the surface", "Make mucus", "Taste the soil"], 282, 243),
+      I("How do earthworms help soil?", ["They kill plant roots", "They loosen it and let air in", "They pack it tighter", "They remove its water"], 415, 385),
+      I("What kind of skeleton does an earthworm have?", ["A hard outer shell", "Bone", "Cartilage", "One based on fluid"], 705, 691),
+      I("Which order does food follow?", ["Crop, pharynx, gizzard, esophagus, intestine", "Esophagus, pharynx, intestine, crop, gizzard", "Pharynx, esophagus, crop, gizzard, intestine", "Pharynx, gizzard, crop, esophagus, intestine"], 831, 759),
+      I("Why can each part of the gut have its own job?", ["Food goes back and forth", "Food is never stored", "Food moves through in one direction", "The gut has one opening"], 878, 839),
+      I("According to the biologist, what gives most of the push to the blood?", ["The aortic arches", "The dorsal blood vessel", "The gizzard", "The ventral nerve cord"], 974, 935),
+      I("What kind of circulatory system does it have?", ["Closed", "Half open", "None", "Open"], 1001, 984),
+      I("What do the seminal vesicles store?", ["Another worm’s sperm", "Eggs", "Soil", "The worm’s own sperm"], 1105, 1073),
+      I("What comes out of the cocoon?", ["Eggs with shells", "Larvae that swim", "Little worms that look like adults", "Pupae"], 1197, 1182)] }],
+    9: [{ id: 'clam', label: 'Clam dissection', yt: 'ADGkuX8IL9c', key: '~b17a09b0e0', items: [
+      I("What makes a clam a bivalve?", ["It has two feet", "It has two hearts", "It has two mouths", "Its shell has two halves"], 68, 49),
+      I("Which end is the umbo closer to?", ["Anterior", "Neither", "Posterior", "Ventral"], 99, 83),
+      I("What builds the shell?", ["The foot", "The gills", "The mantle", "The umbo"], 131, 113),
+      I("What must you cut to open the shell?", ["The foot", "The gills", "The intestine", "The two adductor muscles"], 202, 180),
+      I("What does the smooth inner lining of the shell do?", ["Holds the shell shut", "Lets the body slide with less friction", "Takes in oxygen", "Traps food"], 385, 369),
+      I("What two jobs do the gills do?", ["Digging and swimming", "Gas exchange and catching food", "Making eggs and storing waste", "Pumping blood and making shell"], 470, 425),
+      I("What is the foot for?", ["Breathing", "Chewing", "Making the shell", "Moving and digging into sand"], 494, 483),
+      I("What do the labial palps do?", ["Make sperm", "Open the shell", "Pump blood", "Sort food near the mouth"], 571, 552),
+      I("Near which structures does the anus open?", ["The foot", "The labial palps", "The siphons", "The umbo"], 615, 598),
+      I("What is the green tissue inside the visceral mass?", ["Digestive gland", "Gill", "Gonad", "Heart"], 750, 733),
+      I("What does an open circulatory system mean?", ["Blood is not always inside vessels", "Blood never moves", "The heart is outside the body", "There is no blood"], 828, 817),
+      I("Where is the heart?", ["Beside the mouth", "In the foot", "In the gills", "On the dorsal side, near the hinge"], 854, 831),
+      I("Why can a clam manage with a simple nervous system?", ["It burrows and filters its food", "It has a large brain", "It hunts fast prey", "It lives on land"], 928, 910),
+      I("What has helped reduce freshwater clams?", ["Cold winters", "Pollution and loss of habitat", "Too many squid", "Too much sand"], 1063, 1048)] }]
+  };
+})();

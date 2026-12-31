@@ -13,10 +13,18 @@
   BK.week(4, '43–52', [
     ['Life cycle', [{ c: 'Start', n: 'Alternation of generations', p: 43, g: ['Before you draw: which generation makes the gametes?', ['Gametophyte', 'Sporophyte']],
       a: [['Get the handouts', 'The instructor will provide life cycle handouts for both mosses and liverworts which you should study and relate to the specimens and slides that you sketch. You are expected to be able to recognize the various reproductive life cycle stages of these plant groups.', 'I have both handouts']],
-      d: 'Sketch a generalized scheme of alternation of generations:', l: ['Gametophyte (n)', 'Gametes (n)', 'Zygote (2n)', 'Sporophyte (2n)', 'Meiosis', 'Spores (n)', 'Fertilization'] }]],
+      d: 'Sketch a generalized scheme of alternation of generations:', l: ['Gametophyte (n)', 'Gametes (n)', 'Zygote (2n)', 'Sporophyte (2n)', 'Meiosis', 'Spores (n)', 'Fertilization'],
+      t: [{ type: 'ask', id: 'use', head: 'Use it: tree thinking', q: 'Ferns and pines have vascular tissue. Mosses do not. If you draw a tree of these three, which two are the sister group, and what is your evidence?',
+        check: '~c4fe20becd',
+        key: ['~0700b7afed'],
+        src: ['Tree Thinking, your Week 1 lesson', '/BIOS102/lab.html?w=1&s=pre&at=trees'] }] }]],
     ['Marchantia', [
       st('A1a', 'A1a. Dorsal cells', 44, 'Magnified cells of the dorsal surface', ['Pores (hole in center of each cell)'], ['Before you look: why does the top of the thallus look shiny?', ['A waxy cuticle', 'Water on the slide', 'Spores']]),
-      st('A1b', 'A1b. Ventral surface', 44, 'Ventral surface of thallus', ['Rhizoids'], ['Before you look: are the rhizoids true roots?', YN])]],
+      st('A1b', 'A1b. Ventral surface', 44, 'Ventral surface of thallus', ['Rhizoids'], ['Before you look: are the rhizoids true roots?', YN], {
+        t: [{ type: 'ask', id: 'water', head: 'Where does the water get in?', q: 'Rhizoids are not roots. So where does a moss or liverwort take in water, and what are the rhizoids mainly for?',
+          check: '~852f9857b5',
+          key: ['~611b0f2baa'],
+          src: ['OpenStax Biology 2e, 25.3 Bryophytes', 'https://openstax.org/books/biology-2e/pages/25-3-bryophytes'] }] })]],
     ['Gemmae cups', [
       st('A1c', 'A1c. Gemmae cups', 44, 'Dorsal surface with asexual reproductive structures present', ['Gemmae cup', 'Gemmae (inside the cup)', 'Thallus surface'], ['Before you look: is a gemmae cup sexual or asexual?', ['Sexual', 'Asexual']]),
       st('A1d', 'A1d. Gemmae cup slide', 44, 'Slide of gemmae cup, l.s. (sketch w/ 4x objective)', ['Gemmae cup', 'Gemmae', 'Thallus'], ['Before you look: are gemmae haploid or diploid?', HD])]],
@@ -26,17 +34,17 @@
       st('A1g', 'A1g. Archegonia', 46, 'Archegonia, l.s. (set up on demonstration) also called “female rosette”', ['One archegonium (use a bracket to indicate)', 'Neck of this archegonium (a small canal that allows sperm to reach egg)', 'Egg (neck hangs below egg)'], ['Before you look: which way do the archegonia point?', ['Up', 'Down']]),
       st('A1h', 'A1h. Mature sporophyte', 46, 'Mature sporophyte, l.s. (observe with 4X and 10X objective; sketch with 10X objective) (choose a sporophyte that has its foot still attached to the archegonial receptacle).', ['Foot', 'Seta', 'Capsule', 'Spores', 'Elators (diploid cells in capsule that give support; threadlike appearance)'], ['Before you look: is the sporophyte haploid or diploid?', HD]),
       R('R1', 'Review: liverworts', 47, [
-        ['Does the thallus contain vascular tissues?', '~3be8f51fe0'], ['Is the thallus the gametophyte or the sporophyte generation?', '~561489ae10'],
-        ['Where are the rhizoids located and what is their function?', '~eea8a649e6'],
-        ['Where is the pore located and what is its function? (similar to stoma in higher plants)', '~02952d0934'],
-        ['Is the gemmae cup a sexual or asexual reproductive structure?', '~28c8064f55'], ['Are gemmae haploid or diploid?', '~43b9c6dde8'],
+        ['Does the thallus contain vascular tissues?', '~3be8f51fe0', 44], ['Is the thallus the gametophyte or the sporophyte generation?', '~561489ae10', 45],
+        ['Where are the rhizoids located and what is their function?', '~eea8a649e6', 44],
+        ['Where is the pore located and what is its function? (similar to stoma in higher plants)', '~ab0ee7bc72', '45 and 47'],
+        ['Is the gemmae cup a sexual or asexual reproductive structure?', '~28c8064f55', 44], ['Are gemmae haploid or diploid?', '~3e55db2171', '44 and 45'],
         ['When rain splashes the gemmae out of the cup, what do they grow into?', '~e2a78e9c44'],
-        ['Are archegonia and antheridia sexual or asexual reproductive structures?', '~33f3615661'],
-        ['Are the gametes (eggs and sperm) of these plants formed by mitosis or meiosis?', '~89a73adaed'],
-        ['Following fertilization to form a zygote, what does the embryo become?', '~12ffb02448'],
-        ['Is the sporophyte haploid or diploid?', '~46f4d18ff8'], ['Do the spore mother cells form spores by mitosis or meiosis?', '~cfb8c71b26'],
-        ['Are the released spores haploid or diploid?', '~43b9c6dde8'], ['What does a released spore become?', '~df37af48cd'],
-        ['Why are liverworts, like most bryophytes, restricted to moist habitats, and why are they always small?', '~bb6761d187']])]],
+        ['Are archegonia and antheridia sexual or asexual reproductive structures?', '~33f3615661', 45],
+        ['Are the gametes (eggs and sperm) of these plants formed by mitosis or meiosis?', '~89a73adaed', '51 and 52'],
+        ['Following fertilization to form a zygote, what does the embryo become?', '~12ffb02448', 45],
+        ['Is the sporophyte haploid or diploid?', '~46f4d18ff8', '45 and 51'], ['Do the spore mother cells form spores by mitosis or meiosis?', '~cfb8c71b26', 45],
+        ['Are the released spores haploid or diploid?', '~43b9c6dde8', 45], ['What does a released spore become?', '~df37af48cd', 45],
+        ['Why are liverworts, like most bryophytes, restricted to moist habitats, and why are they always small?', '~bb6761d187', 43]])]],
     ['Mosses', [
       st('B1a', 'B1a. Moss protonema', 48, 'Moss protonema, w.m. (sketch using 40X objective)', ['Germinating spore (round shape still visible)', 'Protonema (very early filaments, resembles filamentous green algae)'], ['Before you look: what will the young moss look like?', ['Green threads', 'A tiny leafy stem']]),
       st('B1b', 'B1b. Mnium female rosette', 48, 'Mnium female rosette, l.s. (observe with both 4X and 10X objective)', ['Archegonium (indicate with a bracket)', 'Egg within archegonium'], ['Before you look: does the moss egg swim out to meet the sperm?', YN]),
@@ -45,21 +53,27 @@
       st('B1d', 'B1d. Polytrichum with sporophyte', 49, 'A living Polytrichum gametophyte with attached sporophyte. Draw and label with the sporophyte plant ATTACHED to the gametophyte plant.', ['Gametophyte plant (use bracket)', '“Leafy” blades', 'Rhizoids', 'Sporophyte plant (use bracket)', 'Capsule', 'Seta (stalk)'], ['Before you look: which grows on top of which?', ['Sporophyte on gametophyte', 'Gametophyte on sporophyte']]),
       st('B1e', 'B1e. Polytrichum capsule', 49, 'Polytrichum capsule, l.s. (set up on demonstration stereomicroscope)', ['Capsule (use bracket to indicate capsule)', 'Spore mother cells (will divide by meiosis before being released as spores; located in the center of the capsule as long string mass of cells)'], ['Before you look: what will the spore mother cells do next?', ['Meiosis', 'Mitosis', 'Fertilization']]),
       R('R2', 'Review: mosses', 50, [
-        ['Is the capsule part of the gametophyte or sporophyte?', '~8e5e3b5e8c'], ['Describe the location of the moss sporophyte in relation to its gametophyte:', '~e1ae9c58da'],
+        ['Is the capsule part of the gametophyte or sporophyte?', '~8e5e3b5e8c', 49], ['Describe the location of the moss sporophyte in relation to its gametophyte:', '~e1ae9c58da', 49],
         ['Is any part of the moss plant non-photosynthetic? If so which part?', '~5c115e8daa'],
-        ['If a moss spore lands in a suitable location, unlike liverworts, it grows into a green filamentous thread of cells which is called a/an', '~712f1cf150'], ['Is this filamentous structure haploid or diploid?', '~43b9c6dde8'],
-        ['The female organs that contain the eggs are called', '~6ef8718600'], ['The male organs that contain sperm are called', '~17335bbb32'], ['Will male plants contain any zygotes?', '~359d136928'],
-        ['What are the bryophyte’s adaptations to land?', '~dca60f1cd9'],
-        ['Which is the dominant generation for liverworts and mosses, the sporophyte or the gametophyte? Explain why:', '~1e70c0cab4']])]]
+        ['If a moss spore lands in a suitable location, unlike liverworts, it grows into a green filamentous thread of cells which is called a/an', '~712f1cf150', 48], ['Is this filamentous structure haploid or diploid?', '~43b9c6dde8', '48 and 52'],
+        ['The female organs that contain the eggs are called', '~6ef8718600', 45], ['The male organs that contain sperm are called', '~17335bbb32', 45], ['Will male plants contain any zygotes?', '~359d136928', 52],
+        ['What are the bryophyte’s adaptations to land?', '~8d73f01cb7', 43],
+        ['Which is the dominant generation for liverworts and mosses, the sporophyte or the gametophyte? Explain why:', '~0656c80ee2', '45, 49 and 55']])]]
   ]);
 
   BK.week(5, '55–64', [
     ['Psilotum', [
-      st('A1a', 'A1a. Psilotum plant', 55, 'Find the living Psilotum and sketch below.', ['Forking aerial stems'], ['Before you look: will you find leaves?', YN]),
+      st('A1a', 'A1a. Psilotum plant', 55, 'Find the living Psilotum and sketch below.', ['Forking aerial stems'], ['Before you look: will you find leaves?', YN], {
+        t: [{ type: 'ask', id: 'lignin', head: 'Growing tall', q: 'Vascular tissue alone does not hold a tall plant up. What strong compound do vascular plants make, and which part of the cell is it in?',
+          check: '~6a360b0575',
+          key: ['~dca49d8858~55'] }] }),
       st('A1b', 'A1b. Psilotum rhizome', 56, 'Psilotum rhizome, x.s. (observe using 4X objective to see entire stem but use 10X objective to see the core of vascular tissues). Make a circular shape of the outside, sketch the entire center core but just sketch a wedge of the cortex.', ['Epidermis', 'Cortex region (region between epidermis and vascular tissue core; use a bracket)', 'Parenchyma cells (contain starch)', 'Xylem (chain of reddish cells in very center)', 'Phloem (greenish cells surrounding xylem)'], ['Before you look: which tissue is in the very center?', ['Xylem', 'Phloem', 'Cortex']]),
       st('A1d', 'A1d. Psilotum sporangia', 56, 'Psilotum sporanges, l.s. (observe using 4X objective)', ['Stem', 'Sporangia', 'Spores (undergoing meiosis)'], ['Before you look: are the sporangia in a cone?', YN])]],
     ['Lycopodium', [
-      st('B1a', 'B1a. Lycopodium plant', 58, 'Locate both types of mounts and make a composite sketch below.', ['Erect stems', 'Microphylls (small leaves)', 'Strobilus', 'Rhizome', 'Adventitious roots'], ['Before you look: are club mosses true mosses?', YN]),
+      st('B1a', 'B1a. Lycopodium plant', 58, 'Locate both types of mounts and make a composite sketch below.', ['Erect stems', 'Microphylls (small leaves)', 'Strobilus', 'Rhizome', 'Adventitious roots'], ['Before you look: are club mosses true mosses?', YN], {
+        t: [{ type: 'ask', id: 'pine', head: 'The nickname', q: 'Why is Lycopodium often called a “ground pine”?',
+          check: '~58d06316bc',
+          key: ['~19150189f5~57'] }] }),
       st('B1b', 'B1b. Lycopodium strobilus', 58, 'Before you sketch, locate several sporophylls that show their complete attachment to the central axis and have a large sporangium full of spores present above every sporophyll. You only need to sketch a couple of them below. (observe using 4X objective (total magnification (40X))', ['Sporangium', 'Spores', 'Sporophyll'], ['Before you look: how many kinds of spores will you see?', ['One', 'Two']])]],
     ['Selaginella', [
       { c: 'B2a', n: 'B2a. Living Selaginella', p: 59, g: ['Before you look: will the living plants have cones right now?', ['Yes', 'No', 'I am not sure']],
@@ -67,23 +81,27 @@
             ['The resurrection plant', 'When water is scarce, the plant’s branches (and attached microphylls) curl up into a round ball. When water is abundant, the branches uncurl and flatten out.', 'I can say why that saves water']] },
       st('B2b', 'B2b. Selaginella strobilus', 59, 'Locate this slide and examine at a total magnification of 40X; each strobilus contains both types of sporangia. You do not need to sketch the entire strobilus but you do need to sketch each type of sporangium and its sporophyll. Locate a good view and sketch at a total magnification of 100X.', ['Microsporophyll', 'Microsporangium', 'Microspores', 'Megasporophyll', 'Megasporangium', 'Megaspores'], ['Before you look: which spores are bigger?', ['Megaspores', 'Microspores']]),
       R('R1', 'Review: Psilotum and club mosses', 60, [
-        ['State two reasons why Psilotum is considered to be simple and primitive:', '~6a5132f823'], ['What are the main organs of photosynthesis for Psilotum?', '~f7ab374e0d'],
-        ['Are sporangia found within a strobilus for Psilotum? Explain.', '~4ad267e442'],
-        ['Discuss how Lycopodium is more advanced in structure than Psilotum.', '~83ce447698'],
-        ['Explain the difference between homosporous and heterosporous plants.', '~d1af96e17d']])]],
+        ['State two reasons why Psilotum is considered to be simple and primitive:', '~6a5132f823', 55], ['What are the main organs of photosynthesis for Psilotum?', '~f7ab374e0d', 55],
+        ['Are sporangia found within a strobilus for Psilotum? Explain.', '~4ad267e442', 56],
+        ['Discuss how Lycopodium is more advanced in structure than Psilotum.', '~83ce447698', 57],
+        ['Explain the difference between homosporous and heterosporous plants.', '~d1af96e17d', 57]])]],
     ['Ferns', [
-      st('C1', 'C1. Fern sporophyte', 61, 'Not every plant shows all of the features that you need to sketch so examine them all and make a composite sketch of a typical fern plant below.', ['Rhizome', 'Frond (indicate with bracket)', 'Sori', 'Fiddlehead'], ['Before you look: what are the brown spots under a frond?', ['Disease', 'Clusters of sporangia', 'Seeds']]),
+      st('C1', 'C1. Fern sporophyte', 61, 'Not every plant shows all of the features that you need to sketch so examine them all and make a composite sketch of a typical fern plant below.', ['Rhizome', 'Frond (indicate with bracket)', 'Sori', 'Fiddlehead'], ['Before you look: what are the brown spots under a frond?', ['Disease', 'Clusters of sporangia', 'Seeds']], {
+        t: [{ type: 'ask', id: 'rhizome', head: 'What does the rhizome do?', q: 'A rhizome is a stem that grows sideways underground. How does it help a fern spread without spores, and what grows from it?',
+          check: '~2f9eeae996',
+          key: ['~e454160029'],
+          src: ['Botany Lab Manual, 21.4 Ferns (LibreTexts)', 'https://bio.libretexts.org/Bookshelves/Botany/Botany_Lab_Manual_(Morrow)/21%3A_Seedless_Vascular_Plants/21.4%3A_Ferns_(Class_Polypodiopsida)'] }] }),
       st('C1a', 'C1a. Mature prothallus', 61, 'A mature prothallus before forming reproductive organs', ['Prothallus', 'Rhizoids'], ['Before you look: how big is a fern gametophyte?', ['A few millimeters', 'As big as the fern']]),
       st('C1b', 'C1b. Prothallus with organs', 61, 'A prothallus with both archegonia and antheridia present (to produce gametes)', ['Prothallus', 'Rhizoids', 'Archegonia', 'Antheridia'], ['Before you look: can one prothallus have both male and female organs?', YN]),
       st('C1c', 'C1c. Prothallus with embryo', 61, 'A prothallus with a small embryo present (developed from a zygote)', ['Prothallus', 'Rhizoids', 'Embryo'], ['Before you look: where does the embryo get its food?', ['From the prothallus', 'From its own leaves']]),
       st('C1d', 'C1d. Young sporophyte', 61, 'A young sporophyte plant growing up from the prothallus', ['Young sporophyte', 'Prothallus', 'Rhizoids'], ['Before you look: what happens to the prothallus next?', ['It withers and dies', 'It becomes the frond']]),
       R('R2', 'Review: ferns', 62, [
-        ['Is the large green fern plant the sporophyte or gametophyte plant?', '~8e5e3b5e8c'], ['Is the sporophyte “n” or “2n”?', '~9f9401a959'],
-        ['Why are ferns and other seedless vascular plants most common in relatively damp habitats?', '~73c26b2fc3'], ['The brown spots that are sometimes present on the underside of the fronds are called:', '~36083a8bb6'],
-        ['What is each of these visible “spots” composed of?', '~8fae34e238'], ['What type of cell division occurs right before spores are released?', '~cfb8c71b26'],
-        ['Once the spores are released and begin to grow, do they develop into gametophytes or sporophytes?', '~98a51e9bc7'], ['(TRUE or FALSE?) A bisexual gametophyte (i.e., has both male and female sexual organs) is homosporous.', '~e9e5f4202b'],
-        ['This generation in ferns (described in #8) has a specific name called a', '~b854511dec'], ['Each prothallus develops both archegonia and antheridia; these reproductive organs form on the underside (ventral side) of the prothallus instead of the dorsal side. Suggest a hypothesis for this adaptation.', '~067eb86a3f'],
-        ['Once a zygote is formed, does it grow into the gametophyte or sporophyte plant? Explain what eventually happens to the prothallus.', '~e2660748bd'],
+        ['Is the large green fern plant the sporophyte or gametophyte plant?', '~8e5e3b5e8c', 60], ['Is the sporophyte “n” or “2n”?', '~9f9401a959', 60],
+        ['Why are ferns and other seedless vascular plants most common in relatively damp habitats?', '~73c26b2fc3', 60], ['The brown spots that are sometimes present on the underside of the fronds are called:', '~36083a8bb6', 60],
+        ['What is each of these visible “spots” composed of?', '~8fae34e238', 60], ['What type of cell division occurs right before spores are released?', '~cfb8c71b26', 60],
+        ['Once the spores are released and begin to grow, do they develop into gametophytes or sporophytes?', '~98a51e9bc7', 61], ['(TRUE or FALSE?) A bisexual gametophyte (i.e., has both male and female sexual organs) is homosporous.', '~e9e5f4202b', 57],
+        ['This generation in ferns (described in #8) has a specific name called a', '~b854511dec', 61], ['Each prothallus develops both archegonia and antheridia; these reproductive organs form on the underside (ventral side) of the prothallus instead of the dorsal side. Suggest a hypothesis for this adaptation.', '~2013f52280', 61],
+        ['Once a zygote is formed, does it grow into the gametophyte or sporophyte plant? Explain what eventually happens to the prothallus.', '~e2660748bd', 61],
         ['How is the microphyll of Lycophyta different from the megaphyll of Monilophyta? (mentioning that there is a size difference exists is not a complete answer).', '~f9ddb4e9c2']])]]
   ]);
 
@@ -102,37 +120,48 @@
       st('IB6', 'IB6. Male cone section', 69, 'Pinus male staminate cone, l.s. Sketch using the 4X objective; view and sketch pollen with wings using the 40x objective.', ['Microsporophylls', 'Microsporangium', 'Pollen (male gametophyte)', 'Pollen with wings (total mag: 400x)'], ['Before you look: is pollen a gametophyte or a sporophyte?', ['Gametophyte', 'Sporophyte']]),
       st('IB7', 'IB7. Early female cone', 69, 'Pinus early female cone, l.s. Find the demonstration microscope to see an ovule.', ['Ovule (contained in the megasporangium)', 'Megasporophylls'], ['Before you look: where does the female gametophyte develop?', ['In the ovule', 'On a leaf']]),
       R('R1', 'Review: gymnosperms', 70, [
-        ['What characteristics distinguish gymnosperms from angiosperms?', '~b3424502a3'],
-        ['The sperm of seed plants do not require motility. Why?', '~9dc103560d'],
-        ['Are all the seed plants homosporous or heterosporous?', '~2532c53755'],
-        ['Discuss three reasons why seeds are reproductively superior to spores:', '~cee5d06765'],
+        ['What characteristics distinguish gymnosperms from angiosperms?', '~a8bc8b06f2', 67],
+        ['The sperm of seed plants do not require motility. Why?', '~3a81b3da28', '69 and 72'],
+        ['Are all the seed plants homosporous or heterosporous?', '~2532c53755', 67],
+        ['Discuss three reasons why seeds are reproductively superior to spores:', '~69e3f55ffb', '77 and 78'],
         ['Explain what pollination means:', '~dfaaa265c7'],
         ['The leaves (needles) of a pine tree are not shed before winter, describe two characteristics that help prevent water loss during periods when water is unavailable from the frozen ground:', '~e4b84c6e83']])]],
     ['Flowers', [
       st('IIA1', 'IIA1. Lily flower', 71, 'Genus Lilium - - make a large sketch of the flower', ['Pistil (use a bracket)', 'Stigma', 'Style', 'Ovary', 'Stamen (use a bracket)', 'Filament', 'Anther'], ['Before you look: which part makes the pollen?', ['Anther', 'Stigma', 'Ovary']]),
       st('IIA2', 'IIA2. Geranium flower', 71, 'Geranium flower - - view this small flower with the stereomicroscope on demonstration.', ['Pistil (use a bracket)', 'Stigma', 'Style', 'Ovary', 'Stamen (use a bracket)', 'Filament', 'Anther'], ['Before you look: monocot or dicot?', MD]),
       { c: 'MD', n: 'Monocot or dicot?', p: 72, a: [['Use the flowers as a clue', 'In order to predict whether a plant is a monocot or dicot, flowers can provide a clue; consult the textbook for the general rule of what types of flowers monocots and dicots usually have (Ch 30, pg 649; Fig 30.16 for reference)', 'I checked the rule']],
-        q: [['Geranium', 'Is the geranium a monocot or a dicot plant? Explain how you decided:', '~de79f8a60e'], ['Lily', 'Is the lily a monocot or a dicot plant? Explain how you decided:', '~5b80d2a76f'], ['Apple blossom', 'Is the apple blossom (model) a monocot or a dicot plant? Explain how you decided:', '~de79f8a60e']] }]],
+        q: [['Geranium', 'Is the geranium a monocot or a dicot plant? Explain how you decided:', '~de79f8a60e'], ['Lily', 'Is the lily a monocot or a dicot plant? Explain how you decided:', '~5b80d2a76f'], ['Apple blossom', 'Is the apple blossom (model) a monocot or a dicot plant? Explain how you decided:', '~de79f8a60e']],
+        t: [{ type: 'ask', id: 'net', head: 'Leaves: a net of veins', q: 'You find a leaf whose veins branch into a net. Is the plant more likely a monocot or a dicot? Name one more clue you would check.',
+          check: '~cb3473e1a9',
+          key: ['~dfc2de9571'],
+          src: ['OpenStax Biology, 30.4 Leaves', 'https://openstax.org/books/biology/pages/30-4-leaves'] },
+          { type: 'ask', id: 'parallel', head: 'Leaves: side by side veins', q: 'Now a leaf whose veins run side by side from base to tip. Monocot or dicot? Name a plant you know with leaves like that.',
+          check: '~bb4e015f9d',
+          key: ['~5f9cfd1f8a'],
+          src: ['OpenStax Biology, 30.4 Leaves', 'https://openstax.org/books/biology/pages/30-4-leaves'] }] }]],
     ['Pollen and ovary', [
       st('IIB1', 'IIB1. Lilium anther', 72, 'Lilium anther, x.s. View and sketch whole anther using 4x objective; view and sketch pollen grain using either 10x or 40x objective. *Note that slide includes four-chambered anthers surrounding a stigma in the middle. Choose one of the anthers to draw.', ['Whole anther (bracket) (tot mag: 40x)', 'Pollen grains', 'Pollen grain (tot mag: 100x or 400x)'], ['Before you look: how many chambers does one anther have?', ['Two', 'Four', 'Six']]),
       st('IIB2', 'IIB2. Pollen tube', 72, 'Pollen grain with growing pollen tube (on demonstration microscope). The pollen grain contains three nuclei (one tube nucleus and two sperm nuclei). The tube nucleus is not visible in this slide as it has already made the tube and disintegrated.', ['Two sperm nuclei (traveling down the tube)'], ['Before you look: how many sperm nuclei travel down the tube?', ['One', 'Two']]),
-      st('IIB6', 'IIB6. Ovary and embryo sac', 73, 'This is a section through the female flower part called the ovary which contains the ovules where the female gametophytes will form. The mature female gametophyte is called the embryo sac and contains 8 haploid nuclei (although only 6 of these nuclei are visible on this slide). Sketch at total magnification of 400X.', ['Egg nuclei (use bracket)'], ['Before you look: how many nuclei are in a mature embryo sac?', ['1', '6', '8']])]],
+      st('IIB6', 'IIB6. Ovary and embryo sac', 73, 'This is a section through the female flower part called the ovary which contains the ovules where the female gametophytes will form. The mature female gametophyte is called the embryo sac and contains 8 haploid nuclei (although only 6 of these nuclei are visible on this slide). Sketch at total magnification of 400X.', ['Egg nuclei (use bracket)'], ['Before you look: how many nuclei are in a mature embryo sac?', ['1', '6', '8']], {
+        t: [{ type: 'ask', id: 'nuclei', head: 'Name the nuclei', q: 'Turn to the Angiosperm Life Cycle on lab manual page 78. Name the nuclei in the embryo sac. Which ones sit beside the egg, near the micropyle?',
+          check: '~e484023d82',
+          key: ['~001080603b~78'] }] })]],
     ['Bean seed', [
       { c: 'FR', n: 'Fruits on display', p: 73, g: ['Before you look: what is the fruit of a bean plant?', ['The pod', 'The bean seed', 'The flower']],
         a: [['Look at the fruits', 'The surrounding ovary wall enlarges and forms the fruit. Fruit types are numerous (some on display); in the case of the bean, the pod is the fruit and for the peanut, the outer shell is the fruit.', 'I have looked at them']] },
       st('IIC1', 'IIC1. Bean, outside', 73, 'Bean seed anatomy - - external features', ['Seed coat', 'Hilum (white scar)', 'Micropyle (tiny hole ABOVE hilum)'], ['Before you look: what made the white scar?', ['Where the seed was attached', 'Where the pollen landed']], {
         a: [['Set up', 'Locate the demonstration stereomicroscopes to examine the bean and peanut seeds.', 'I have the seed in view']] }),
       st('IIC2', 'IIC2. Bean, inside', 73, 'Bean seed - - internal view', ['Cotyledons (within each half)', 'Radicle', 'Plumule'], ['Before you look: which part becomes the root?', ['Radicle', 'Plumule', 'Cotyledon']], {
-        q: [['Bean', 'Are the bean and the peanut seed monocots or dicots? Bean. Explain how you decided.', '~fdbbc55a38'], ['Peanut', 'Peanut. Explain how you decided.', '~fdbbc55a38']] }),
+        q: [['Bean', 'Are the bean and the peanut seed monocots or dicots? Bean. Explain how you decided.', '~d13d290b6a', 73], ['Peanut', 'Peanut. Explain how you decided.', '~d13d290b6a', 73]] }),
       R('R2', 'Review: angiosperms', 74, [
-        ['What specific part of the stamen contains microsporangia in which microspores become pollen grains at maturity?', '~67728810a8'], ['What specific part of the pistil contains the ovules where the embryo sacs form?', '~5635c4e507'],
-        ['What is considered the male gametophyte? What is considered the female gametophyte?', '~3fcc1865bd'],
-        ['After pollination, do the sperm have flagella to swim to the egg? Explain in detail how the sperm reaches the egg to accomplish fertilization.', '~d6da8cbeca'],
-        ['Explain in detail the process of double fertilization.', '~3d47c2b013'],
-        ['Following fertilization, what does the ovule become? What does the fruit develop from?', '~dc8ec86298'],
+        ['What specific part of the stamen contains microsporangia in which microspores become pollen grains at maturity?', '~67728810a8', '71 and 72'], ['What specific part of the pistil contains the ovules where the embryo sacs form?', '~5635c4e507', 73],
+        ['What is considered the male gametophyte? What is considered the female gametophyte?', '~da8defe643', '72 and 73'],
+        ['After pollination, do the sperm have flagella to swim to the egg? Explain in detail how the sperm reaches the egg to accomplish fertilization.', '~d6da8cbeca', '72 and 78'],
+        ['Explain in detail the process of double fertilization.', '~3d47c2b013', '73 and 78'],
+        ['Following fertilization, what does the ovule become? What does the fruit develop from?', '~dc8ec86298', 73],
         ['Seed dispersal is closely related to characteristics of the fruit (like having hooks, or a fleshy sweet pulp, etc). Discuss at least three modes of fruit specialization and how they increase the chance of seed dispersal.', '~a95bb6ce4d'],
         ['Why is the relationship between pollinators and plants termed coevolution? Explain.', '~d4d0c8854e', null],
         ['How have plants changed the physical environment on a global scale?', '~e4c99b4265'],
-        ['Describe at least three ways in which the lifecycles of gymnosperms and angiosperms differ. (Hint: Differences could include: pollen dispersal mechanisms, pollen formation, single vs. double fertilization, seed morphology)', '~76540d902c']])]]
+        ['Describe at least three ways in which the lifecycles of gymnosperms and angiosperms differ. (Hint: Differences could include: pollen dispersal mechanisms, pollen formation, single vs. double fertilization, seed morphology)', '~71bdd1e09f', '67, 69, 73, 77 and 78']])]]
   ]);
 })();

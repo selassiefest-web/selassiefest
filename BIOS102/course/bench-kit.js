@@ -3,6 +3,7 @@
    station: { c: code, n: name, p: page, g: [guess question, choices], a: [[head, say, button, tick list, page]],
               d: what to sketch, l: [labels], dh: sketch heading, q: [[head, question, key, page]],
               t: [data tables and other steps], note }
+   A t step with check: (flow.js) is our own question with its own source, so it gets no manual page.
    A question without a key is only saved. A key with no manual page is never shown. */
 (function () {
   'use strict';
@@ -17,7 +18,7 @@
       var from = q[3] ? 'The lab manual, p. ' + q[3] : undefined;
       out.push({ type: 'ask', id: 'q' + (k + 1), head: q[0], q: q[1], key: q[3] ? q[2] : undefined, keyFrom: from, page: s.p, note: s.note || (q[2] && !q[3] ? 'The lab manual does not print this answer. Saved in My Sheet.' : undefined) });
     });
-    (s.t || []).forEach(function (t, k) { t.id = t.id || 't' + k; t.page = t.page || s.p; out.push(t); });
+    (s.t || []).forEach(function (t, k) { t.id = t.id || 't' + k; if (!t.check) t.page = t.page || s.p; out.push(t); });
     if (s.g) out.push({ type: 'cmp', id: 'cmp', of: 'g' });
     out.push({ type: 'look', id: 'look', prompt: s.d ? undefined : 'Say out loud: which one would you still miss on the exam?' });
     return out;

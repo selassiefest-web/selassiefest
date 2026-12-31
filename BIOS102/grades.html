@@ -73,7 +73,7 @@
   <footer class="site-foot">BIOS102 Lab Companion &middot; instructor tools &middot; student grades, do not share</footer>
 
 <script src="/assets/js/supabase-client.js"></script>
-<script src="/BIOS102/js/app.js"></script>
+<script src="/BIOS102/js/app.js?v=20261231"></script>
 <script>
 (function () {
   'use strict';
@@ -128,8 +128,12 @@
   }
   function val(row, col, depth) {
     if (col.formula) return evalFormula(col, row, depth);
-    var v = row.data[col.key]; return isNum(v) ? v : null;
+    var v = row.data[col.key], q = quizOut(row, col); if (isNum(v) && q && isNum(q.s)) v = Math.round((v - q.s) * 100) / 100;
+    return isNum(v) ? v : null;
   }
+  // The student's dropped quiz, for the Quizzes column only (always null in Fall 2026: see BIOS.droppedQuiz).
+  function quizOut(row, col) { return col.key === 'quizzes' ? BIOS.droppedQuiz(row.data) : null; }
+  function classMax(col) { return col.key === 'quizzes' && col.max ? col.max - BIOS.dropPoints(classItems()) : col.max; }
   // Excused: an exam listed in data.excused with no score, or a category whose every item is excused.
   function isExcused(row, col) {
     if ((row.data.excused || []).indexOf(col.key) >= 0 && !isNum(row.data[col.key])) return true;
@@ -139,7 +143,8 @@
   // This student's maximum for a column: excused items leave it, so they never count against the percent.
   function maxFor(row, col) {
     if (!col.max) return col.max;
-    return col.max - (row.data.items || []).reduce(function (s, x) { return s + (x.g === col.key && x.x ? x.p : 0); }, 0);
+    var q = quizOut(row, col);
+    return col.max - (q ? q.p : 0) - (row.data.items || []).reduce(function (s, x) { return s + (x.g === col.key && x.x ? x.p : 0); }, 0);
   }
   function blankWord(row, col) { return isExcused(row, col) ? 'excused' : 'not entered'; }
   function show(row, col) {          // value in the units the page is currently showing
@@ -193,7 +198,7 @@
   function pick(id) {
     var s = sets.filter(function (x) { return x.id === id; })[0];
     cur = { id: s.id, name: s.name, columns: JSON.parse(JSON.stringify(s.columns)), rows: JSON.parse(JSON.stringify(s.rows)), dirty: false, stamp: s.updated_at };
-    refreshItems(); ui.item = null; ui.exc = {}; ui.exPick = null; ui.proj = {}; ui.off = {}; ui.filters = []; ui.sortKey = null; ui.statCols = null; fnCache = {};
+    BIOS.setGradebook(cur.name); refreshItems(); ui.vqPost = ''; ui.item = null; ui.exc = {}; ui.exPick = null; ui.proj = {}; ui.off = {}; ui.filters = []; ui.sortKey = null; ui.statCols = null; fnCache = {};
   }
 
   /* ---------------- shell ---------------- */
@@ -420,7 +425,8 @@
     }
     var L = ui.vq.map(function (s) { return { s: s, m: vqSummarize(s) }; });
     var fin = L.filter(function (x) { return x.m.status === 'Finished'; }), prog = L.filter(function (x) { return x.m.status === 'In progress'; }), none = L.filter(function (x) { return x.m.status === 'Not started'; });
-    var h = '<div class="toolbar"><b>Cnidaria video quiz</b><span>Finishing (all 11 questions answered) earns the <b>3 Lab 7 participation points</b>. Retries are allowed and a student who starts over keeps their finish.</span><button class="b" type="button" id="vq-reload">Reload</button><button class="b" type="button" id="vq-csv">Download CSV (Lab 7 points)</button></div>';
+    var h = '<div class="toolbar"><b>Cnidaria video quiz</b><span>Finishing (all 11 questions answered) earns the <b>3 Lab 7 participation points</b>. Retries are allowed and a student who starts over keeps their finish.</span><button class="b pri" type="button" id="vq-post">Put Lab 7 points in the gradebook</button><button class="b pri" type="button" id="save"' + (cur.dirty ? '' : ' disabled') + '>Save changes</button><button class="b" type="button" id="vq-reload">Reload</button><button class="b" type="button" id="vq-csv">Download CSV (Lab 7 points)</button></div>' +
+      '<div class="help" id="vq-post-out" role="status" style="margin-bottom:10px">' + esc(ui.vqPost || 'Gives 3 points to every active student who finished. It never lowers a score and skips anyone excused. Nothing is saved until you press Save changes.') + '</div>';
     h += '<div class="stat-grid">' + tile('Finished', fin.length + ' of ' + L.length, 'earn the 3 points') + tile('In progress', String(prog.length), prog.map(function (x) { return esc(x.s.short); }).join(', ') || '&nbsp;') + tile('Not started', String(none.length), none.map(function (x) { return esc(x.s.short); }).join(', ') || '&nbsp;') +
       tile('Average correct (finished)', fin.length ? f(mean(fin.map(function (x) { return x.m.ok; })), 1) + ' of ' + VQ.length : '-', fin.length ? 'first try ' + f(mean(fin.map(function (x) { return x.m.first; })), 1) : '') + '</div>';
     h += '<div class="scroll"><table class="t"><thead><tr><th class="l">Student</th><th>Status</th><th>Finished</th><th>Answered</th><th>Correct</th><th>First try</th><th>Tries</th><th>Hints</th><th>Shown answers</th><th>Restarts</th></tr></thead><tbody>';
@@ -438,6 +444,31 @@
     });
     h += '</tbody></table></div>';
     $('view').innerHTML = h;
+  }
+  // Finished quiz -> 3 points on the Lab 7 participation item. Names are matched the way the database links accounts
+  // (first name, plus the last initial when the gradebook shows one), and only when exactly one student fits.
+  function vqPost() {
+    var a = assessments().filter(function (x) { return x.g === 'participation' && /\blab\s*0?7\b/i.test(x.l); })[0];
+    if (!a) return 'There is no Lab 7 participation item in this gradebook, so nothing was changed.';
+    var fits = function (r, s) {
+      var g = r.student.trim().toLowerCase().split(/\s+/), n = s.name.trim().toLowerCase().split(/\s+/), ini = /^\S+ [a-z]\.$/i.test(r.student.trim());
+      return g[0] === n[0] && (!ini || (n.length > 1 && n[n.length - 1].charAt(0) === g[1].charAt(0)));
+    };
+    var pts = Math.min(3, a.p), given = [], raised = [], had = 0, exc = [], unsure = [];
+    ui.vq.filter(function (s) { return vqSummarize(s).status === 'Finished'; }).forEach(function (s) {
+      var rs = cur.rows.filter(function (r) { return fits(r, s); }), r = rs[0];
+      if (rs.length !== 1 || ui.vq.filter(function (o) { return fits(r, o); }).length !== 1) { unsure.push(s.short); return; }
+      if (r.data.status) return;
+      var c = cellOf(r, a);
+      if (!c.can) { unsure.push(s.short); return; }
+      if (c.excused) { exc.push(r.student); return; }
+      if (isNum(c.score) && c.score >= pts) { had++; return; }
+      if (isNum(c.score)) raised.push(r.student + ' (was ' + num(c.score) + ')'); else given.push(r.student);
+      setCell(r, a, pts, false);
+    });
+    return (given.length + raised.length ? 'Not saved yet: check the names, then press Save changes. ' : 'Nothing to change. ') + 'Given ' + pts + ' points on ' + a.l + ': ' + (given.join(', ') || 'none') + '. ' +
+      (raised.length ? 'Raised to ' + pts + ': ' + raised.join(', ') + '. ' : '') + 'Already had them: ' + had + '. ' + (exc.length ? 'Excused, skipped: ' + exc.join(', ') + '. ' : '') +
+      (unsure.length ? 'Could not be matched to one gradebook row, so enter by hand: ' + unsure.join(', ') + '.' : '');
   }
   function vqDetail(s) {
     var a = (s.state && s.state.answers) || {};
@@ -460,7 +491,7 @@
     var v = show(row, col);
     if (v == null) return '<td class="none' + (col.formula ? ' calc' : '') + '">' + blankWord(row, col) + '</td>';
     var low = !col.extra && col.max && pctOf(row, col) < ui.pass, m = maxFor(row, col);
-    return '<td class="' + (low ? 'low ' : '') + (col.formula ? 'calc' : '') + '">' + f(v, ui.pct ? 1 : (Number.isInteger(v) ? 0 : 2)) + (ui.pct && col.max ? '%' : '') + (!ui.pct && m !== col.max ? ' <small title="Excused work is not counted">of ' + num(m) + '</small>' : '') + '</td>';
+    return '<td class="' + (low ? 'low ' : '') + (col.formula ? 'calc' : '') + '">' + f(v, ui.pct ? 1 : (Number.isInteger(v) ? 0 : 2)) + (ui.pct && col.max ? '%' : '') + (!ui.pct && m !== classMax(col) ?' <small title="Excused work is not counted">of ' + num(m) + '</small>' : '') + '</td>';
   }
   function viewBook() {
     var rows = visibleRows().slice();
@@ -477,12 +508,12 @@
     var h = '<div class="toolbar"><button class="b' + (ui.edit ? ' on' : '') + '" id="edit" type="button">' + (ui.edit ? 'Editing: on' : 'Edit scores') + '</button>' +
       '<button class="b pri" id="save" type="button"' + (cur.dirty ? '' : ' disabled') + '>Save changes</button>' +
       '<button class="b" id="csv" type="button">Download CSV (current view)</button>' +
-      '<span>Click a column heading to sort. Untick a student to leave them out of the statistics. Students marked dropped or on leave are always left out (change that under Edit scores). Red is below the pass line. Type exam scores and lab manual extra credit (0 to 5) in the boxes while editing, then Save changes: students see them right away. Extra credit adds to points earned, never to points possible. Lab item scores (assignments, participation, write-ups, quizzes) are typed on the Enter scores tab; the totals here follow them.</span></div>';
+      '<span>Click a column heading to sort. Untick a student to leave them out of the statistics. Students marked dropped or on leave are always left out (change that under Edit scores). Red is below the pass line. Type exam scores and lab manual extra credit (0 to 5) in the boxes while editing, then Save changes: students see them right away. Extra credit adds to points earned, never to points possible. Lab item scores (assignments, participation, write-ups, quizzes) are typed on the Enter scores tab; the totals here follow them.' + (BIOS.dropsQuiz() ? ' The Quizzes column leaves out each student’s lowest quiz; a quiz with no score yet is the one left out.' : '') + '</span></div>';
     h += '<div class="scroll" style="max-height:70vh"><table class="t"><thead><tr class="grp"><th></th><th class="l"></th>' +
       groups.map(function (g) { return '<th colspan="' + g.n + '" style="text-align:center">' + esc(g.g) + '</th>'; }).join('') + '</tr><tr><th></th><th class="l" data-sort="_n">Student</th>' +
       cur.columns.map(function (c) { return '<th data-sort="' + esc(c.key) + '">' + esc(c.label) + (ui.sortKey === c.key ? (ui.sortDir > 0 ? ' ▲' : ' ▼') : '') + (c.formula ? '<span class="tag">calc</span>' : '') + '</th>'; }).join('') + '</tr>';
     h += '<tr><th></th><th class="l" style="color:var(--text-dim)">Max points</th>' + cur.columns.map(function (c) {
-      return '<th style="color:var(--text-dim);cursor:default">' + (ui.edit && !c.formula && !c.extra ? '<input type="number" data-max="' + esc(c.key) + '" value="' + (c.max == null ? '' : c.max) + '" step="any">' : (c.max == null ? '' : c.max)) + '</th>';
+      return '<th style="color:var(--text-dim);cursor:default">' + (ui.edit && !c.formula && !c.extra ? '<input type="number" data-max="' + esc(c.key) + '" value="' + (c.max == null ? '' : c.max) + '" step="any">' : (c.max == null ? '' : classMax(c))) + '</th>';
     }).join('') + '</tr></thead><tbody>';
     rows.forEach(function (r) {
       h += '<tr class="' + (ui.off[r.student] || r.data.status ? 'off' : '') + '"><td><input type="checkbox" data-inc="' + esc(r.student) + '"' + (ui.off[r.student] || r.data.status ? '' : ' checked') + (r.data.status ? ' disabled' : '') + ' aria-label="Include ' + esc(r.student) + '"></td><td class="l">' + esc(r.student) +
@@ -620,7 +651,7 @@
   function refreshItems() {
     ITEMS = classItems().map(function (x) { return { g: catName(x.g), gk: x.g, n: x.l, p: x.p, key: null }; })
       .concat(EXAMS.map(function (e) { return { g: 'Exams', gk: 'exams', n: e[1], p: e[2], key: e[0] }; }));
-    BASE_FINAL = ITEMS.reduce(function (s, x) { return s + x.p; }, 0);
+    BASE_FINAL = ITEMS.reduce(function (s, x) { return s + x.p; }, 0) - BIOS.dropPoints(ITEMS);
   }
   // The category columns are the sum of that student's item scores.
   function syncTotals(r) {
@@ -642,9 +673,13 @@
   }
   function mCompute(r, list) {
     var cv = cvOf(r); if (!cv) return null;
-    var cur = { n: cv.cp, d: cv.cd }, fin = { n: cv.fp, d: cv.fd }, p = 0, skipped = [], bad = [];
+    // where the lowest quiz is dropped, excusing a quiz changes which one that is, so those totals are worked out again
+    var qx = BIOS.dropsQuiz() && hasItems(r) ? list.map(function (e) { return ITEMS[e.item]; }).filter(function (it) { return it.gk === 'quizzes'; }).map(function (it) { return it.n; }) : [];
+    var c1 = qx.length ? BIOS.cvWith(r.data, function (x) { return x.g === 'quizzes' && qx.indexOf(x.l) >= 0 ? Object.assign({}, x, { x: 1 }) : null; }) : cv;
+    var cur = { n: c1.cp, d: c1.cd }, fin = { n: c1.fp, d: c1.fd }, p = 0, skipped = [], bad = [];
     list.forEach(function (e) {
       var it = ITEMS[e.item];
+      if (it.gk === 'quizzes' && qx.length) { p += it.p; return; }
       var s = e.status === 'missing' ? 0 : e.score;
       if (!isNum(s)) { bad.push(it.n); return; }
       p += it.p;
@@ -828,7 +863,7 @@
       ['exam1', 'exam2', 'exam3'].forEach(function (k) { o[k] = isNum(r.data[k]) ? r.data[k] : (exc.indexOf(k) >= 0 ? 'excused' : ''); });
       o.assign = (g.assignments || {}).fp; o.partic = (g.participation || {}).fp; o.labs = (g.labs || {}).fp; o.quiz = (g.quizzes || {}).fp;
       var miss = ['exam1', 'exam2', 'exam3'].filter(function (k) { return o[k] === ''; });
-      var blank = miss.map(function (k) { return 'Exam ' + k.slice(4); }).concat((r.data.items || []).filter(function (x) { return !x.x && !isNum(x.s); }).map(function (x) { return x.l; }));
+      var blank = miss.map(function (k) { return 'Exam ' + k.slice(4); }).concat((r.data.items || []).filter(function (x) { return !x.x && !isNum(x.s); }).map(function (x) { return x.l + (x === BIOS.droppedQuiz(r.data) ? ' (left out as the lowest quiz while blank, so do not excuse it)' : ''); }));
       o.check = blank.length ? blank.join(', ') + ' not entered' : '';
       return o;
     });
@@ -1112,7 +1147,7 @@
         sets = (await window.sfSupabase.bios102GradesLoad(session.sessionToken)).sets || [];
         var after = sets.filter(function (x) { return x.name === cur.name; })[0];
         if (after) { cur.id = after.id; cur.stamp = after.updated_at; cur.rows = JSON.parse(JSON.stringify(after.rows)); }
-        say('Saved.');
+        say('Saved.'); ui.vqPost = '';
       } catch (err) { t.disabled = false; say('Could not save: ' + (err.message || err)); }
       render();
     }
@@ -1139,7 +1174,8 @@
       var rr = cur.rows.filter(function (r) { return r.student === ui.stu; })[0], P2 = projState(rr);
       remItems(rr).items.forEach(function (it) { P2.pct[it.key] = t.dataset.pjset === 'usual' ? P2.usual : +t.dataset.pjset; }); render();
     }
-    else if (t.id === 'vq-reload') { ui.vq = null; render(); }
+    else if (t.id === 'vq-post') { ui.vqPost = vqPost(); render(); }
+    else if (t.id === 'vq-reload') { ui.vq = null; ui.vqPost = ''; render(); }
     else if (t.id === 'vq-csv') vqCsv();
     else if (t.id === 'fin-csv') downloadFinalCsv();
     else if (t.id === 'fin-xlsx') downloadFinalXlsx();

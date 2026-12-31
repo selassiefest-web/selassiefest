@@ -54,7 +54,7 @@
   <footer class="site-foot">BIOS102 Lab Companion &middot; your grades are private to you and your instructors</footer>
 
 <script src="/assets/js/supabase-client.js"></script>
-<script src="/BIOS102/js/app.js"></script>
+<script src="/BIOS102/js/app.js?v=20261231"></script>
 <script>
 (function () {
   'use strict';
@@ -78,7 +78,7 @@
     var list = Array.isArray(data.items) ? data.items : [];
     var exams = [['Exam 1', 120, 'exam1'], ['Exam 2', 50, 'exam2'], ['Exam 3', 120, 'exam3']].map(function (a) { return { g: 'Exams', n: a[0], p: a[1], key: a[2] }; });
     ITEMS = list.filter(function (x) { return !x.x; }).map(function (x) { return { g: CAT_LABEL[x.g] || x.g, n: x.l, p: x.p, key: null, s: x.s }; }).concat(exams);
-    BASE = list.reduce(function (s, x) { return s + x.p; }, 0) + 290;
+    BASE = list.reduce(function (s, x) { return s + x.p; }, 0) + 290 - BIOS.dropPoints(list);
   }
   var STD = { assignments: 15, participation: 30, labs: 35, quizzes: 60 };
   var GROUP_LABEL = { assignments: 'Lab 1a assignments', participation: 'Lab participation', labs: 'Lab write-ups', quizzes: 'Quizzes' };
@@ -95,21 +95,27 @@
   /* ---- where my points came from, item by item (data.items is saved with each student's row) ---- */
   function itemsOf() { return Array.isArray(data.items) ? data.items : []; }
   function notTurnedIn() { return itemsOf().map(function (x, i) { return { i: i, x: x }; }).filter(function (o) { return !o.x.x && !isNum(o.x.s); }); }
-  function partialItems() { return itemsOf().filter(function (x) { return !x.x && isNum(x.s) && x.s < x.p - 1e-9; }).sort(function (a, b) { return (b.p - b.s) - (a.p - a.s); }); }
+  function partialItems() { var dq = BIOS.droppedQuiz(data); return itemsOf().filter(function (x) { return !x.x && x !== dq && isNum(x.s) && x.s < x.p - 1e-9; }).sort(function (a, b) { return (b.p - b.s) - (a.p - a.s); }); }
   function lateOpen() { var t = D && D.late_until ? Date.parse(D.late_until) : NaN; return isFinite(t) ? Date.now() <= t : false; }
   function lateText() {
     var t = D && D.late_until ? new Date(D.late_until) : null; if (!t || isNaN(t)) return '';
     return t.toLocaleString('en-US', { timeZone: 'America/Chicago', weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' (Chicago time)';
   }
   // points from not-turned-in items the student ticks, at the credit they choose; only while the late-work window is open
-  function mkRecovered() { if (!lateOpen()) return 0; var cr = S.mkCredit / 100; return notTurnedIn().reduce(function (s, o) { return s + (S.mkOn[o.i] ? o.x.p * cr : 0); }, 0); }
-  function mkPtsIn(g) { if (!lateOpen()) return 0; return notTurnedIn().reduce(function (s, o) { return s + (S.mkOn[o.i] && o.x.g === g ? o.x.p : 0); }, 0); }
+  // (where the lowest quiz is dropped, a made-up quiz can change which one that is, so the totals are worked out again)
+  function mkCv() { return BIOS.cvWith(data, function (x, i) { return S.mkOn[i] && !x.x && !isNum(x.s) ? Object.assign({}, x, { s: x.p * S.mkCredit / 100 }) : null; }); }
+  function mkRecovered() { if (!lateOpen()) return 0; if (BIOS.dropsQuiz() && itemsOf().length) return Math.max(0, mkCv().fp - cv.fp); var cr = S.mkCredit / 100; return notTurnedIn().reduce(function (s, o) { return s + (S.mkOn[o.i] ? o.x.p * cr : 0); }, 0); }
+  function mkPtsIn(g) { if (!lateOpen()) return 0; if (BIOS.dropsQuiz() && itemsOf().length) return mkCv().g[g].cd - cv.g[g].cd; return notTurnedIn().reduce(function (s, o) { return s + (S.mkOn[o.i] && o.x.g === g ? o.x.p : 0); }, 0); }
 
   /* ---- excuse machine ---- */
   function excuseCalc(list) {
-    var c = cvOf(), cur = { n: c.cp, d: c.cd }, fin = { n: c.fp, d: c.fd }, p = 0;
+    // where the lowest quiz is dropped, excusing a quiz changes which one that is, so those totals are worked out again
+    var qx = BIOS.dropsQuiz() && itemsOf().length ? list.map(function (e) { return ITEMS[e.item]; }).filter(function (it) { return it.g === CAT_LABEL.quizzes; }).map(function (it) { return it.n; }) : [];
+    var c = cvOf(), c1 = qx.length ? BIOS.cvWith(data, function (x) { return x.g === 'quizzes' && qx.indexOf(x.l) >= 0 ? Object.assign({}, x, { x: 1 }) : null; }) : c;
+    var cur = { n: c1.cp, d: c1.cd }, fin = { n: c1.fp, d: c1.fd }, p = 0;
     list.forEach(function (e) {
       var it = ITEMS[e.item], s = e.status === 'missing' ? 0 : e.score; p += it.p;
+      if (it.g === CAT_LABEL.quizzes && qx.length) return;
       if (e.status === 'posted') { cur.n -= s; cur.d -= it.p; }
       fin.n -= s; fin.d -= it.p;
     });
@@ -264,9 +270,24 @@
       if (gk && x.key !== 'exams' && isNum(gk.cd) && gk.cd > 0 && isNum(gk.cp)) { v = gk.cp; mx = gk.cd; }
       var p = v / mx * 100;
       return '<tr><td>' + esc(x.label) + '</td><td>' + num(v) + '</td><td>' + num(mx) + '</td><td>' + f(p, 1) + '%</td><td><div class="bar"><i style="width:' + Math.min(100, p) + '%"></i></div></td></tr>';
-    }).join('') + '</tbody></table></div><div class="help">Category rows (assignments, participation, lab write-ups, quizzes) show points earned out of the points graded so far in that category. Extra credit adds to the points you have earned without adding to the points in the course.</div></div>';
+    }).join('') + '</tbody></table></div><div class="help">Category rows (assignments, participation, lab write-ups, quizzes) show points earned out of the points graded so far in that category. Extra credit adds to the points you have earned without adding to the points in the course.' + dropNote() + '</div>' + gradedWork() + '</div>';
     return h;
   }
+  function dropNote() {
+    var q = BIOS.droppedQuiz(data); if (!q) return '';
+    return ' Your lowest quiz is not counted. Right now that is <b>' + esc(q.l) + '</b>' + (isNum(q.s) ? ' (' + num(q.s) + ' of ' + num(q.p) + ').' : ', because it has no score yet.');
+  }
+  // The graded work, in the order and groups of the Canvas Assignments page. Fall 2026 counted all seven quizzes.
+  function gradedWork() { return '<details id="graded-work" style="margin-top:12px"><summary style="cursor:pointer;color:var(--accent)">What counts toward my lab grade</summary>' +
+    '<div class="scroll"><table class="t"><thead><tr><th>Group</th><th style="text-align:left">What is in it</th><th>Points</th></tr></thead><tbody>' +
+    [['Assignments', 'The six Lab 1a assignments: Scientific Method 1.75, Phylogeny Reading 2.5, Evolution Videos 2, Strange Fish Part I 2, Part II 5, Part III 1.75', '15'],
+      ['Participation Points', 'Lab 1, Labs 2/3 (one score for both), and Labs 4 to 11: 3 points each. You earn the 3 Lab 7 points by finishing the <a href="/BIOS102/cnidaria-video-quiz.html">Cnidaria video quiz</a>.', '30'],
+      ['Lab Reports', 'Pilobolus Lab Write-Up 15, Animal Behavior Lab Write-Up 20', '35'],
+      BIOS.dropsQuiz() ? ['Quizzes', 'Quizzes 1 to 7, 10 points each. The lowest score is dropped, so six count.', '60'] : ['Quizzes', 'Quizzes 1 to 7, 10 points each. All seven count.', '70'],
+      ['Exams', 'Exam 1 120, Exam 2 50, Exam 3 120', '290'],
+      ['Extra Credit', '<b>Lab manual, up to 5 points:</b> turn in your lab manual as a “portfolio” of the work you completed this semester. It must be turned in on the day of your last lab exam. Also in this group: Microscope, up to 2 points; Pilobolus Hypotheses, up to 2 points; and Lab Safety, up to 5 points.', 'extra']
+    ].map(function (r) { return '<tr><td>' + r[0] + '</td><td style="text-align:left">' + r[1] + '</td><td>' + r[2] + '</td></tr>'; }).join('') +
+    '</tbody></table></div></details>'; }
 
   /* ---- the final exam (Exam 3): what score gives which letter ---- */
   function finalPlan() {
@@ -438,7 +459,7 @@
     }
     if (!hasPts(D)) { D = null; $('app').innerHTML = banner + '<div class="card2"><h2>Your grades are not available here yet</h2><p class="lead">Nothing has been set up for your account on this page. Please check with your instructor.</p></div>'; return; }
     await BIOS.loadGradeScale(session.sessionToken);
-    data = D.data; cv = BIOS.cvFromData(data) || data.cv;
+    data = D.data; BIOS.setGradebook(D.gradebook); cv = BIOS.cvFromData(data) || data.cv;
     buildItems(); var first = defaults(0); S.pick = { item: 0, status: first.status, score: first.score };
     // exams a student is already excused from start with that excuse switched on, so the comparison is ready
     autoExcused().forEach(function (k) { var i = ITEMS.findIndex(function (x) { return x.key === k; }); if (i >= 0) S.exc.push({ item: i, status: 'missing', score: 0 }); });

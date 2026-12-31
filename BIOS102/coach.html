@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><script src="/BIOS102/gate.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>BIOS102 Lab Companion | Coach queue (instructors)</title>
+<link rel="stylesheet" href="/BIOS102/course/course.css?v=1231e">
+<style>
+  main{padding:8px}
+  .who{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+  .card{margin:0 0 8px}
+  .card.mine{border-color:#d98e04;border-width:2px}
+  .card input{width:100%;box-sizing:border-box;min-height:44px;font:inherit;padding:0 8px}
+  .done{border-collapse:collapse;width:100%}
+  .done td,.done th{border:1px solid #d8d2c4;padding:4px 8px;text-align:left;vertical-align:top}
+</style>
+</head>
+<body class="course">
+<main>
+  <p><a href="/BIOS102/instructor.html">← Instructor</a></p>
+  <h1>Coach queue</h1>
+  <p id="say" role="status">Loading...</p>
+  <div id="open"></div>
+  <h2>Checkpoints passed</h2>
+  <div id="passed"></div>
+</main>
+<script src="/BIOS102/course/checkpoints.js"></script>
+<script src="/assets/js/supabase-client.js"></script>
+<script>
+(function () {
+  'use strict';
+  var me, last = '', notes = {};
+  try { me = JSON.parse(localStorage.getItem('bios102_session') || 'null'); } catch (e) { me = null; }
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function rpc(fn, args) { args.p_session = me.sessionToken; return window.sfSupabase.bios102Rpc(fn, args); }
+  function cp(r) { return (window.CHECKPOINTS || {})[r.week + ':' + r.code] || { q: '', pass: '' }; }
+
+  function draw(d) {
+    // typing a note must survive the refresh
+    var typing = document.activeElement && document.activeElement.dataset.note;
+    var text = JSON.stringify(d);
+    if (text === last || typing) return;
+    last = text;
+    var waiting = d.open.filter(function (r) { return r.status === 'waiting'; }).length;
+    $('say').textContent = waiting ? waiting + ' waiting. Oldest first.' : 'Nobody is waiting.';
+    $('open').innerHTML = d.open.map(function (r) {
+      var mine = r.status === 'with_coach' && r.coach === d.me, c = cp(r);
+      return '<section class="card' + (mine ? ' mine' : '') + '"><div class="who"><h3>' + esc(r.name) + '</h3><span>Week ' + r.week + ' · station ' + esc(r.code) + ' · ' + r.minutes + ' min' + (r.status === 'with_coach' && !mine ? ' · with another coach' : '') + '</span></div>' +
+        (r.note ? '<p>“' + esc(r.note) + '”</p>' : '') + '<p><b>Ask:</b> ' + esc(c.q) + '</p><p><b>Pass when:</b> ' + esc(c.pass) + '</p>' +
+        (mine ? '<p><input data-note="' + r.id + '" maxlength="500" placeholder="A note to the student (what to look at next)" value="' + esc(notes[r.id] || '') + '"></p><p class="line"><button type="button" class="go" data-act="pass" data-id="' + r.id + '">Passed</button><button type="button" data-act="again" data-id="' + r.id + '">Not yet</button><button type="button" data-act="release" data-id="' + r.id + '">Put back in line</button></p>'
+          : '<p><button type="button" class="go" data-act="take" data-id="' + r.id + '">' + (r.status === 'waiting' ? 'I have this one' : 'Take over') + '</button></p>') + '</section>';
+    }).join('');
+    var by = {};
+    d.passed.forEach(function (p) { (by[p.name] = by[p.name] || []).push(p.week + ':' + p.code); });
+    var names = Object.keys(by).sort();
+    $('passed').innerHTML = names.length ? '<table class="done"><tr><th>Student</th><th>Passed (week:station)</th></tr>' + names.map(function (n) {
+      return '<tr><th>' + esc(n) + '</th><td>' + by[n].sort(function (a, b) { return parseInt(a, 10) - parseInt(b, 10); }).map(esc).join(', ') + '</td></tr>';
+    }).join('') + '</table>' : '<p>None yet.</p>';
+    Array.prototype.forEach.call(document.querySelectorAll('[data-note]'), function (i) { i.oninput = function () { notes[i.dataset.note] = i.value; }; });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-act]'), function (b) {
+      b.onclick = function () {
+        b.disabled = true;
+        rpc('bios102_coach_act', { p_id: +b.dataset.id, p_action: b.dataset.act, p_note: notes[b.dataset.id] || '' }).then(function () { last = ''; load(); }, function (e) { last = ''; $('say').textContent = e.message; load(); });
+      };
+    });
+  }
+  function load() {
+    return rpc('bios102_coach_queue_load', {}).then(draw, function (e) { $('say').textContent = /Instructor only/.test(e.message) ? 'This page is for instructors. Sign in with your instructor account.' : 'Could not reach the queue: ' + e.message; });
+  }
+  if (!me || !me.sessionToken) { $('say').textContent = 'Sign in with your instructor account.'; return; }
+  load();
+  setInterval(function () { if (!document.hidden) load(); }, 5000);
+})();
+</script>
+</body>
+</html>
