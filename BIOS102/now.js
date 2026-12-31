@@ -14,7 +14,7 @@
     see: '15 minutes to send one request', hours: '30 minutes to find a place and ask', lab: '15 minutes to write to one person',
     notebook: '10 minutes', poster: '30 minutes to draft an outline', mentor: '15 minutes to list names', two: '15 minutes to ask one person'
   };
-  var more = false, match = null;
+  var more = false, match = null, course = [];
 
   function stored(k) { try { var v = JSON.parse(localStorage.getItem(k)); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -42,11 +42,11 @@
       // the saved step may also be on the list: show it once, with the list's link
       if (mine && x.text.trim() === mine.text.trim()) { same = x; return; }
       if (x.state === 'done' || x.state === 'said' || (hidden[x.id] || '') > t) return;
-      var a = { id: x.id, text: x.text, due: date(x.due), link: href(x), time: time(x.step), year: +x.year || 1 };
+      var a = { id: x.id, text: x.text, due: date(x.due), link: href(x), time: x.time || time(x.step), year: +x.year || 1 };
       if (a.due && a.due < t) { a.why = 'You had set ' + short(a.due) + '. This week works too.'; late.push(a); }
       else if (a.due && a.due <= soon) { a.why = 'Due ' + short(a.due) + '.'; due.push(a); }
       else if (x.state === 'slipping') { a.why = 'A habit with a gap lately. A small restart counts.'; slip.push(a); }
-      else if ((x.state === 'new' || x.state === 'open') && a.year <= year) { a.why = 'Next on your list, not started yet.'; fresh.push(a); }
+      else if ((x.state === 'new' || x.state === 'open') && a.year <= year) { a.why = x.why || 'Next on your list, not started yet.'; fresh.push(a); }
     });
     var by = function (a, b) { return a.due.localeCompare(b.due); };
     match = same;
@@ -82,10 +82,22 @@
     return out.length ? '<ul class="away noprint">' + out.join('') + '</ul>' : '';
   }
 
+  // the one thing the student's 4-year plan needs next (courses.js)
+  function fromPlan(d) {
+    var link = '/BIOS102/courses.html?s=mine', one = function (id, text, why, time) { return [{ id: 'plan.' + id, text: text, why: why, time: time, link: link, state: 'new', year: 1 }]; };
+    if (!d) return one('start', 'Start my own 4-year course plan.', 'Begin from the student most like you.', 'about 20 minutes');
+    if (d.unsure) return one('true', 'Make the finished semesters in my 4-year plan true.', 'Everything after them depends on this.', 'about 10 minutes');
+    if (d.check.stop.length) return one('fix', 'Fix my 4-year plan.', d.check.stop[0], 'about 10 minutes');
+    if (d.check.gap.length) return one('add', 'Add what my 4-year plan is missing.', 'Next: ' + d.check.gap[0][0] + '.', 'about 15 minutes');
+    return [];
+  }
+  function plan() { if (window.CoursePlan && window.CoursePlan.my) window.CoursePlan.my(function (d) { course = stored('bios102v2.goal').goal === 'sci' && !d ? [] : fromPlan(d); draw(); }); }
+
   function draw() {
     var items;
     try { items = window.MyPath.items(); } catch (e) { return; }
     if (!items || !items.forEach) return;
+    items = course.concat(items);
     var p = pick(items), list = p.list.slice(0, p.behind && !more ? 1 : 2);
     box.innerHTML = '<div class="card"><h3>This week</h3>' + (list.length
       ? '<ul>' + list.map(row).join('') + '</ul>' + (p.behind && !more && p.list.length > 1 ? '<div class="links noprint"><button type="button" data-do="more">Show more</button></div>' : '')
@@ -168,5 +180,7 @@
   document.head.appendChild(css);
   window.addEventListener('mypath-draw', draw);
   window.addEventListener('bios-log', draw);
+  document.addEventListener('DOMContentLoaded', plan);
+  window.addEventListener('pageshow', function (e) { if (e.persisted) plan(); });
   draw();
 })();

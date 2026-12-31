@@ -103,12 +103,13 @@
     } else if (n === 3) {
       var left = free(), gpa = (load('bios102v2.kit').gpa || {}).f, mine = gpa && gpa.sofarG;
       out = '<p>Open each one, then come back. Skip what you do not have yet.</p><ul>' +
+        '<li><a href="/BIOS102/courses.html?s=mine">My courses: finished and planned</a><span id="guideCourses"></span></li>' +
         '<li><a href="/BIOS102/week.html">My real free time</a>' + (left === null ? '' : left < 0 ? ' · <b>over full by ' + -left + ' hours a week</b>' : ' · <b>' + left + ' hours left a week</b>') + '</li>' +
         '<li><a href="/BIOS102/step.html?s=gpa">My grades</a>' + (mine ? ' · <b>' + esc(mine) + '</b>' : '') + '</li>' +
         '<li><a href="/BIOS102/step.html?s=record">Hours and experiences I already have</a></li></ul>' +
         (left !== null && left < 5 ? '<p class="now">There is little or no room. Plan to drop something before you add anything. Sleep and class come first.</p>' : '');
     } else {
-      out = (n === 4 ? '<p>Keep it small. One main thing a week.</p>' : n === 7 ? '<p>Your adviser has many students. Bring one page and ask only what you could not find.</p>' : '') +
+      out = (n === 4 ? '<p>Keep it small. One main thing a week.</p>' : n === 5 ? '<p id="guideCourses"><a href="/BIOS102/courses.html?s=mine">Build my 4-year course plan</a>, then write the rest here.</p>' : n === 7 ? '<p>Your adviser has many students. Bring one page and ask only what you could not find.</p>' : '') +
         FIELDS[n].map(function (f) { return '<label>' + f[1] + '<input type="text" maxlength="200" data-k="' + f[0] + '" value="' + esc(p[f[0]]) + '" placeholder="' + esc(f[2]) + '"></label>'; }).join('');
       if (n === 7) out += '<div class="links"><a href="/BIOS102/summary.html">Open my one page</a><a id="guideMail" href="' + esc(mail(p)) + '">Email my adviser</a></div>' +
         '<p>Add your adviser’s address to the email.' + (ADVISER[g || 'unsure'] ? ' ' + outside('Find the address', ADVISER[g || 'unsure']) : '') + '</p>';
@@ -120,12 +121,12 @@
     var p = load(KEY), n = Math.min(Math.max(+p.step || 0, 0), 7), done = !!p.done;
     document.body.classList.toggle('guiding', !done && !whole);
     if (done && !whole) {
-      box.innerHTML = '<div class="card"><h3 id="guideTitle" tabindex="-1">My plan</h3><p>' + (p.s1 ? 'This term: <b>' + esc(p.s1) + '</b>' : 'Your plan is saved.') + '</p><div class="links noprint"><button type="button" data-do="edit">Change my plan</button><a href="/BIOS102/summary.html">My one page</a></div></div>';
+      box.innerHTML = '<div class="card"><h3 id="guideTitle" tabindex="-1">My goals and next steps</h3><p>' + (p.s1 ? 'This term: <b>' + esc(p.s1) + '</b>' : 'Your plan is saved.') + '</p><div class="links noprint"><button type="button" data-do="edit">Change my answers</button><a href="/BIOS102/summary.html">My one page</a></div></div>';
       if (focus) el('guideTitle').focus();
       return;
     }
     if (!done && whole) {
-      box.innerHTML = '<div class="card"><h3>My plan</h3><div class="links noprint"><button type="button" data-do="back-in">Back to step ' + (n + 1) + ' of 8</button></div></div>';
+      box.innerHTML = '<div class="card"><h3>My goals and next steps</h3><div class="links noprint"><button type="button" data-do="back-in">Back to step ' + (n + 1) + ' of 8</button></div></div>';
       return;
     }
     box.innerHTML = '<div class="card"><h3 id="guideTitle" tabindex="-1">Step ' + (n + 1) + ' of 8 · ' + TITLES[n] + '</h3><p class="small">Saves as you go. Stopping partway is fine.</p>' +
@@ -133,6 +134,17 @@
       '<button type="button" class="go" data-do="next">' + (n === 7 ? 'Finish' : 'Next ›') + '</button></div>' +
       '<p class="small noprint"><a href="/BIOS102/help.html">Stuck or anxious? Start here</a> · <button type="button" class="plain" data-do="whole">See my whole path</button> · <a href="/BIOS102/">BIOS102 home</a></p></div>';
     if (focus) el('guideTitle').focus();
+    if (n === 3 || n === 5) fromPlan(n);
+  }
+
+  // what the 4-year plan already says, so the student does not write it twice
+  function fromPlan(n) {
+    if (window.CoursePlan) window.CoursePlan.my(function (d) {
+      var at = el('guideCourses');
+      if (!d || !at || (+load(KEY).step || 0) !== n) return;
+      if (n === 3) { at.innerHTML = d.unsure ? ' · make the finished semesters true first' : ' · <b>' + d.had + ' credits finished</b>'; return; }
+      at.innerHTML = '<b>Courses in my plan.</b> ' + d.terms.filter(function (t) { return !t.done; }).slice(0, 3).map(function (t) { return '<b>' + t.name + ':</b> ' + t.ids.join(', ') + '. '; }).join('') + '<a href="/BIOS102/courses.html?s=mine">Change them</a>';
+    });
   }
 
   function finish() {
@@ -178,7 +190,7 @@
     '#guide ul{list-style:disc;padding-left:18px}#guide li{padding:2px 0}#guide h4{margin:8px 10px 2px}#guide .small{font-size:1rem;color:#4b5a52}#guide .links{margin-top:8px}' +
     '#guide .links [aria-pressed="true"],#guide .links .go{background:#1b4d3e;color:#fffcf6}#guide .plain{border:0;background:none;text-decoration:underline;padding:0}' +
     '#guide .now{border:2px solid #a24b28;border-radius:8px;padding:6px 8px}' +
-    'body.guiding .bar>label,body.guiding .bar>a:not(#planChip),body.guiding .bar>small,body.guiding main>.sec,body.guiding #road,body.guiding #fourYears,body.guiding #nowCard,body.guiding .board,body.guiding main>.noprint,body.guiding nav{display:none!important}';
+    'body.guiding .bar>label,body.guiding .bar>a:not(#planChip):not(#examChip),body.guiding .bar>small,body.guiding main>.sec:not(#fyHead),body.guiding #road,body.guiding #nowCard,body.guiding .board,body.guiding main>.noprint,body.guiding nav{display:none!important}';
   document.head.appendChild(css);
   // a step page, another tab or the account may have changed something
   window.addEventListener('pageshow', function () { draw(); });

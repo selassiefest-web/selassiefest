@@ -36,6 +36,7 @@ button{width:auto;border-color:#1b4d3e;color:#1b4d3e;background:#fffcf6;font-wei
   <div class="card"><h2>My numbers</h2>
     <form id="f">
       <label for="credits">Credits this term</label><input id="credits" type="number" min="0" max="24">
+      <p id="fromPlan" hidden></p>
       <label for="sleep">Sleep hours a night</label><input id="sleep" type="number" min="0" max="14" step="0.5">
       <label for="job">Job hours a week</label><input id="job" type="number" min="0" max="80">
       <label for="other">Commute and family hours a week</label><input id="other" type="number" min="0" max="100">
@@ -57,6 +58,7 @@ button{width:auto;border-color:#1b4d3e;color:#1b4d3e;background:#fffcf6;font-wei
 </div>
 </main>
 <script src="/assets/js/supabase-client.js"></script>
+<script src="/BIOS102/courses.js?v=8"></script>
 <script>
 (function () {
   var KEY = 'bios102v2.week', IDS = ['credits', 'sleep', 'job', 'other', 'care', 'phone'];
@@ -94,6 +96,19 @@ button{width:auto;border-color:#1b4d3e;color:#1b4d3e;background:#fffcf6;font-wei
     el('changes').querySelector('[data-i="' + i + '"]').focus();
   };
   el('f').addEventListener('input', function () { IDS.forEach(function (k) { S[k] = el(k).value; }); localStorage.setItem(KEY, JSON.stringify(S)); draw(); });
+  // credits this term, from the student's 4-year plan (courses.js)
+  if (window.CoursePlan) window.CoursePlan.my(function (d) {
+    if (!d || !d.now) return;
+    var p = el('fromPlan'), set = function () { el('credits').value = d.now; S.credits = String(d.now); localStorage.setItem(KEY, JSON.stringify(S)); show(); draw(); };
+    function show() {
+      var same = +el('credits').value === d.now;
+      p.hidden = false;
+      p.innerHTML = 'My 4-year plan has ' + d.now + ' credits in ' + d.nowName + '.' + (same ? '' : ' <button type="button">Use ' + d.now + '</button>');
+      if (!same) p.firstElementChild.onclick = function () { set(); el('credits').focus(); };
+    }
+    if (el('credits').value) show(); else set();
+    el('credits').addEventListener('change', show);
+  });
   el('f').onsubmit = function (e) { e.preventDefault(); };
   draw();
 })();

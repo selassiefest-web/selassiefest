@@ -32,6 +32,8 @@ table{border-collapse:collapse;width:100%;margin:4px 0}
 caption{text-align:left;font-weight:700}
 th,td{border-bottom:1px solid #d8ccb4;text-align:left;padding:3px 4px}
 td{text-align:right}
+.plan td:nth-child(2){text-align:left}
+.plan th{white-space:nowrap}
 thead th:not(:first-child){text-align:right}
 .wrap{overflow-x:auto}
 #name{max-width:420px;display:block}
@@ -64,6 +66,7 @@ li,p,th,td{overflow-wrap:anywhere}
 <p id="who"></p>
 
 <section class="card" aria-labelledby="h-plan"><div class="head"><h2 id="h-plan">My plan</h2><label class="noprint"><input type="checkbox" checked> Include<span class="sr"> my plan</span></label></div><div class="body" id="plan"></div></section>
+<section class="card" aria-labelledby="h-courses"><div class="head"><h2 id="h-courses">My courses</h2><label class="noprint"><input type="checkbox" checked> Include<span class="sr"> my courses</span></label></div><div class="body" id="courses"></div></section>
 <section class="card" aria-labelledby="h-next"><div class="head"><h2 id="h-next">My next step</h2><label class="noprint"><input type="checkbox" checked> Include<span class="sr"> my next step</span></label></div><div class="body" id="next"></div></section>
 <section class="card" aria-labelledby="h-done"><div class="head"><h2 id="h-done">What I have done</h2><label class="noprint"><input type="checkbox" checked> Include<span class="sr"> what I have done</span></label></div><div class="body">
   <div id="done"></div>
@@ -82,6 +85,7 @@ li,p,th,td{overflow-wrap:anywhere}
 <script src="/assets/js/supabase-client.js"></script>
 <script src="/BIOS102/js/data.js"></script>
 <script src="/BIOS102/js/app.js"></script>
+<script src="/BIOS102/courses.js?v=8"></script>
 <script src="/BIOS102/course/sync.js"></script>
 <script>
 (function () {
@@ -214,6 +218,24 @@ li,p,th,td{overflow-wrap:anywhere}
     })) : '<p>No contacts saved yet.</p>';
   }
 
+  // the 4-year plan from courses.js. Finished semesters are shown only after the student has said they are right
+  function courses() {
+    if (!window.CoursePlan) return;
+    window.CoursePlan.my(function (d) {
+      var box = el('courses');
+      if (!d) { box.innerHTML = '<p>No course plan yet. <a class="noprint" href="/BIOS102/courses.html?s=mine">Build my 4-year plan</a></p>'; return; }
+      var k = d.check, rows = d.terms.filter(function (t) { return !(d.unsure && t.done); }), points = function (title, items) { return items.length ? '<h3>' + title + '</h3>' + list(items.map(function (x) { return '<li>' + esc(x) + '</li>'; })) : ''; };
+      box.innerHTML = (d.unsure ? '<p><b>Finished semesters are left out: I have not confirmed them yet.</b> <a class="noprint" href="/BIOS102/courses.html?s=mine">Check them now</a></p>'
+        : '<p><b>' + round(d.had) + ' credits finished.</b> ' + round(k.total) + ' of 120 planned; ' + k.upper + ' of 36 numbered 300 or above.' + (k.mcat ? ' MCAT courses done after ' + esc(window.CoursePlan.label(k.mcat)) + '.' : '') + '</p>') +
+        '<table class="plan"><thead class="sr"><tr><th scope="col">Term</th><th scope="col">Courses</th><th scope="col">Credits</th></tr></thead><tbody>' + rows.map(function (t) {
+          return '<tr><th scope="row">' + esc(t.name) + (t.done ? ' (finished)' : t.here ? ' (now)' : '') + '</th><td>' + esc(t.ids.join(', ')) + '</td><td>' + round(t.credits) + '</td></tr>';
+        }).join('') + '</tbody></table>' +
+        (d.unsure ? '' : points('To fix', k.stop) + points('Still to add', k.gap.map(function (g) { return g[2] ? g[0] : g[0] + ': ' + g[1]; })) + points('To check with my adviser', k.look)) +
+        (d.terms.some(function (t) { return t.ids.some(function (id) { return id === 'MATH 100' || id === 'ENGL 100'; }); }) ? '<p>MATH 100 and ENGL 100 are not counted in the 120.</p>' : '') +
+        '<p>Checked by the student’s planner against the UW–Parkside 2026–27 catalog for the Biological Sciences major, Pre-Health Professions. Not a degree audit.</p>';
+    });
+  }
+
   Array.prototype.forEach.call(document.querySelectorAll('.head input'), function (box) {
     function set() { box.closest('section').classList.toggle('off', !box.checked); }
     box.addEventListener('change', set);
@@ -230,8 +252,8 @@ li,p,th,td{overflow-wrap:anywhere}
   window.addEventListener('beforeprint', copy);
   el('notes').addEventListener('change', draw);
   el('print').addEventListener('click', function () { copy(); window.print(); });
-  window.addEventListener('storage', draw);
-  window.addEventListener('pageshow', draw);
+  window.addEventListener('storage', function () { draw(); courses(); });
+  window.addEventListener('pageshow', function () { draw(); courses(); });
   copy();
   draw();
 })();

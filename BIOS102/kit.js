@@ -162,6 +162,8 @@
   var STATUS = ['To contact', 'Contacted', 'Waiting', 'Yes', 'No'];
   var GRADES = { 'A': 4, 'A-': 3.67, 'B+': 3.33, 'B': 3, 'B-': 2.67, 'C+': 2.33, 'C': 2, 'C-': 1.67, 'D+': 1.33, 'D': 1, 'D-': 0.67, 'F': 0 };
 
+  // finished credits in the student's 4-year plan, once they have said those semesters are right
+  var planned = 0;
   // what the average still to be earned must be; from the transcript numbers if given, else the courses entered
   function forecast() {
     var c = 0, p = 0;
@@ -180,7 +182,7 @@
     } else out = '<p>Enter your GPA and credits from your transcript, or add courses.</p>';
     var box = function (k, label, value, step, max) { return '<label>' + label + '<input data-f="' + k + '" type="number" min="0" max="' + max + '" step="' + step + '" value="' + esc(value) + '"></label>'; };
     return card('What it will take', '<form>' + box('sofarG', 'My GPA now', f.sofarG, '0.01', 4) + box('sofarC', 'Credits so far', f.sofarC, '0.5', 250) +
-      box('target', 'GPA I want', f.target || 3, '0.05', 4) + box('total', 'Credits to graduate', f.total || 120, '1', 250) + '</form>' + out);
+      box('target', 'GPA I want', f.target || 3, '0.05', 4) + box('total', 'Credits to graduate', f.total || 120, '1', 250) + '</form>' + (planned && +f.sofarC !== planned ? '<p>My 4-year plan has ' + planned + ' finished credits. <button type="button" class="noprint" data-planned="1">Use ' + planned + '</button></p>' : '') + out);
   }
 
   var TOOLS = {
@@ -197,7 +199,7 @@
       return card('My course plan', '<ul>' + list.map(function (name, i) {
         var r = f['c' + i] || {};
         return '<li class="course"><span>' + esc(name) + '</span><select data-course="c' + i + '" data-k="s" aria-label="Status">' + options(['Not yet', 'Planned', 'Taking', 'Done'], r.s) + '</select><input data-course="c' + i + '" data-k="term" value="' + esc(r.term) + '" maxlength="20" placeholder="Term" aria-label="Term"></li>';
-      }).join('') + '</ul><p>A usual list. Each school sets its own.</p>');
+      }).join('') + '</ul><p>A usual list. Each school sets its own.</p><p><a href="/BIOS102/courses.html?s=mine">Plan these term by term in my 4-year plan</a></p>');
     },
     gpa: function () {
       var list = live(rows), sum = function (l) { var c = 0, p = 0; l.forEach(function (r) { c += +r.credits; p += r.credits * GRADES[r.grade]; }); return c ? (p / c).toFixed(2) + ' (' + c + ' credits)' : 'none yet'; };
@@ -322,6 +324,7 @@
     fresh();
     if (t.id === 'copy') { el('say').select(); (navigator.clipboard ? navigator.clipboard.writeText(el('say').value) : Promise.reject()).then(function () { t.textContent = 'Copied'; }, function () { t.textContent = document.execCommand('copy') ? 'Copied' : 'Select and copy'; }); }
     if (t.id === 'mail') window.location.href = 'mailto:?subject=' + encodeURIComponent(SUBJECT[id] || kit.t) + '&body=' + encodeURIComponent(el('say').value.replace(/\r?\n/g, '\r\n'));
+    if (t.hasAttribute('data-planned')) { f.sofarC = String(planned); save(); draw(); focus(main.querySelector('[data-f="sofarC"]')); return; }
     var p = t.getAttribute('data-place');
     if (p !== null) { rows[uid()] = { who: PLACES[p][0], status: 'To contact', date: today(), note: '' }; save(); draw(); focus(main.querySelector('[data-place="' + p + '"]')); }
     var d = t.getAttribute('data-del');
@@ -346,4 +349,5 @@
     keepGoal(v);
   });
   draw();
+  if (kit.tool === 'gpa' && window.CoursePlan) window.CoursePlan.my(function (d) { if (d && !d.unsure && d.had) { planned = d.had; draw(); } });
 })();

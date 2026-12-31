@@ -4,7 +4,8 @@
 (function (root) {
   'use strict';
   var node = typeof module !== 'undefined' && module.exports, cat = node ? require('./catalog.js') : root.Catalog, C = {};
-  (cat ? cat.courses : []).forEach(function (x) { C[x[0]] = { id: x[0], n: x[1], c: x[2], low: x[3], when: x[4], ge: x[5] ? x[5].split(' ') : [], pre: x[6] }; });
+  function fill() { (cat ? cat.courses : []).forEach(function (x) { C[x[0]] = { id: x[0], n: x[1], c: x[2], low: x[3], when: x[4], ge: x[5] ? x[5].split(' ') : [], pre: x[6] }; }); }
+  fill();
   var NAMES = { F: 'Fall', S: 'Spring', M: 'Summer' };
   // earlier term: need; same term is fine: near. A list inside a list means any one of them
   var A = 'MATH 111', B = 'BIOS 101', D = 'BIOS 102', TRIG = ['MATH 114', 'MATH 113', 'MATH 221'];
@@ -113,13 +114,45 @@
   // first year or sophomore: chosen here, or the year chosen on My Path
   function level() { var v = load().level; if (v) return v; try { return +JSON.parse(localStorage.getItem('bios102v2.goal')).year === 2 ? 'soph' : 'first'; } catch (e) { return 'first'; } }
 
-  // My Path: the five students and the student's own plan
+  // the student's own plan for any other page: fn(null) when there is none. The course list (206 KB) is fetched only for a student who has a plan
+  api.my = function (fn) {
+    if (!load().mine) { fn(null); return; }
+    function go() {
+      var m = load().mine;
+      if (!m) { fn(null); return; }
+      var at = m.at || {}, year = +m.start || 2026, extra = Math.max(0, Math.min(90, +m.extra || 0)), r = check(at, m.lang || 'no', year, NOW, extra), had = extra;
+      Object.keys(at).forEach(function (id) { if (at[id] && num(at[id]) < num(NOW)) had += credits(id); });
+      fn({ check: r, had: had, now: r.sum[NOW] || 0, nowName: label(NOW), start: year,
+        // finished semesters copied from a sample student are not the student's own until they say so
+        unsure: num('F' + year) < num(NOW) && !m.ok,
+        terms: terms(year).map(function (k) { return { key: k, name: label(k), done: num(k) < num(NOW), here: k === NOW, credits: r.sum[k] || 0, ids: Object.keys(at).filter(function (id) { return at[id] === k && C[id]; }) }; }).filter(function (t) { return t.ids.length; }) });
+    }
+    if (cat) { go(); return; }
+    var s = document.createElement('script');
+    s.src = '/BIOS102/catalog.js?v=1';
+    s.onload = function () { if (!cat) { cat = root.Catalog; fill(); } go(); };
+    document.head.appendChild(s);
+  };
+
+  // My Path: the student's own plan once there is one, otherwise the five students
   var small = document.getElementById('fourYears');
   if (small) {
-    var brief = function () {
+    var title = document.getElementById('fyHead'), mineNow = function (d) {
+      if (!d) return;
+      var k = d.check, todo = k.stop.length + k.gap.length;
+      title.textContent = 'My 4-year plan';
+      small.innerHTML = '<ol class="row4">' + [0, 1, 2, 3].map(function (y) {
+        var from = num('F' + (d.start + y)), part = d.terms.filter(function (t) { return num(t.key) >= from && num(t.key) < from + 3; });
+        return '<li class="card' + (part.some(function (t) { return t.here; }) ? ' now' : '') + '"><span class="tag">Year ' + (y + 1) + '</span>' + (part.map(function (t) {
+          return '<p><b>' + t.name + (t.done ? ' · finished' : t.here ? ' · now' : '') + '</b> · ' + t.credits + ' credits<br>' + t.ids.join(', ').replace(/([A-Z]) (\d)/g, '$1&nbsp;$2') + '</p>';
+        }).join('') || '<p>No courses yet.</p>') + '</li>';
+      }).join('') + '</ol><p class="planLine">' + (d.unsure ? '<b>First: are the finished semesters true for you?</b> Fix them, then tick the box in your plan.' : '<b>' + d.had + ' credits finished</b>, ' + k.total + ' of 120 planned. ' + (todo ? todo + (todo > 1 ? ' things' : ' thing') + ' to fix or add.' : 'Everything the degree and the MCAT need is here.')) +
+        '</p><div class="links"><a href="/BIOS102/courses.html?s=mine">Open my plan</a>' + S.map(function (s) { return '<a href="/BIOS102/courses.html?s=' + s.id + '">' + s.name + '</a>'; }).join('') + '</div>';
+    }, brief = function () {
       var m = load().mine;
       small.innerHTML = '<ol class="row5">' + S.map(function (s) { return '<li class="card"><span class="tag">' + s.name + '</span><p>' + esc(s.line) + '</p><p>Medical school: ' + s.plans[level()].med + '</p><div class="links"><a href="/BIOS102/courses.html?s=' + s.id + '">See ' + s.name + '’s four years</a></div></li>'; }).join('') +
         '<li class="card now"><span class="tag">Me</span><p>' + (m ? 'My plan is started.' : 'Start from the student most like you, then change anything.') + '</p><div class="links"><a href="/BIOS102/courses.html?s=mine">' + (m ? 'Open my plan' : 'Build my own') + '</a></div></li></ol>';
+      api.my(mineNow);
     };
     window.addEventListener('pageshow', brief);
     var yr = document.getElementById('year'); if (yr) yr.addEventListener('change', function () { var v = load(); if (yr.value === '1' || yr.value === '2') { v.level = yr.value === '2' ? 'soph' : 'first'; save(v); } setTimeout(brief, 0); });
@@ -195,7 +228,7 @@
       var k = check(cur.at, cur.lang, cur.year, NOW, cur.extra), good = !k.stop.length && !k.gap.length;
       html += '<h2>My plan: ' + label('F' + cur.year) + ' to ' + label('S' + (cur.year + 4)) + ' · ' + k.total + ' of 120 credits</h2>' +
         '<p class="noprint"><label>I began in fall <select data-set="start">' + [2024, 2025, 2026, 2027, 2028].map(function (y) { return option(y, String(y), y === cur.year); }).join('') + '</select></label> <label class="in"><input type="checkbox" data-set="lang"' + (cur.lang === 'done' ? ' checked' : '') + '> I had two years of one language in high school, C- or better</label> <label class="in">Other credits I already have <input type="number" data-set="extra" min="0" max="90" value="' + (cur.extra || '') + '"></label></p>' +
-        (num('F' + cur.year) < num(NOW) ? '<p><b>First, make the finished semesters true.</b> Take out what you did not take or did not pass, and add what you did.</p>' : '') +
+        (num('F' + cur.year) < num(NOW) ? '<p><b>First, make the finished semesters true.</b> Take out what you did not take or did not pass, and add what you did. <label class="in"><input type="checkbox" data-set="ok"' + (cur.mine.ok ? ' checked' : '') + '> These finished semesters are right</label></p>' : '') +
         '<div class="card" id="checks"><h4>' + (good ? 'Everything the degree and the MCAT need is here' : 'What to fix or add') + '</h4><div role="status">' + (said ? '<p><b>' + esc(said) + '</b></p>' : '') + '</div>' +
         (k.stop.length ? '<p><b>Fix these:</b></p><ul>' + k.stop.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') +
         (k.gap.length ? '<p><b>Still to add:</b></p><ul>' + k.gap.map(function (g) { return '<li>' + esc(g[0]) + (g[2] ? ' <button type="button" class="noprint" data-ge="' + g[2] + '">Show courses that count</button>' : ': ' + esc(g[1])) + '</li>'; }).join('') + '</ul>' : '') +
@@ -226,7 +259,7 @@
         var at = {}; Object.keys(m.at).forEach(function (id) { at[id] = ''; });
         var p = s && s.plans[level()];
         if (s) Object.keys(p.at).forEach(function (id) { at[id] = p.at[id]; });
-        v.mine = { from: s ? s.id : 'empty', start: level() === 'soph' ? 2025 : 2026, lang: s ? s.lang : 'no', extra: 0, at: at };
+        v.mine = { from: s ? s.id : 'empty', start: level() === 'soph' ? 2025 : 2026, lang: s ? s.lang : 'no', extra: 0, ok: 0, at: at };
       });
       focus('[data-who="mine"]'); box.scrollIntoView();
     } else if (g('put')) { var id = g('put'); said = id + ' added to ' + label(find.term) + '.'; change(function (m) { m.at[id] = find.term; }); focus('#q'); }
@@ -239,6 +272,7 @@
     var t = e.target, id = t.getAttribute('data-move'), f = t.getAttribute('data-find'), s = t.getAttribute('data-set');
     if (id) { said = t.value ? id + ' moved to ' + label(t.value) + '.' : id + ' taken out.'; change(function (m) { m.at[id] = t.value; }); focus('[data-move="' + id + '"]'); }
     if (f) { find[f] = t.type === 'checkbox' ? t.checked : t.value; box.querySelector('#hits').innerHTML = results(current()); }
+    if (s === 'ok') { said = ''; change(function (m) { m.ok = t.checked ? 1 : 0; }); focus('[data-set=ok]'); }
     if (s === 'lang') { said = ''; change(function (m) { m.lang = t.checked ? 'done' : 'no'; }); focus('[data-set=lang]'); }
     if (s === 'extra') { said = ''; change(function (m) { m.extra = t.value; }); focus('[data-set=extra]'); }
     if (s === 'start') {
