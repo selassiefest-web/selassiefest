@@ -1,6 +1,6 @@
 /* My 4-year schedule: five sample students (students.js), and a plan the student builds from every UW–Parkside course (catalog.js).
    Rules are from catalog.uwp.edu, read Dec 31, 2026. The student's plan is kept in bios102v2.courses.mine:
-   { from, start: 2027, lang: 'done'|'no', at: { 'BIOS 101': 'F2027' or '' when taken out } }. week-plan.js draws each week. */
+   { from, start: 2026, lang: 'done'|'no', extra: other credits, at: { 'BIOS 101': 'F2027' or '' when taken out } }. week-plan.js draws each week. */
 (function (root) {
   'use strict';
   var node = typeof module !== 'undefined' && module.exports, cat = node ? require('./catalog.js') : root.Catalog, C = {};
@@ -38,14 +38,19 @@
     return true;
   }
 
-  // everything still wrong or missing in a plan. stop: must change. look: check it yourself. gap: still to add
-  function check(at, lang, year) {
-    var ids = Object.keys(at).filter(function (id) { return at[id] && C[id]; }), stop = [], look = [], gap = [], sum = {}, total = 0, upper = 0;
+  // the term a student is planning now: the next one, once the current one is ending
+  function nowTerm(d) { var x = (d.getMonth() + 1) * 100 + d.getDate(), y = d.getFullYear(); return x >= 1215 ? 'S' + (y + 1) : x >= 816 ? 'F' + y : x >= 516 ? 'M' + y : 'S' + y; }
+
+  // everything still wrong or missing in a plan. Terms before `now` are finished, so they are not questioned.
+  // stop: must change. look: check it yourself. gap: still to add
+  function check(at, lang, year, now, extra) {
+    var ids = Object.keys(at).filter(function (id) { return at[id] && C[id]; }), stop = [], look = [], gap = [], sum = {}, total = +extra || 0, upper = 0, from = now ? num(now) : 0;
     function when(id) { return at[id] && C[id] ? num(at[id]) : Infinity; }
     ids.forEach(function (id) {
       var k = at[id], r = RULE[id], t = num(k);
       sum[k] = (sum[k] || 0) + C[id].c; total += credits(id);
       if (+id.split(' ')[1].slice(0, 3) >= 300) upper += credits(id);
+      if (t < from) return;
       var ok = runs(id, k);
       if (ok === false) stop.push(id + ' is not offered in ' + label(k) + '. The catalog says: ' + C[id].when + '.');
       if (ok === null) look.push(id + ': the catalog does not say which term it runs. Ask before you count on it.');
@@ -63,6 +68,7 @@
       if (/consent of instructor|instructor consent|consent of/i.test(C[id].pre) && !/or consent/i.test(C[id].pre)) look.push(id + ' needs someone to say yes first: ' + C[id].pre + '.');
     });
     terms(year || 2027).forEach(function (k) {
+      if (num(k) < from) return;
       if (k.charAt(0) === 'M' ? sum[k] > 12 : sum[k] > 20) stop.push(label(k) + ' has ' + sum[k] + ' credits. That needs special permission.');
       else if (k.charAt(0) !== 'M' && sum[k] > 17) look.push(label(k) + ' has ' + sum[k] + ' credits. That is a lot.');
       else if (k.charAt(0) !== 'M' && (sum[k] || 0) < 12) look.push(label(k) + ' has ' + (sum[k] || 0) + ' credits. Under 12 is part time, which can change financial aid.');
@@ -94,7 +100,7 @@
     return { stop: stop, look: look, gap: gap, sum: sum, total: total, upper: upper, mcat: last ? at[MCAT.filter(function (id) { return num(at[id]) === last; })[0]] : '' };
   }
 
-  var api = { courses: C, check: check, terms: terms, label: label, runs: runs, num: num };
+  var api = { courses: C, check: check, terms: terms, label: label, runs: runs, num: num, nowTerm: nowTerm };
   if (node) { module.exports = api; return; }
   root.CoursePlan = api;
 
@@ -103,16 +109,20 @@
   function save(v) { localStorage.setItem(KEY, JSON.stringify(v)); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   api.load = load; api.save = save; api.esc = esc;
+  var NOW = nowTerm(new Date());
+  // first year or sophomore: chosen here, or the year chosen on My Path
+  function level() { var v = load().level; if (v) return v; try { return +JSON.parse(localStorage.getItem('bios102v2.goal')).year === 2 ? 'soph' : 'first'; } catch (e) { return 'first'; } }
 
   // My Path: the five students and the student's own plan
   var small = document.getElementById('fourYears');
   if (small) {
     var brief = function () {
       var m = load().mine;
-      small.innerHTML = '<ol class="row5">' + S.map(function (s) { return '<li class="card"><span class="tag">' + s.name + '</span><p>' + esc(s.line) + '</p><p>Medical school: ' + s.med + '</p><div class="links"><a href="/BIOS102/courses.html?s=' + s.id + '">See ' + s.name + '’s four years</a></div></li>'; }).join('') +
+      small.innerHTML = '<ol class="row5">' + S.map(function (s) { return '<li class="card"><span class="tag">' + s.name + '</span><p>' + esc(s.line) + '</p><p>Medical school: ' + s.plans[level()].med + '</p><div class="links"><a href="/BIOS102/courses.html?s=' + s.id + '">See ' + s.name + '’s four years</a></div></li>'; }).join('') +
         '<li class="card now"><span class="tag">Me</span><p>' + (m ? 'My plan is started.' : 'Start from the student most like you, then change anything.') + '</p><div class="links"><a href="/BIOS102/courses.html?s=mine">' + (m ? 'Open my plan' : 'Build my own') + '</a></div></li></ol>';
     };
     window.addEventListener('pageshow', brief);
+    var yr = document.getElementById('year'); if (yr) yr.addEventListener('change', function () { var v = load(); if (yr.value === '1' || yr.value === '2') { v.level = yr.value === '2' ? 'soph' : 'first'; save(v); } setTimeout(brief, 0); });
     brief();
   }
 
@@ -122,9 +132,9 @@
   function student(id) { return S.filter(function (s) { return s.id === id; })[0]; }
   if (who !== 'mine' && !student(who)) who = 'avery';
   function current() {
-    if (who !== 'mine') { var s = student(who); return { at: s.at, year: 2027, lang: s.lang, s: s }; }
+    if (who !== 'mine') { var s = student(who), p = s.plans[level()]; return { at: p.at, year: p.start, lang: s.lang, s: s, p: p }; }
     var m = load().mine;
-    return m ? { at: m.at || {}, year: +m.start || 2027, lang: m.lang || 'no', mine: m } : null;
+    return m ? { at: m.at || {}, year: +m.start || 2026, lang: m.lang || 'no', extra: Math.max(0, Math.min(90, +m.extra || 0)), mine: m } : null;
   }
   // the terms week-plan.js draws
   function list(cur) {
@@ -136,16 +146,17 @@
   function option(v, text, on) { return '<option value="' + esc(v) + '"' + (on ? ' selected' : '') + '>' + esc(text) + '</option>'; }
 
   function cards(cur) {
-    var all = list(cur), mine = !!cur.mine, r = check(cur.at, cur.lang, cur.year), n = 0;
+    var all = list(cur), mine = !!cur.mine, r = check(cur.at, cur.lang, cur.year, NOW, cur.extra), n = 0;
     return '<div class="years">' + [0, 1, 2, 3].map(function (y) {
       var from = num('F' + (cur.year + y)), part = all.filter(function (t) { return num(t.key) >= from && num(t.key) < from + 3; });
       return '<div class="year"><h3 class="yr">Year ' + (y + 1) + '</h3><div class="terms">' + part.map(function (t) {
         if (t.key.charAt(0) !== 'M') n++;
-        return '<section class="card"><h4>' + (t.key.charAt(0) === 'M' ? '' : 'Semester ' + n + ' · ') + t.name + '</h4>' + (cur.s ? '<p class="why">' + esc(cur.s.terms[t.key][1]) + '</p>' : '') + '<table>' +
+        var done = num(t.key) < num(NOW), here = t.key === NOW;
+        return '<section class="card' + (done ? ' past' : here ? ' here' : '') + '"><h4>' + (t.key.charAt(0) === 'M' ? '' : 'Semester ' + n + ' · ') + t.name + (done ? ' · finished' : here ? ' · you are here' : '') + '</h4>' + (cur.s ? '<p class="why">' + esc(cur.p.terms[t.key][1]) + '</p>' : '') + '<table>' +
           t.ids.map(function (id) {
             return '<tr><td><b>' + id + '</b> ' + esc(C[id].n) + (BELOW[id] ? ' (not counted in the 120)' : '') + (mine ? '<br><select data-move="' + id + '" aria-label="Move ' + id + '">' + terms(cur.year).map(function (k) { return option(k, k === t.key ? label(k) : 'Move to ' + label(k), k === t.key); }).join('') + option('', 'Take it out') + '</select>' : '') + '</td><td>' + C[id].c + '</td></tr>';
           }).join('') + '<tr class="sum"><td>Credits</td><td>' + (r.sum[t.key] || 0) + '</td></tr></table>' + (r.mcat === t.key ? '<p class="mark">MCAT courses done after this term.</p>' : '') +
-          '<p class="noprint">' + (t.ids.length ? '<button type="button" data-week="' + t.key + '" aria-label="See a week in ' + t.name + '">See a week</button> ' : '') + (mine ? '<button type="button" data-add="' + t.key + '" aria-label="Add a course to ' + t.name + '">Add a course</button>' : '') + '</p></section>';
+          '<p class="noprint">' + (t.ids.length && !done ? '<button type="button" data-week="' + t.key + '" aria-label="See a week in ' + t.name + '">See a week</button> ' : '') + (mine ? '<button type="button" data-add="' + t.key + '" aria-label="Add a course to ' + t.name + '">Add a course</button>' : '') + '</p></section>';
       }).join('') + '</div>' + (cur.s ? '<p><b>Beyond class:</b> ' + esc(cur.s.beyond[y]) + '</p>' : '') + '</div>';
     }).join('') + '</div>';
   }
@@ -167,21 +178,24 @@
   }
 
   function draw() {
-    var cur = current(), was = box.querySelector('#look') && box.querySelector('#look').open;
-    var html = '<div class="tabs noprint" role="group" aria-label="Whose plan">' + S.map(function (s) { return '<button type="button" data-who="' + s.id + '" aria-pressed="' + (who === s.id) + '">' + s.name + '</button>'; }).join('') + '<button type="button" data-who="mine" aria-pressed="' + (who === 'mine') + '">Build my own</button></div>';
+    var lv = level(), cur = current(), was = box.querySelector('#look') && box.querySelector('#look').open;
+    var html = (cur && cur.mine ? '' : '<div class="tabs noprint" role="group" aria-label="Where I am"><b>I am a</b>' + [['first', 'First-year student: I began in fall 2026'], ['soph', 'Sophomore: I began in fall 2025']].map(function (x) { return '<button type="button" data-level="' + x[0] + '" aria-pressed="' + (lv === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>') +
+      '<div class="tabs noprint" role="group" aria-label="Whose plan">' + S.map(function (s) { return '<button type="button" data-who="' + s.id + '" aria-pressed="' + (who === s.id) + '">' + s.name + '</button>'; }).join('') + '<button type="button" data-who="mine" aria-pressed="' + (who === 'mine') + '">Build my own</button></div>';
     if (cur && cur.s) {
-      var s = cur.s, r = check(cur.at, cur.lang, cur.year);
+      var s = cur.s, p = cur.p, r = check(cur.at, cur.lang, cur.year, NOW), T = terms(cur.year), big = T.filter(function (k) { return k.charAt(0) !== 'M'; });
+      var had = Object.keys(cur.at).reduce(function (n, id) { return n + (num(cur.at[id]) < num(NOW) ? credits(id) : 0); }, 0), sem = big.indexOf(NOW) + 1;
       html += '<div class="card"><h4>' + s.name + ': ' + esc(s.line) + '</h4><div class="me"><p>' + esc(s.back) + '</p><p><b>Good at:</b> ' + esc(s.good) + '</p><p><b>Hard for me:</b> ' + esc(s.hard) + '</p><p><b>I like:</b> ' + esc(s.like) + '</p><p><b>I do not like:</b> ' + esc(s.not) + '</p>' +
-        '<p><b>I start with:</b> 0 credits' + (s.lang === 'done' ? '; two years of a language in high school' : '') + '</p></div></div>' +
-        '<ol class="road"><li><b>Start</b>Fall 2027, 0 credits</li><li><b>MCAT</b>' + s.mcat + '</li><li><b>Apply</b>' + s.apply + '</li><li><b>Graduate</b>Spring 2031, B.S. in Biological Sciences</li><li><b>First year of medical school</b>' + s.med + '</li></ol>' +
-        '<h2>8 semesters, Fall 2027 to Spring 2031 · ' + r.total + ' credits</h2><p>' + s.route + '. ' + r.upper + ' credits are numbered 300 or above; 36 are needed. <button type="button" class="noprint" data-copy="' + s.id + '">Start my own from ' + s.name + '’s plan</button></p>' + cards(cur);
+        '<p><b>I began with:</b> 0 credits' + (s.lang === 'done' ? '; two years of a language in high school' : '') + '</p></div></div>' +
+        '<ol class="road"><li><b>Began</b>Fall ' + p.start + ', 0 credits</li><li><b>Now</b>' + label(NOW) + (sem ? ', semester ' + sem + ' of 8' : '') + '. ' + had + ' credits finished</li><li><b>MCAT</b>' + p.mcat + '</li><li><b>Apply</b>' + p.apply + '</li><li><b>Graduate</b>Spring ' + (p.start + 4) + ', B.S. in Biological Sciences</li><li><b>First year of medical school</b>' + p.med + '</li></ol>' +
+        '<h2>8 semesters, Fall ' + p.start + ' to Spring ' + (p.start + 4) + ' · ' + r.total + ' credits</h2><p>' + s.route + '. ' + r.upper + ' credits are numbered 300 or above; 36 are needed. <button type="button" class="noprint" data-copy="' + s.id + '">Start my own from ' + s.name + '’s plan</button></p>' + cards(cur);
     } else if (!cur) {
-      html += '<div class="card"><h4>Build my own from every course at UW–Parkside</h4><p>Start from the student most like you, then move, take out or add anything. Or start empty.</p><p>' + S.map(function (s) { return '<button type="button" data-copy="' + s.id + '">' + s.name + ': ' + esc(s.line) + '</button>'; }).join(' ') + ' <button type="button" data-copy="">Start empty</button></p></div>';
+      html += '<div class="card"><h4>Build my own from every course at UW–Parkside</h4><p>Start from the student most like you, then move, take out or add anything. Or start empty. Your ' + (lv === 'soph' ? 'three finished semesters' : 'finished fall semester') + ' will be there to correct.</p><p>' + S.map(function (s) { return '<button type="button" data-copy="' + s.id + '">' + s.name + ': ' + esc(s.line) + '</button>'; }).join(' ') + ' <button type="button" data-copy="">Start empty</button></p></div>';
     } else {
-      if (terms(cur.year).indexOf(find.term) < 0) find.term = 'F' + cur.year;
-      var k = check(cur.at, cur.lang, cur.year), good = !k.stop.length && !k.gap.length;
+      if (terms(cur.year).indexOf(find.term) < 0) find.term = terms(cur.year).indexOf(NOW) < 0 ? 'F' + cur.year : NOW;
+      var k = check(cur.at, cur.lang, cur.year, NOW, cur.extra), good = !k.stop.length && !k.gap.length;
       html += '<h2>My plan: ' + label('F' + cur.year) + ' to ' + label('S' + (cur.year + 4)) + ' · ' + k.total + ' of 120 credits</h2>' +
-        '<p class="noprint"><label>First fall <select data-set="start">' + [2025, 2026, 2027, 2028].map(function (y) { return option(y, String(y), y === cur.year); }).join('') + '</select></label> <label class="in"><input type="checkbox" data-set="lang"' + (cur.lang === 'done' ? ' checked' : '') + '> I had two years of one language in high school, C- or better</label></p>' +
+        '<p class="noprint"><label>I began in fall <select data-set="start">' + [2024, 2025, 2026, 2027, 2028].map(function (y) { return option(y, String(y), y === cur.year); }).join('') + '</select></label> <label class="in"><input type="checkbox" data-set="lang"' + (cur.lang === 'done' ? ' checked' : '') + '> I had two years of one language in high school, C- or better</label> <label class="in">Other credits I already have <input type="number" data-set="extra" min="0" max="90" value="' + (cur.extra || '') + '"></label></p>' +
+        (num('F' + cur.year) < num(NOW) ? '<p><b>First, make the finished semesters true.</b> Take out what you did not take or did not pass, and add what you did.</p>' : '') +
         '<div class="card" id="checks"><h4>' + (good ? 'Everything the degree and the MCAT need is here' : 'What to fix or add') + '</h4><div role="status">' + (said ? '<p><b>' + esc(said) + '</b></p>' : '') + '</div>' +
         (k.stop.length ? '<p><b>Fix these:</b></p><ul>' + k.stop.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') +
         (k.gap.length ? '<p><b>Still to add:</b></p><ul>' + k.gap.map(function (g) { return '<li>' + esc(g[0]) + (g[2] ? ' <button type="button" class="noprint" data-ge="' + g[2] + '">Show courses that count</button>' : ': ' + esc(g[1])) + '</li>'; }).join('') + '</ul>' : '') +
@@ -191,7 +205,7 @@
         cards(cur) + '<p class="noprint"><button type="button" data-redo="1">Start over from another student</button></p>';
     }
     box.innerHTML = html;
-    if (root.WeekPlan) root.WeekPlan.draw(cur ? { terms: list(cur).filter(function (t) { return t.ids.length; }), student: cur.s, mine: !!cur.mine } : null);
+    if (root.WeekPlan) root.WeekPlan.draw(cur ? { terms: list(cur).filter(function (t) { return t.ids.length && num(t.key) >= num(NOW); }), student: cur.s, mine: !!cur.mine } : null);
   }
   function change(fn) { var v = load(); v.mine = v.mine || { at: {} }; v.mine.at = v.mine.at || {}; fn(v.mine, v); save(v); draw(); }
   function focus(sel) { var e = box.querySelector(sel); if (e) e.focus(); }
@@ -199,18 +213,20 @@
   box.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
     var g = function (n) { return b.getAttribute('data-' + n); };
-    if (g('who')) { who = g('who'); said = ''; history.replaceState(null, '', '?s=' + who); draw(); focus('[data-who="' + who + '"]'); }
+    if (g('level')) { var lv = load(); lv.level = g('level'); save(lv); said = ''; draw(); focus('[data-level="' + lv.level + '"]'); }
+    else if (g('who')) { who = g('who'); said = ''; history.replaceState(null, '', '?s=' + who); draw(); focus('[data-who="' + who + '"]'); }
     else if (g('week')) root.WeekPlan.show(g('week'));
     else if (g('copy') !== null) {
       var s = student(g('copy')), old = load().mine;
       if (old && s && !b.hasAttribute('data-sure')) { b.setAttribute('data-sure', '1'); b.textContent = 'This replaces my own plan. Tap again to do it'; return; }
-      who = 'mine'; said = s ? 'Copied from ' + s.name + '. Change anything.' : 'Empty plan. Add your first course below.';
+      who = 'mine'; said = s ? 'Copied from ' + s.name + '. Finished semesters first: make them match what you took.' : 'Empty plan. Add your first course below.';
       history.replaceState(null, '', '?s=mine');
       change(function (m, v) {
         // courses from the old plan are marked out, not dropped, so another device does not bring them back
         var at = {}; Object.keys(m.at).forEach(function (id) { at[id] = ''; });
-        if (s) Object.keys(s.at).forEach(function (id) { at[id] = s.at[id]; });
-        v.mine = { from: s ? s.id : 'empty', start: 2027, lang: s ? s.lang : 'no', at: at };
+        var p = s && s.plans[level()];
+        if (s) Object.keys(p.at).forEach(function (id) { at[id] = p.at[id]; });
+        v.mine = { from: s ? s.id : 'empty', start: level() === 'soph' ? 2025 : 2026, lang: s ? s.lang : 'no', extra: 0, at: at };
       });
       focus('[data-who="mine"]'); box.scrollIntoView();
     } else if (g('put')) { var id = g('put'); said = id + ' added to ' + label(find.term) + '.'; change(function (m) { m.at[id] = find.term; }); focus('#q'); }
@@ -224,9 +240,10 @@
     if (id) { said = t.value ? id + ' moved to ' + label(t.value) + '.' : id + ' taken out.'; change(function (m) { m.at[id] = t.value; }); focus('[data-move="' + id + '"]'); }
     if (f) { find[f] = t.type === 'checkbox' ? t.checked : t.value; box.querySelector('#hits').innerHTML = results(current()); }
     if (s === 'lang') { said = ''; change(function (m) { m.lang = t.checked ? 'done' : 'no'; }); focus('[data-set=lang]'); }
+    if (s === 'extra') { said = ''; change(function (m) { m.extra = t.value; }); focus('[data-set=extra]'); }
     if (s === 'start') {
       said = 'Every course moved with your first fall. Check the list below.';
-      change(function (m) { var by = +t.value - (+m.start || 2027); m.start = +t.value; Object.keys(m.at).forEach(function (x) { if (m.at[x]) m.at[x] = m.at[x].charAt(0) + (+m.at[x].slice(1) + by); }); });
+      change(function (m) { var by = +t.value - (+m.start || 2026); m.start = +t.value; Object.keys(m.at).forEach(function (x) { if (m.at[x]) m.at[x] = m.at[x].charAt(0) + (+m.at[x].slice(1) + by); }); });
       focus('[data-set=start]');
     }
   });
