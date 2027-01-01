@@ -99,6 +99,7 @@ window.BIOS = (() => {
       window.addEventListener('pagehide', wipe);
       document.addEventListener('visibilitychange', wipe);
     }
+    Object.keys(localStorage).filter((k) => k.indexOf('bios102own.') === 0).forEach((k) => localStorage.removeItem(k));
     clearSession();
     window.location.href = dest || '/BIOS102/signin.html';
   }

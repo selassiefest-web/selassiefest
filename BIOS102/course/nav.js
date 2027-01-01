@@ -82,6 +82,7 @@
       out.onclick = function (e) {
         e.preventDefault();
         if (window.BIOS && window.BIOS.logout) return window.BIOS.logout(out.getAttribute('href'));
+        Object.keys(localStorage).forEach(function (k) { if (k.indexOf('bios102own.') === 0) localStorage.removeItem(k); });
         localStorage.removeItem('bios102_session'); location.href = out.getAttribute('href');
       };
     });

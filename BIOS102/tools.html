@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><script src="/BIOS102/gate.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>My tools | BIOS102</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,640&family=Source+Sans+3:wght@400;700&display=swap">
+<style>
+html,body{background:#e9e4d8;margin:0}
+body{font-family:'Source Sans 3',system-ui,sans-serif;color:#17241f;font-size:15px;line-height:1.3}
+main{max-width:1500px;margin:0 auto;padding:6px}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;margin:0}
+h1{font-size:1.15rem}
+h2,h3{font-size:1rem}
+p{margin:0}
+ul,ol{margin:0;padding:0;list-style:none}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;background:#1b4d3e;color:#fffcf6;border-radius:10px;padding:6px 10px;font-weight:700}
+.bar small{font-weight:400;font-size:.85rem;margin-left:auto}
+.sec{margin:8px 2px 4px;color:#a24b28}
+.row5{display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.row4,.board{display:grid;gap:6px;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch}
+.board{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:6px}
+#todo{display:contents}
+#todo>p{display:none}
+.card{background:#fffcf6;border:1px solid #d8ccb4;border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.card>h3,.card>.tag{background:#f3ead7;border-bottom:1px solid #d8ccb4;padding:4px 10px}
+.card>.tag{font-weight:700;color:#a24b28}
+.card>:not(h3):not(.tag):not(summary){margin-left:10px;margin-right:10px}
+details.card{display:block}
+summary{cursor:pointer;min-height:32px}
+.card>summary{background:#f3ead7;border-bottom:1px solid #d8ccb4;padding:4px 10px}
+summary>h2,summary>h3{display:inline}
+@media (pointer:coarse){summary{min-height:44px}}
+.card>p{margin-top:5px;margin-bottom:5px}
+.card .links{margin-top:auto;margin-bottom:8px;display:flex;flex-wrap:wrap;gap:4px}
+.card.now{border:2px solid #1b4d3e}
+.card.now>.tag{background:#1b4d3e;color:#fffcf6}
+.links a,.links button,button{display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:0 9px;border:1px solid #1b4d3e;border-radius:8px;background:#fffcf6;color:#1b4d3e;font:700 .9rem 'Source Sans 3',system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.links a:hover,button:hover{background:#e8efe9}
+select,input:not([type=checkbox]),textarea{font:inherit;min-width:0;min-height:32px;box-sizing:border-box;border:1px solid #b9ac91;border-radius:8px;padding:2px 8px;background:#fff;color:#17241f}
+#todo li{display:flex;align-items:flex-start;gap:6px;padding:4px 0;border-top:1px solid #ece3d0}
+#todo li:first-child{border:0}
+#todo label{flex:1}
+#todo .rec{display:block;color:#5b6b62}
+#todo .rec .late{color:#a24b28}
+#todo input{width:17px;height:17px;margin:0 6px 0 0;vertical-align:-3px}
+#todo a{font-weight:700;color:#1b4d3e;font-size:.85rem;text-align:right;max-width:9em}
+form{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:6px;margin-bottom:8px}
+form .wide{grid-column:1/-1}
+form[hidden]{display:none}
+#nextShow{margin-top:5px;margin-bottom:8px}
+#nextShow .late{color:#a24b28;font-weight:700}
+#totals{margin-top:6px}
+.chip{display:inline-block;background:#f3ead7;border-radius:999px;padding:1px 9px;margin:0 4px 4px 0}
+#entries li{border-top:1px solid #ece3d0;padding:4px 0;overflow-wrap:anywhere}
+#nextShow,#todo li{overflow-wrap:anywhere}
+#entries button{min-height:24px;font-size:.8rem}
+#asks{display:grid;grid-template-columns:1fr;margin-bottom:6px}
+#asks li{border-top:1px solid #ece3d0;padding:2px 0}
+#todo>.card:first-child{grid-area:1/1/3/2}
+#todo>.card:last-child{grid-area:1/2/2/3}
+#nextCard{grid-area:2/2/3/3}
+#logCard{grid-area:1/3/3/4}
+.board{grid-template-rows:auto 1fr}
+@media (max-width:1000px){.board>.card,#todo>.card{grid-area:auto!important}.board{grid-template-rows:none}}
+#helpChip{background:#edbb2e;color:#17241f;border-radius:8px;padding:4px 10px;text-decoration:none}
+#planChip{background:#fffcf6;color:#1b4d3e;border-radius:8px;padding:4px 10px;text-decoration:none}
+#examChip{background:#fffcf6;color:#1b4d3e;border-radius:8px;padding:4px 10px;text-decoration:none}
+.planLine{margin:6px 2px}
+#fourYears>.links{display:flex;flex-wrap:wrap;gap:4px}
+#weekChip{background:#fffcf6;color:#1b4d3e;border-radius:8px;padding:4px 10px;text-decoration:none}
+#gpaChip{background:#fffcf6;color:#1b4d3e;border-radius:8px;padding:4px 10px;text-decoration:none}
+#sumChip{background:#fffcf6;color:#1b4d3e;border-radius:8px;padding:4px 10px;text-decoration:none}
+#gpaChip.low{background:#a24b28;color:#fff}
+@media (max-width:1000px){.row4{grid-template-columns:repeat(2,minmax(0,1fr))}.board{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){.row4{grid-template-columns:minmax(0,1fr)}.bar small{margin-left:0}}
+@media (pointer:coarse){.links a,.links button,button,select,input:not([type=checkbox]){min-height:44px}}
+@media print{
+  html,body{background:#fff}
+  nav,.noprint,.links,form,#fit-fill,#bios-search-float{display:none!important}
+  .row4,.board{display:block}
+  .card{break-inside:avoid;margin-bottom:6px}
+}
+body[data-one] .board,body[data-one] #todo{display:block}
+</style>
+</head>
+<body>
+<main>
+<div class="bar"><h1>My tools</h1>
+  <a id="examChip" href="/BIOS102/path.html">‹ My Path</a>
+  <label>I want to become <select id="goal"></select></label>
+  <label class="yr">I am in <select id="year"><option value="1">first year</option><option value="2">second year</option><option value="3">third year</option><option value="4">fourth year</option></select></label>
+  <a id="planChip" href="/BIOS102/courses.html">4-year plans: five students, and mine ›</a>
+  <a id="examChip" href="/BIOS102/exams.html">Study for exams ›</a>
+  <a id="helpChip" href="/BIOS102/help.html">Behind or anxious? Start here ›</a>
+  <a id="weekChip" href="/BIOS102/week.html">My week, honestly ›</a>
+  <a id="gpaChip" href="/BIOS102/step.html?s=gpa">Check my GPA ›</a>
+  <a id="sumChip" href="/BIOS102/summary.html">Summary for my adviser ›</a>
+  <small>Your experience strengthens your application. Nothing is submitted until you choose to.</small></div>
+
+<h2 class="sec" id="fyHead">Which student is most like me? Five invented students, five 4-year plans to medical school</h2>
+<div id="fourYears"></div>
+
+<div id="guide" class="sp"></div>
+
+<div id="nowCard"></div>
+
+<h2 class="sec" id="roadHead">Beyond class, year by year</h2>
+<div id="road"></div>
+
+<div class="board">
+  <div id="todo"></div>
+  <div class="card" id="nextCard"><h3>My next step</h3>
+    <div id="nextShow"></div>
+    <form id="nextForm"><input class="wide" id="nextText" maxlength="200" placeholder="The next thing I will do" aria-label="The next thing I will do"><input id="nextBy" type="date" aria-label="By"><button type="submit">Save</button></form>
+  </div>
+  <div class="card" id="logCard"><h3>My experience log</h3>
+    <p id="totals"></p>
+    <form id="logForm">
+      <select id="kind" class="wide" aria-label="What kind"></select>
+      <input id="date" type="date" aria-label="Date"><input id="hours" type="number" min="0" max="999" step="0.5" placeholder="Hours" aria-label="Hours">
+      <textarea class="wide" id="what" rows="2" maxlength="600" required placeholder="What I did or was told. No patient names or details." aria-label="What I did or was told"></textarea>
+      <input id="who" maxlength="12" placeholder="Supervisor initials" aria-label="Supervisor or adviser initials"><button type="submit">Add to log</button>
+    </form>
+    <ul id="entries"></ul></div>
+</div>
+
+<div class="noprint">
+<h2 class="sec" id="resHead">Your research steps</h2>
+<ol class="row4" id="resSteps">
+  <li class="card"><span class="tag">1 · Where you stand</span><p>Scores, grade so far, and what the final needs to be.</p>
+    <div class="links"><a href="/BIOS102/my-grades.html">My Grades</a></div></li>
+  <li class="card"><span class="tag">2 · Find a mentor</span><p>Match with a UW–Parkside biology professor and run your own interview.</p>
+    <div class="links"><a href="/BIOS102/research-match.html">Research Match</a></div></li>
+  <li class="card"><span class="tag">3 · Prepare and apply</span><p>See what each summer 2027 program asks for and build your packet.</p>
+    <div class="links"><a href="/BIOS102/apply.html">Application Hub</a></div></li>
+  <li class="card"><span class="tag">4 · Once accepted</span><div id="summer"></div></li>
+</ol>
+
+<details id="know" open>
+<summary class="sec"><h2>Know this</h2></summary>
+<div class="row4">
+  <div class="card"><h3>What applications ask for</h3><p>Of <span id="askN"></span> research programs listed (compiled November 2026):</p><ul id="asks"></ul></div>
+  <div class="card"><h3>AI: use it to learn</h3><p>Have it quiz you, explain an idea another way, or play an interviewer. Check every fact and follow your course rules.</p><p>It cannot do your hours, earn a supervisor’s trust or sit with a patient.</p></div>
+  <div class="card"><h3>AI: keep it honest</h3><p>Medical school applications (AMCAS) allow AI for brainstorming, proofreading and editing. The work must be yours. Never give it patient information.</p>
+    <div class="links"><a href="https://students-residents.aamc.org/applying-medical-school-amcas/publication-chapters/certification-statements" target="_blank" rel="noopener">AMCAS rule</a></div></div>
+  <div class="card"><h3>Keep it on your phone</h3><p><b>iPhone, Safari:</b> Share, then Add to Home Screen. Turn off “Open as Web App” if shown.</p><p><b>Android, Chrome:</b> ⋮, then “Add to Home screen” or “Install and create shortcut”.</p></div>
+</div>
+</details>
+</div>
+</main>
+
+<script src="/assets/js/supabase-client.js"></script>
+<script src="/BIOS102/js/data.js"></script>
+<script src="/BIOS102/js/app.js"></script>
+<script src="/BIOS102/js/apply-programs.js"></script>
+<script src="/BIOS102/goal.js?v=12"></script>
+<script src="/BIOS102/mylog.js?v=12"></script>
+<script src="/BIOS102/ics.js?v=1"></script>
+<script src="/BIOS102/now.js?v=7"></script>
+<script src="/BIOS102/roadmap.js?v=4"></script>
+<script src="/BIOS102/students.js?v=2"></script>
+<script src="/BIOS102/courses.js?v=2701011200"></script>
+<script src="/BIOS102/guide.js?v=12"></script>
+<script src="/BIOS102/one.js?v=2"></script>
+<script>
+(function () {
+  function has(k, f) { try { return !!JSON.parse(localStorage.getItem('bios102v2.' + k))[f]; } catch (e) { return false; } }
+  function card(n) { return ['#know .card:nth-child(' + n + ')']; }
+  One.setup({
+    views: function () {
+      return [['students', has('courses', 'mine') ? 'My 4-year plan' : 'Five students like me', ['#fyHead', '#fourYears']], ['steps', 'My eight steps', ['#guide', '.bar .yr']], ['week', 'This week', ['#nowCard']],
+        ['next', 'My next step', ['#nextCard']], ['log', 'My experience log', ['#logCard']], ['list', 'My checklist', ['#todo>.card:first-child']], ['soon', 'Coming next on my checklist', ['#coming']],
+        ['years', 'Beyond class, year by year', ['#roadHead', '#road']], ['research', 'My research steps', ['#resHead', '#resSteps']], ['ask', 'What applications ask for', card(1)], ['learn', 'AI: use it to learn', card(2)], ['honest', 'AI: keep it honest', card(3)], ['phone', 'Keep it on my phone', card(4)]];
+    },
+    hide: ['nav', '.bar>a:not(#onehome):not(#oneback)', '.bar>label:not(.yr)', '.bar>small', '#know>summary'],
+    links: [['4-year plans', '/BIOS102/courses.html'], ['Study for exams', '/BIOS102/exams.html'], ['Behind or anxious? Start here', '/BIOS102/help.html'], ['My week, honestly', '/BIOS102/week.html'], ['My GPA', '/BIOS102/step.html?s=gpa'], ['Summary for my adviser', '/BIOS102/summary.html'], ['My Path', '/BIOS102/path.html'], ['BIOS102 home', '/BIOS102/']],
+    back: 'My tools start',
+    start: function () { return has('courses', 'mine') || has('plan', 'done') ? 'week' : 'students'; }
+  });
+})();
+</script>
+<script src="/BIOS102/course/sync.js"></script>
+<script>
+(function () {
+  try {
+    var v = JSON.parse(localStorage.getItem('bios102v2.kit')).gpa, f = v.f || {}, c = 0, p = 0;
+    var G = { 'A': 4, 'A-': 3.67, 'B+': 3.33, 'B': 3, 'B-': 2.67, 'C+': 2.33, 'C': 2, 'C-': 1.67, 'D+': 1.33, 'D': 1, 'D-': 0.67, 'F': 0 };
+    Object.keys(v.rows || {}).forEach(function (k) { var r = v.rows[k]; if (!r.del) { c += +r.credits; p += r.credits * G[r.grade]; } });
+    var g = +f.sofarC && f.sofarG ? +f.sofarG : (c ? p / c : null);
+    if (g === null) return;
+    var a = document.getElementById('gpaChip'), want = +f.target || 3;
+    a.textContent = 'My GPA ' + g.toFixed(2) + (g < want ? ' · below ' + want.toFixed(2) : '') + ' ›';
+    if (g < want) a.className = 'low';
+  } catch (e) {}
+})();
+</script>
+<script>
+(function () {
+  var know = document.getElementById('know'), shut = [];
+  if (window.matchMedia('(max-width:600px)').matches) know.open = false;
+  // closed sections still print
+  window.addEventListener('beforeprint', function () { shut = [].slice.call(document.querySelectorAll('details:not([open])')); shut.forEach(function (d) { d.open = true; }); });
+  window.addEventListener('afterprint', function () { shut.forEach(function (d) { d.open = false; }); shut = []; });
+})();
+</script>
+<script>
+(function () {
+  BIOS.requireSession();
+})();
+</script>
+<script src="/BIOS102/course/fit.js"></script>
+<script src="/BIOS102/course/deck.js?v=0101a"></script>
+</body>
+</html>
