@@ -11,6 +11,25 @@
   function r(v) { return String(+v.toFixed(3)); }
   function num(t) { var s = String(t).trim().replace(/−/g, '-').replace(/,/g, '.').replace(/^\+/, ''); return /^-?(\d+\.?\d*|\.\d+)$/.test(s) ? +s : NaN; }
   function near(t, v, tol) { return Math.abs(num(t) - v) <= tol + 1e-9; }
+  // the Calculate button: + - × ÷, brackets and ² on what the student typed (a minus sign belongs to its number, so -6² is 36)
+  function calc(text) {
+    var t = String(text).replace(/\s+/g, '').replace(/[−–]/g, '-').replace(/[×xX]/g, '*').replace(/÷/g, '/').replace(/²/g, '^2').replace(/,/g, '.'), i = 0;
+    function eat(c) { if (t.charAt(i) === c) { i++; return true; } return false; }
+    function sum() { var v = product(); for (;;) { if (eat('+')) v += product(); else if (eat('-')) v -= product(); else return v; } }
+    function product() { var v = power(); for (;;) { if (eat('*')) v *= power(); else if (eat('/')) v /= power(); else if (t.charAt(i) === '(') v *= power(); else return v; } }
+    function power() { var v = signed(); while (eat('^')) v = Math.pow(v, signed()); return v; }
+    function signed() {
+      if (eat('-')) return -signed();
+      if (eat('+')) return signed();
+      if (eat('(')) { var v = sum(); return eat(')') ? v : NaN; }
+      var m = /^(\d+\.?\d*|\.\d+)/.exec(t.slice(i));
+      if (!m) return NaN;
+      i += m[0].length;
+      return +m[0];
+    }
+    var v = sum();
+    return t && i === t.length && isFinite(v) ? v : NaN;
+  }
   function quote(t, page) { return '<blockquote class="manual">' + esc(t) + '</blockquote><p class="mpage">Lab manual p. ' + page + '</p>'; }
 
   window.ChiSteps = function (el, o) {
@@ -43,7 +62,7 @@
 
     // a number to type: wrong twice, and the working is shown (they still type it)
     function ask(S, id, label, i) {
-      return '<label class="line"><span>' + esc(label) + '</span><input type="text" inputmode="decimal" autocomplete="off" data-n="' + i + '" value="' + esc((S.typed || {})[id + '.' + i] || '') + '"' + (S.d[id] ? ' readonly' : '') + '></label>';
+      return '<label class="line"><span>' + esc(label) + '</span><input type="text" autocomplete="off" data-n="' + i + '" value="' + esc((S.typed || {})[id + '.' + i] || '') + '"' + (S.d[id] ? ' readonly' : '') + '></label>';
     }
     // what each typed step wants: [label, value, allowed difference, hint, the working]
     function wants(s, F, x) {
@@ -84,7 +103,7 @@
       if (w) {
         var lead = { total: 'How many isopods were counted in all?', exp: 'If the null hypothesis is true, how many should be in each choice?', sum: 'χ² is the sum (∑) of the last column.', df: 'How many degrees of freedom?' }[x.id] || '<b>' + esc(x.name) + '</b>: observed ' + F.parts[x.j || 0].o + ', expected ' + r(F.E) + '.';
         if (s.fixed && x.id === 'total') lead = 'How many matings were counted in all?';
-        return (x.id === 'df' ? quote('Degrees of freedom can be calculated as the number of categories in the problem minus one.', 130) : '') + '<p class="q">' + lead + '</p>' + w.map(function (q, i) { return ask(S, x.id, q[0], i); }).join('') + (x.j !== undefined ? '<p class="hint">Round to 3 decimals.</p>' : '');
+        return (x.id === 'df' ? quote('Degrees of freedom can be calculated as the number of categories in the problem minus one.', 130) : '') + '<p class="q">' + lead + '</p>' + w.map(function (q, i) { return ask(S, x.id, q[0], i); }).join('') + (done ? '' : '<p class="hint">Type a number, or the working (like 8+5 or 9÷4) and tap Calculate.' + (x.j !== undefined ? ' Keep 3 decimals.' : '') + '</p>');
       }
       if (x.id === 'table') {
         return '<p class="q">Tap the table value: df = ' + F.df + ', p = 0.05 (5% error).</p><div class="tblwrap"><table><tr><th>df</th><th>10%</th><th>5%</th><th>1%</th><th>0.1%</th></tr>' + TABLE.map(function (row, a) {
@@ -115,6 +134,7 @@
         '<p class="where">' + esc(s.name) + ' · Step ' + (at + 1) + ' of ' + list.length + ': ' + esc(x.name) + '</p><div class="bar" aria-hidden="true">' + list.map(function (y, k) { return '<i class="' + (k === at ? 'now' : S.d[y.id] ? 'did' : '') + '"></i>'; }).join('') + '</div>' +
         body(s, S, x) + '<div class="say hint" role="status">' + (done && x.id !== 'say' ? '✓ ' + esc(S.ok || 'Done.') : '') + '</div>' +
         '<p class="line">' + (at ? '<button type="button" data-prev>Back one step</button>' : '') +
+        (needsCheck && wants(s, figures(s), x) ? '<button type="button" class="go" data-calc>Calculate</button>' : '') +
         (needsCheck ? '<button type="button" class="go" data-check>' + esc(checkName) + '</button>' : done && nextName ? '<button type="button" class="go" data-next>' + esc(nextName) + '</button>' : '') + '</p>' +
         (whole(counts(s)) && S.d.counts ? soFar(s, figures(s), S) : '') + '</div>';
       wire(s, S, list, x);
@@ -158,6 +178,17 @@
       each('[data-count]', function (c) { c.oninput = function () { val['x' + s.id + '-' + c.dataset.count] = c.value.trim(); o.save(); }; });
       each('[data-n]', function (c) { c.oninput = function () { (S.typed = S.typed || {})[x.id + '.' + c.dataset.n] = c.value; o.save(); }; });
       if (q('[data-said]')) q('[data-said]').oninput = function () { S.said = this.value; o.save(); };
+      if (q('[data-calc]')) q('[data-calc]').onclick = function () {
+        var did = 0, bad = null;
+        each('[data-n]', function (c) {
+          if (!c.value.trim()) return;
+          var v = calc(c.value);
+          if (isNaN(v)) { bad = bad || c; return; }
+          c.value = r(v); c.oninput(); did++;
+        });
+        if (bad) { bad.focus(); return say('I cannot work that out. Use numbers with + − × ÷ and brackets.'); }
+        say(did ? 'Calculated. Now tap Check.' : 'Type the working in a box first, like 8+5.');
+      };
       var check = q('[data-check]');
       if (check) check.onclick = function () {
         if (x.id === 'counts') {
@@ -174,7 +205,7 @@
         for (var i = 0; i < w.length; i++) {
           if (near(typed[i].value, w[i][1], w[i][2])) continue;
           typed[i].focus();
-          if (isNaN(num(typed[i].value))) return say(w[i][0] + ': type a number.');
+          if (isNaN(num(typed[i].value))) return say(w[i][0] + ': type a number, or tap Calculate first.');
           S.tries = (S.tries || 0) + 1; o.save();
           return say(w[i][0] + ': not yet. ' + w[i][3] + (S.tries > 1 ? ' Worked: ' + w[i][4] + '.' : ''));
         }
