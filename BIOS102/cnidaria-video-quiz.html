@@ -725,7 +725,7 @@
     if (!fin && wrong.length) h += '<div class="hint">Not quite. Rewatch the clue, read the hint, or try again.</div>';
     if (!fin && a.hinted) h += '<div class="hint"><b>Hint:</b> ' + esc(q.hint) + '</div>';
     if (!fin) h += '<div class="qact">' + (a.hinted ? '' : '<button type="button" class="cb" data-a="hint" data-q="' + q.id + '">Hint</button>') +
-      '<button type="button" class="cb" data-a="show" data-q="' + q.id + '">Show answer</button>' + (ctx === 'ov' ? '<button type="button" class="cb" data-a="skip" data-q="' + q.id + '">Skip for now</button>' : '') + '</div>';
+      '' + (ctx === 'ov' ? '<button type="button" class="cb" data-a="skip" data-q="' + q.id + '">Skip for now</button>' : '') + '</div>';
     if (fin) {
       h += '<div class="fb"><div class="v ' + (a.ok ? 'ok' : 'no') + '">' + (a.ok ? (a.tries > 1 ? 'Correct after ' + a.tries + ' tries.' : 'Correct on the first try.') : 'Answer revealed (not scored as correct).') + '</div>' +
         '<div>' + esc(q.why) + '</div><blockquote>&ldquo;' + esc(q.quote) + '&rdquo;</blockquote></div>';
@@ -774,7 +774,7 @@
     var ok = q.kind === 'text' ? q.accept.test(val) : val === q.answer;
     if (ok) { a.ok = true; a.val = val; }
     else if (q.kind === 'binary') { a.revealed = true; a.wrong.push(val); }
-    else { a.wrong.push(val); if (a.wrong.length >= 3 && q.kind === 'choice') a.revealed = true; if (q.kind === 'text' && a.wrong.length >= 3) a.revealed = true; }
+    else { a.wrong.push(val); if (a.wrong.length >= 3 && q.kind === 'choice') a.revealed = true; }
     if (a.ok || a.revealed) a.at = Date.now();
     save(); renderAll();
   }
@@ -785,7 +785,7 @@
     if (a === 'pick') answer(q, b.dataset.v);
     else if (a === 'check') { var i = $('in-' + b.dataset.ctx + '-' + q.id); if (i && i.value.trim()) answer(q, i.value); else if (i) i.focus(); }
     else if (a === 'hint') { (S.answers[q.id] || (S.answers[q.id] = { tries: 0, wrong: [] })).hinted = true; save(); renderAll(); }
-    else if (a === 'show') { var s = S.answers[q.id] || (S.answers[q.id] = { tries: 0, wrong: [] }); s.revealed = true; s.at = Date.now(); s.tries = Math.max(1, s.tries); save(); renderAll(); }
+    else if (a === 'show') { return; }
     else if (a === 'redo') { delete S.answers[q.id]; delete skipped[q.id]; save(); renderAll(); }
     else if (a === 'clip') playClip(q, b.dataset.ov === '1');
     else if (a === 'skip') { skipped[q.id] = 1; closeOv(); play(); }

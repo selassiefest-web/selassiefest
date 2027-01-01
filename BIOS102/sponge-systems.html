@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" /><script src="/BIOS102/gate.js"></script>
+<meta charset="UTF-8" /><script src="/BIOS102/gate.js"></script><script src="/BIOS102/course/try.js?v=0101n"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="robots" content="noindex, nofollow" />
 <title>BIOS102 Lab Companion | Sponge Systems Map</title>
@@ -384,13 +384,19 @@ var ANSKEY='~1c3d3d13f8';
     const c = document.createElement('div');
     c.className = 'qcard';
     c.innerHTML = '<div class="qsrc">' + item.n + '</div><strong style="font-weight:500">' + item.q + '</strong>' +
-      '<textarea placeholder="Write your answer before you look..." aria-label="Answer to ' + item.n + '"></textarea>' +
+      '<textarea data-ans placeholder="Write your answer before you look..." aria-label="Answer to ' + item.n + '"></textarea>' +
       '<button class="btn primary" type="button">Compare with the model answer</button>' +
       '<div class="model">' + item.a + '</div>';
     const ta = c.querySelector('textarea');
     ta.value = LS.get(key) || '';
     ta.addEventListener('input', () => LS.set(key, ta.value));
-    c.querySelector('button').addEventListener('click', () => c.classList.toggle('open'));
+    c.querySelector('button').addEventListener('click', () => {
+      let out = c.querySelector('.try');
+      if (!out) { out = document.createElement('div'); out.className = 'try'; c.insertBefore(out, c.querySelector('.model')); }
+      const model = String(item.a).replace(/<[^>]+>/g, ' '), bad = tryProblem(ta.value, item.q, tryTopic(0, model));
+      if (bad) { c.classList.remove('open'); out.innerHTML = tryHelp(bad, String(item.q).replace(/<[^>]+>/g, ' '), 7); ta.focus(); return; }
+      out.innerHTML = judgeWords(judge(ta.value, model, item.q)); c.classList.add('open');
+    });
     qs.appendChild(c);
   });
 

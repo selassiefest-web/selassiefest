@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><script src="/BIOS102/gate.js"></script>
+<meta charset="utf-8"><script src="/BIOS102/gate.js"></script><script src="/BIOS102/course/try.js?v=0101n"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Sponges vs. Stingers: Porifera and Cnidaria</title>
@@ -708,13 +708,17 @@ function buildBank(){
     else if(!B.a)ans+='<p><span class="tag s">Not in the handout</span></p>';
     if(B.s)ans+='<p><span class="tag s">Add-on</span>'+esc(B.s)+'</p>';
     d.innerHTML='<div class="pg">'+B.n+' &middot; '+B.pg+'</div><b>'+esc(B.q)+'</b>'+
-      '<textarea aria-label="Your answer to '+esc(B.n)+'" placeholder="Your answer (optional, but trying first is what works)" style="margin-top:8px;min-height:64px"></textarea>'+
+      '<textarea aria-label="Your answer to '+esc(B.n)+'" data-ans placeholder="Write your answer first. The model answer opens after a real try." style="margin-top:8px;min-height:64px"></textarea>'+
       '<button class="btn ghost full" type="button" style="margin-top:8px;min-height:44px" data-act="show">Reveal answer</button>'+
-      '<div class="ans hide"><div>'+ans+'</div><p class="small muted" style="margin-top:6px">How did your answer compare?</p>'+
-      '<div class="qrate"><button type="button" data-v="3">Nailed it</button><button type="button" data-v="2">Partly</button><button type="button" data-v="1">Missed</button></div></div>';
+      '<div class="try"></div><div class="ans hide"><div>'+ans+'</div></div>';
     var ta=d.querySelector('textarea');ta.value=st.t||'';
     ta.addEventListener('input',function(){st.t=this.value;save()});
-    d.querySelector('[data-act=show]').addEventListener('click',function(){st.shown=true;save();paintBank(B.id)});
+    d.querySelector('[data-act=show]').addEventListener('click',function(){
+      var out=d.querySelector('.try'),bad=tryProblem(ta.value,B.q,tryTopic(0,ans));
+      if(bad){out.innerHTML=tryHelp(bad,B.q,7,(String(B.pg).match(/\d+/)||[])[0]);ta.focus();return}
+      var v=judge(ta.value,ans.replace(/<span[^>]*>.*?<\/span>/g,' ').replace(/<[^>]+>/g,' '),B.q);
+      out.innerHTML=judgeWords(v);st.shown=true;st.r=v.ok?3:1;save();paintBank(B.id);bankCount();render()
+    });
     Array.prototype.forEach.call(d.querySelectorAll('.qrate button'),function(b){
       b.addEventListener('click',function(){st.r=Number(this.getAttribute('data-v'));save();paintBank(B.id);bankCount();render()});
     });
@@ -842,10 +846,13 @@ function startReview(){
 function reviewRecall(root){
   var B=revBank,ans=(B.a?'<p>'+esc(B.a)+'</p>':'')+(B.h?'<p><span class="tag h">Handout '+B.pg+'</span>'+esc(B.h)+'</p>':'')+(B.s?'<p><span class="tag s">Add-on</span>'+esc(B.s)+'</p>':'');
   root.innerHTML='<div class="card"><h2>Say it from memory</h2><p>Out loud or in your head, no peeking: <b>'+esc(B.q)+'</b></p>'+
-    '<details><summary>Show the answer</summary><div style="padding:0 14px 6px">'+ans+'</div></details>'+
-    '<p style="margin-top:12px"><b>How did you do?</b></p><div class="row"><button class="btn ghost" data-r="1">Got it</button><button class="btn ghost" data-r="0">Missed some</button></div></div>';
-  Array.prototype.forEach.call(root.querySelectorAll('[data-r]'),function(b){
-    b.addEventListener('click',function(){endReview(this.getAttribute('data-r')==='1')});
+    '<textarea data-ans aria-label="Your answer" placeholder="Write it first, in your own words." style="width:100%;min-height:80px"></textarea><div class="row"><button class="btn ghost" type="button" data-check>Check my answer</button></div><div data-out></div></div>';
+  root.querySelector('[data-check]').addEventListener('click',function(){
+    var ta=root.querySelector('textarea'),out=root.querySelector('[data-out]'),bad=tryProblem(ta.value,B.q,tryTopic(0,ans));
+    if(bad){out.innerHTML=tryHelp(bad,B.q,7);ta.focus();return}
+    var v=judge(ta.value,ans.replace(/<span[^>]*>.*?<\/span>/g,' ').replace(/<[^>]+>/g,' '),B.q);
+    out.innerHTML=judgeWords(v)+'<div style="padding:0 14px 6px">'+ans+'</div><div class="row"><button class="btn ghost" type="button" data-next>Next</button></div>';
+    out.querySelector('[data-next]').addEventListener('click',function(){endReview(v.ok)});
   });
 }
 function endReview(recallOk){

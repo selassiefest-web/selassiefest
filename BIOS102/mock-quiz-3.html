@@ -173,7 +173,7 @@
       .lc-pin.pin-no { animation: none; }
     }
   </style>
-</head>
+<style>.mq-btn.reveal{display:none!important}</style></head>
 <body>
   <div id="topbar" class="topbar"></div>
 
@@ -932,10 +932,7 @@
       }
 
       function reveal(q) {
-        const s = qs(q.id);
-        if (s.status !== 'open') return;
-        s.status = 'revealed';
-        afterChange(q);
+        return; // answers are not handed out: get it right, or leave it and come back
       }
 
       function afterChange(q) {
