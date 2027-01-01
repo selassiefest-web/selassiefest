@@ -139,9 +139,9 @@
     var spare = ['two', 'green', 'within', 'seed, spore', 'mouth', 'outside', 'small', 'hollow'];
 
     function chips() {
-      return '<p class="wchips">' + cards.map(function (c, i) {
+      return '<details class="allwords"><summary>' + (memory ? 'From memory' : 'Word ' + (at + 1) + ' of ' + cards.length) + ' · see all words</summary><p class="wchips">' + cards.map(function (c, i) {
         return '<button type="button" data-word="' + i + '"' + (i === at && !memory ? ' aria-current="true"' : '') + '>' + (o.done(c) ? '✓ ' : '') + esc(c.word) + '</button>';
-      }).join('') + '<button type="button" data-mem>🧠 From memory</button></p>';
+      }).join('') + '<button type="button" data-mem>🧠 From memory</button></p></details>';
     }
     function pickRow(list, right, data) {
       return '<p class="wpick" data-right="' + esc(right) + '" ' + data + '>' + list.map(function (x) { return '<button type="button" data-v="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '</p><p class="wsay" role="status"></p>';

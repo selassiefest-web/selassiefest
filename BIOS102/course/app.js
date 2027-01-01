@@ -279,7 +279,7 @@
     var box = function (h, inner) { return '<section class="tile"><h2>' + h + '</h2>' + inner + '</section>'; };
     screen('pre', 'preStart', 'Start Here', '<p class="pages">' + esc(W.title) + '. Lab manual pages ' + W.pages + '.</p><div class="tiles">' +
       box('Can you do this yet? Tap one', W.goals.map(function (g, i) {
-        return '<p>' + esc(g) + '</p><p class="wpick">' + rate.map(function (r, k) { return '<button type="button" data-rate="' + i + '" data-k="' + k + '" aria-pressed="' + (S.val['goal' + i] === k) + '">' + r + '</button>'; }).join(' ') + '</p>';
+        return '<div class="ask1"><p class="q">' + esc(g) + '</p><p class="wpick">' + rate.map(function (r, k) { return '<button type="button" data-rate="' + i + '" data-k="' + k + '" aria-pressed="' + (S.val['goal' + i] === k) + '">' + r + '</button>'; }).join(' ') + '</p></div>';
       }).join('')) +
       box('Words: guess, then tap', W.words.map(function (w) { return '<details class="peek"><summary>' + esc(w[0]) + '</summary><p>' + esc(w[1]) + '</p></details>'; }).join('')) +
       box('What you will do in lab', stepsOf('in').map(function (t) { return '<p><a class="btn" href="' + t.href + '">' + esc(t.label) + '</a></p>'; }).join('')) +
@@ -300,7 +300,7 @@
     seenStep('preSpec');
     screen('pre', 'preSpec', 'Specimens', '<p class="pages">Look at each one before lab: its name and the parts you will label.</p><div class="tiles">' + sketchable().map(function (s) {
       var p = photo(s);
-      return '<section class="tile">' + shots(p).map(function (x) { return img(x, s.name) + credit(x); }).join('') + '<h2><a href="' + url(n, 'in', '&at=' + encodeURIComponent(s.code)) + '">' + esc(s.name) + '</a></h2><p>' + s.labels.map(esc).join(' · ') + '</p></section>';
+      return '<section class="tile">' + '<h2><a href="' + url(n, 'in', '&at=' + encodeURIComponent(s.code)) + '">' + esc(s.name) + '</a></h2>' + shots(p).map(function (x) { return '<div>' + img(x, s.name) + credit(x) + '</div>'; }).join('') + '<p><b>Label:</b> ' + s.labels.map(esc).join(' · ') + '</p></section>';
     }).join('') + '</div>', link(url(n, 'pre', '&at=words'), 'Next: Words'));
   }
   // pick the right name for each item; all right ticks the step
@@ -309,8 +309,8 @@
     names = mix(names.filter(function (v, i) { return names.indexOf(v) === i; }));
     screen('post', key, title, '<p class="pages">' + intro + '</p><div class="tiles">' + mix(items).map(function (x, i) {
       return '<section class="tile">' + x.html + '<select data-ok="' + esc(x.ok.join('|')) + '" aria-label="Name of item ' + (i + 1) + '"><option value="">Choose the name</option>' + names.map(function (v) { return '<option>' + esc(v) + '</option>'; }).join('') + '</select><p class="mark" aria-live="polite"></p></section>';
-    }).join('') + '</div><p><button type="button" class="go" id="check">Check my answers</button> <b id="score" aria-live="polite"></b></p>', next);
-    $('#check').onclick = function () {
+    }).join('') + '</div><p class="tally"><b id="score" aria-live="polite"></b></p>', next);
+    var mark = function () {
       var right = 0, list = app.querySelectorAll('select');
       list.forEach(function (sel) {
         var ok = sel.value && sel.dataset.ok.split('|').indexOf(sel.value) >= 0;
@@ -320,6 +320,7 @@
       $('#score').textContent = right + ' of ' + list.length + ' right';
       if (right === list.length) seenStep(key);
     };
+    all('select', function (x) { x.onchange = mark; });
   }
   function rebuildScreen() {
     var items = sketchable().map(function (s) {
@@ -360,7 +361,7 @@
     var box = function (id, label) { return '<p><label>' + label + '<textarea data-val="' + id + '">' + esc(S.val[id] || '') + '</textarea></label></p>'; };
     return '<section class="tile" id="lookback" style="grid-column:1/-1"><h2>Look back: what changed?</h2>' + W.goals.map(function (g, i) {
       var was = S.val['goal' + i];
-      return '<p>' + esc(g) + (was === undefined ? '' : ' <small>Before lab you said: <b>' + rate[was] + '</b></small>') + '</p>' + picks('data-now', i, rate, S.val['now' + i]);
+      return '<div class="ask1"><p class="q">' + esc(g) + (was === undefined ? '' : ' <small>Before lab you said: <b>' + rate[was] + '</b></small>') + '</p>' + picks('data-now', i, rate, S.val['now' + i]) + '</div>';
     }).join('') + list('In lab, these surprised you', wrong) + list('You were sure, and the key did not match', sure) +
       box('why', 'What do you understand now that you did not before? What did you see that changed it?') + box('next', 'One thing I will study again, and how') + '</section>';
   }
@@ -436,7 +437,7 @@
   }
   // a box for the student's own words, kept on this device; the key shows only after they try
   function recall(id, question, key) {
-    return '<p>' + esc(question) + '</p><textarea data-val="' + id + '" aria-label="' + esc(question) + '">' + esc(store(n).val[id] || '') + '</textarea><p><button type="button" data-show="' + id + '">Compare with the key</button></p><p class="key" data-key-of="' + id + '" hidden>' + esc(key) + '</p>';
+    return '<div class="ask1"><p class="q">' + esc(question) + '</p><textarea data-val="' + id + '" aria-label="' + esc(question) + '">' + esc(store(n).val[id] || '') + '</textarea><p><button type="button" data-show="' + id + '">Compare with the key</button></p><p class="key" data-key-of="' + id + '" hidden>' + esc(key) + '</p></div>';
   }
   function wire(onShow) {
     var S = store(n);
@@ -466,13 +467,13 @@
     var I = IDEA[n], next = 0, order = mix(I.steps || []), right = {};
     screen('post', 'postIdea', 'Big Idea', '<p class="q">' + esc(I.say) + '</p><div class="tiles">' +
       (I.sort ? tile('Sort it: which one?', mix(I.sort.list.map(function (x, i) { return i; })).map(function (i) {
-        return '<p>' + esc(I.sort.list[i][0]) + '</p>' + picks('data-item', i, I.sort.names);
-      }).join('') + '<p id="sorted" aria-live="polite"></p><p class="pages">Lab manual p. ' + I.sort.page + '</p>') : tile('Rebuild it: tap in order', '<p>' + order.map(function (t) { return '<button type="button" data-step="' + esc(t) + '">' + esc(t) + '</button> '; }).join('') + '</p><ol id="built"></ol><p id="order" aria-live="polite"></p>')) +
+        return '<div class="ask1"><p class="q">' + esc(I.sort.list[i][0]) + '</p>' + picks('data-item', i, I.sort.names) + '<p class="hint" data-sorted="' + i + '" aria-live="polite"></p></div>';
+      }).join('') + '<p hidden id="sorted"></p><p class="pages">Lab manual p. ' + I.sort.page + '</p>') : tile('Rebuild it: tap in order', '<p>' + order.map(function (t) { return '<button type="button" data-step="' + esc(t) + '">' + esc(t) + '</button> '; }).join('') + '</p><ol id="built"></ol><p id="order" aria-live="polite"></p>')) +
       tile('Explain it', recall('idea-why', I.why[0], I.why[1])) + tile('Use it', recall('idea-use', I.use[0], I.use[1])) + '</div>',
       link(url(n, 'post', '&at=questions'), 'Next: Questions'));
     taps('data-item', function (i, k) {
       right[i] = k === I.sort.list[i][1];
-      $('#sorted').textContent = (right[i] ? 'Yes. ' : 'Not that one. Think again, then change it. ') + I.sort.list.filter(function (x, j) { return right[j]; }).length + ' of ' + I.sort.list.length + ' right.';
+      $('[data-sorted="' + i + '"]').textContent = (right[i] ? 'Yes. ' : 'Not that one. Think again, then change it. ') + I.sort.list.filter(function (x, j) { return right[j]; }).length + ' of ' + I.sort.list.length + ' right.';
     });
     all('[data-step]', function (b) {
       b.onclick = function () {

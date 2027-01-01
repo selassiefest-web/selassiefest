@@ -25,26 +25,28 @@
     function italic(i) { return i > 5 ? '<i>' + HUMAN[i] + '</i>' : HUMAN[i]; }
     function mine() { var w = v.own || []; return RANKS.every(function (r, i) { return w[i]; }) ? RANKS.map(function (r, i) { return w[i]; }).join(' ') : ''; }
     function learn() {
-      return '<p class="lead"><b>Phylogeny</b> is the evolutionary history of living things: who shares which ancestor. Classification follows it. <b>The more rungs two organisms share, the more recent their common ancestor.</b></p>' +
-        '<div class="ladgrid"><div><p><b>You, a human, from widest to narrowest:</b></p><ol class="rungs">' + RANKS.map(function (r, i) {
+      return '<div class="one"><h2>What is phylogeny?</h2><p><b>Phylogeny</b> is the evolutionary history of living things: who shares which ancestor.</p><p>Classification follows it.</p></div>' +
+        '<div class="one"><h2>Why learn the order?</h2><p>Every lab from here on is filed on this ladder, from Domain to Species.</p><p>Know the order, and you know where each specimen belongs.</p></div>' +
+        '<div class="one"><h2>You, a human, from widest to narrowest</h2><ol class="rungs">' + RANKS.map(function (r, i) {
           return '<li style="width:' + (100 - i * 6) + '%"><b>' + r + '</b><span>' + italic(i) + '</span></li>';
-        }).join('') + '</ol><p>A frog matches you in Domain, Kingdom and Phylum, then parts at Class.</p></div>' +
-        '<div><p><b>Sentences that hold the order</b></p><ul>' + KNOWN.map(function (k) { return '<li>' + k + '</li>'; }).join('') + (mine() ? '<li><b>Yours:</b> ' + esc(mine()) + '</li>' : '') + '</ul>' +
-        '<p><button type="button" data-tab="own">Write your own</button></p>' + TREE + '<p>Archaea share a more recent ancestor with you than with Bacteria. Bacteria and Archaea are both prokaryotes: Lab 1 is where you meet them.</p>' +
-        '<p class="gravity"><b>Why this one matters:</b> every lab from here on is filed on this ladder. Lose the order and you lose where each specimen belongs, in Lab 2 and in every exam after.</p>' +
-        '<p><button type="button" class="go" data-tab="recite">I am ready: test me from blank</button></p></div></div>';
+        }).join('') + '</ol></div>' +
+        '<div class="one"><h2>How close are you to a frog?</h2><p>A frog matches you in Domain, Kingdom and Phylum, then parts at Class.</p><p><b>The more rungs two organisms share, the more recent their common ancestor.</b></p></div>' +
+        '<div class="one"><h2>Sentences that hold the order</h2><ul>' + KNOWN.map(function (k) { return '<li>' + k + '</li>'; }).join('') + (mine() ? '<li><b>Yours:</b> ' + esc(mine()) + '</li>' : '') + '</ul>' +
+        '</div><div class="one"><h2>The three domains</h2>' + TREE + '<p>Archaea share a more recent ancestor with you than with Bacteria. Bacteria and Archaea are both prokaryotes.</p></div>';
     }
     function domains() {
       if (!named) named = { order: mix(SHOTS.map(function (x, i) { return i; })), got: {}, note: {} };
       var left = SHOTS.length - Object.keys(named.got).length;
       if (!named.play) return '<figure class="threed">' + pic('all', 'The three domains: Bacteria, Archaea and Eukarya, with plants, fungi, animals and protists') + '<figcaption>' + CREDIT + '</figcaption></figure><p><button type="button" class="go" data-play>I have it: cover the figure and test me</button></p>';
-      return '<h3>Which domain?</h3><p><button type="button" data-reshot>Look at the figure again</button></p><p>' + (left ? left + ' to go.' : 'All named. Bacteria and Archaea look alike, both prokaryotes, yet they are two domains.') + '</p><div class="shots">' + named.order.map(function (i) {
+      var now = named.order.filter(function (i) { return !named.got[i]; })[0];
+      if (named.last !== undefined && !named.seen) now = named.last;
+      return '<div class="one" data-part="domains"><h2>Which domain?</h2><p>' + (left ? left + ' to go.' : 'All named. Bacteria and Archaea look alike, both prokaryotes, yet they are two domains.') + '</p><div class="shots">' + (now === undefined ? [] : [now]).map(function (i) {
           var x = SHOTS[i], done = named.got[i];
           return '<figure>' + pic(x[0], 'A specimen to place in its domain') + (done ? '<figcaption><b>' + x[1] + '</b> · ' + x[2] + '</figcaption>' : '<p class="wpick">' + ['Bacteria', 'Archaea', 'Eukarya'].map(function (d) { return '<button type="button" data-shot="' + i + '" data-dom="' + d + '">' + d + '</button>'; }).join('') + '</p><p class="wsay" role="status">' + (named.note[i] || '') + '</p>') + '</figure>';
-        }).join('') + '</div>' + CREDIT;
+        }).join('') + '</div><p>' + (named.last !== undefined && !named.seen && left ? '<button type="button" class="go" data-nextshot>Next picture</button> ' : '') + '<button type="button" data-reshot>Look at the figure again</button></p>' + CREDIT + '</div>';
     }
     function own() {
-      return '<p>A sentence you make yourself sticks best: sillier is better. One word for each rung, starting with its letter. The human on the right is your picture.</p><div class="own">' + RANKS.map(function (r, i) {
+      return '<p>Make your own: sillier is better. One word for each letter.</p><div class="own">' + RANKS.map(function (r, i) {
         var w = (v.own || [])[i] || '';
         return '<label><b>' + r.charAt(0) + '</b><input type="text" data-own="' + i + '" value="' + esc(w) + '" aria-label="Your word for ' + r + '" autocomplete="off"><span>' + r + ' · ' + italic(i) + '</span></label>';
       }).join('') + '</div><p class="key" role="status" id="yours">' + (mine() ? '“' + esc(mine()) + '” Say it three times, then test yourself.' : 'Fill all eight.') + '</p><p><button type="button" class="go" data-tab="recite">Test me from blank</button></p>';
@@ -63,10 +65,10 @@
       return h;
     }
     function stacked() {
-      if (!stack) stack = { list: RANKS, left: mix(RANKS), got: 0, slips: 0, from: Date.now() };
+      if (!stack) stack = { list: RANKS, left: mix(RANKS), got: 0, slips: 0, from: 0 };
       var human = stack.list === HUMAN;
       if (stack.got === 8) return '<p class="q">Stacked in ' + stack.secs + ' seconds with ' + stack.slips + ' slip' + (stack.slips === 1 ? '' : 's') + '.' + (v.stack ? ' Best clean run: ' + v.stack + ' s.' : '') + '</p><p><button type="button" class="go" data-restack>Again, faster</button> <button type="button" data-human>' + (human ? 'Stack a human again' : 'Now stack a human: Eukarya to Homo sapiens') + '</button></p>';
-      return '<p>' + (human ? 'Now the human. Tap' : 'Tap them') + ' from widest to narrowest. The clock is running.</p><ol class="built">' + stack.list.slice(0, stack.got).map(function (r) { return '<li>' + r + '</li>'; }).join('') + '</ol><p class="wpick">' + stack.left.map(function (r) { return '<button type="button" data-stack="' + r + '">' + r + '</button>'; }).join('') + '</p><p class="wsay" role="status">' + (stack.note || '') + '</p>';
+      return '<p>' + (human ? 'Now the human. Tap' : 'Tap them') + ' from widest to narrowest. The clock starts at your first tap.</p><ol class="built">' + stack.list.slice(0, stack.got).map(function (r) { return '<li>' + r + '</li>'; }).join('') + '</ol><p class="wpick">' + stack.left.map(function (r) { return '<button type="button" data-stack="' + r + '">' + r + '</button>'; }).join('') + '</p><p class="wsay" role="status">' + (stack.note || '') + '</p>';
     }
     function wider() {
       if (!pair) { var two = mix(RANKS).slice(0, 2); pair = { two: two }; }
@@ -74,10 +76,11 @@
     }
     function draw() {
       var tabs = [['learn', '1. Learn it'], ['domains', '2. Three domains'], ['own', '3. Your sentence'], ['recite', '4. Predict and recite'], ['stack', '5. Stack it'], ['wider', '6. Which is wider?']];
-      o.host.innerHTML = '<section class="card ladder">' + (o.only ? '<h2>Still yours? Domain to Species, one week on</h2>' : '<p class="wchips">' + tabs.map(function (t) { return '<button type="button" data-tab="' + t[0] + '"' + (t[0] === tab ? ' aria-current="true"' : '') + '>' + t[1] + '</button>'; }).join('') + '</p>') +
-        '<p class="status"><b>' + status() + '</b></p>' + (tab === 'learn' ? learn() : tab === 'domains' ? domains() : tab === 'own' ? own() : tab === 'recite' ? recite() : tab === 'stack' ? stacked() : wider()) + '</section>';
-      var first = o.host.querySelector('[data-r="0"]');
-      if (first && result === null && !o.only) first.focus({ preventScroll: true });
+      // every part is drawn; deck.js shows one of them at a time
+      var of = { learn: learn, domains: domains, own: own, recite: recite, stack: stacked, wider: wider };
+      o.host.innerHTML = '<section class="ladder">' + (o.only ? '<div class="card one"><h2>Still yours? Domain to Species, one week on</h2>' + recite() + '</div>' : tabs.map(function (t) {
+        return t[0] === 'learn' || (t[0] === 'domains' && named && named.play) ? of[t[0]]() : '<div class="one" data-part="' + t[0] + '"><h2>' + t[1].replace(/^\d+\. /, '') + '</h2>' + (t[0] === 'recite' ? '<p class="status"><b>' + status() + '</b></p>' : '') + of[t[0]]() + '</div>';
+      }).join('')) + '</section>';
     }
     o.host.oninput = function (e) {
       var i = e.target.getAttribute('data-r'), k = e.target.getAttribute('data-own');
@@ -98,19 +101,21 @@
     o.host.onclick = function (e) {
       var b = e.target.closest('button'); if (!b || (b.type === 'submit' && b.closest('form'))) return;
       var d = b.dataset;
-      if (d.tab) { tab = d.tab; guess = result = null; typed = []; stack = pair = null; }
+      if (d.tab) { guess = result = null; typed = []; draw(); var part = o.host.querySelector('[data-part="' + d.tab + '"]'); if (window.Deck && part) window.Deck.to(part); return; }
       else if (d.shot !== undefined) {
         var shot = SHOTS[+d.shot];
-        if (d.dom === shot[1]) named.got[d.shot] = 1;
+        if (d.dom === shot[1]) { named.got[d.shot] = 1; named.last = +d.shot; named.seen = false; }
         else { named.note[d.shot] = shot[1] === 'Eukarya' ? 'Look at the size and the parts: these cells have nuclei.' : d.dom === 'Eukarya' ? 'No nucleus here: it is a prokaryote.' : 'The other prokaryote domain. Looks alone rarely separate them; learn this picture.'; o.miss(); }
       }
       else if (b.hasAttribute('data-reshot')) named = null;
       else if (b.hasAttribute('data-play')) named.play = true;
+      else if (b.hasAttribute('data-nextshot')) named.seen = true;
       else if (d.guess !== undefined) guess = +d.guess;
       else if (b.hasAttribute('data-fresh')) { guess = result = null; typed = []; }
       else if (b.hasAttribute('data-restack')) stack = null;
-      else if (b.hasAttribute('data-human')) stack = { list: HUMAN, left: mix(HUMAN), got: 0, slips: 0, from: Date.now() };
+      else if (b.hasAttribute('data-human')) stack = { list: HUMAN, left: mix(HUMAN), got: 0, slips: 0, from: 0 };
       else if (d.stack) {
+        if (!stack.from) stack.from = Date.now();
         if (d.stack === stack.list[stack.got]) {
           stack.left.splice(stack.left.indexOf(d.stack), 1); stack.got++; stack.note = '';
           if (stack.got === 8) { stack.secs = Math.round((Date.now() - stack.from) / 100) / 10; if (stack.list === RANKS && !stack.slips && (!v.stack || stack.secs < v.stack)) { v.stack = stack.secs; o.keep(v); } }
