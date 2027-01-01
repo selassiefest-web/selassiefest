@@ -17,6 +17,19 @@
     var val = o.val;
     var sets = [{ id: 'p', tab: 'Practice', name: 'Grasshoppers', cats: ['Small females mated', 'Large females mated'], fixed: [11, 23], what: 'female size makes no difference to mating' }]
       .concat(o.tests.map(function (t, i) { return { id: i, tab: t[0], name: t[0], cats: t[1], what: 'the isopods have no ' + (t[0] === 'pH' ? 'pH' : t[0].toLowerCase()) + ' preference' }; }));
+    var ISO = ' After 15 minutes, count the isopods in each one. Use the class counts and a chi-square test at p = 0.05 to decide whether to reject the null hypothesis.';
+    var ASKED = {
+      p: 'Is the mating of female grasshoppers influenced by their size? 11 small females mated and 23 large females mated. Use a chi-square test at p = 0.05 to decide whether to reject the null hypothesis.',
+      0: 'Do land isopods prefer one habitat? They are put in a chamber with four choices, all kept moist: sand, bark mulch, moss and pine shavings.' + ISO,
+      1: 'Do land isopods prefer one pH? They are put in a chamber with three choices: water (neutral), grapefruit juice (acid) and ammonia (base).' + ISO,
+      2: 'Do land isopods prefer light or dark? Half start in the light chamber and half in the dark chamber.' + ISO
+    };
+    // the table's columns: heading, the equation in it, what it means
+    var COLS = [['Observed (O)', 'what you counted', 'O is the real count for that row. Nothing is calculated.'],
+      ['Expected (E)', 'E = Total O ÷ number of choices', 'What each row would get if the null hypothesis were true: an equal share.'],
+      ['O − E', 'O minus E', 'How far each count is from its equal share.'],
+      ['(O − E)²', '(O − E) × (O − E)', 'Squaring removes the minus signs, so they cannot cancel each other out.'],
+      ['(O − E)² ÷ E', 'the square ÷ E', 'How big the miss is compared with what was expected. Add this column and you have χ².']];
     var cur = sets.map(function (s) { return String(s.id); }).indexOf(String(val.cwat));
     if (cur < 0) cur = 0;
 
@@ -26,7 +39,7 @@
     function state(s) {
       var v = counts(s).join(), S = val['cw' + s.id];
       if (!S) S = val['cw' + s.id] = { v: v, at: 0, d: {} };
-      if (S.v !== v) { S.v = v; if (S.d.null) { S.d = { null: 1 }; } else S.d = {}; S.said = ''; if (S.at > 1) S.at = 1; if (!s.fixed) delete val['c' + s.id]; }
+      if (S.v !== v) { S.v = v; var d = {}; ['read', 'null', 'setup'].forEach(function (k) { if (S.d[k]) d[k] = 1; }); if (S.d['n:setup']) d['n:setup'] = S.d['n:setup']; S.d = d; S.said = ''; if (S.at > 3) S.at = 3; if (!s.fixed) delete val['c' + s.id]; }
       return S;
     }
     function figures(s) {
@@ -36,7 +49,7 @@
       return { O: O, total: total, k: k, E: E, parts: parts, x2: x2, df: df, table: table, reject: x2 > table };
     }
     function steps(s) {
-      return [{ id: 'null', name: 'Null hypothesis' }, { id: 'counts', name: 'Observed' }, { id: 'total', name: 'Total' }, { id: 'exp', name: 'Expected' }]
+      return [{ id: 'read', name: 'Read the question' }, { id: 'null', name: 'Null hypothesis' }, { id: 'setup', name: 'Set up the table' }, { id: 'counts', name: 'Observed' }, { id: 'total', name: 'Total' }, { id: 'exp', name: 'Expected' }]
         .concat(s.cats.map(function (c, j) { return { id: 'cat' + j, name: c, j: j }; }))
         .concat([{ id: 'sum', name: 'Add them' }, { id: 'df', name: 'Degrees of freedom' }, { id: 'table', name: 'Table value' }, { id: 'decide', name: 'Decide' }, { id: 'say', name: 'Say it' }]);
     }
@@ -68,16 +81,29 @@
     }
     // the words for the steps that are not arithmetic
     function tip(list) { return '<div class="tut">' + list.map(function (t) { return '<p>' + t + '</p>'; }).join('') + '</div>'; }
-    function soFar(s, F, S) {
+    function grid(s, S, x, n) {
+      var ready = S.d.counts && whole(counts(s)), F = ready ? figures(s) : null;
+      var cell = function (v, on) { return '<td>' + (on ? r(v) : '') + '</td>'; };
       var rows = s.cats.map(function (c, j) {
-        var done = S.d['cat' + j], p = F.parts[j];
-        return '<tr><th>' + esc(c) + '</th><td>' + p.o + '</td><td>' + (S.d.exp ? r(F.E) : '') + '</td><td>' + (done ? r(p.d) : '') + '</td><td>' + (done ? r(p.sq) : '') + '</td><td>' + (done ? r(p.q) : '') + '</td></tr>';
+        var p = F ? F.parts[j] : {}, done = !!S.d['cat' + j];
+        var v = [cell(p.o, ready), cell(F && F.E, S.d.exp), cell(p.d, done), cell(p.sq, done), cell(p.q, done)];
+        return '<tr' + (x.j === j ? ' class="on"' : '') + '><th>' + esc(c) + '</th>' + v.slice(0, n).join('') + '</tr>';
       }).join('');
-      return '<details' + (S.open ? ' open' : '') + ' data-sofar><summary>My table so far</summary><div class="tblwrap"><table><tr><th>' + esc(s.name) + '</th><th>O</th><th>E</th><th>O − E</th><th>(O − E)²</th><th>(O − E)² ÷ E</th></tr>' + rows + '</table></div></details>';
+      var foot = ['<td>' + (S.d.total ? F.total : '') + '</td>', '<td></td>', '<td></td>', '<td></td>', '<td>' + (S.d.sum ? 'χ² = ' + r(F.x2) : '') + '</td>'];
+      return '<div class="tblwrap" data-sofar><table class="chitable"><tr><th>Choice</th>' + COLS.slice(0, n).map(function (c) { return '<th>' + esc(c[0]) + '<small>' + esc(c[1]) + '</small></th>'; }).join('') + '</tr>' + rows + '<tr><th>Total</th>' + foot.slice(0, n).join('') + '</tr></table></div>';
     }
-
     function body(s, S, x) {
       var done = S.d[x.id];
+      if (x.id === 'read') {
+        return tip(['<b>Read the whole question before you write anything.</b>']) + '<blockquote class="manual">' + esc(ASKED[s.id]) + '</blockquote>' +
+          tip(['As you read, find three things:', '<b>1. The choices:</b> they become the rows of your table.', '<b>2. What was counted:</b> those are your observed numbers.', '<b>3. What you must decide:</b> reject or accept the null hypothesis.']) +
+          (done ? '' : '<p><button type="button" class="go" data-read>I read all of it</button></p>');
+      }
+      if (x.id === 'setup') {
+        var have = done ? COLS.length : S.d['n:setup'] || 0;
+        return tip(have ? ['<b>Column ' + have + ': ' + esc(COLS[have - 1][0]) + '</b>', 'Equation: <b class="nums">' + esc(COLS[have - 1][1]) + '</b>', esc(COLS[have - 1][2])] : ['<b>Draw the rows first:</b> one row for each choice (' + esc(s.cats.join(', ')) + '), then one <b>Total</b> row at the bottom.', 'Then add the columns, left to right.']) +
+          grid(s, S, x, have) + (have < COLS.length ? '<p><button type="button" class="go" data-col>Add column ' + (have + 1) + ': ' + esc(COLS[have][0]) + '</button></p>' : tip(['Your table is ready. Under the last column: <b class="nums">χ² = ∑ (O − E)² ÷ E</b>', 'Now plug in the numbers, one column at a time.']));
+      }
       if (x.id === 'null') {
         var opts = [s.what.charAt(0).toUpperCase() + s.what.slice(1) + ': observed and expected do not differ', 'One choice will be picked much more than the others', 'The test will prove our hypothesis'];
         // the right one is not always first on the screen
@@ -102,8 +128,9 @@
       }
       if (x.id === 'decide') {
         return quote('If X² (calculated) is GREATER THAN X² (table), then we can REJECT the null hypothesis. If X² (calculated) is LESS THAN X² (table), then we ACCEPT the null hypothesis.', 130) +
-          tip(['<b>Your numbers</b>', 'χ² calculated = <b class="nums">' + F.x2.toFixed(2) + '</b>', 'χ² from the table = <b class="nums">' + F.table.toFixed(2) + '</b>', '<b>Compare:</b> is ' + F.x2.toFixed(2) + ' bigger than ' + F.table.toFixed(2) + '?', (done || S.d['n:decide'] ? '<b class="nums">' + F.x2.toFixed(2) + (F.reject ? ' &gt; ' : ' &lt; ') + F.table.toFixed(2) + '</b>: ' + (F.reject ? 'yes, it is bigger.' : 'no, it is smaller.') : '<button type="button" class="go" data-compare2>Compare ' + F.x2.toFixed(2) + ' with ' + F.table.toFixed(2) + '</button>')]) +
-          '<p class="q">Your χ² is ' + F.x2.toFixed(2) + '. The table value is ' + F.table.toFixed(2) + '. What do you do with H₀?</p><p class="wpick"><button type="button" data-rej="1" aria-pressed="' + (done && F.reject ? 'true' : 'false') + '">Reject the null</button><button type="button" data-rej="0" aria-pressed="' + (done && !F.reject ? 'true' : 'false') + '">Accept the null</button></p>';
+          tip(['<b>Your numbers</b>', 'χ² calculated = <b class="nums">' + F.x2.toFixed(2) + '</b>', 'χ² from the table = <b class="nums">' + F.table.toFixed(2) + '</b>']) +
+          '<p class="q">Choose the sign: &lt; (smaller than) or &gt; (bigger than).</p><p class="sign"><b>' + F.x2.toFixed(2) + '</b>' + ['<', '>'].map(function (c, k) { return '<button type="button" data-sign="' + k + '" aria-label="' + (k ? 'is bigger than' : 'is smaller than') + '" aria-pressed="' + (!!(done || S.d['n:decide']) && (k === 1) === F.reject ? 'true' : 'false') + '">' + (k ? '&gt;' : '&lt;') + '</button>'; }).join('') + '<b>' + F.table.toFixed(2) + '</b></p>' +
+          (done || S.d['n:decide'] ? '<p class="q">Your χ² is ' + F.x2.toFixed(2) + '. The table value is ' + F.table.toFixed(2) + '. What do you do with H₀?</p><p class="wpick"><button type="button" data-rej="1" aria-pressed="' + (done && F.reject ? 'true' : 'false') + '">Reject the null</button><button type="button" data-rej="0" aria-pressed="' + (done && !F.reject ? 'true' : 'false') + '">Accept the null</button></p>' : '');
       }
       var model = F.reject ? 'χ² = ' + F.x2.toFixed(2) + ' is greater than ' + F.table.toFixed(2) + ' (df = ' + F.df + ', p = 0.05), so we reject H₀. The choices differ by more than chance: ' + esc(s.cats[F.O.indexOf(Math.max.apply(null, F.O))]) + ' had the most.'
         : 'χ² = ' + F.x2.toFixed(2) + ' is not greater than ' + F.table.toFixed(2) + ' (df = ' + F.df + ', p = 0.05), so we accept H₀. The differences can be chance.';
@@ -112,7 +139,7 @@
     }
 
     // one short thing to memorize on each screen
-    var MEMO = { null: 'H₀ = "no difference". Chi-square always tests H₀.', counts: 'O = Observed = what you counted.', total: 'Total = all the O numbers added.', exp: 'E = Total ÷ number of choices.', cat: 'For every choice: subtract, square, divide. (O − E)² ÷ E', sum: 'χ² = ∑ (O − E)² ÷ E', df: 'df = choices − 1', table: 'At p = 0.05: df 1 → 3.84, df 2 → 5.99, df 3 → 7.82.', decide: 'Bigger than the table: REJECT H₀. Smaller: ACCEPT H₀.', say: 'The 6 moves: 1 expected, 2 (O − E)² ÷ E, 3 add, 4 df, 5 table, 6 compare.' };
+    var MEMO = { read: 'Read it all first: the choices, the counts, what to decide.', setup: 'Columns, in order: O, E, O − E, (O − E)², (O − E)² ÷ E. Rows: one per choice.', null: 'H₀ = "no difference". Chi-square always tests H₀.', counts: 'O = Observed = what you counted.', total: 'Total = all the O numbers added.', exp: 'E = Total ÷ number of choices.', cat: 'For every choice: subtract, square, divide. (O − E)² ÷ E', sum: 'χ² = ∑ (O − E)² ÷ E', df: 'df = choices − 1', table: 'At p = 0.05: df 1 → 3.84, df 2 → 5.99, df 3 → 7.82.', decide: 'χ² > table: REJECT H₀. χ² < table: ACCEPT H₀. The open side faces the bigger number.', say: 'The moves: read, build the table, plug in, add (χ²), df, table value, compare.' };
     // BIOS101's row (shared/clear-work.js): All steps, Undo, Clear this step, Clear all N steps. Two taps to clear. Undo is never stored.
     var undo = null;
     function keysOf(s) { return ['cw' + s.id, 'c' + s.id].concat(s.fixed ? [] : s.cats.map(function (c, j) { return 'x' + s.id + '-' + j; })); }
@@ -162,7 +189,7 @@
       S.at = Math.min(Math.max(S.at || 0, 0), open);
       var at = S.at, x = list[at], done = S.d[x.id], last = at === list.length - 1;
       var nextName = !last ? 'Next: Step ' + (at + 2) + ', ' + list[at + 1].name : cur < sets.length - 1 ? 'Next test: ' + sets[cur + 1].tab : '';
-      var needsCheck = !done && x.id !== 'null' && x.id !== 'table' && x.id !== 'decide';
+      var needsCheck = !done && ['read', 'null', 'setup', 'table', 'decide'].indexOf(x.id) < 0;
       var checkName = { counts: s.fixed ? nextName : 'Save my counts', say: 'Compare my sentence' }[x.id] || 'Check';
       el.innerHTML = '<div class="chisteps">' +
         '<p class="wpick" role="group" aria-label="Which test">' + sets.map(function (t, k) { var T = val['cw' + t.id]; return '<button type="button" data-set="' + k + '" aria-pressed="' + (k === cur) + '">' + esc(t.tab) + (T && T.d.say ? ' ✓' : '') + '</button>'; }).join('') + '</p>' +
@@ -171,7 +198,7 @@
         body(s, S, x) + '<p class="memo"><b>Memorize:</b> ' + esc(MEMO[x.j !== undefined ? 'cat' : x.id]) + '</p>' + '<div class="say hint" role="status">' + (done && x.id !== 'say' ? '✓ ' + esc(S.ok || 'Done.') : '') + '</div>' +
         '<p class="line">' + (at ? '<button type="button" data-prev>Back one step</button>' : '') +
         (needsCheck ? '<button type="button" class="go" data-check>' + esc(checkName) + '</button>' : done && nextName ? '<button type="button" class="go" data-next>' + esc(nextName) + '</button>' : '') + '</p>' +
-        (whole(counts(s)) && S.d.counts ? soFar(s, figures(s), S) : '') + '</div>';
+        (S.d.setup && x.id !== 'setup' ? '<p><b>Your table</b></p>' + grid(s, S, x, COLS.length) : '') + '</div>';
       wire(s, S, list, x);
       wireTools(s, S, list, x);
       if (focus) { var f = el.querySelector(focus); if (f) f.focus(); }
@@ -194,7 +221,13 @@
       each('[data-set]', function (b) { b.onclick = function () { cur = +b.dataset.set; val.cwat = sets[cur].id; o.save(); show(); }; });
       if (q('[data-prev]')) q('[data-prev]').onclick = function () { S.at--; S.ok = ''; S.tries = 0; o.save(); show(); };
       if (q('[data-next]')) q('[data-next]').onclick = forward;
-      if (q('[data-sofar]')) q('[data-sofar]').ontoggle = function () { S.open = this.open; };
+      if (q('[data-read]')) q('[data-read]').onclick = function () { pass('Now say what you expect if nothing is going on.'); };
+      if (q('[data-col]')) q('[data-col]').onclick = function () {
+        var k = (S.d['n:setup'] || 0) + 1;
+        S.d['n:setup'] = k;
+        if (k === COLS.length) return pass('Table built.');
+        o.save(); show('[data-col]');
+      };
       each('[data-null]', function (b) { b.onclick = function () { if (+b.dataset.null === 0) pass('Yes. The null hypothesis says there is no difference, and it is what chi-square tests.'); else say('Not that one. The null hypothesis is the "no difference" statement, and it is what the test checks.'); }; });
       each('[data-cellv]', function (b) {
         b.onclick = function () {
@@ -223,7 +256,13 @@
           S.ok = ''; o.save(); show('[data-calc]'); say(msg + '. Now part ' + (i + 2) + '.');
         };
       });
-      if (q('[data-compare2]')) q('[data-compare2]').onclick = function () { S.d['n:decide'] = 1; o.save(); show('[data-rej]'); };
+      each('[data-sign]', function (b) {
+        b.onclick = function () {
+          var F = figures(s);
+          if ((+b.dataset.sign === 1) !== F.reject) return say('Not that sign. The wide open side faces the bigger number: which is bigger, ' + F.x2.toFixed(2) + ' or ' + F.table.toFixed(2) + '?');
+          S.d['n:decide'] = 1; o.save(); show('[data-rej]'); say(F.x2.toFixed(2) + (F.reject ? ' is bigger than ' : ' is smaller than ') + F.table.toFixed(2) + '. Now decide about H₀.');
+        };
+      });
       var check = q('[data-check]');
       if (check) check.onclick = function () {
         if (x.id === 'counts') {
