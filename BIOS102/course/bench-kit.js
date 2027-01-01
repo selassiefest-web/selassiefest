@@ -29,7 +29,9 @@
     // a review list from the manual, answered after lab: [[question, answer, page of the answer], ...].
     // next: [the page the list runs over to, the first question on that page]
     review: function (code, name, page, list, next) {
-      return { review: list.map(function (q, k) { return [q[0] + ' (Lab manual p. ' + (next && k >= next[1] ? next[0] : page) + ')', q[2] ? [].concat(q[1]).join(' ') : '']; }) };
+      var seen = 0; // added questions carry their own id (q[3]) and do not move the page break
+      return { review: list.map(function (q) { var k = q[3] ? seen - 1 : seen++;
+        return [q[0] + ' (Lab manual p. ' + (next && k >= next[1] ? next[0] : page) + ')', q[2] ? [].concat(q[1]).join(' ') : ''].concat(q[3] ? [q[3]] : []); }) };
     },
     week: function (n, pages, groups) {
       var W = window.WEEKS[n - 1], old = {}, list = [], steps = [], B = window.BENCH[n] = window.BENCH[n] || {};

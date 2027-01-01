@@ -29,7 +29,7 @@
     var X = WEEKS[w - 1];
     var k = 0; // a question added later carries its own id (x[2]), so saved progress stays on its question
     if (s === 'pre') return X.words.map(function (x, i) { return { w: w, id: 'w' + i, word: x[0], clue: x[1] }; }).concat(X.pre.map(function (x, i) { return { w: w, id: x[2] || 'p' + k++, q: x[0], a: x[1] }; }));
-    return X.post.map(function (x, i) { return { w: w, id: 'r' + i, q: x[0], a: x[1] }; });
+    return X.post.map(function (x) { return { w: w, id: x[2] || 'r' + k++, q: x[0], a: x[1] }; });
   }
   function isDue(c) { var S = store(c.w), d = S.done[c.id]; return !!S.again[c.id] || (!!d && (d.due || 0) <= Date.now()); }
   function got(c) {
@@ -366,7 +366,7 @@
       box('why', 'What do you understand now that you did not before? What did you see that changed it?') + box('next', 'One thing I will study again, and how') + '</section>';
   }
   function myAnswers(S) {
-    var P = W.post.map(function (x, i) { return S.val['a.r' + i] ? '<p><b>' + esc(x[0]) + '</b><br>' + esc(S.val['a.r' + i]) + '</p>' : ''; }), c = P.filter(Boolean).length;
+    var k = 0, P = W.post.map(function (x) { var id = x[2] || 'r' + k++; return S.val['a.' + id] ? '<p><b>' + esc(x[0]) + '</b><br>' + esc(S.val['a.' + id]) + '</p>' : ''; }), c = P.filter(Boolean).length;
     return '<section class="tile" id="myanswers" style="grid-column:1/-1"><h2>My review answers</h2>' + P.join('') + '<p class="pages">' + c + ' of ' + P.length + ' answered. <a href="' + url(n, 'post', '&at=questions') + '">Go to the questions</a></p></section>';
   }
   function sheetScreen() {
@@ -469,7 +469,7 @@
       (I.sort ? tile('Sort it: which one?', mix(I.sort.list.map(function (x, i) { return i; })).map(function (i) {
         return '<div class="ask1"><p class="q">' + esc(I.sort.list[i][0]) + '</p>' + picks('data-item', i, I.sort.names) + '<p class="hint" data-sorted="' + i + '" aria-live="polite"></p></div>';
       }).join('') + '<p hidden id="sorted"></p><p class="pages">Lab manual p. ' + I.sort.page + '</p>') : tile('Rebuild it: tap in order', '<p>' + order.map(function (t) { return '<button type="button" data-step="' + esc(t) + '">' + esc(t) + '</button> '; }).join('') + '</p><ol id="built"></ol><p id="order" aria-live="polite"></p>')) +
-      tile('Explain it', recall('idea-why', I.why[0], I.why[1])) + tile('Use it', recall('idea-use', I.use[0], I.use[1])) + '</div>',
+      tile('Explain it', recall('idea-why', I.why[0], I.why[1]) + (I.why[2] ? recall('idea-why2', I.why[2], I.why[3]) : '')) + tile('Use it', recall('idea-use', I.use[0], I.use[1]) + (I.use[2] ? recall('idea-use2', I.use[2], I.use[3]) : '')) + '</div>',
       link(url(n, 'post', '&at=questions'), 'Next: Questions'));
     taps('data-item', function (i, k) {
       right[i] = k === I.sort.list[i][1];

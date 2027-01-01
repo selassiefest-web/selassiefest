@@ -21,7 +21,7 @@ stations: [St('A1a', 'Grantia section (40X)', 'Sketch the overall shape at 40X a
   St('7.2.8', 'Physalia', 'Sketch a jar specimen.', ['Gas-filled float', 'Tentacles'], 'blood', 'Physalia physalis'),
   St('7.2.9', 'Aurelia', 'Class Scyphozoa.', ['Bell', 'Tentacles'], 'blood', 'Aurelia aurita moon jellyfish'),
   St('7.2.10', 'Anthozoa', 'A sea anemone or coral.', ['Tentacles', 'Mouth', 'Base'], 'blood', 'sea anemone')],
-post: [['What are the stinging cells of Hydra called? What do they contain?', '~2856e52632'],
+post: [['What are the stinging cells of Hydra called?', '~d3375ea881'], ['What do the stinging cells of Hydra contain?', '~e109be6ce2', 'r17b'],
   ['Trace the life cycle of Obelia. Start with the polyp colony.', '~926d9a9f3f']] });
 
 WEEKS.push({ n: 8, title: 'Flatworms, Roundworms, Segmented Worms', short: 'Worms', pages: '95–107',
@@ -41,9 +41,9 @@ stations: [St('A1a', 'Living planaria', 'Watch it move, test light, then feed it
   St('C-II', 'Earthworm cross section', 'Dorsal side up: find the red dorsal vessel.', ['Intestine', 'Lumen', 'Nephridia', 'Circular muscle', 'Longitudinal muscle', 'Dorsal blood vessel'], 'blood', 'earthworm cross section micrograph'),
   St('C-IV', 'Leech', 'Sketch a display specimen.', ['Front sucker', 'Rear sucker'], 'potato', 'Hirudo medicinalis leech'),
   St('C-V', 'Marine worm', 'Class Errantia.', ['Parapodia', 'Setae'], 'potato', 'Nereis polychaete parapodia')],
-post: [['Which tapeworm segment contains the ripe eggs? List the four regions of a tapeworm in the order they develop.', '~ceea3ffb6a'],
-  ['Where do nematodes live? How common are they?', '~9639a2293c'],
-  ['Where in the body are Trichinella larvae found? What disease do they cause?', '~768c66ade3'],
+post: [['Which tapeworm segment contains the ripe eggs?', '~edde93e52d'], ['List the four regions of a tapeworm in the order they develop.', '~f229ab7257', 'r23b'],
+  ['Where do nematodes live?', '~ed13ca7fff'], ['How common are nematodes?', '~a4922d0b8f', 'r24b'],
+  ['Where in the body are Trichinella larvae found?', '~d43a99bf17'], ['What disease do Trichinella larvae cause?', '~3d3560d792', 'r25b'],
   ['Name the parts you need to know on the earthworm model.', '~d99207cb59'],
   ['What connects an earthworm’s brain to its ventral nerve cord?', '~40dbc62b51']] });
 
@@ -74,9 +74,9 @@ stations: [St('A1', 'Grasshopper', 'Find each structure. Sketch is optional.', [
 chi: [['Habitat', ['Sand', 'Bark mulch', 'Moss', 'Pine shavings'], 7.82], ['pH', ['Water', 'Grapefruit juice', 'Ammonia'], 5.99], ['Light', ['No light', 'Visible light'], 3.84]],
 post: [['How do you run an isopod preference test?', '~b32895e63c'],
   ['Which preference tests does each group run?', '~84d3224069'],
-  ['In the isopod habitat test, what is the independent variable? What is the dependent variable?', '~35cf6fd8b0'],
-  ['Write the chi-square formula. How do you find the degrees of freedom?', '~b64e58ac86'],
-  ['How do terrestrial isopods breathe? How do they conserve water?', '~d9f5247e6d']] });
+  ['In the isopod habitat test, what is the independent variable?', '~ddc83e0cf3'], ['In the isopod habitat test, what is the dependent variable?', '~9576dc30e1', 'r13b'],
+  ['Write the chi-square formula.', '~71c6539ce0'], ['How do you find the degrees of freedom in a chi-square test?', '~e7148ad904', 'r14b'],
+  ['How do terrestrial isopods breathe?', '~ff12a0a446'], ['How do terrestrial isopods conserve water?', '~ffa5d97be6', 'r15b']] });
 
 WEEKS.push({ n: 11, title: 'Echinoderms and Chordates', short: 'Chordates', pages: '135–145',
 goals: ['Recognize Echinodermata and Chordata specimens.', 'Know the structures of the dissected frog.', 'Compare them with all other phyla.'],
@@ -95,6 +95,6 @@ stations: [St('A1', 'Sea lily', 'Class Crinoidea.', ['Arms', 'Stalk'], 'blood', 
   St('C1', 'Tunicate', 'Subphylum Urochordata.', ['Siphons', 'Body'], 'blood', 'tunicate sea squirt'),
   St('C2', 'Vertebrates', 'Look at the seven classes; draw one.', ['Head', 'Backbone region', 'Limbs or fins'], 'plain', 'sea lamprey')],
 post: [['What external features of the frog do you observe and record?', '~7e8f8425e5'],
-  ['Name the two chordate subphyla on display. Then name the seven classes of vertebrates.', '~22a812e65f'],
+  ['Name the two chordate subphyla on display.', '~15785eb049'], ['Name the seven classes of vertebrates.', '~e40e642c44', 'r19b'],
   ['How do the liver and the pancreas help a frog digest its food?', '~7321463353'],
   ['How does a frog move air into its lungs?', '~5e941d1f8a']] });

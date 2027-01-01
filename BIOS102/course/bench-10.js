@@ -22,11 +22,11 @@
       R('R1', 'Review: insects', 121, [
         ['How do you distinguish a male from a female grasshopper (as seen in lab)?', ''],
         ['What structures do grasshoppers use for gas exchange?', ''], ['What do grasshoppers use for excretory organs?', ''],
-        ['Describe the circulatory system of the grasshopper. What is the hemolymph?', ''],
+        ['Describe the circulatory system of the grasshopper.', ''], ['What is the hemolymph of a grasshopper?', '', 0, 'r3b'],
         ['Why is the compound eye selectively advantageous for insects?', ''],
         ['Hearing structures have been extensively studied in terrestrial insects. Describe how insects detect sounds.', '~c40f4301d0', 119],
-        ['What are some of the current hypotheses for how insect wings evolved? Compare the ability to fly between dragonflies and bees?', '', null],
-        ['The success of animals on land required the conservation of water. What system is mostly involved with water conservation in terrestrial insects and explain how it works.', '']], [122, 6])]],
+        ['What are some of the current hypotheses for how insect wings evolved?', '', null], ['How does the ability to fly differ between dragonflies and bees?', '', null, 'r6b'],
+        ['The success of animals on land required the conservation of water. What system is mostly involved with water conservation in terrestrial insects?', ''], ['How does the main water-conserving system of terrestrial insects work?', '', 0, 'r7b']], [122, 6])]],
     ['Horseshoe crab', [st('B', 'B. Horseshoe crab', 119, 'Horseshoe crabs have a large plate of exoskeleton covering both the cephalothorax and the abdomen. The telson is a long spine. Sketch a representative of this class.', ['Exoskeleton plate', 'Telson'], ['Before you look: is a horseshoe crab a crustacean?', YN])]],
     ['Arachnids', [st('C', 'C. Arachnida', 120, 'This group includes scorpions, spiders, ticks, mites, and daddy longlegs. Spiders and scorpions have four pairs of walking legs along with other appendages. Some spiders have poison fangs to kill or paralyze the prey. Scorpions have a poisonous sting attached to the last segment of the abdomen. Sketch a specimen on display.', ['Four pairs of walking legs'], ['Before you look: how many pairs of walking legs?', ['3', '4', '5']])]],
     ['Centipede and millipede', [
@@ -75,7 +75,7 @@
         ['How does an endoskeleton differ from an exoskeleton with regard to growth?', ''],
         ['What type of symmetry does the larval form have?', '~4a7b7bfcd9', 135], ['What type of symmetry does the adult echinoderm have?', '~4b1d67585f', 135],
         ['Describe the water vascular system of echinoderms.', '~61e132e086', 135],
-        ['Do these animals have cephalization and a brain? Describe their nervous system.', ''],
+        ['Do echinoderms have cephalization?', ''], ['Do echinoderms have a brain?', '', 0, 'r4b'], ['Describe the nervous system of echinoderms.', '', 0, 'r4c'],
         ['Explain how a starfish can kill and eat a clam.', '']])]],
     ['Film worksheet', [{ c: 'FILM', n: '“Shape of Life”: Echinodermata', p: 138, note: 'Check your answer against the film. Saved in My Sheet.',
       a: [['Read first, then watch', '“Shape of Life” Movie Worksheet: Phylum Echinodermata', 'Start the film']],
@@ -114,11 +114,11 @@
       { c: 'C2', n: 'C2. Vertebrata', p: 144, g: ['Before you look: which class has seven gill slits near the head?', ['Agnatha', 'Chondrichthyes', 'Osteichthyes']], a: [['Find all seven classes', 'Observe the seven classes on display.', 'Found all seven', ['Agnatha - sea lampreys; they have seven gill slits near head', 'Chondrichthyes - cartilaginous fish; the sharks, skates, rays', 'Osteichthyes - bony fish; most fish belong in this class', 'Amphibia - includes frogs, toads, salamanders, newts', 'Reptilia - includes turtles, lizards, snakes, alligators, crocodiles', 'Aves - birds', 'Mammalia - members show great diversity']]] },
       R('R2', 'Review: chordates', 145, [
         ['How many chambers does the fish heart have?', ''], ['How many chambers does the frog heart have?', '~645f5c43a2', 141], ['How many chambers does the bird heart have?', ''], ['How many chambers does the mammal heart have?', ''],
-        ['Which two vertebrate classes are considered to be endothermic? Explain what this means.', ''],
+        ['Which two vertebrate classes are considered to be endothermic?', ''], ['What does it mean for an animal to be endothermic?', '', 0, 'r10b'],
         ['Regarding circulation and gas exchange, compare and contrast double circulation VS single circulation.', ''],
         ['Why are gills unsuitable for an animal living on land?', ''],
         ['Name the two types of teeth of the frog:', '~b16f425be2', 140],
-        ['Are frogs considered herbivores or carnivores? Are their teeth used for ripping and tearing? Explain how they eat.', '~c5bb63e098', '155 and 157 (Frog Guide)'],
+        ['Are frogs considered herbivores or carnivores?', '~4879e57ba3', "155 and 157 (Frog Guide)"], ['Are a frog’s teeth used for ripping and tearing?', '~1dd359635f', "155 and 157 (Frog Guide)", 'r14b'], ['How does a frog eat?', '~29bf0a3c7c', "155 and 157 (Frog Guide)", 'r14c'],
         ['What is the function of the gall bladder?', '~6d00bf4299', '160 (Frog Guide)'],
         ['What four surfaces does the frog utilize for gas exchange?', '~47cedfbe35', 143],
         ['The poison glands and pigment cells can provide the same function for the frog. What is this function?', '~5e4dada326', 143]])]]

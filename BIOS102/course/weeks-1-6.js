@@ -12,13 +12,13 @@ stations: [St('II A', 'Oscillatoria', 'Make a wet mount. Find the filaments with
   St('II B', 'Anabaena', 'Make a wet mount or use the demonstration scope. Find colonies with 10X, sketch at 40X.', ['Chain of cells (bracket)', 'One individual cell', 'Heterocyst (not always present)'], 'anabaena', 'Anabaena heterocyst micrograph')],
 post: [['Name the traditional five kingdoms. (Lab manual p. 17)', ''],
   ['What are two major challenges to the traditional five-kingdom system? (Lab manual p. 17)', ''],
-  ['What is a domain? How does the three-domain system differ from the traditional five-kingdom system? (Lab manual p. 17)', '~ee990c6dee'],
-  ['What is homology? Explain why the greater the number of homologous parts between two species, the more closely the species are related. (Lab manual p. 17)', '~896e1e7461'],
+  ['What is a domain? (Lab manual p. 17)', '~f96b754ba6'], ['How does the three-domain system differ from the traditional five-kingdom system? (Lab manual p. 17)', '~e0ef3bd099', 'r2b'],
+  ['What is homology? (Lab manual p. 17)', '~896e1e7461'], ['Why are two species more closely related when they share more homologous parts? (Lab manual p. 17)', '~896e1e7461', 'r3b'],
   ['Give an example of an advantage that molecular systematics has over traditional comparative anatomy or other nonmolecular methods to assess phylogenetic relationships. (Lab manual p. 17)', '~e76e4b27d7'],
-  ['If you looked at Oscillatoria with an electron microscope, would you see a membrane-bound nucleus and organelles? Explain why or why not.', '~ffee183c28'],
+  ['If you looked at Oscillatoria with an electron microscope, would you see a membrane-bound nucleus and organelles?', '~3be8f51fe0'], ['Why would you, or would you not, see a nucleus and organelles in Oscillatoria?', '~a4e588d77c', 'r5b'],
   ['What is the function of the heterocysts in Anabaena?', '~f805e81f7a'],
   ['Name a defining feature of the domain Archaea. (Hint: Think about where these organisms live.) (Lab manual p. 20)', ''],
-  ['Name three places where cyanobacteria live. How did they change the atmosphere of the early Earth?', '~b317391a2c'],
+  ['Name three places where cyanobacteria live.', '~4c8184f890'], ['How did cyanobacteria change the atmosphere of the early Earth?', '~d0cc277967', 'r8b'],
   ['Oscillatoria has no flagella. How does it move?', '~d150cdbd0f'],
   ['How do some cyanobacteria survive extremely cold or dry conditions?', '~61583bec74'],
   ['What particular green pigment do cyanobacteria contain that is also found in plants and algae? (Lab manual p. 19)', '~d576220d7a']] });
@@ -36,21 +36,21 @@ stations: [St('1.1', 'Chlamydomonas', 'Wet mount. Find a cell that stays in plac
   St('3.1', 'Plasmodium', 'Infected blood, oil immersion, 1000X. Look inside red cells for the ring stage.', ['Uninfected red blood cells', 'Infected cell with ring trophozoite'], 'blood', 'Plasmodium falciparum ring stage blood smear'),
   St('3.2', 'Paramecium', 'Prepared slide.', ['Macronucleus', 'Micronucleus', 'Cilia'], 'cheek', 'Paramecium caudatum stained micrograph')],
 post: [['One of the most interesting questions in biology is the origin of the eukaryotic cell. Describe the process of endosymbiosis that contributed to the origin of eukaryotes. (Lab manual p. 26)', ''],
-  ['Chlamydomonas can undergo asexual or sexual reproduction. Explain what triggers sexual reproduction. (Lab manual p. 26)', ''],
+  ['Chlamydomonas can undergo asexual or sexual reproduction. What triggers sexual reproduction? (Lab manual p. 26)', ''],
   ['What are some key differences between the Domains Archaea and Bacteria? (Lab manual p. 26)', ''],
   ['The formation of colonies as seen in Volvox has led to an increase in what two characteristics for Protists? (Lab manual p. 27)', '~c4fac97c24'],
   ['(TRUE or FALSE)? Volvox cells if isolated from their colony are still able to reproduce. (Lab manual p. 27)', '~d6a673882a'],
-  ['What is syngamy and how is it important to the sexual life cycle of protists? (Lab manual p. 27)', ''],
+  ['What is syngamy? (Lab manual p. 27)', ''], ['How is syngamy important to the sexual life cycle of protists? (Lab manual p. 27)', '', 'r5b'],
   ['What evidence exists for the close relationship between green algae and plants? (Lab manual p. 27)', '~779c275343'],
-  ['Are the cells of Spirogyra eukaryotic or prokaryotic? Describe two visual observations that serve as evidence for your choice. (Lab manual p. 27)', '~a8f1e721a1'],
-  ['What specific pigment is responsible for the red color of red algae? What is the function of accessory pigments? (Lab manual p. 27)', ''],
+  ['Are the cells of Spirogyra eukaryotic or prokaryotic? (Lab manual p. 27)', '~f932aab5ad'], ['Describe two things you saw that show whether Spirogyra cells are eukaryotic or prokaryotic. (Lab manual p. 27)', '~1ce1fd448b', 'r7b'],
+  ['What specific pigment is responsible for the red color of red algae? (Lab manual p. 27)', ''], ['What is the function of accessory pigments? (Lab manual p. 27)', '', 'r8b'],
   ['What are the three types of nutrition found in protists? (Lab manual p. 29)', ''],
-  ['Is the protist Euglena an autotroph or a heterotroph? Explain your answer. (Lab manual p. 29)', ''],
+  ['Is the protist Euglena an autotroph or a heterotroph? (Lab manual p. 29)', ''], ['Why is Euglena an autotroph or a heterotroph? (Lab manual p. 29)', '', 'r10b'],
   ['Which protist causes malaria? (Lab manual p. 29)', '~d6357322c0'],
-  ['Which protist causes African sleeping sickness? Is this parasite found between or within red blood cells? (Lab manual p. 29)', '~364496166c'],
+  ['Which protist causes African sleeping sickness? (Lab manual p. 29)', '~a945b54136'], ['Is the parasite that causes African sleeping sickness found between or within red blood cells? (Lab manual p. 29)', '~62e75ec572', 'r12b'],
   ['What do Trypanosoma use for locomotion? (Lab manual p. 29)', '~15b618ae21'],
   ['What does a Paramecium use for locomotion? (Lab manual p. 29)', '~be8440683a'],
-  ['Is the protist Paramecium an autotroph or a heterotroph? Explain your answer. (Lab manual p. 30)', '~d15195f29a'],
+  ['Is the protist Paramecium an autotroph or a heterotroph? (Lab manual p. 30)', '~c568573c57'], ['Why is Paramecium an autotroph or a heterotroph? (Lab manual p. 30)', '~91f5762667', 'r15b'],
   ['Besides size, what is the difference (in function) between the micronucleus and macronucleus of Paramecium? (Lab manual p. 30)', '~65a60da70f'],
   ['Compare the three different classifications with respect to the protists. (Objective, lab manual p. 23)', '']] });
 
@@ -65,7 +65,7 @@ stations: [St('1a', 'Peziza cup', 'Demonstration dissecting microscope.', ['Asco
   St('3B', 'Lichen section', 'Compound microscope, whole mount.', ['Algal cells', 'Fungal hyphae'], 'sunflower', 'lichen thallus cross section micrograph algae hyphae'),
   St('II', 'Pilobolus', 'Stereomicroscope. Look for orange developing sporangiophores and black sporangia.', ['Mycelium', 'Sporangiophore', 'Black sporangium', 'Drops of liquid'], 'potato', 'Pilobolus sporangiophore')],
 table: { title: 'Table 1: your Pilobolus results', cols: ['Mycelium squares', 'Developing', 'Developed', 'Shot toward light', 'Other'], rows: ['Constant light', 'No light'] },
-post: [['How do you set up the Pilobolus experiment? How do you measure the growth?', '~0ebc0d411b'],
+post: [['How do you set up the Pilobolus experiment?', '~addd50aa80'], ['How do you measure growth in the Pilobolus experiment?', '~c0a8461f3f', 'r8b'],
   ['Describe how Pilobolus completes its life cycle. Start when the sporangium is shot off.', '~3c52d37ac8']] });
 
 WEEKS.push({ n: 4, title: 'Liverworts and Mosses', short: 'Mosses', pages: '43–52',
@@ -87,7 +87,7 @@ stations: [St('Start', 'Alternation of generations', 'Sketch the cycle: gametoph
   St('B1d', 'Polytrichum with sporophyte', 'Stereomicroscope. Draw the sporophyte attached to the gametophyte.', ['Gametophyte plant (bracket)', 'Leafy blades', 'Rhizoids', 'Sporophyte (bracket)', 'Capsule', 'Seta'], 'sunflower', 'Polytrichum sporophyte gametophyte'),
   St('B1e', 'Polytrichum capsule', 'Demonstration section.', ['Capsule (bracket)', 'Spore mother cells'], 'sunflower', 'moss capsule longitudinal section micrograph')],
 post: [['Trace the liverwort life cycle from spore to spore. Label each stage haploid (n) or diploid (2n).', '~a78ec3948c~51'],
-  ['Trace the moss life cycle from spore to spore. Where does meiosis happen? Where does fertilization happen?', '~8ef95e70e0~52']] });
+  ['Trace the moss life cycle from spore to spore.', '~8ef95e70e0~52'], ['Where does meiosis happen in the moss life cycle?', '~8ef95e70e0~52', 'r26b'], ['Where does fertilization happen in the moss life cycle?', '~8ef95e70e0~52', 'r26c']] });
 
 WEEKS.push({ n: 5, title: 'Seedless Vascular Plants', short: 'Ferns', pages: '55–64',
 goals: ['Recognize the specimens and give common names.', 'Describe the fern life cycle.', 'Explain homospory and heterospory.'],
@@ -104,7 +104,7 @@ stations: [St('A1a', 'Psilotum plant', 'Sketch the living whisk fern.', ['Forkin
   St('C1b', 'Prothallus with organs', 'Stereomicroscope.', ['Prothallus', 'Rhizoids', 'Archegonia', 'Antheridia'], 'sunflower', 'fern prothallium archegonia antheridia micrograph'),
   St('C1c', 'Prothallus with embryo', 'Stereomicroscope.', ['Prothallus', 'Rhizoids', 'Embryo'], 'sunflower', 'fern embryo on prothallium'),
   St('C1d', 'Young sporophyte', 'Stereomicroscope.', ['Young sporophyte', 'Prothallus', 'Rhizoids'], 'sunflower', 'young fern sporophyte growing from gametophyte')],
-post: [['Why is one type of Selaginella called the “resurrection plant”? How does this adaptation save water?', '~6cbdc76705'],
+post: [['Why is one type of Selaginella called the “resurrection plant”?', '~86b89654dc'], ['How does curling up save water for the resurrection plant?', '~a50e10afa5', 'r17b'],
   ['Trace the fern life cycle from spore to spore. Label each stage haploid (n) or diploid (2n).', '~3af2a4867b~64']] });
 
 WEEKS.push({ n: 6, title: 'Seed Plants', short: 'Seeds', pages: '67–78',
@@ -126,9 +126,9 @@ stations: [St('1.1', 'Cycas', 'Sketch a representative cycad.', ['Palm-like leav
   St('IIB6', 'Ovary and embryo sac', '400X.', ['Egg-sac nuclei (bracket)', 'Ovule', 'Ovary wall'], 'anther', 'Lilium embryo sac micrograph'),
   St('IIC1', 'Bean seed outside', 'Stereomicroscope.', ['Seed coat', 'Hilum', 'Micropyle'], 'potato', 'bean seed hilum micropyle'),
   St('IIC2', 'Bean seed inside', 'Open the halves.', ['Cotyledons', 'Radicle', 'Plumule'], 'potato', 'bean seed cotyledon radicle plumule')],
-post: [['Is the geranium a monocot or dicot? The lily? The apple blossom? Explain how you decided each one.', ''],
-  ['Are the bean and the peanut monocots or dicots? Explain how you decided.', '~88b9f48b9d'],
-  ['When was the “Age of Cycads”? Are cycads monoecious or dioecious? Are pines monoecious or dioecious?', '~8a81dfafdb'],
+post: [['Is the geranium a monocot or dicot?', ''], ['Is the lily a monocot or dicot?', '', 'r16b'], ['Is the apple blossom a monocot or dicot?', '', 'r16c'], ['How did you decide the groups of the geranium, lily and apple blossom?', '', 'r16d'],
+  ['Are the bean and the peanut monocots or dicots?', '~c873458c72'], ['How did you decide the group of the bean and the peanut?', '~66e83d22f7', 'r17b'],
+  ['When was the “Age of Cycads”?', '~ce0cebc26c'], ['Are cycads monoecious or dioecious?', '~b660264d61', 'r18b'], ['Are pines monoecious or dioecious?', '~19ceda53f2', 'r18c'],
   ['Trace the pine life cycle. Start with the mature tree and end with the seedling.', '~148b4d517a'],
   ['Trace the life cycle of a flowering plant. Start with the flower and end when the seed germinates.', '~f8324b0d53'],
   ['Summarize the major trends in the evolution of land plants. (Objective, lab manual p. 67)', '']] });

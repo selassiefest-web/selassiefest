@@ -25,12 +25,12 @@
       R('R1', 'Review: sponges', 84, [
         ['Contrast the terms Parazoa and Eumetazoa.', '~18f771baaa', 81],
         ['Explain how the two types of symmetry can be advantageous for various animals.', '~654e0aaee8'],
-        ['Name the three germ layers and give an example of an organ or system that is derived from each germ layer.', '~1aa391a212', '87 and 135'],
+        ['Name the three germ layers.', '~53e0ed4e2b', "87 and 135"], ['Give an example of an organ or system derived from each germ layer.', '~1aa391a212', "87 and 135", 'r2b'],
         ['What is the importance of having a body cavity?', '~f48a1a86c7', '157 (Frog Guide)'],
         ['Where are the choanocytes (or collar cells) located? Discuss the important functions of these cells for the sponge.', '~ffc770fc9d', 81],
         ['What are the functions of the amoebocytes?', '~b889a40138', 81],
         ['Describe sexual reproduction in sponges. Include in your answer how cross fertilization is accomplished.', '~2e6287e9ca', 81],
-        ['Are sponges capable of asexual reproduction? Explain.', '~fee1436788', 81],
+        ['Are sponges capable of asexual reproduction?', '~05663a33b5', 81], ['How do sponges reproduce asexually?', '~3a2ed7c773', 81, 'r7b'],
         ['How do sponges perceive stimuli?', '~22f103ad49', 81]], [85, 5])]],
     ['Hydra', [
       st('7.2.1', '7.2.1 Relaxed Hydra', 86, 'A relaxed Hydra with tentacles outstretched.', ['Gastrovascular cavity', 'Mouth', 'Tentacles', 'Basal disc'], ['Before you look: is Hydra a polyp or a medusa?', ['Polyp', 'Medusa']], {
@@ -55,7 +55,7 @@
         ['Describe asexual reproduction in Hydra.', '~2aa05961c4', 87],
         ['What triggers sexual reproduction?', '~654e0aaee8'],
         ['What are the two functions of the gastrovascular cavity in Cnidarians?', '~d429c846c3', 86],
-        ['How does a hydrostatic skeleton function? Specifically in Hydra, how can it elongate its body?', '~d3d7de8160', 86],
+        ['How does a hydrostatic skeleton function?', '~db88c6d9d2', 86], ['How can Hydra elongate its body?', '~f27fdee805', 86, 'r15b'],
         ['Describe the nervous system in Hydra.', '~9aa716259d', 86]], [91, 6])]],
     ['Film worksheet', [{ c: 'FILM', n: '“Shape of Life”: Cnidaria', p: 92, note: 'Check your answer against the film. Saved in My Sheet.',
       a: [['Read first, then watch', '“Shape of Life” Movie Worksheet: Phylum Cnidaria', 'Start the film']],
@@ -83,14 +83,14 @@
         a: [['Choose the lens', 'For the following two slides, use the 4X lens of the compound microscope or the highest magnification of the stereoscope.', 'Lens is set'], ['Find the regions', 'Find the four regions (they develop in order)', 'I found all four']] }),
       st('A2b', 'A2b. Taenia scolex', 96, 'A scolex of Taenia (intestinal parasites of humans who ingest infected meat)', ['Suckers', 'Rostellum with hooks'], ['Before you look: what are the hooks for?', ['Holding on to the gut', 'Chewing food']]),
       R('R1', 'Review: flatworms', 97, [
-        ['Planarians are carnivorous; describe how they feed. Where are the mouth and pharynx located and why is this unusual for bilaterally symmetrical animals?', '~8c3b733df8'],
-        ['Describe gas exchange and circulation in flatworms. Include in your answer why it is important for flatworms to be flat.', '~d731d65573'],
+        ['Planarians are carnivorous. How do they feed?', '~8c3b733df8'], ['Where are the mouth and pharynx of a planarian located?', '~8c3b733df8', 0, 'r0b'], ['Why is the location of the planarian mouth unusual for a bilaterally symmetrical animal?', '~8c3b733df8', 0, 'r0c'],
+        ['Describe gas exchange in flatworms.', '~d731d65573'], ['Describe circulation in flatworms.', '~d731d65573', 0, 'r1b'], ['Why is it important for flatworms to be flat?', '~d731d65573', 0, 'r1c'],
         ['Describe how flatworms dispose of nitrogenous waste.', '~aeefa197e1'],
         ['Describe the reproductive capabilities of tapeworms (include number of offspring).', '~cf8cfbf3bf', 96],
-        ['Describe the nervous system of flatworms. Include in your answer why it is advantageous to have a head or an anterior end (cephalization).', '~b45959bad1'],
-        ['Describe the “eyes” of Planaria. Do planarians actually see images?', '~a1418a38df'],
+        ['Describe the nervous system of flatworms.', '~b45959bad1'], ['Why is it advantageous to have a head or an anterior end (cephalization)?', '~b45959bad1', 0, 'r4b'],
+        ['Describe the “eyes” of Planaria.', '~a1418a38df'], ['Do planarians actually see images?', '~a1418a38df', 0, 'r5b'],
         ['What is the function of the auricles (lateral flaps) seen in the anterior end of Planaria?', '~a4be8959b4'],
-        ['Why is there a dichotomy (contrast) between the number of germ layers and acoelomate characteristics of Platyhelminthes? Explain.', '~fa926e056a', 95],
+        ['Why is there a dichotomy (contrast) between the number of germ layers and acoelomate characteristics of Platyhelminthes?', '~fa926e056a', 95],
         ['For what evolutionary purpose is the Planarian mouth located in the middle of its body?', '']], [98, 5])]],
     ['Roundworms', [
       st('B1', 'B1. Trichinella', 99, 'Trichinella - causes trichinosis; the larvae are encysted in skeletal muscle. Look at 100X for coiled larvae which haven’t been cut up into pieces and then sketch at 400X.', ['Infected muscle tissue', 'Coiled larvae (encysted)'], ['Before you look: which tissue hides the larvae?', ['Muscle', 'Blood', 'Skin']]),
@@ -117,7 +117,7 @@
           key: ['~ebaaa81590~100'] }] }),
       R('R2', 'Review: roundworms', 100, [
         ['What are the advantages of a complete digestive tract with a separate entrance and exit?', ''],
-        ['These animals have a body cavity called a pseudocoel. Explain how this differs from a true coelom (body cavity). Also explain what a hydrostatic skeleton means.', '~8fcc4da559', '86, 99 and 111'],
+        ['Roundworms have a body cavity called a pseudocoel. How does it differ from a true coelom?', '~468708603f', "86, 99 and 111"], ['What does a hydrostatic skeleton mean?', '~72d83f3dc8', "86, 99 and 111", 'r10b'],
         ['Why do these worms move by thrashing, whip-like motions instead of like earthworms that have the ability to lengthen and shorten their body?', ''],
         ['Nematodes lack a circulatory system. How are nutrients transported in this organism?', ''],
         ['Discuss reasons why members of this phylum are of great ecological importance.', '~afb45af19e', 99],
@@ -147,7 +147,7 @@
       R('R3', 'Review: annelids', 106, [
         ['Discuss the two evolutionary adaptations that are present in this phylum.', '~91760920e7', 102],
         ['Explain how locomotion occurs for earthworms.', '~1b42573fff', '102 and 105'],
-        ['Explain why the earthworm’s blood is red while a clam’s blood is clear. Also describe how the blood circulates in this efficient closed circulatory system.', '~e508b96ef4', 103],
+        ['Why is the earthworm’s blood red while a clam’s blood is clear?', '~7c077e6006', 103], ['How does blood circulate in the earthworm’s closed circulatory system?', '~95a20bc08d', 103, 'r17b'],
         ['Describe reproduction in the earthworm.', '~26dab12a59', 102],
         ['In class Errantians, you observed parapodia in marine worms. Discuss the functions of these structures.', ''],
         ['Describe gas exchange (respiration) in the earthworm.', ''],

@@ -29,8 +29,8 @@
       st('A1h', 'A1h. Mature sporophyte', 46, 'Mature sporophyte, l.s. (observe with 4X and 10X objective; sketch with 10X objective) (choose a sporophyte that has its foot still attached to the archegonial receptacle). View the labeled image on the liverwort life cycle.', ['Foot', 'Seta', 'Capsule', 'Spores', 'Elators (diploid cells in capsule that give support; threadlike appearance)'], ['Before you look: is the sporophyte haploid or diploid?', HD]),
       R('R1', 'Review: liverworts', 47, [
         ['Does the thallus contain vascular tissues?', '~3be8f51fe0', 44], ['Is the thallus the gametophyte or the sporophyte generation?', '~561489ae10', 45],
-        ['Where are the rhizoids located and what is their function?', '~eea8a649e6', 44],
-        ['Where is the pore located and what is its function? (similar to stoma in higher plants)', '~ab0ee7bc72', '45 and 47'],
+        ['Where are the rhizoids of a liverwort located?', '~9d382692ec', 44], ['What is the function of liverwort rhizoids?', '~1931263526', 44, 'r2b'],
+        ['Where is the pore of a liverwort thallus located?', '~ad8dbd8bf1', "45 and 47"], ['What is the function of the pore in a liverwort thallus? (similar to stoma in higher plants)', '~c56691cdb8', "45 and 47", 'r3b'],
         ['Is the gemmae cup a sexual or asexual reproductive structure?', '~28c8064f55', 44], ['Are gemmae haploid or diploid?', '~3e55db2171', '44 and 45'],
         ['When rain splashes the gemmae out of the cup, what do they grow into?', '~e2a78e9c44'],
         ['Are archegonia and antheridia sexual or asexual reproductive structures?', '~33f3615661', 45],
@@ -38,7 +38,7 @@
         ['Following fertilization to form a zygote, what does the embryo become?', '~12ffb02448', 45],
         ['Is the sporophyte haploid or diploid?', '~46f4d18ff8', '45 and 51'], ['Do the spore mother cells form spores by mitosis or meiosis?', '~cfb8c71b26', 45],
         ['Are the released spores haploid or diploid?', '~43b9c6dde8', 45], ['What does a released spore become?', '~df37af48cd', 45],
-        ['Why are liverworts, like most bryophytes, restricted to moist habitats, and why are they always small?', '~bb6761d187', 43]])]],
+        ['Why are liverworts, like most bryophytes, restricted to moist habitats?', '~e852d764ae', 43], ['Why are liverworts always small?', '~cd467e50d1', 43, 'r14b']])]],
     ['Mosses', [
       st('B1a', 'B1a. Moss protonema', 48, 'Moss protonema, w.m. (sketch using 40X objective)', ['Germinating spore (round shape still visible)', 'Protonema (very early filaments, resembles filamentous green algae)'], ['Before you look: what will the young moss look like?', ['Green threads', 'A tiny leafy stem']]),
       st('B1b', 'B1b. Mnium female rosette', 48, 'Mnium female rosette, l.s. (observe with both 4X and 10X objective). It is set up on a demonstration microscope.', ['Archegonium (indicate with a bracket)', 'Egg within archegonium'], ['Before you look: does the moss egg swim out to meet the sperm?', YN]),
@@ -48,11 +48,11 @@
       st('B1e', 'B1e. Polytrichum capsule', 49, 'Polytrichum capsule, l.s. (set up on demonstration stereomicroscope)', ['Capsule (use bracket to indicate capsule)', 'Spore mother cells (will divide by meiosis before being released as spores; located in the center of the capsule as long string mass of cells)'], ['Before you look: what will the spore mother cells do next?', ['Meiosis', 'Mitosis', 'Fertilization']]),
       R('R2', 'Review: mosses', 50, [
         ['Is the capsule part of the gametophyte or sporophyte?', '~8e5e3b5e8c', 49], ['Describe the location of the moss sporophyte in relation to its gametophyte:', '~e1ae9c58da', 49],
-        ['Is any part of the moss plant non-photosynthetic? If so which part?', ''],
+        ['Is any part of the moss plant non-photosynthetic?', ''], ['Which part of the moss plant, if any, is non-photosynthetic?', '', 0, 'r17b'],
         ['If a moss spore lands in a suitable location, unlike liverworts, it grows into a green filamentous thread of cells which is called a/an', '~712f1cf150', 48], ['Is this filamentous structure haploid or diploid?', '~43b9c6dde8', '48 and 52'],
         ['The female organs that contain the eggs are called', '~6ef8718600', 45], ['The male organs that contain sperm are called', '~17335bbb32', 45], ['Will male plants contain any zygotes?', '~359d136928', 52],
         ['What are the bryophyte’s adaptations to land?', '~8d73f01cb7', 43],
-        ['Which is the dominant generation for liverworts and mosses, the sporophyte or the gametophyte? Explain why:', '~0656c80ee2', '45, 49 and 55']])]]
+        ['Which is the dominant generation for liverworts and mosses, the sporophyte or the gametophyte?', '~561489ae10', "45, 49 and 55"], ['Why is that generation the dominant one in liverworts and mosses?', '~74abf5a950', "45, 49 and 55", 'r24b']])]]
   ]);
 
   BK.week(5, '55–64', [
@@ -79,7 +79,7 @@
       st('B2b', 'B2b. Selaginella strobilus', 59, 'Locate this slide and examine at a total magnification of 40X; each strobilus contains both types of sporangia, but their arrangement is random. Often the female megasporangia are located farther away from the tip of the strobilus. You do not need to sketch the entire strobilus but you do need to sketch each type of sporangium and its sporophyll. Locate a good view and sketch at a total magnification of 100X.', ['Microsporophyll', 'Microsporangium', 'Microspores', 'Megasporophyll', 'Megasporangium', 'Megaspores'], ['Before you look: which spores are bigger?', ['Megaspores', 'Microspores']]),
       R('R1', 'Review: Psilotum and club mosses', 60, [
         ['State two reasons why Psilotum is considered to be simple and primitive:', '~6a5132f823', 55], ['What are the main organs of photosynthesis for Psilotum?', '~f7ab374e0d', 55],
-        ['Are sporangia found within a strobilus for Psilotum? Explain.', '~4ad267e442', 56],
+        ['Are sporangia found within a strobilus for Psilotum?', '~3be8f51fe0', 56], ['Where do the sporangia of Psilotum develop?', '~dc3d011dac', 56, 'r2b'],
         ['Discuss how Lycopodium is more advanced in structure than Psilotum.', '~83ce447698', 57],
         ['Explain the difference between homosporous and heterosporous plants.', '~d1af96e17d', 57]])]],
     ['Ferns', [
@@ -95,7 +95,7 @@
         ['What is each of these visible “spots” composed of?', '~8fae34e238', 60], ['What type of cell division occurs right before spores are released?', '~cfb8c71b26', 60],
         ['Once the spores are released and begin to grow, do they develop into gametophytes or sporophytes?', '~98a51e9bc7', 61], ['(TRUE or FALSE?) A bisexual gametophyte (i.e., has both male and female sexual organs) is homosporous.', '~e9e5f4202b', 57],
         ['This generation in ferns (described in #8) has a specific name called a', '~b854511dec', 61], ['Each prothallus develops both archegonia and antheridia; these reproductive organs form on the underside (ventral side) of the prothallus instead of the dorsal side. Suggest a hypothesis for this adaptation.', '~2013f52280', 61],
-        ['Once a zygote is formed, does it grow into the gametophyte or sporophyte? Explain what eventually happens to the prothallus plant.', '~e2660748bd', 61],
+        ['Once a fern zygote is formed, does it grow into the gametophyte or sporophyte?', '~db85af3397', 61], ['What eventually happens to the fern prothallus after the zygote grows?', '~10e522414d', 61, 'r15b'],
         ['How is the microphyll of Lycophyta different from the megaphyll of Monilophyta? (mentioning that there is a size difference exists is not a complete answer).', '~f9ddb4e9c2']], [63, 10])]]
   ]);
 
@@ -145,12 +145,12 @@
         q: [['Bean', 'Is the bean seed a monocot or a dicot?', '~333dd4f2a4', 73, 'q1'], ['Bean: why', 'What did you see in the bean seed that shows its group?', '~f654ef15ee', 73, 'beanwhy'], ['Peanut', 'Is the peanut seed a monocot or a dicot?', '', 73, 'q2'], ['Peanut: why', 'What did you see in the peanut seed that shows its group?', '', 73, 'peanutwhy']] }),
       R('R2', 'Review: angiosperms', 74, [
         ['What specific part of the stamen contains microsporangia in which microspores become pollen grains at maturity?', '~67728810a8', '71 and 72'], ['What specific part of the pistil contains the ovules where the embryo sacs form?', '~5635c4e507', 73],
-        ['What is considered the male gametophyte? What is considered the female gametophyte?', '~da8defe643', '72 and 73'],
-        ['After pollination, do the sperm have flagella to swim to the egg? Explain in detail how the sperm reaches the egg to accomplish fertilization.', '~d6da8cbeca', '72 and 78'],
+        ['What is considered the male gametophyte in a flowering plant?', '~6a216e6ec2', "72 and 73"], ['What is considered the female gametophyte in a flowering plant?', '~9b90580a75', "72 and 73", 'r8b'],
+        ['After pollination, do the sperm of a flowering plant have flagella to swim to the egg?', '~3be8f51fe0', "72 and 78"], ['Explain in detail how the sperm of a flowering plant reaches the egg after pollination.', '~dbdade8805', "72 and 78", 'r9b'],
         ['Explain in detail the process of double fertilization.', '~3d47c2b013', '73 and 78'],
-        ['Following fertilization, what does the ovule become? What does the fruit develop from?', '~dc8ec86298', 73],
-        ['Seed dispersal is closely related to characteristics of the fruit (like having hooks, or a fleshy sweet pulp, etc). Discuss at least three modes of fruit specialization and how they increase the chance of seed dispersal.', ''],
-        ['Why is the relationship between pollinators and plants termed coevolution? Explain.', '', null],
+        ['Following fertilization, what does the ovule become?', '~33c671bdbc', 73], ['What does the fruit develop from?', '~7c0a1df30a', 73, 'r11b'],
+        ['Seed dispersal is closely related to characteristics of the fruit (like having hooks, or a fleshy sweet pulp, etc). Name at least three modes of fruit specialization.', ''], ['How does each of your three fruit specializations increase the chance of seed dispersal?', '', 0, 'r12b'],
+        ['Why is the relationship between pollinators and plants termed coevolution?', '', null],
         ['How have plants changed the physical environment on a global scale?', ''],
         ['Describe at least three ways in which the lifecycles of gymnosperms and angiosperms differ. (Hint: Differences could include: pollen dispersal mechanisms, pollen formation, single vs. double fertilization, seed morphology)', '~71bdd1e09f', '67, 69, 73, 77 and 78']], [75, 7])]]
   ]);
