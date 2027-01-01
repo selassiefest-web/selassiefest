@@ -138,7 +138,7 @@
     // a date left over from an earlier, ticked term does not make the new term overdue
     if (kind === 'term' && due < termStart() && Object.keys(S.done).some(function (k) { return k.indexOf(id + '@') === 0 && S.done[k]; })) due = '';
     if (state === 'done' || state === 'said') due = '';
-    return { id: id, step: step, kind: kind, text: x[2], link: '/BIOS102/step.html?s=' + step, year: x[1], state: state, due: due, r: r, at: at, note: note };
+    return { id: id, step: step, kind: kind, text: x[2], link: '/neotuni/step.html?s=' + step, year: x[1], state: state, due: due, r: r, at: at, note: note };
   }
 
   function item(i) {

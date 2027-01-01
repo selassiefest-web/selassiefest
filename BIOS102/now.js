@@ -25,8 +25,8 @@
   function date(s) { return /^\d{4}-\d\d-\d\d$/.test(s || '') ? s : ''; }
   function time(step) { return 'about ' + (TIME[step] || '20 minutes'); }
   function href(x) {
-    var l = x.link || (x.step ? '/BIOS102/step.html?s=' + encodeURIComponent(x.step) : '');
-    return /^(\/|#|https?:)/i.test(l) ? l : '/BIOS102/path.html';
+    var l = x.link || (x.step ? '/neotuni/step.html?s=' + encodeURIComponent(x.step) : '');
+    return /^(\/|#|https?:)/i.test(l) ? l : '/neotuni/path.html';
   }
 
   // everything worth doing, best first

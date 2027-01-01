@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><script src="/BIOS102/gate.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>My Path step | BIOS102</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,640&family=Source+Sans+3:wght@400;700&display=swap">
+<style>
+html,body{background:#e9e4d8;margin:0}
+body{font-family:'Source Sans 3',system-ui,sans-serif;color:#17241f;font-size:15px;line-height:1.3}
+main{max-width:1500px;margin:0 auto;padding:6px}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;margin:0}
+h1{font-size:1.15rem}
+h2,h3{font-size:1rem}
+p{margin:0}
+ul,ol{margin:0;padding:0;list-style:none}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;background:#1b4d3e;color:#fffcf6;border-radius:10px;padding:6px 10px;font-weight:700}
+.bar small{font-weight:400;font-size:.85rem;margin-left:auto}
+.sec{margin:8px 2px 4px;color:#a24b28}
+.row4,.board{display:grid;gap:6px;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch}
+.board{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:6px}
+#todo{display:contents}
+#todo>p{display:none}
+.card{background:#fffcf6;border:1px solid #d8ccb4;border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.card>h3,.card>.tag{background:#f3ead7;border-bottom:1px solid #d8ccb4;padding:4px 10px}
+.card>.tag{font-weight:700;color:#a24b28}
+.card>:not(h3):not(.tag){margin-left:10px;margin-right:10px}
+.card>p{margin-top:5px;margin-bottom:5px}
+.card .links{margin-top:auto;margin-bottom:8px;display:flex;flex-wrap:wrap;gap:4px}
+.card.now{border:2px solid #1b4d3e}
+.card.now>.tag{background:#1b4d3e;color:#fffcf6}
+.links a,.links button,.row a,button{display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:0 9px;border:1px solid #1b4d3e;border-radius:8px;background:#fffcf6;color:#1b4d3e;font:700 .9rem 'Source Sans 3',system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.links a:hover,.row a:hover,button:hover{background:#e8efe9}
+.row{display:flex;flex-wrap:wrap;gap:4px}
+select,input:not([type=checkbox]),textarea{font:inherit;min-width:0;min-height:32px;box-sizing:border-box;border:1px solid #b9ac91;border-radius:8px;padding:2px 8px;background:#fff;color:#17241f}
+#todo li{display:flex;align-items:flex-start;gap:6px;padding:4px 0;border-top:1px solid #ece3d0}
+#todo li:first-child{border:0}
+#todo label{flex:1}
+#todo input{width:17px;height:17px;margin:0 6px 0 0;vertical-align:-3px}
+#todo a{font-weight:700;color:#1b4d3e;font-size:.85rem;text-align:right;max-width:9em}
+form{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:6px;margin-bottom:8px}
+form .wide{grid-column:1/-1}
+#totals{margin-top:6px}
+.chip{display:inline-block;background:#f3ead7;border-radius:999px;padding:1px 9px;margin:0 4px 4px 0}
+#entries li{border-top:1px solid #ece3d0;padding:4px 0}
+#entries button{min-height:24px;font-size:.8rem}
+#asks{display:grid;grid-template-columns:1fr;margin-bottom:6px}
+#asks li{border-top:1px solid #ece3d0;padding:2px 0}
+#chapters{display:grid;gap:4px;grid-template-columns:repeat(auto-fill,minmax(360px,1fr))}
+#chapters li{background:#fffcf6;border:1px solid #d8ccb4;border-radius:8px;padding:4px 8px;display:flex;flex-direction:column;gap:3px}
+#chapters b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#chapters span{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+#chapters a{display:flex;justify-content:center;align-items:center;min-height:30px;border:1px solid #1b4d3e;border-radius:6px;color:#1b4d3e;font-weight:700;text-decoration:none}
+#todo>.card:first-of-type{grid-area:1/1/3/2}
+#todo>.card:last-of-type{grid-area:1/2/2/3}
+#nextCard{grid-area:2/2/3/3}
+#logCard{grid-area:1/3/3/4}
+.board{grid-template-rows:auto 1fr}
+@media (max-width:1000px){.board>.card,#todo>.card{grid-area:auto!important}.board{grid-template-rows:none}}
+@media (max-width:1000px){.row4{grid-template-columns:repeat(2,minmax(0,1fr))}.board{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){.row4{grid-template-columns:minmax(0,1fr)}#chapters{grid-template-columns:minmax(0,1fr)}.bar small{margin-left:0}}
+@media (pointer:coarse){.links a,.links button,.row a,button,#chapters a,select,input:not([type=checkbox]){min-height:44px}}
+@media print{
+  html,body{background:#fff}
+  nav,.noprint,.links,form,#fit-fill,#bios-search-float{display:none!important}
+  .row4,.board{display:block}
+  .card{break-inside:avoid;margin-bottom:6px}
+}
+.cols{display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));margin-top:6px;align-items:start}
+.col{display:flex;flex-direction:column;gap:6px;min-width:0}
+.col .card ol{list-style:decimal;padding-left:20px;margin:0 10px 8px 10px}
+.col .card ul{margin-bottom:8px}
+.col li{padding:3px 0;border-top:1px solid #ece3d0}
+.col textarea{margin-top:6px}
+.col form textarea{margin-top:0}
+form label{display:flex;flex-direction:column;font-weight:700}
+form label input[type=checkbox]{width:17px;height:17px}
+form label.wide:has([type=checkbox]){flex-direction:row;gap:6px;align-items:center}
+.course{display:grid;grid-template-columns:1fr auto 6em;gap:4px;align-items:center}
+.src{font-size:.85rem}
+.col li{overflow-wrap:anywhere}
+.warn a{color:#fff}
+.warn{background:#a24b28;color:#fff;border-radius:8px;padding:6px 8px;font-weight:700}
+.bar a{color:#fffcf6}
+.bar input{width:18px;height:18px;vertical-align:-3px}
+.bar #due{width:auto;height:auto;min-height:30px;vertical-align:middle}
+@media print{.col:first-child,.bar label,.bar a{display:none!important}.cols{display:block}}
+</style>
+</head>
+<body>
+<main>
+<div class="bar"><a href="/neotuni/path.html">← My Path</a><h1 id="title"></h1><label><input type="checkbox" id="done"> Done</label><label>Due <input type="date" id="due"></label></div>
+<div class="cols" id="cards"></div>
+</main>
+
+<script src="/assets/js/supabase-client.js"></script>
+<script src="/BIOS102/js/data.js"></script>
+<script src="/BIOS102/js/app.js"></script>
+<script src="/BIOS102/ics.js"></script>
+<script src="/BIOS102/courses.js?v=2701011200"></script>
+<script src="/BIOS102/kit.js?v=12"></script>
+<script src="/BIOS102/one.js?v=2"></script>
+<script>
+One.setup({
+  views: function () { return [].map.call(document.querySelectorAll('#cards .card'), function (e, i) { var c = [].indexOf.call(e.parentElement.children, e) + 1, p = e.parentElement; return ['part' + (i + 1), '', ['#cards>.col:nth-child(' + ([].indexOf.call(p.parentElement.children, p) + 1) + ')>.card:nth-child(' + c + ')']]; }); },
+  hide: ['nav'],
+  links: [['My Path', '/neotuni/path.html']]
+});
+</script>
+<script src="/BIOS102/course/sync.js"></script>
+<script src="/BIOS102/course/fit.js"></script>
+<script src="/BIOS102/course/deck.js?v=0101a"></script>
+</body>
+</html>

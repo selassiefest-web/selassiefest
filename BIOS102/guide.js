@@ -99,14 +99,14 @@
       if (n === 1 && goals().indexOf('pharm') >= 0 && +(load('bios102v2.goal').year || 1) < 3) out += '<p class="now"><b>Do not wait on this one.</b> The early pharmacy route has courses that start right away. ' +
         'Ask your adviser now: ' + outside('find the address', ADVISER.pharm) + '</p>';
       if (n === 2 && goals().indexOf('md') >= 0) out += '<p><a href="/BIOS102/courses.html">See how five different students get there in four years, then build my own</a></p>';
-      if (n === 2 && ['md', 'dent', 'pharm', 'pa'].indexOf(g) >= 0) out += '<p><a href="/BIOS102/step.html?s=prereq">List my courses</a></p>';
+      if (n === 2 && ['md', 'dent', 'pharm', 'pa'].indexOf(g) >= 0) out += '<p><a href="/neotuni/step.html?s=prereq">List my courses</a></p>';
     } else if (n === 3) {
       var left = free(), gpa = (load('bios102v2.kit').gpa || {}).f, mine = gpa && gpa.sofarG;
       out = '<p>Open each one, then come back. Skip what you do not have yet.</p><ul>' +
         '<li><a href="/BIOS102/courses.html?s=mine">My courses: finished and planned</a><span id="guideCourses"></span></li>' +
         '<li><a href="/BIOS102/week.html">My real free time</a>' + (left === null ? '' : left < 0 ? ' · <b>over full by ' + -left + ' hours a week</b>' : ' · <b>' + left + ' hours left a week</b>') + '</li>' +
-        '<li><a href="/BIOS102/step.html?s=gpa">My grades</a>' + (mine ? ' · <b>' + esc(mine) + '</b>' : '') + '</li>' +
-        '<li><a href="/BIOS102/step.html?s=record">Hours and experiences I already have</a></li></ul>' +
+        '<li><a href="/neotuni/step.html?s=gpa">My grades</a>' + (mine ? ' · <b>' + esc(mine) + '</b>' : '') + '</li>' +
+        '<li><a href="/neotuni/step.html?s=record">Hours and experiences I already have</a></li></ul>' +
         (left !== null && left < 5 ? '<p class="now">There is little or no room. Plan to drop something before you add anything. Sleep and class come first.</p>' : '');
     } else {
       out = (n === 4 ? '<p>Keep it small. One main thing a week.</p>' : n === 5 ? '<p id="guideCourses"><a href="/BIOS102/courses.html?s=mine">Build my 4-year course plan</a>, then write the rest here.</p>' : n === 7 ? '<p>Your adviser has many students. Bring one page and ask only what you could not find.</p>' : '') +

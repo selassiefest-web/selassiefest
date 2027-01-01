@@ -147,7 +147,7 @@
   if (id === 'prereq' && g === 'dent') kit.src = [['ADEA: usually at least a year each of biology, general and organic chemistry, and physics', 'https://www.adea.org/GoDental/health-professions-advisors/preparing-to-apply/application-timeline', 1]];
   if (id === 'prereq' && g === 'pharm') kit.src = [['PharmCAS: the PCAT is no longer used', 'https://www.pharmcas.org/application-instructions/standardized-tests', 1]];
   if (id === 'test') { var tt = TEST[g] || TEST.md; kit = { t: 'Entrance test: ' + tt.name, why: 'A test date chosen early sets your study plan and your application date.', how: tt.how, tool: 'test', src: tt.src }; }
-  if (!kit) { location.replace('/BIOS102/path.html'); return; }
+  if (!kit) { location.replace('/neotuni/path.html'); return; }
 
   var all, rows, f;
   // re-read before every use: all steps share one record, and another tab may have saved since this page opened
