@@ -216,7 +216,7 @@ summary::before{content:"▸"}details[open]>summary::before{content:"▾"}
   }
   function week(lab) {
     var n = +lab.n, d = dates(lab.week);
-    var more = [['Week ' + n + ' page', 'lab.html?w=' + n], ['Practice quiz', 'game.html?ex=' + n], ['Photo swipe', 'swipe.html?ex=' + n], ['Comparison table', 'exercise.html?ex=' + n]].concat(MORE[n] || []);
+    var more = [['Week ' + n + ' page', 'lab.html?w=' + n], ['Practice quiz', 'game.html?ex=' + n], ['Photo swipe', 'swipe.html?ex=' + n], ['Comparison table', 'exercise.html?ex=' + n]].concat(MORE[n] || [], (lab.links || []).map(function (x) { return [x.label, x.href]; }));
     return stop(d.now ? ' now' : '', 'week' + n, '<h2>Week ' + n + ' · ' + esc(lab.title) + '</h2><span>' + d.text + '</span>' + (d.now ? '<span class="tag">This week</span>' : '') + '<span>Manual pages ' + esc(lab.pages) + '</span>',
       '<div class="flow">' + STAGES.map(function (g) { return stage(lab, g); }).join('') + '</div><div class="foot">' + row(more) + check(n) + '</div>');
   }
