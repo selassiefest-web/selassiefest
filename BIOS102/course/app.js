@@ -119,10 +119,14 @@
     if ($('#skip')) $('#skip').onclick = function () { var next = nextOpen(at < 0 ? 0 : at); cardScreen(next < 0 ? (at + 1) % cards.length : next); };
     if ($('#again')) $('#again').onclick = function () { cards.forEach(function (x) { var S = store(x.w); delete S.done[x.id]; S.tick = {}; save(x.w); }); cardScreen(0); };
     function pass() { seen[c.w + c.id] = 1; got(c); }
-    function rate(verdict) {
-      $('#fb').innerHTML = '<div class="key">' + verdict + '</div><div class="line"><button type="button" class="go" id="got">I had it</button><button type="button" id="redo">Ask me again later</button></div>';
-      $('#got').onclick = function () { pass(); cardScreen(); };
-      $('#redo').onclick = function () { missed(c); cardScreen(nextOpen(at)); };
+    // the screen marks it. v: judge()'s verdict, or null when there is nothing to mark against
+    function mark(shown, v, sure) {
+      $('#fb').innerHTML = (v ? judgeWords(v, sure) : '') + '<div class="key">' + shown + '</div><div class="line">' + (!v || v.ok ? '<button type="button" class="go" id="got">Next</button>' : '<button type="button" class="go" id="prove">Cover the key and show me</button><button type="button" id="redo">Ask me again later</button>') + '</div>';
+      if (v && !v.ok) { missed(c); c.tries = (c.tries || 0) + 1; }
+      // right only after seeing the key: done for now, and it still comes back in Review
+      if ($('#got')) $('#got').onclick = function () { if (c.tries) { seen[c.w + c.id] = 1; c.tries = 0; } else pass(); cardScreen(); };
+      if ($('#prove')) $('#prove').onclick = function () { $('#fb').innerHTML = ''; $('#ans').value = ''; $('#ans').focus(); };
+      if ($('#redo')) $('#redo').onclick = function () { cardScreen(nextOpen(at)); };
     }
     // what is typed for a Post-Lab question is kept, and shows in My Sheet
     if (c && c.q && stage === 'post' && $('#ans')) {
@@ -146,7 +150,11 @@
       b.onclick = function () {
         var bad = tryProblem($('#ans').value, c.q, tryTopic(0, c.a));
         if (bad) { $('#fb').innerHTML = tryHelp(bad, c.q, c.w, ((String(c.a || '').match(/pp?\. ?(\d+)/) || [])[1])); $('#ans').focus(); return; }
-        rate((b.dataset.sure === '1' || led ? '' : '<span class="note">You were not sure: read this twice.</span><br>') + (c.photo ? '<b>' + esc(c.a) + '</b><br><small>' + esc(c.photo.what) + ', <a href="' + esc(c.photo.url) + '" target="_blank" rel="noopener">' + esc(c.photo.src || 'Wikimedia Commons') + '</a></small>' : c.a ? '<b>Answer key:</b> ' + esc(c.a) : led.check));
+        var shown = (b.dataset.sure === '1' || led ? '' : '<span class="note">You were not sure: read this twice.</span><br>') + (c.photo ? '<b>' + esc(c.a) + '</b><br><small>' + esc(c.photo.what) + ', <a href="' + esc(c.photo.url) + '" target="_blank" rel="noopener">' + esc(c.photo.src || 'Wikimedia Commons') + '</a></small>' : c.a ? '<b>Answer key:</b> ' + esc(c.a) : led.check);
+        if (led || !c.a) { mark('<p>This one has no printed answer, so the screen cannot mark it. Check it against this:</p>' + shown, null); return; }
+        var v = judge($('#ans').value, c.a, c.q);
+        if (v.copied) { $('#fb').innerHTML = '<p class="note">That is copied from the key. Say it your own way, or ask me again later.</p>'; return; }
+        mark(shown, v, b.dataset.sure === '1');
       };
     });
   }
@@ -455,6 +463,12 @@
         var bad = tryProblem(box.value, box.getAttribute('aria-label'), tryTopic(0, keyBox.textContent));
         if (bad) { if (!note) { note = document.createElement('div'); note.className = 'note'; keyBox.parentNode.insertBefore(note, keyBox); } note.innerHTML = tryHelp(bad, box.getAttribute('aria-label'), n, (keyBox.textContent.match(/pp?\. ?(\d+)/) || [])[1]); keyBox.hidden = true; box.focus(); return; }
         if (note) note.innerHTML = '';
+        var mk = keyBox.parentNode.querySelector('.mark2');
+        if (!mk) { mk = document.createElement('div'); mk.className = 'mark2'; keyBox.parentNode.insertBefore(mk, keyBox); }
+        var v = judge(box.value, keyBox.textContent, box.getAttribute('aria-label'));
+        if (v.copied) { keyBox.hidden = true; mk.innerHTML = '<p class="note">That is copied from the key. Say it your own way.</p>'; return; }
+        mk.innerHTML = judgeWords(v) + (v.ok ? '' : '<p><button type="button" data-prove>Cover the key and show me</button></p>');
+        if (!v.ok) { box.dataset.tried = '1'; mk.querySelector('[data-prove]').onclick = function () { keyBox.hidden = true; mk.innerHTML = ''; box.value = ''; box.oninput(); box.focus(); }; }
         $('[data-key-of="' + id + '"]').hidden = false;
         if (onShow) onShow();
       };

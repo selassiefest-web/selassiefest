@@ -62,7 +62,7 @@
         : had ? 'You got there after ' + (L.n > 1 ? 'a hint' : 'comparing') + '. ' + (sure === 2 ? 'You were sure at first, so this is one to remember.' : 'It comes back in Review.')
         : sure === 2 ? 'You were sure, and something was missing. This is the one to remember. It comes back in Review.' : 'Good to find out now. It comes back in Review.';
       return h + '<div class="key"><p><b>One good answer</b></p>' + [].concat(x.key).map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + (x.src ? '<p class="mpage">Source: <a href="' + esc(x.src[1]) + '" target="_blank" rel="noopener">' + esc(x.src[0]) + '</a></p>' : '') + '</div><p class="wsay">' + say + '</p>' +
-        '<p>Cover the answer. Say it out loud once, with the reason.</p><p><button type="button" class="go" data-did>I said it: next</button>' + (had ? '' : ' <button type="button" data-mine>My answer did have it</button>') + '</p>';
+        '<p>Cover the answer. Say it out loud once, with the reason.</p><p><button type="button" class="go" data-did>I said it: next</button>' + (had ? '' : ' <button type="button" data-prove>Cover the key and show me</button>') + '</p>';
     }
 
     // "I am not sure" already says how sure: no second question
@@ -87,8 +87,11 @@
         h += '<div class="key"><p class="mpage">' + esc(x.keyFrom || 'Compare') + '</p>' + [].concat(x.key).map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + '</div>';
         if (x.open) return h + '<p><button type="button" class="go" data-did>Next</button></p>';
         var had = S.had[key];
-        if (had === 0 && sure === 2) h += '<p class="wsay" role="status">You were sure, and it did not match. Read it once more: this is the one to remember.</p>';
-        return h + '<p>Did your answer have it?</p>' + choices(['Yes', 'Not yet'], 'data-had', had === undefined ? undefined : had ? 0 : 1) + (had === undefined ? '' : '<p><button type="button" class="go" data-did>Next</button></p>');
+        var v = judge(S.ans[key], x.key, x.q), tried = (S.tried = S.tried || {})[key];
+        if (v.copied) return h + '<p class="note">That is copied from the key. Say it your own way.</p><p><button type="button" class="go" data-prove>Cover the key and show me</button> <button type="button" data-did>Move on</button></p>';
+        var now = v.ok && !tried ? 1 : 0;
+        if (had !== now) { S.had[key] = now; if (!now && x.key) o.miss(x.card || x.id); o.save(); }
+        return h + judgeWords(v, sure === 2 ? true : sure === 0 ? false : undefined) + '<p>' + (v.ok ? '<button type="button" class="go" data-did>Next</button>' : '<button type="button" class="go" data-prove>Cover the key and show me</button> <button type="button" data-did>Move on, and leave this open</button>') + '</p>';
       }
       if (x.type === 'table') return quote(x.say, x.page) + '<div class="tblwrap"><table><tr><th>' + esc(x.corner || '') + '</th>' + x.cols.map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('') + '</tr>' + x.rows.map(function (r, a) {
         return '<tr><th>' + esc(r) + '</th>' + x.cols.map(function (c, b) { var cell = key + '.' + a + '-' + b; return '<td><input type="text" data-cell="' + cell + '" value="' + esc(S.ans[cell] || '') + '" aria-label="' + esc(r + ', ' + c) + '"></td>'; }).join('') + '</tr>';
@@ -183,7 +186,7 @@
         look(x, key); show();
       };
       if (q('[data-reveal]')) q('[data-reveal]').onclick = function () { reveal(x, key, 0); show(); };
-      if (q('[data-mine]')) q('[data-mine]').onclick = function () { S.had[key] = 1; o.save(); show(); };
+      if (q('[data-prove]')) q('[data-prove]').onclick = function () { (S.tried = S.tried || {})[key] = 1; delete S.sure[key]; delete S.had[key]; if (S.look) delete S.look[key]; S.ans[key] = ''; o.save(); show(); };
       each('[data-had]', function (b) {
         b.onclick = function () { S.had[key] = b.dataset.had === '0' ? 1 : 0; if (!S.had[key] && x.key) o.miss(x.card || x.id); o.save(); show(); };
       });
