@@ -84,10 +84,12 @@
         var sure = S.sure[key], h = (x.page ? '<blockquote class="manual">' + esc(x.q) + '</blockquote><p class="mpage">Lab manual p. ' + x.page + '</p>' : '<p class="q">' + esc(x.q) + '</p>') + '<textarea data-ans aria-label="Your answer" placeholder="Write it in your own words first."' + (sure === undefined ? '' : ' readonly') + '>' + esc(S.ans[key] || '') + '</textarea>';
         if (!x.key) { var led = guideFor(x.q); return h + (led ? led.open + '<p class="hint">' + led.check + ' Saved in My Sheet.</p>' : '<p class="hint">' + esc(x.note || 'Saved in My Sheet.') + '</p>') + '<p><button type="button" class="go" data-save>Save and go on</button></p><div class="hint say" role="status"></div>'; }
         if (sure === undefined) return h + '<p>How sure are you?</p>' + choices(SURE, 'data-conf') + '<div class="hint say" role="status"></div>';
-        h += '<div class="key"><p class="mpage">' + esc(x.keyFrom || 'Compare') + '</p>' + [].concat(x.key).map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + '</div>';
+        var K = keyNow(x.key);
+        if (K === undefined) return h + '<div class="hint say" role="status" data-loadkey>Opening the key…</div><p><button type="button" data-prove>Cover the key and show me</button></p>';
+        h += '<div class="key"><p class="mpage">' + esc(x.keyFrom || 'Compare') + '</p>' + [].concat(K).map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + '</div>';
         if (x.open) return h + '<p><button type="button" class="go" data-did>Next</button></p>';
         var had = S.had[key];
-        var v = judge(S.ans[key], x.key, x.q), tried = (S.tried = S.tried || {})[key];
+        var v = judge(S.ans[key], K, x.q), tried = (S.tried = S.tried || {})[key];
         if (v.copied) return h + '<p class="note">That is copied from the key. Say it your own way.</p><p><button type="button" class="go" data-prove>Cover the key and show me</button> <button type="button" data-did>Move on</button></p>';
         var now = v.ok && !tried ? 1 : 0;
         if (had !== now) { S.had[key] = now; if (!now && x.key) o.miss(x.card || x.id); o.save(); }
@@ -176,11 +178,14 @@
       if (q('[data-ans]')) q('[data-ans]').oninput = function () { S.ans[key] = this.value; o.save(); };
       each('[data-conf]', function (b) {
         b.onclick = function () {
-          var bad = tryProblem(S.ans[key], x.q, tryTopic(0, [].concat(x.key || []).join(' ')));
+          var bad = tryProblem(S.ans[key], x.q, tryTopic(0));
           if (bad) { step.querySelector('.say').innerHTML = tryHelp(bad, x.q, (parseInt(new URLSearchParams(location.search).get('w'), 10) || 1), (x.page || (String(x.keyFrom || '').match(/p\. (\d+)/) || [])[1]), true); q('[data-ans]').focus(); return; }
-          S.sure[key] = +b.dataset.conf; if (x.check) look(x, key); o.save(); show();
+          var sure = +b.dataset.conf, go2 = function () { S.sure[key] = sure; if (x.check) look(x, key); o.save(); show(); };
+          if (!x.key) return go2();
+          openKey(x.key, S.ans[key]).then(go2, function (e) { step.querySelector('.say').textContent = e.message; });
         };
       });
+      if (q('[data-loadkey]')) openKey(x.key, S.ans[key]).then(function () { if (q('[data-loadkey]')) show(); }, function (e) { var say = q('[data-loadkey]'); if (say) say.textContent = e.message; });
       if (q('[data-recheck]')) q('[data-recheck]').onclick = function () {
         if (String(S.ans[key] || '') === S.look[key].text) { q('.say').textContent = 'Change or add something first, or tap Show me the answer.'; q('[data-ans]').focus(); return; }
         look(x, key); show();

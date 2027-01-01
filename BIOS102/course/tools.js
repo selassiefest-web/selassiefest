@@ -161,7 +161,7 @@
     var norm = function (s) { return String(s).toLowerCase().replace(/[^a-z]/g, ''); };
     page('Mock Exam 3', 'Weeks 7 to 11. A new mix each time. Practice only: it never changes your grade.', '<div class="tiles">' +
       words.map(function (w, i) { return tile('Word ' + (i + 1), '<p>' + esc(w[1]) + '</p><input type="text" data-w="' + i + '" aria-label="The word" autocomplete="off" spellcheck="false"><p class="mark"></p>'); }).join('') +
-      qs.map(function (q, i) { return tile('Question ' + (i + 1), '<p>' + esc(q[0]) + '</p><textarea data-ans aria-label="Your answer"></textarea><div data-m="' + i + '"></div><p class="key" data-k="' + i + '" hidden>' + esc(q[1]) + '</p>'); }).join('') +
+      qs.map(function (q, i) { return tile('Question ' + (i + 1), '<p>' + esc(q[0]) + '</p><textarea data-ans aria-label="Your answer"></textarea><div data-m="' + i + '"></div><p class="key" data-k="' + i + '" hidden></p>'); }).join('') +
       '</div><p><button type="button" class="go" id="hand">Check my answers</button> <button type="button" id="new">New mix</button> <b id="score" role="status"></b></p>');
     var wordsRight = 0;
     var score = function () { $('#score').textContent = 'Words ' + wordsRight + ' of ' + words.length + '. Questions you had: ' + Object.keys(right).filter(function (k) { return right[k]; }).length + ' of ' + qs.length + '.'; };
@@ -173,10 +173,12 @@
         box.nextElementSibling.textContent = ok ? 'Yes.' : 'Not yet. Check the clue and try again.';
       });
       qs.forEach(function (q, i) {
-        var out = $('[data-m="' + i + '"]'), key = $('[data-k="' + i + '"]'), text = out.previousElementSibling.value, bad = tryProblem(text, q[0], tryTopic(0, q[1]));
+        var out = $('[data-m="' + i + '"]'), key = $('[data-k="' + i + '"]'), text = out.previousElementSibling.value, bad = tryProblem(text, q[0], tryTopic(0));
         if (bad) { right[i] = false; key.hidden = true; out.innerHTML = tryHelp(bad, q[0]); return; }
-        var v = judge(text, q[1], q[0]);
-        right[i] = v.ok; out.innerHTML = judgeWords(v); key.hidden = false;
+        openKey(q[1], text).then(function (answer) {
+          var v = judge(text, answer, q[0]);
+          right[i] = v.ok; out.innerHTML = judgeWords(v); key.textContent = [].concat(answer).join(' '); key.hidden = false; score();
+        }, function (e) { out.textContent = e.message; });
       });
       score();
     };

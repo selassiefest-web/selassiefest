@@ -148,13 +148,17 @@
     };
     all('[data-sure]', function (b) {
       b.onclick = function () {
-        var bad = tryProblem($('#ans').value, c.q, tryTopic(0, c.a));
-        if (bad) { $('#fb').innerHTML = tryHelp(bad, c.q, c.w, ((String(c.a || '').match(/pp?\. ?(\d+)/) || [])[1])); $('#ans').focus(); return; }
-        var shown = (b.dataset.sure === '1' || led ? '' : '<span class="note">You were not sure: read this twice.</span><br>') + (c.photo ? '<b>' + esc(c.a) + '</b><br><small>' + esc(c.photo.what) + ', <a href="' + esc(c.photo.url) + '" target="_blank" rel="noopener">' + esc(c.photo.src || 'Wikimedia Commons') + '</a></small>' : c.a ? '<b>Answer key:</b> ' + esc(c.a) : led.check);
+        var bad = tryProblem($('#ans').value, c.q, tryTopic(0));
+        if (bad) { $('#fb').innerHTML = tryHelp(bad, c.q, c.w, keyPage(c.a)); $('#ans').focus(); return; }
+        var typed = $('#ans').value, card = c;
+        openKey(c.a || '', typed).then(function (answer) {
+        if (card !== cards[at] || !$('#ans')) return;
+        var shown = (b.dataset.sure === '1' || led ? '' : '<span class="note">You were not sure: read this twice.</span><br>') + (c.photo ? '<b>' + esc(answer) + '</b><br><small>' + esc(c.photo.what) + ', <a href="' + esc(c.photo.url) + '" target="_blank" rel="noopener">' + esc(c.photo.src || 'Wikimedia Commons') + '</a></small>' : c.a ? '<b>Answer key:</b> ' + esc([].concat(answer).join(' ')) : led.check);
         if (led || !c.a) { mark('<p>This one has no printed answer, so the screen cannot mark it. Check it against this:</p>' + shown, null); return; }
-        var v = judge($('#ans').value, c.a, c.q);
+        var v = judge(typed, answer, c.q);
         if (v.copied) { $('#fb').innerHTML = '<p class="note">That is copied from the key. Say it your own way, or ask me again later.</p>'; return; }
         mark(shown, v, b.dataset.sure === '1');
+        }, function (e) { if ($('#fb')) $('#fb').innerHTML = '<p class="note" role="status">' + esc(e.message) + '</p>'; });
       };
     });
   }
@@ -451,7 +455,7 @@
   }
   // a box for the student's own words, kept on this device; the key shows only after they try
   function recall(id, question, key) {
-    return '<div class="ask1"><p class="q">' + esc(question) + '</p><textarea data-val="' + id + '" aria-label="' + esc(question) + '">' + esc(store(n).val[id] || '') + '</textarea><p><button type="button" data-show="' + id + '">Compare with the key</button></p><p class="key" data-key-of="' + id + '" hidden>' + esc(key) + '</p></div>';
+    return '<div class="ask1"><p class="q">' + esc(question) + '</p><textarea data-val="' + id + '" aria-label="' + esc(question) + '">' + esc(store(n).val[id] || '') + '</textarea><p><button type="button" data-show="' + id + '">Compare with the key</button></p><p class="key" data-key-of="' + id + '" data-k="' + esc(key) + '" hidden></p></div>';
   }
   function wire(onShow) {
     var S = store(n);
@@ -460,17 +464,24 @@
       b.onclick = function () {
         var id = b.dataset.show, box = $('[data-val="' + id + '"]');
         var keyBox = $('[data-key-of="' + id + '"]'), note = keyBox.parentNode.querySelector('.note');
-        var bad = tryProblem(box.value, box.getAttribute('aria-label'), tryTopic(0, keyBox.textContent));
-        if (bad) { if (!note) { note = document.createElement('div'); note.className = 'note'; keyBox.parentNode.insertBefore(note, keyBox); } note.innerHTML = tryHelp(bad, box.getAttribute('aria-label'), n, (keyBox.textContent.match(/pp?\. ?(\d+)/) || [])[1]); keyBox.hidden = true; box.focus(); return; }
+        var bad = tryProblem(box.value, box.getAttribute('aria-label'), tryTopic(0));
+        if (bad) { if (!note) { note = document.createElement('div'); note.className = 'note'; keyBox.parentNode.insertBefore(note, keyBox); } note.innerHTML = tryHelp(bad, box.getAttribute('aria-label'), n, keyPage(keyBox.dataset.k)); keyBox.hidden = true; box.focus(); return; }
         if (note) note.innerHTML = '';
+        openKey(keyBox.dataset.k, box.value).then(function (answer) {
+        keyBox.textContent = [].concat(answer).join(' ');
         var mk = keyBox.parentNode.querySelector('.mark2');
         if (!mk) { mk = document.createElement('div'); mk.className = 'mark2'; keyBox.parentNode.insertBefore(mk, keyBox); }
         var v = judge(box.value, keyBox.textContent, box.getAttribute('aria-label'));
         if (v.copied) { keyBox.hidden = true; mk.innerHTML = '<p class="note">That is copied from the key. Say it your own way.</p>'; return; }
         mk.innerHTML = judgeWords(v) + (v.ok ? '' : '<p><button type="button" data-prove>Cover the key and show me</button></p>');
         if (!v.ok) { box.dataset.tried = '1'; mk.querySelector('[data-prove]').onclick = function () { keyBox.hidden = true; mk.innerHTML = ''; box.value = ''; box.oninput(); box.focus(); }; }
-        $('[data-key-of="' + id + '"]').hidden = false;
+        keyBox.hidden = false;
         if (onShow) onShow();
+        }, function (e) {
+          var say = keyBox.parentNode.querySelector('.note');
+          if (!say) { say = document.createElement('div'); say.className = 'note'; keyBox.parentNode.insertBefore(say, keyBox); }
+          say.textContent = e.message;
+        });
       };
     });
   }
