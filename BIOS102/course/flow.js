@@ -61,7 +61,8 @@
       var say = L.first ? (sure === 2 ? 'You were sure, and your words had it.' : 'Your words had it. You knew more than you thought.')
         : had ? 'You got there after ' + (L.n > 1 ? 'a hint' : 'comparing') + '. ' + (sure === 2 ? 'You were sure at first, so this is one to remember.' : 'It comes back in Review.')
         : sure === 2 ? 'You were sure, and something was missing. This is the one to remember. It comes back in Review.' : 'Good to find out now. It comes back in Review.';
-      return h + '<div class="key"><p><b>One good answer</b></p>' + [].concat(x.key).map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + (x.src ? '<p class="mpage">Source: <a href="' + esc(x.src[1]) + '" target="_blank" rel="noopener">' + esc(x.src[0]) + '</a></p>' : '') + '</div><p class="wsay">' + say + '</p>' +
+      var K = keyNow(x.key); // the key is a marker in the file: show what the database sent, or fetch it first
+      return h + (K === undefined ? '<div class="hint say" role="status" data-loadkey>Opening the key…</div>' : '<div class="key"><p><b>One good answer</b></p>' + [].concat(K).map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + (x.src ? '<p class="mpage">Source: <a href="' + esc(x.src[1]) + '" target="_blank" rel="noopener">' + esc(x.src[0]) + '</a></p>' : '') + '</div>') + '<p class="wsay">' + say + '</p>' +
         '<p>Cover the answer. Say it out loud once, with the reason.</p><p><button type="button" class="go" data-did>I said it: next</button>' + (had ? '' : ' <button type="button" data-prove>Cover the key and show me</button>') + '</p>';
     }
 
