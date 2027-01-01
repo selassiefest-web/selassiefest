@@ -275,6 +275,7 @@ button.btn:focus-visible, .chip:focus-visible, .opt:focus-visible { outline: 3px
 
 <script src="/assets/js/supabase-client.js"></script>
 <script src="/BIOS102/js/app.js"></script>
+<script src="/BIOS102/course/keys.js?v=0101q"></script>
 <script>
 (function () { var s = BIOS.requireSession(); if (s) BIOS.mountTopbar(s); })();
 
@@ -497,17 +498,13 @@ var FS = (function () {
 (function () {
   var qs = [
     { q: 'Where do the eggs develop and get fertilized?',
-      o: ['In the spongocoel', 'In the mesohyl', 'In the osculum', 'In the collar cells'], a: null,
-      f: 'The mesohyl is the jelly-like layer where eggs develop and the sperm is delivered.' },
+      o: ['In the spongocoel', 'In the mesohyl', 'In the osculum', 'In the collar cells'], key: '~3e171d105e' },
     { q: 'Which cell carries the sperm from the collar cell to the egg?',
-      o: ['Porocyte', 'Epidermal cell', 'Amoebocyte', 'Spicule'], a: null,
-      f: 'Amoebocytes crawl through the mesohyl, so they can deliver the sperm.' },
+      o: ['Porocyte', 'Epidermal cell', 'Amoebocyte', 'Spicule'], key: '~bc5eaa5508' },
     { q: 'Why does a sponge depend on water currents for fertilization?',
-      o: ['Adult sponges are sessile and cannot move toward a mate', 'Sperm cannot survive outside water', 'Sponges have no eggs', 'Larvae carry the sperm'], a: null,
-      f: 'Adults are attached to one place, so moving water carries the sperm between sponges.' },
+      o: ['Adult sponges are sessile and cannot move toward a mate', 'Sperm cannot survive outside water', 'Sponges have no eggs', 'Larvae carry the sperm'], key: '~a507f9ef4c' },
     { q: 'What does the fertilized egg become?',
-      o: ['A gemmule', 'A bud', 'A motile larva', 'A spicule'], a: null,
-      f: 'The zygote develops into a swimming larva. Gemmules and buds belong to asexual reproduction.' }
+      o: ['A gemmule', 'A bud', 'A motile larva', 'A spicule'], key: '~46d448ba01' }
   ];
   var root = document.getElementById('quiz'), tally = document.getElementById('tally');
   var score = 0, answered = 0;
@@ -520,19 +517,24 @@ var FS = (function () {
     item.o.forEach(function (label, oi) {
       var b = document.createElement('button'); b.type = 'button'; b.className = 'opt'; b.textContent = label;
       b.addEventListener('click', function () {
-        if (b.classList.contains('wrong') || box.dataset.done) return;
-        if (oi === item.a) {
+        if (b.classList.contains('wrong') || box.dataset.done || box.dataset.wait) return;
+        // which one is right comes from the database, once the student has picked
+        box.dataset.wait = '1';
+        openKey(item.key, 'picked: ' + label).then(function (K) {
+        delete box.dataset.wait;
+        if (oi === K.a) {
           b.classList.add('right'); box.dataset.done = '1';
           if (!box.dataset.missed) score++;
           FS.quiz(qi, !box.dataset.missed);
           answered++;
-          fb.textContent = item.f;
+          fb.textContent = K.f;
           btns.forEach(function (x) { x.disabled = true; });
           tally.textContent = answered + ' of ' + qs.length + ' answered, ' + score + ' correct on the first try.';
         } else {
           b.classList.add('wrong'); b.disabled = true; box.dataset.missed = '1';
           fb.textContent = 'Not that one. Try again.';
         }
+        }, function (e) { delete box.dataset.wait; fb.textContent = e.message; });
       });
       opts.appendChild(b); btns.push(b);
     });

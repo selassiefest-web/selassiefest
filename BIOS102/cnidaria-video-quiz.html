@@ -259,6 +259,7 @@
   <footer class="site-foot">BIOS102 Lab Companion &middot; a course tool, not affiliated with SelassieFest</footer>
 
 <script src="/assets/js/supabase-client.js"></script>
+<script src="/BIOS102/course/keys.js?v=0101q"></script>
 <script src="/BIOS102/js/app.js"></script>
 <script>
 (function () {
@@ -709,16 +710,18 @@
   function qHTML(q, ctx) {
     var a = S.answers[q.id] || {}, fin = done(q), wrong = a.wrong || [], h = '';
     var idx = Q.indexOf(q) + 1;
+    var K = fin ? keyNow(q.key) : null; // the answer and the reason come from the database
+    if (fin && !K) loadKeys([q]);
     h += '<div class="qcard ' + (a.ok ? 'good' : (a.revealed ? 'miss' : '')) + '" data-qid="' + q.id + '">';
     h += '<div class="qhead"><span class="n">Q' + idx + '</span><span>Worksheet #' + q.ws + '</span>' +
       '<button type="button" class="cb clipbtn" data-a="clip" data-q="' + q.id + '" data-ov="' + (ctx === 'ov' ? 1 : 0) + '">&#9654; Watch the clue ' + fmt(q.cue[0]) + '&ndash;' + fmt(q.cue[1]) + '</button></div>';
     h += '<div class="qtext">' + esc(q.text) + '</div>';
     if (q.kind === 'text') {
-      h += '<div class="txt"><input type="text" id="in-' + ctx + '-' + q.id + '" data-q="' + q.id + '" autocomplete="off" placeholder="Type your answer"' + (fin ? ' disabled value="' + esc(a.ok ? (a.val || q.answer) : q.answer) + '"' : '') + ' />' +
+      h += '<div class="txt"><input type="text" id="in-' + ctx + '-' + q.id + '" data-q="' + q.id + '" autocomplete="off" placeholder="Type your answer"' + (fin ? ' disabled value="' + esc(a.ok ? (a.val || (K ? K.a : '')) : (K ? K.a : '')) + '"' : '') + ' />' +
         (fin ? '' : '<button type="button" class="cb" data-a="check" data-q="' + q.id + '" data-ctx="' + ctx + '">Check</button>') + '</div>';
     } else {
       h += '<div class="opts ' + (q.kind === 'binary' ? 'two' : '') + '">' + q.options.map(function (o) {
-        var cls = wrong.indexOf(o) >= 0 ? 'wrong' : (fin && o === q.answer ? 'right' : '');
+        var cls = wrong.indexOf(o) >= 0 ? 'wrong' : (K && o === K.a ? 'right' : '');
         return '<button type="button" class="opt ' + cls + '" data-a="pick" data-q="' + q.id + '" data-v="' + esc(o) + '"' + (fin || wrong.indexOf(o) >= 0 ? ' disabled' : '') + '>' + esc(o) + '</button>';
       }).join('') + '</div>';
     }
@@ -728,7 +731,7 @@
       '' + (ctx === 'ov' ? '<button type="button" class="cb" data-a="skip" data-q="' + q.id + '">Skip for now</button>' : '') + '</div>';
     if (fin) {
       h += '<div class="fb"><div class="v ' + (a.ok ? 'ok' : 'no') + '">' + (a.ok ? (a.tries > 1 ? 'Correct after ' + a.tries + ' tries.' : 'Correct on the first try.') : 'Answer revealed (not scored as correct).') + '</div>' +
-        '<div>' + esc(q.why) + '</div><blockquote>&ldquo;' + esc(q.quote) + '&rdquo;</blockquote></div>';
+        (K ? '<div>' + esc(K.why) + '</div><blockquote>&ldquo;' + esc(K.quote) + '&rdquo;</blockquote>' : '<div data-keywait>' + esc(keyError || 'Opening the answer…') + '</div>') + '</div>';
       h += '<div class="qact"><button type="button" class="cb" data-a="clip" data-q="' + q.id + '" data-ov="' + (ctx === 'ov' ? 1 : 0) + '">Replay the evidence</button>' +
         (ctx === 'ov' ? '<button type="button" class="cb play" data-a="cont">Continue &#9654;</button>' : '') +
         '<button type="button" class="cb" data-a="redo" data-q="' + q.id + '">Retry this one</button></div>';
@@ -767,11 +770,30 @@
   }
   function renderAll() { renderList(); renderOv(); renderScore(); drawMarks(); }
 
+  // answers already given on this or another device: fetch their answer text, then draw again
+  var keyError = '', asking = {};
+  function loadKeys(list) {
+    list.forEach(function (q) {
+      if (asking[q.id]) return;
+      asking[q.id] = 1;
+      openKey(q.key, 'answered').then(function () { delete asking[q.id]; keyError = ''; renderList(); renderOv(); }, function (e) {
+        keyError = e.message;
+        document.querySelectorAll('[data-keywait]').forEach(function (n) { n.textContent = e.message; });
+        setTimeout(function () { delete asking[q.id]; if (!keyNow(q.key)) loadKeys([q]); }, 15000);
+      });
+    });
+  }
+  var marking = {};
   function answer(q, val) {
+    if (done(q) || marking[q.id]) return;
+    marking[q.id] = 1;
+    openKey(q.key, 'answered: ' + val).then(function (K) { delete marking[q.id]; mark(q, val, K); }, function (e) { delete marking[q.id]; say(e.message); });
+  }
+  function mark(q, val, K) {
     var a = S.answers[q.id] || (S.answers[q.id] = { tries: 0, wrong: [] });
     if (done(q)) return;
     a.tries++;
-    var ok = q.kind === 'text' ? q.accept.test(val) : val === q.answer;
+    var ok = q.kind === 'text' ? new RegExp(K.re, 'i').test(val) : val === K.a;
     if (ok) { a.ok = true; a.val = val; }
     else if (q.kind === 'binary') { a.revealed = true; a.wrong.push(val); }
     else { a.wrong.push(val); if (a.wrong.length >= 3 && q.kind === 'choice') a.revealed = true; }

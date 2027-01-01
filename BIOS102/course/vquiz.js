@@ -2,7 +2,7 @@
    Metacognitive and short on attention: predict the score first, one question on screen, say how sure you are with every answer,
    learn where "sure" was wrong, repair only those from memory. Place in the video and answers are kept.
    VideoQuiz({ host, parts: [{ id, label, yt (YouTube id) or vimeo (Vimeo id), or neither for a reading, end: stop second, items: [{ at: seconds, q, opts, a, x }] }],
-               saved, keep(saved), done(), part: id of the part to open first, or ?v=id in the address })   opts[a] is right; choices are mixed on screen. */
+               saved, keep(saved), done(), part: id of the part to open first, or ?v=id in the address })   key: marker for the row holding the right option and the reason of every item; choices are mixed on screen. */
 (function () {
   'use strict';
   var SURE = ['Guessing', 'Think so', 'Sure'], api;
@@ -31,6 +31,13 @@
     var S = cfg.saved || {}, p = 0, player = null, timer = null, open = null, stopped = false, clipEnd = 0, round = null, host = cfg.host;
     S.a = S.a || {}; S.t = S.t || {}; S.guess = S.guess || {};
     var parts = cfg.parts;
+    // fills in x.a (right option) and x.x (reason). old: the order the options had when earlier answers saved a number
+    function need(P) {
+      if (P.items[0].a !== undefined) return Promise.resolve();
+      return openKey(P.key, 'answered').then(function (K) { P.items.forEach(function (x, i) { x.a = x.opts.indexOf(K.items[i].a); x.x = K.items[i].x; x.old = K.items[i].old; }); });
+    }
+    function chosen(x, r) { return x.opts.indexOf(r.t !== undefined ? r.t : x.old[r.k]); }
+    function no(e) { var el = $('.vq-fb') || $('.vq-side'); if (el) el.textContent = e.message; }
     function key(P, i) { return P.id + i; }
     function answered(P) { return P.items.filter(function (x, i) { return S.a[key(P, i)]; }).length; }
     function right(P) { return P.items.filter(function (x, i) { return (S.a[key(P, i)] || {}).ok; }).length; }
@@ -155,13 +162,13 @@
     function ask(i) {
       open = i; var P = parts[p], x = P.items[i], done = !round && S.a[key(P, i)];
       var order = mix(x.opts.map(function (o, k) { return k; }));
-      if (/^(True|Yes)$/.test(x.opts[x.a]) || /^(False|No)$/.test(x.opts[x.a])) order.sort(function (a, b) { return /^(True|Yes)$/.test(x.opts[a]) ? -1 : 1; });
+      if (x.opts.some(function (o) { return /^(True|Yes)$/.test(o); })) order.sort(function (a, b) { return /^(True|Yes)$/.test(x.opts[a]) ? -1 : 1; });
       var kind = x.opts.length === 2 ? (/True|False/.test(x.opts[0]) ? 'True / False' : 'Yes / No') : 'Multiple choice';
       side('<h2>' + (round ? 'From memory ' + (round.at + 1) + ' of ' + round.list.length : 'Question ' + (i + 1) + ' of ' + P.items.length) + ' <small>' + kind + ' · 1 point</small></h2>' + (x.fig || '') + '<p class="q">' + esc(x.q) + '</p><p class="vq-when"></p><div class="vq-opts">' +
         order.map(function (k, j) { return '<button type="button" data-opt="' + k + '" aria-pressed="false"><b>' + 'ABCDEFG'.charAt(j) + '</b>' + esc(x.opts[k]) + '</button>'; }).join('') + '</div>' +
         '<p class="vq-sure"><b>How sure are you?</b> ' + SURE.map(function (t, k) { return '<button type="button" data-sure="' + k + '" aria-pressed="false">' + t + '</button> '; }).join('') + '</p>' +
         '<p class="vq-nav">' + (round ? '' : '<button type="button" data-step="-1"' + (i ? '' : ' disabled') + '>← Previous</button>') + '<button type="button" class="go" data-do="submit" disabled>Submit Answer</button>' + (round ? '' : '<button type="button" data-step="1"' + (i < P.items.length - 1 ? '' : ' disabled') + '>Next →</button>') + '</p><div class="vq-fb"></div>');
-      if (done) result(done.k, done.ok, done.sure); else note();
+      if (done) { host.querySelectorAll('[data-opt]').forEach(function (b) { b.disabled = true; }); need(P).then(function () { if (parts[p] === P && open === i && !round) result(chosen(x, done), done.ok, done.sure); }, no); } else note();
       dots();
     }
     function result(k, ok, sure) {
@@ -172,10 +179,15 @@
       $('.vq-fb').innerHTML = '<div class="key"><b>' + (ok ? 'Correct! (1 point)' : 'Incorrect. The answer is: ' + esc(x.opts[x.a])) + '</b><br>' + said + (x.x ? '<br>' + esc(x.x) : '') + '</div><p><button type="button" class="go" data-do="on">' + (round ? 'Next' : 'Continue') + '</button>' + (!ok && film(P) && player ? ' <button type="button" data-do="replay">🔊 Hear the answer again (' + clock(x.from) + ' to ' + clock(x.at) + ')</button>' : '') + '</p><p class="vq-heard" role="status"></p>' + (!ok && P.read && !film(P) ? '<div class="key">Look again at the drawing and the reading.</div>' : '');
     }
     function grade() {
-      var P = parts[p], x = P.items[open], pick = $('[data-opt][aria-pressed="true"]'), sureB = $('[data-sure][aria-pressed="true"]'); if (!pick || !sureB) return;
-      var k = +pick.dataset.opt, ok = k === x.a, sure = +sureB.dataset.sure, id = key(P, open);
-      if (round) { if (ok) { round.fixed++; if (S.a[id]) S.a[id].fixed = 1; } } else S.a[id] = { ok: ok ? 1 : 0, sure: sure, k: k };
-      stopped = false; save(); result(k, ok, sure); dots();
+      var P = parts[p], x = P.items[open], at = open, pick = $('[data-opt][aria-pressed="true"]'), sureB = $('[data-sure][aria-pressed="true"]'); if (!pick || !sureB) return;
+      var k = +pick.dataset.opt, sure = +sureB.dataset.sure, id = key(P, at), go = $('[data-do="submit"]');
+      go.disabled = true;
+      need(P).then(function () {
+        if (parts[p] !== P || open !== at || !go.isConnected) return;
+        var ok = k === x.a;
+        if (round) { if (ok) { round.fixed++; if (S.a[id]) S.a[id].fixed = 1; } } else S.a[id] = { ok: ok ? 1 : 0, sure: sure, k: k, t: x.opts[k] };
+        stopped = false; save(); result(k, ok, sure); dots();
+      }, function (e) { if (go.isConnected) { go.disabled = false; no(e); } });
     }
     function on() {
       var P = parts[p];
@@ -196,6 +208,7 @@
     }
     function notes() {
       var P = parts[p];
+      if (done().some(function (Q) { return Q.items[0].a === undefined; })) return Promise.all(done().map(need)).then(function () { if (parts[p] === P) notes(); }, no);
       side('<h2>My notes: ' + esc(P.label) + '</h2><ul class="vq-notes">' + P.items.map(function (x, i) { var n = point(P, i); return '<li>' + (n.study ? '<b class="vq-study">★ Study this</b> ' : '') + esc(n.q) + '<br><b>' + esc(n.a) + '</b>. ' + esc(n.x) + '</li>'; }).join('') + '</ul>' +
         '<p><label><b>Now close your eyes for a moment. What was this about, in your own words?</b><textarea class="vq-mine" rows="4">' + esc((S.note || {})[P.id] || '') + '</textarea></label></p>' +
         '<p class="vq-ctl"><button type="button" class="go" data-do="copy">Copy my notes</button> <button type="button" data-do="print">Print or save as PDF</button> <button type="button" data-do="finish">Back</button></p><p class="vq-copied" role="status">The copy and the printout hold every part you have finished (' + done().length + ' of ' + parts.length + ').</p>');

@@ -32,14 +32,19 @@
     function pass() { S.done[id(at)] = 1; if (at === steps.length - 1) { S.finished = 1; o.save(); o.finish(); show(); } else go(at + 1); }
 
     // ---- typed answers that are read (x.check). S.look[step] = { n: tries, text: what was read, first: right first time, open: key shown } ----
-    function read(x, text) {
-      var has = x.check.map(function (c) { return c[1].test(text); });
-      var traps = (x.trap || []).filter(function (t) { return t[0].test(text); });
+    // the ideas and word patterns are in the database (x.check is a marker): undefined until they are fetched
+    function spec(x) {
+      var k = keyNow(x.check);
+      return k && { check: k.c.map(function (c) { return [c[0], new RegExp(c[1], c[2]), c[3]]; }), trap: (k.t || []).map(function (t) { return [new RegExp(t[0], t[1]), t[2]]; }) };
+    }
+    function read(K, text) {
+      var has = K.check.map(function (c) { return c[1].test(text); });
+      var traps = K.trap.filter(function (t) { return t[0].test(text); });
       return { has: has, traps: traps, all: has.every(Boolean) && !traps.length };
     }
     function look(x, key) {
       var L = S.look[key] = S.look[key] || { n: 0 };
-      L.n++; L.text = String(S.ans[key] || ''); var ok = read(x, L.text).all;
+      L.n++; L.text = String(S.ans[key] || ''); var ok = read(spec(x), L.text).all;
       if (L.n === 1) L.first = ok ? 1 : 0;
       if (ok) reveal(x, key, 1); else o.save();
     }
@@ -52,8 +57,10 @@
       var L = S.look[key], open = L && L.open, sure = S.sure[key];
       var h = '<p class="q">' + esc(x.q) + '</p><textarea data-ans aria-label="Your answer" placeholder="Write it in your own words first."' + (open ? ' readonly' : '') + '>' + esc(S.ans[key] || '') + '</textarea>';
       if (!L || sure === undefined) return h + '<p>How sure are you? Your answer is checked next.</p>' + choices(SURE, 'data-conf') + '<div class="hint say" role="status"></div>';
-      var r = read(x, L.text);
-      h += '<div class="key" role="status"><p><b>What the checker found in your words</b></p><ul>' + x.check.map(function (c, k) {
+      var chk = spec(x);
+      if (!chk) return h + '<div class="hint say" role="status" data-loadkey>Opening the key…</div>';
+      var r = read(chk, L.text);
+      h += '<div class="key" role="status"><p><b>What the checker found in your words</b></p><ul>' + chk.check.map(function (c, k) {
         return '<li>' + (r.has[k] ? '✓ ' + esc(c[0]) : '○ ' + esc(c[0]) + (open ? ' (not found)' : '. <b>Hint:</b> ' + esc(c[2]))) + '</li>';
       }).join('') + r.traps.map(function (t) { return '<li>⚠ ' + esc(t[1]) + '</li>'; }).join('') + '</ul></div>';
       if (!open) return h + '<p>Change or add to your answer, then check it again.</p><p><button type="button" class="go" data-recheck>Check again</button> <button type="button" data-reveal>Show me the answer</button></p><div class="hint say" role="status"></div>';
@@ -183,13 +190,13 @@
           if (bad) { step.querySelector('.say').innerHTML = tryHelp(bad, x.q, (parseInt(new URLSearchParams(location.search).get('w'), 10) || 1), (x.page || (String(x.keyFrom || '').match(/p\. (\d+)/) || [])[1]), true); q('[data-ans]').focus(); return; }
           var sure = +b.dataset.conf, go2 = function () { S.sure[key] = sure; if (x.check) look(x, key); o.save(); show(); };
           if (!x.key) return go2();
-          openKey(x.key, S.ans[key]).then(go2, function (e) { step.querySelector('.say').textContent = e.message; });
+          Promise.all([openKey(x.key, S.ans[key]), x.check && openKey(x.check, S.ans[key])]).then(go2, function (e) { step.querySelector('.say').textContent = e.message; });
         };
       });
-      if (q('[data-loadkey]')) openKey(x.key, S.ans[key]).then(function () { if (q('[data-loadkey]')) show(); }, function (e) { var say = q('[data-loadkey]'); if (say) say.textContent = e.message; });
+      if (q('[data-loadkey]')) Promise.all([openKey(x.key, S.ans[key]), x.check && openKey(x.check, S.ans[key])]).then(function () { if (q('[data-loadkey]')) show(); }, function (e) { var say = q('[data-loadkey]'); if (say) say.textContent = e.message; });
       if (q('[data-recheck]')) q('[data-recheck]').onclick = function () {
         if (String(S.ans[key] || '') === S.look[key].text) { q('.say').textContent = 'Change or add something first, or tap Show me the answer.'; q('[data-ans]').focus(); return; }
-        look(x, key); show();
+        openKey(x.check, S.ans[key]).then(function () { look(x, key); show(); }, function (e) { q('.say').textContent = e.message; });
       };
       if (q('[data-reveal]')) q('[data-reveal]').onclick = function () { reveal(x, key, 0); show(); };
       if (q('[data-prove]')) q('[data-prove]').onclick = function () { (S.tried = S.tried || {})[key] = 1; delete S.sure[key]; delete S.had[key]; if (S.look) delete S.look[key]; S.ans[key] = ''; o.save(); show(); };

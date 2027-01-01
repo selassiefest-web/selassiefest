@@ -214,6 +214,7 @@
   <footer class="site-foot">BIOS102 Lab Companion &middot; a course tool, not affiliated with SelassieFest</footer>
 
   <script src="/assets/js/supabase-client.js"></script>
+  <script src="/BIOS102/course/keys.js?v=0101q"></script>
   <script src="/BIOS102/js/app.js"></script>
   <script>
     (function () {
@@ -676,6 +677,7 @@
         `).join('');
         ALL.forEach((q) => { wire(q); paint(q); });
         updateHud();
+        restore();
       }
 
       function gameHudHtml() {
@@ -822,7 +824,7 @@
           mic.disabled = qs(q.id).status !== 'open' || ps(q.id, part.key).ok;
           if (activeRecognizer === rec) activeRecognizer = null;
         };
-        rec.onresult = (e) => {
+        rec.onresult = (e) => need().then(() => {
           const alts = Array.from(e.results[0]).map((r) => r.transcript.trim()).filter(Boolean);
           if (!alts.length) return;
           // Grade on whichever of the recognizer's guesses matches, so a
@@ -832,7 +834,7 @@
           const values = readInputs(q);
           // only grade the part just spoken; other blanks may still be empty
           submitFill(q, { [part.key]: values[part.key] }, true);
-        };
+        }, (err) => noKey(q, err));
         rec.onerror = (e) => {
           reset();
           if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
@@ -847,6 +849,40 @@
         try { rec.start(); } catch (e) { reset(); }
       }
 
+      // ---------------- answers (from the database) ----------------
+      let ready = false, loading = null;
+      function need() {
+        if (ready) return Promise.resolve();
+        return loading || (loading = openKey(ANSKEY, 'answered').then((K) => {
+          ALL.forEach((q) => {
+            const k = K[q.id] || {};
+            if ('answer' in k) q.answer = k.answer;
+            q.note = k.note;
+            (q.parts || q.items || []).forEach((p) => Object.assign(p, (k.parts || {})[p.key]));
+          });
+          ready = true; loading = null;
+        }, (e) => { loading = null; throw e; }));
+      }
+      function noKey(q, e) {
+        const fb = document.getElementById(`${q.id}-fb`);
+        if (fb) { fb.className = 'mq-fb no'; fb.textContent = e.message; }
+      }
+      // true while a submit has to wait for the answers; it runs again once they are here
+      function waiting(q, again) {
+        if (ready) return false;
+        if (!loading) need().then(again, (e) => noKey(q, e));
+        return true;
+      }
+      // saved work that is already right can only be drawn once the answers are here
+      function answered(q) {
+        const s = qs(q.id);
+        return s.status !== 'open' || Object.values(s.parts || {}).some((p) => p.ok);
+      }
+      function restore() {
+        if (ready || !ALL.some(answered)) return;
+        need().then(() => { ALL.forEach(paint); updateHud(); }, (e) => { ALL.filter(answered).forEach((q) => noKey(q, e)); setTimeout(restore, 15000); });
+      }
+
       // ---------------- grading ----------------
       function countAttempt(s) {
         s.attempts++;
@@ -855,7 +891,7 @@
 
       function submitTf(q, value) {
         const s = qs(q.id);
-        if (s.status !== 'open') return;
+        if (s.status !== 'open' || waiting(q, () => submitTf(q, value))) return;
         countAttempt(s);
         s.tfLast = value;
         s.lastWrong = value !== q.answer;
@@ -865,7 +901,7 @@
 
       function submitMatch(q) {
         const s = qs(q.id);
-        if (s.status !== 'open') return;
+        if (s.status !== 'open' || waiting(q, () => submitMatch(q))) return;
         const toGrade = q.items.filter((it) => !ps(q.id, it.key).ok &&
           document.getElementById(`${q.id}-${it.key}-sel`).value);
         if (!toGrade.length) {
@@ -888,7 +924,7 @@
 
       function submitMulti(q) {
         const s = qs(q.id);
-        if (s.status !== 'open') return;
+        if (s.status !== 'open' || waiting(q, () => submitMulti(q))) return;
         const picked = q.options.filter((o, i) => document.getElementById(`${q.id}-o${i}`).checked);
         if (!picked.length) {
           const fb = document.getElementById(`${q.id}-fb`);
@@ -905,7 +941,7 @@
 
       function submitFill(q, values, fromVoice) {
         const s = qs(q.id);
-        if (s.status !== 'open') return;
+        if (s.status !== 'open' || waiting(q, () => submitFill(q, values, fromVoice))) return;
         const toGrade = q.parts.filter((p) => !ps(q.id, p.key).ok && String(values[p.key] || '').trim());
         if (!toGrade.length) {
           const fb = document.getElementById(`${q.id}-fb`);
@@ -954,6 +990,7 @@
         card.classList.toggle('is-wrong', s.status === 'open' && !!s.lastWrong);
         document.getElementById(`${q.id}-tries`).textContent =
           s.attempts ? ` · ${s.attempts} ${s.attempts === 1 ? 'try' : 'tries'}` : '';
+        if (!ready && answered(q)) return; // restore() draws the rest
 
         if (q.type === 'tf') {
           [['t', true], ['f', false]].forEach(([k, val]) => {
@@ -1005,7 +1042,7 @@
               pin.disabled = locked;
               document.getElementById(`${q.id}-${p.key}-num`).classList.toggle('pin-ok', st.ok);
               const shown = st.ok || s.status === 'revealed';
-              const label = p.tag || p.accept[0];
+              const label = shown ? p.tag || p.accept[0] : '';
               document.getElementById(`${q.id}-${p.key}-tag`).textContent =
                 shown ? label.charAt(0).toUpperCase() + label.slice(1) : '';
               const explain = document.getElementById(`${q.id}-${p.key}-explain`);

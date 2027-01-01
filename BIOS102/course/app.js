@@ -497,19 +497,29 @@
     var I = IDEA[n], next = 0, order = mix(I.steps || []), right = {};
     screen('post', 'postIdea', 'Big Idea', '<p class="q">' + esc(I.say) + '</p><div class="tiles">' +
       (I.sort ? tile('Sort it: which one?', mix(I.sort.list.map(function (x, i) { return i; })).map(function (i) {
-        return '<div class="ask1"><p class="q">' + esc(I.sort.list[i][0]) + '</p>' + picks('data-item', i, I.sort.names) + '<p class="hint" data-sorted="' + i + '" aria-live="polite"></p></div>';
+        return '<div class="ask1"><p class="q">' + esc(I.sort.list[i]) + '</p>' + picks('data-item', i, I.sort.names) + '<p class="hint" data-sorted="' + i + '" aria-live="polite"></p></div>';
       }).join('') + '<p hidden id="sorted"></p><p class="pages">Lab manual p. ' + I.sort.page + '</p>') : tile('Rebuild it: tap in order', '<p>' + order.map(function (t) { return '<button type="button" data-step="' + esc(t) + '">' + esc(t) + '</button> '; }).join('') + '</p><ol id="built"></ol><p id="order" aria-live="polite"></p>')) +
       tile('Explain it', recall('idea-why', I.why[0], I.why[1]) + (I.why[2] ? recall('idea-why2', I.why[2], I.why[3]) : '')) + tile('Use it', recall('idea-use', I.use[0], I.use[1]) + (I.use[2] ? recall('idea-use2', I.use[2], I.use[3]) : '')) + '</div>',
       link(url(n, 'post', '&at=questions'), 'Next: Questions'));
+    // which group, and the order, are in the database: fetched at the first tap
+    var picked = {};
     taps('data-item', function (i, k) {
-      right[i] = k === I.sort.list[i][1];
-      $('[data-sorted="' + i + '"]').textContent = (right[i] ? 'Yes. ' : 'Not that one. Think again, then change it. ') + I.sort.list.filter(function (x, j) { return right[j]; }).length + ' of ' + I.sort.list.length + ' right.';
+      picked[i] = k;
+      var line = $('[data-sorted="' + i + '"]');
+      openKey(I.sort.key, 'tapped').then(function (K) {
+        if (picked[i] !== k) return;
+        right[i] = k === K.which[i];
+        line.textContent = (right[i] ? 'Yes. ' : 'Not that one. Think again, then change it. ') + I.sort.list.filter(function (x, j) { return right[j]; }).length + ' of ' + I.sort.list.length + ' right.';
+      }, function (e) { line.textContent = e.message; });
     });
     all('[data-step]', function (b) {
       b.onclick = function () {
-        if (b.dataset.step !== I.steps[next]) { $('#order').textContent = 'Not that one yet.'; return; }
-        var li = document.createElement('li'); li.textContent = b.dataset.step; $('#built').appendChild(li);
-        b.disabled = true; next++; $('#order').textContent = next === I.steps.length ? 'All in order.' : 'Yes.';
+        openKey(I.stepsKey, 'tapped').then(function (K) {
+          if (b.disabled) return;
+          if (b.dataset.step !== K.order[next]) { $('#order').textContent = 'Not that one yet.'; return; }
+          var li = document.createElement('li'); li.textContent = b.dataset.step; $('#built').appendChild(li);
+          b.disabled = true; next++; $('#order').textContent = next === I.steps.length ? 'All in order.' : 'Yes.';
+        }, function (e) { $('#order').textContent = e.message; });
       };
     });
     wire(function () { if (!app.querySelector('[data-key-of][hidden]')) seenStep('postIdea'); });

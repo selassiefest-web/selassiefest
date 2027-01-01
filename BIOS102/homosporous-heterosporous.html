@@ -284,6 +284,8 @@ details p{padding:0 14px 6px;color:var(--ink)}
   </div>
 </div>
 
+<script src="/assets/js/supabase-client.js"></script>
+<script src="/BIOS102/course/keys.js?v=0101q"></script>
 <script>
 (function(){
 var KEY='bios102_homohetero_v1';
@@ -301,6 +303,11 @@ var CARDS=[
  {id:'oak',n:'Oak, or any flowering plant'}
 ];
 function find(id){for(var i=0;i<CARDS.length;i++)if(CARDS[i].id===id)return CARDS[i]}
+var READY=false,loading=null;
+function need(){
+  if(READY)return Promise.resolve();
+  return loading||(loading=openKey(ANSKEY,'answered').then(function(K){CARDS.forEach(function(x){Object.assign(x,K.CARDS[x.id])});READY=true;loading=null},function(e){loading=null;throw e}));
+}
 function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}}
 var S=load();
 S.step=S.step||0; if(S.pre===undefined)S.pre=null; if(S.post===undefined)S.post=null;
@@ -413,6 +420,7 @@ function makeSort(root,ids,state,onUpdate,onDone){
   }
   function uniq(q){var m={};q.forEach(function(x){m[x]=1});return Object.keys(m).length}
   function answer(c,a){
+    if(!READY){if(!loading)need().then(function(){answer(c,a)},function(e){root.querySelector('#fb').textContent=e.message});return}
     var sure=!root.querySelector('#g').checked, ok=a===c.a;
     if(!state.first[c.id])state.first[c.id]={ok:ok,sure:sure};
     state.queue.shift();
