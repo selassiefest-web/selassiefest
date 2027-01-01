@@ -1,7 +1,7 @@
 /* The one switch for open access. Loaded first in <head>, so nothing is drawn.
    false: signed out, every BIOS102 page goes to the sign-in screen.
    true:  students do not sign in. Change only the next line. */
-window.BIOS102_OPEN = false;
+window.BIOS102_OPEN = true;
 (function () {
   'use strict';
   function session() {
