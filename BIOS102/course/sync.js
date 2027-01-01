@@ -89,5 +89,9 @@
 
   pull();
   setInterval(push, 3000);
-  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') push(); });
+  // leaving the tab sends what changed; coming back brings what another device saved
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'hidden') push();
+    else if (ready && !busy) pull();
+  });
 })();

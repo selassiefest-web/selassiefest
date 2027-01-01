@@ -489,18 +489,41 @@
     });
     wire(function () { if (!app.querySelector('[data-key-of][hidden]')) seenStep('postIdea'); });
   }
+  // the copy that is handed in: what the student wrote, then the lab data behind it (My Sheet shows the same data)
+  function writeUp() {
+    var S = store(n), val = function (v, id) { return String(v[id] === undefined ? '' : v[id]); };
+    var sections = SHEETS[n].map(function (p, i) { return { head: p[0], fields: p[2].map(function (label, j) { return [label, val(S.val, 'ws' + i + '-' + j)]; }) }; });
+    var data = [];
+    if (n === 3) {
+      var first = store(1).val, said = ['My hypothesis', 'I predicted for constant light', 'I predicted for no light'].map(function (t, i) { return first['ws0-' + i] ? t + ': ' + first['ws0-' + i] : ''; }).filter(Boolean);
+      if (said.length) data.push({ head: 'What I predicted in Week 1', lines: said });
+    }
+    if (W.table) data.push({ head: W.table.title, table: [['Light'].concat(W.table.cols)].concat(W.table.rows.map(function (r, i) { return [r].concat(W.table.cols.map(function (c, j) { return val(S.val, 't' + i + '-' + j); })); })) });
+    (W.chi || []).forEach(function (t, i) {
+      var counts = t[1].map(function (name, j) { return name + ': ' + (val(S.val, 'x' + i + '-' + j) || '(empty)'); }), mine = S.val['c' + i] || {};
+      if (t[1].some(function (name, j) { return val(S.val, 'x' + i + '-' + j); })) data.push({ head: 'Chi-square: ' + t[0], lines: counts.concat(mine.x ? ['My χ²: ' + mine.x + (mine.no === undefined ? '' : mine.no ? ', reject the null' : ', keep the null')] : []) });
+    });
+    W.stations.forEach(function (s) {
+      var box = document.createElement('div');
+      box.innerHTML = benchAnswers(s).replace(/<br>/g, ': ');
+      var lines = Array.prototype.map.call(box.querySelectorAll('p, li'), function (e) { return e.textContent; });
+      if (lines.length) data.push({ head: s.name, lines: lines });
+    });
+    return { week: n, sections: sections.concat(data) };
+  }
   function worksheetScreen() {
     var S = store(n);
     var field = function (id, label) { return '<input type="text" data-val="' + id + '" value="' + esc(S.val[id] || '') + '" aria-label="' + esc(label) + '">'; };
-    screen('post', 'postWork', 'Worksheet', '<p class="pages">Saved on this device as you type. <button type="button" id="print">Print or save as PDF</button></p><div class="tiles">' + (n === 3 ? tile('What you predicted in Week 1', ['My hypothesis', 'I predicted for constant light', 'I predicted for no light'].map(function (t, i) { var v = store(1).val['ws0-' + i]; return v ? '<p><b>' + t + '</b><br>' + esc(v) + '</p>' : ''; }).join('') || '<p>Nothing saved. <a href="' + url(1, 'post', '&at=worksheet') + '">Open the Week 1 worksheet</a></p>') : '') + SHEETS[n].map(function (p, i) {
+    screen('post', 'postWork', 'Worksheet', '<p class="pages">Saved to your account as you type. <button type="button" id="print">Print or save as PDF</button></p><div class="tiles">' + (n === 3 ? tile('What you predicted in Week 1', ['My hypothesis', 'I predicted for constant light', 'I predicted for no light'].map(function (t, i) { var v = store(1).val['ws0-' + i]; return v ? '<p><b>' + t + '</b><br>' + esc(v) + '</p>' : ''; }).join('') || '<p>Nothing saved. <a href="' + url(1, 'post', '&at=worksheet') + '">Open the Week 1 worksheet</a></p>') : '') + SHEETS[n].map(function (p, i) {
       var h = p[1] ? '<p class="pages">' + esc(p[1]) + '</p>' : '';
       h += p[2].map(function (label, j) { var id = 'ws' + i + '-' + j; return '<p><label>' + esc(label) + '<textarea data-val="' + id + '">' + esc(S.val[id] || '') + '</textarea></label></p>'; }).join('');
       if (p[3]) h += '<div class="tblwrap"><table><tr><th></th>' + p[3][0].map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('') + '</tr>' + p[3][1].map(function (r, a) {
         return '<tr><th>' + esc(r) + '</th>' + p[3][0].map(function (c, b) { return '<td>' + field('ws' + i + '-' + a + '-' + b, r + ', ' + c) + '</td>'; }).join('') + '</tr>';
       }).join('') + '</table></div>';
       return tile(esc(p[0]), h);
-    }).join('') + '</div>', afterPost('postWork'));
+    }).join('') + '<section class="tile" data-atom style="grid-column:1/-1"><h2>Hand it in</h2><div id="handin"></div></section></div>', afterPost('postWork'));
     wire();
+    window.HandIn({ host: $('#handin'), week: n, collect: writeUp });
     all('[data-val]', function (c) { c.addEventListener('input', function () { seenStep('postWork'); }); });
     $('#print').onclick = function () { window.print(); };
   }
