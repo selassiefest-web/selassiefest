@@ -113,6 +113,48 @@
 
     // one short thing to memorize on each screen
     var MEMO = { null: 'H₀ = "no difference". Chi-square always tests H₀.', counts: 'O = Observed = what you counted.', total: 'Total = all the O numbers added.', exp: 'E = Total ÷ number of choices.', cat: 'For every choice: subtract, square, divide. (O − E)² ÷ E', sum: 'χ² = ∑ (O − E)² ÷ E', df: 'df = choices − 1', table: 'At p = 0.05: df 1 → 3.84, df 2 → 5.99, df 3 → 7.82.', decide: 'Bigger than the table: REJECT H₀. Smaller: ACCEPT H₀.', say: 'The 6 moves: 1 expected, 2 (O − E)² ÷ E, 3 add, 4 df, 5 table, 6 compare.' };
+    // BIOS101's row (shared/clear-work.js): All steps, Undo, Clear this step, Clear all N steps. Two taps to clear. Undo is never stored.
+    var undo = null;
+    function keysOf(s) { return ['cw' + s.id, 'c' + s.id].concat(s.fixed ? [] : s.cats.map(function (c, j) { return 'x' + s.id + '-' + j; })); }
+    function keep(s) { var was = {}; keysOf(s).forEach(function (k) { if (val[k] !== undefined) was[k] = JSON.stringify(val[k]); }); undo = { set: sets.indexOf(s), was: was }; }
+    function holds(s, S, x) {
+      if (x.id === 'counts') return !s.fixed && counts(s).some(function (v) { return v !== ''; });
+      return !!(S.d[x.id] || S.d['n:' + x.id] || (x.id === 'say' && S.said) || Object.keys(S.typed || {}).some(function (k) { return k.indexOf(x.id + '.') === 0 && S.typed[k]; }));
+    }
+    function tools(s, S, list, x) {
+      var reached = 0; while (reached < list.length - 1 && S.d[list[reached].id]) reached++;
+      return '<div class="cwrow"><details class="cwm"><summary>All steps</summary><div>' + list.map(function (y, k) { return '<button type="button" data-go="' + k + '"' + (k > reached ? ' disabled' : '') + (k === S.at ? ' aria-current="step"' : '') + '>' + (k + 1) + '. ' + esc(y.name) + (S.d[y.id] ? ' ✓' : '') + '</button>'; }).join('') + '</div></details>' +
+        '<button type="button" data-undo' + (undo ? '' : ' disabled') + '>↶ Undo</button>' + (holds(s, S, x) ? '<button type="button" data-clear1>Clear this step</button>' : '') + '<button type="button" data-clearall>Clear all ' + list.length + ' steps</button></div>';
+    }
+    function twice(b, sure, fn) {
+      var name = b.textContent, wait = 0;
+      b.onclick = function () {
+        if (!wait) { b.textContent = sure; b.classList.add('sure'); wait = setTimeout(function () { wait = 0; b.textContent = name; b.classList.remove('sure'); }, 5000); return; }
+        clearTimeout(wait); fn();
+      };
+    }
+    function wireTools(s, S, list, x) {
+      var q = function (c) { return el.querySelector(c); };
+      el.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { S.at = +b.dataset.go; S.ok = ''; S.tries = 0; o.save(); show(); }; });
+      if (q('[data-clear1]')) twice(q('[data-clear1]'), 'Tap again to clear', function () {
+        keep(s);
+        if (x.id === 'counts') s.cats.forEach(function (c, j) { delete val['x' + s.id + '-' + j]; });
+        delete S.d[x.id]; delete S.d['n:' + x.id];
+        Object.keys(S.typed || {}).forEach(function (k) { if (k.indexOf(x.id + '.') === 0) delete S.typed[k]; });
+        if (x.id === 'say') S.said = '';
+        if (x.id === 'decide' && !s.fixed) delete val['c' + s.id];
+        S.ok = ''; S.tries = 0; o.save(); show(); q('.say').textContent = 'This step is empty. Undo brings it back.';
+      });
+      twice(q('[data-clearall]'), 'Tap again to clear all ' + list.length, function () {
+        keep(s); keysOf(s).forEach(function (k) { delete val[k]; }); o.save(); show(); q('.say').textContent = 'All ' + list.length + ' steps are empty. Undo brings them back.';
+      });
+      q('[data-undo]').onclick = function () {
+        var u = undo; undo = null; cur = u.set; val.cwat = sets[cur].id;
+        keysOf(sets[cur]).forEach(function (k) { if (u.was[k] === undefined) delete val[k]; else val[k] = JSON.parse(u.was[k]); });
+        o.save(); show(); q('.say').textContent = 'Your work is back.';
+      };
+    }
+
     function show(focus) {
       var s = sets[cur], S = state(s), list = steps(s);
       // never past the first step that is not done
@@ -124,12 +166,14 @@
       var checkName = { counts: s.fixed ? nextName : 'Save my counts', say: 'Compare my sentence' }[x.id] || 'Check';
       el.innerHTML = '<div class="chisteps">' +
         '<p class="wpick" role="group" aria-label="Which test">' + sets.map(function (t, k) { var T = val['cw' + t.id]; return '<button type="button" data-set="' + k + '" aria-pressed="' + (k === cur) + '">' + esc(t.tab) + (T && T.d.say ? ' ✓' : '') + '</button>'; }).join('') + '</p>' +
+        tools(s, S, list, x) +
         '<p class="where">' + esc(s.name) + ' · Step ' + (at + 1) + ' of ' + list.length + ': ' + esc(x.name) + '</p><div class="bar" aria-hidden="true">' + list.map(function (y, k) { return '<i class="' + (k === at ? 'now' : S.d[y.id] ? 'did' : '') + '"></i>'; }).join('') + '</div>' +
         body(s, S, x) + '<p class="memo"><b>Memorize:</b> ' + esc(MEMO[x.j !== undefined ? 'cat' : x.id]) + '</p>' + '<div class="say hint" role="status">' + (done && x.id !== 'say' ? '✓ ' + esc(S.ok || 'Done.') : '') + '</div>' +
         '<p class="line">' + (at ? '<button type="button" data-prev>Back one step</button>' : '') +
         (needsCheck ? '<button type="button" class="go" data-check>' + esc(checkName) + '</button>' : done && nextName ? '<button type="button" class="go" data-next>' + esc(nextName) + '</button>' : '') + '</p>' +
         (whole(counts(s)) && S.d.counts ? soFar(s, figures(s), S) : '') + '</div>';
       wire(s, S, list, x);
+      wireTools(s, S, list, x);
       if (focus) { var f = el.querySelector(focus); if (f) f.focus(); }
       outer();
     }
