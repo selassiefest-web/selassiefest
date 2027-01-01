@@ -1,8 +1,8 @@
 /* Video quiz, on the pattern of BIOS101's: the video stops, the student answers, then it goes on.
    Metacognitive and short on attention: predict the score first, one question on screen, say how sure you are with every answer,
    learn where "sure" was wrong, repair only those from memory. Place in the video and answers are kept.
-   VideoQuiz({ host, parts: [{ id, label, yt (YouTube id, or none for a reading), items: [{ at: seconds, q, opts, a, x }] }],
-               saved, keep(saved), done() })   opts[a] is right; choices are mixed on screen. */
+   VideoQuiz({ host, parts: [{ id, label, yt (YouTube id) or vimeo (Vimeo id), or neither for a reading, end: stop second, items: [{ at: seconds, q, opts, a, x }] }],
+               saved, keep(saved), done(), part: id of the part to open first, or ?v=id in the address })   opts[a] is right; choices are mixed on screen. */
 (function () {
   'use strict';
   var SURE = ['Guessing', 'Think so', 'Sure'], api;
@@ -17,6 +17,15 @@
       var s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = function () { api = null; no(); }; document.head.appendChild(s);
     }));
   }
+
+  var vimeoApi;
+  function vimeo() {
+    return vimeoApi || (vimeoApi = new Promise(function (ok, no) {
+      if (window.Vimeo && Vimeo.Player) return ok();
+      var s = document.createElement('script'); s.src = 'https://player.vimeo.com/api/player.js'; s.onload = ok; s.onerror = function () { vimeoApi = null; no(); }; document.head.appendChild(s);
+    }));
+  }
+  function film(P) { return !!(P.yt || P.vimeo); }
 
   window.VideoQuiz = function (cfg) {
     var S = cfg.saved || {}, p = 0, player = null, timer = null, open = null, stopped = false, clipEnd = 0, round = null, host = cfg.host;
@@ -35,7 +44,7 @@
       var P = parts[p];
       $('.vq-dots').innerHTML = P.items.map(function (x, i) { var r = S.a[key(P, i)]; return '<span class="' + (!r ? '' : r.ok ? 'ok' : 'no') + (open === i ? ' now' : '') + '">' + (i + 1) + '</span>'; }).join('');
       if ($('.vq-bar i')) { $('.vq-bar i').style.width = Math.round(answered(P) / P.items.length * 100) + '%'; $('.vq-score').textContent = 'Score: ' + right(P) + ' / ' + P.items.length; }
-      host.querySelectorAll('[data-part]').forEach(function (b) { var Q = parts[+b.dataset.part], n = answered(Q); b.querySelector('small').textContent = n === Q.items.length ? '✓ ' + right(Q) + '/' + n : n + '/' + Q.items.length; });
+      host.querySelectorAll('.vq-parts [data-part]').forEach(function (b) { var Q = parts[+b.dataset.part], n = answered(Q); b.querySelector('small').textContent = n === Q.items.length ? '✓ ' + right(Q) + '/' + n : n + '/' + Q.items.length; });
     }
 
     function readFirst(P) { return '<details class="tile"' + (answered(P) ? '' : ' open') + '><summary><b>Read first</b></summary>' + P.read + '</details>'; }
@@ -44,17 +53,17 @@
       var P = parts[p];
       host.innerHTML = '<style>' + CSS + '</style><div class="vq"><div class="vq-parts">' + parts.map(function (Q, i) {
         return '<button type="button" data-part="' + i + '"' + (i === p ? ' aria-current="true"' : '') + '><b>' + (i + 1) + '. ' + esc(Q.label) + '</b><small></small></button>';
-      }).join('') + '</div><div class="vq-grid' + (P.yt ? '' : ' reading') + '">' +
-        (P.yt ? '<div class="vq-video"><div class="vq-frame"><div id="vqplayer"></div></div><p class="vq-ctl">' +
+      }).join('') + '</div><div class="vq-grid' + (film(P) ? '' : ' reading') + '">' +
+        (film(P) ? '<div class="vq-video"><div class="vq-frame"><div id="vqplayer"></div></div><p class="vq-ctl">' +
           [['play', '▶ Play / Pause'], ['stop', '■ Stop'], ['-10', '⏪ -10s'], ['-5', '◀ -5s'], ['5', '+5s ▶'], ['10', '+10s ⏩']].map(function (c) {
             return '<button type="button" data-' + (isNaN(+c[0]) ? 'do="' + c[0] : 'skip="' + c[0]) + '">' + c[1] + '</button>';
-          }).join('') + '<a href="https://www.youtube.com/watch?v=' + P.yt + '" target="_blank" rel="noopener">YouTube</a></p><div class="vq-bar"><i></i></div><p class="vq-score" aria-live="polite"></p></div>' : '') +
-        (!P.yt && P.read ? '<div>' + readFirst(P) + '</div>' : '') + '<div>' + (P.yt && P.read ? readFirst(P) : '') + '<p class="vq-dots" aria-label="Questions in this part"></p><section class="vq-side tile" aria-live="polite"></section>' +
+          }).join('') + '</p><div class="vq-bar"><i></i></div><p class="vq-score" aria-live="polite"></p></div>' : '') +
+        (!film(P) && P.read ? '<div>' + readFirst(P) + '</div>' : '') + '<div>' + (film(P) && P.read ? readFirst(P) : '') + '<p class="vq-dots" aria-label="Questions in this part"></p><section class="vq-side tile" aria-live="polite"></section>' +
         '<p class="vq-again"><b>From memory:</b> <button type="button" data-practice="5">' + Math.min(5, P.items.length) + ' quick questions</button> <button type="button" data-practice="0">All ' + P.items.length + '</button></p></div></div></div>';
       dots();
-      if (!P.yt) return answered(P) || S.guess[P.id] !== undefined ? nextRead() : intro();
+      if (!film(P)) return answered(P) || S.guess[P.id] !== undefined ? nextRead() : intro();
       intro();
-      if (P.file) own(P); else fromYouTube(P);
+      if (P.file) own(P); else if (P.vimeo) fromVimeo(P); else fromYouTube(P);
     }
     function fromYouTube(P) {
       youtube().then(function () {
@@ -62,10 +71,35 @@
         player = new YT.Player('vqplayer', {
           videoId: P.yt, width: '100%', height: '100%',
           playerVars: { rel: 0, playsinline: 1, start: Math.floor(S.t[P.id] || 0) },
-          events: { onStateChange: function (e) { if (e.data === 0) ended(); else if (e.data === 1 && stopped) player.pauseVideo(); } }
+          events: { onError: function () { if (parts[p] === P) noVideo(P); }, onStateChange: function (e) { if (e.data === 0) ended(); else if (e.data === 1 && stopped) player.pauseVideo(); } }
         });
         timer = setInterval(tick, 300);
-      }).catch(function () { side('<p>The video did not load. Check your connection, or use the YouTube link, then reload this page.</p>'); });
+      }).catch(function () { noVideo(P); });
+    }
+    // only when the video will not play here: its own page, and the questions stay on this screen to answer while watching
+    function noVideo(P) {
+      var f = $('.vq-frame'); if (!f) return; clearInterval(timer); timer = null; player = null; stopped = false;
+      f.innerHTML = '<p class="vq-gone">The video did not load here. Reload this page, or <a href="' + (P.vimeo ? 'https://vimeo.com/' + P.vimeo : 'https://www.youtube.com/watch?v=' + P.yt) + '" target="_blank" rel="noopener">open it in a new tab</a> and answer each question here as you watch.</p>';
+    }
+    // Vimeo answers every question with a promise, so the time and the state are kept here from its events
+    function fromVimeo(P) {
+      vimeo().then(function () {
+        if (parts[p] !== P || !$('#vqplayer')) return;
+        var v = new Vimeo.Player($('#vqplayer'), { id: P.vimeo, playsinline: true, dnt: true }), at = S.t[P.id] || 0, state = 2, mine;
+        function quiet() {}
+        player = mine = {
+          playVideo: function () { v.play().catch(quiet); },
+          pauseVideo: function () { state = 2; v.pause().catch(quiet); if (v.exitFullscreen) v.exitFullscreen().catch(quiet); },
+          getCurrentTime: function () { return at; }, seekTo: function (s) { at = s; v.setCurrentTime(s).catch(quiet); }, getPlayerState: function () { return state; },
+          destroy: function () { v.destroy().catch(quiet); }
+        };
+        v.on('play', function () { if (player !== mine) return; state = 1; if (stopped) mine.pauseVideo(); });
+        v.on('pause', function () { if (state === 1) state = 2; });
+        v.on('timeupdate', function (e) { at = e.seconds; }); v.on('seeked', function (e) { at = e.seconds; });
+        v.on('ended', function () { if (player !== mine) return; state = 0; ended(); });
+        v.ready().then(function () { if (at > 2) return v.setCurrentTime(at); }).catch(function () { if (player === mine) noVideo(P); });
+        timer = setInterval(tick, 300);
+      }).catch(function () { noVideo(P); });
     }
     // our own copy of the video first: no ads or bot screens. If the file will not load, YouTube takes over.
     function own(P) {
@@ -90,6 +124,8 @@
       if (!player || !player.getPlayerState || player.getPlayerState() !== 1) return;
       // hearing one passage again: stop where it ends
       if (clipEnd) { if (now() >= clipEnd) { clipEnd = 0; player.pauseVideo(); var said = $('.vq-heard'); if (said) said.textContent = 'That was the part with the answer. Play it again, or go on.'; } return; }
+      // end: the rest of this video is for another week, however the student got there
+      if (parts[p].end && !round && now() >= parts[p].end) { player.pauseVideo(); if (!stopped) ended(); return; }
       if (round || stopped) return;
       var t = now(), i = due(t);
       if (Math.abs(t - (S.t[parts[p].id] || 0)) > 5) { S.t[parts[p].id] = t; save(); }
@@ -101,14 +137,14 @@
     function intro() {
       var P = parts[p], n = P.items.length;
       if (answered(P) === n) return finish();
-      if (S.guess[P.id] === undefined) return side('<h2>Before you ' + (P.yt ? 'watch' : 'start') + '</h2><p class="q">This part has ' + n + ' questions. How many do you expect to get right first time?</p><p class="wpick">' + Array.apply(null, Array(n + 1)).map(function (x, i) { return '<button type="button" data-guess="' + i + '">' + i + '</button>'; }).join('') + '</p>');
+      if (S.guess[P.id] === undefined) return side('<h2>Before you ' + (film(P) ? 'watch' : 'start') + '</h2><p class="q">This part has ' + n + ' questions. How many do you expect to get right first time?</p><p class="wpick">' + Array.apply(null, Array(n + 1)).map(function (x, i) { return '<button type="button" data-guess="' + i + '">' + i + '</button>'; }).join('') + '</p>');
       nextRead();
     }
     function watching() { side('<h2>Watch</h2><p class="q">All answered. Watch to the end.</p><p><button type="button" class="go" data-do="finish">See how you did</button></p>'); }
     // under the question: whether the video is waiting for it, or when it will
     function note() {
       var P = parts[p], el = $('.vq-when');
-      if (el && P.yt && !round) el.textContent = S.a[key(P, open)] ? '' : stopped ? 'The video is waiting for your answer.' : 'The video stops for this one at ' + clock(P.items[open].at) + '.';
+      if (el && film(P) && !round) el.textContent = S.a[key(P, open)] ? '' : stopped ? 'The video is waiting for your answer.' : 'The video stops for this one at ' + clock(P.items[open].at) + '.';
     }
     function nextRead() {
       var P = parts[p], i = P.items.map(function (x, k) { return k; }).filter(function (k) { return !S.a[key(P, k)]; })[0];
@@ -133,7 +169,7 @@
       host.querySelectorAll('[data-opt]').forEach(function (b) { b.disabled = true; if (+b.dataset.opt === x.a) b.classList.add('yes'); else if (+b.dataset.opt === k) b.classList.add('no'); });
       $('.vq-sure').hidden = true; $('[data-do="submit"]').hidden = true; $('.vq-when').textContent = '';
       var said = ok ? (sure === 2 ? 'Right, and you knew it.' : 'Right. You knew more than you thought: say why in one sentence.') : (sure === 2 ? 'You were sure, and it was not so. Stop here: this is the one worth your time.' : 'Good to find out now.');
-      $('.vq-fb').innerHTML = '<div class="key"><b>' + (ok ? 'Correct! (1 point)' : 'Incorrect. The answer is: ' + esc(x.opts[x.a])) + '</b><br>' + said + (x.x ? '<br>' + esc(x.x) : '') + '</div><p><button type="button" class="go" data-do="on">' + (round ? 'Next' : 'Continue') + '</button>' + (!ok && P.yt ? ' <button type="button" data-do="replay">🔊 Hear the answer again (' + clock(x.from) + ' to ' + clock(x.at) + ')</button>' : '') + '</p><p class="vq-heard" role="status"></p>' + (!ok && P.read && !P.yt ? '<div class="key">Look again at the drawing and the reading.</div>' : '');
+      $('.vq-fb').innerHTML = '<div class="key"><b>' + (ok ? 'Correct! (1 point)' : 'Incorrect. The answer is: ' + esc(x.opts[x.a])) + '</b><br>' + said + (x.x ? '<br>' + esc(x.x) : '') + '</div><p><button type="button" class="go" data-do="on">' + (round ? 'Next' : 'Continue') + '</button>' + (!ok && film(P) && player ? ' <button type="button" data-do="replay">🔊 Hear the answer again (' + clock(x.from) + ' to ' + clock(x.at) + ')</button>' : '') + '</p><p class="vq-heard" role="status"></p>' + (!ok && P.read && !film(P) ? '<div class="key">Look again at the drawing and the reading.</div>' : '');
     }
     function grade() {
       var P = parts[p], x = P.items[open], pick = $('[data-opt][aria-pressed="true"]'), sureB = $('[data-sure][aria-pressed="true"]'); if (!pick || !sureB) return;
@@ -145,8 +181,8 @@
       var P = parts[p];
       if (round) { round.at++; if (round.at < round.list.length) return ask(round.list[round.at]); var r = round; round = null; return finish('From memory: ' + r.fixed + ' of ' + r.list.length + ' right. '); }
       var left = P.items.map(function (x, i) { return i; }).filter(function (i) { return !S.a[key(P, i)]; });
-      if (!P.yt) return nextRead();
-      if (!left.length) { open = null; dots(); if (player && player.getPlayerState && player.getPlayerState() !== 0) { watching(); return player.playVideo(); } return finish(); }
+      if (!film(P)) return nextRead();
+      if (!left.length) { open = null; dots(); if (!P.end && player && player.getPlayerState && player.getPlayerState() !== 0) { watching(); return player.playVideo(); } return finish(); }
       var i = due(now()); if (i >= 0) { stopped = true; return ask(i); }
       ask(left[0]); if (player && player.playVideo) player.playVideo();
     }
@@ -207,12 +243,13 @@
       if (d.do === 'over') { var P = parts[p]; P.items.forEach(function (x, i) { delete S.a[key(P, i)]; }); delete S.guess[P.id]; S.t[P.id] = 0; save(); return show(p); }
     };
     var first = parts.map(function (P, i) { return i; }).filter(function (i) { return answered(parts[i]) < parts[i].items.length; })[0];
-    show(first === undefined ? 0 : first);
+    var asked = parts.map(function (P) { return P.id; }).indexOf(cfg.part || new URLSearchParams(location.search).get('v'));
+    show(asked >= 0 ? asked : first === undefined ? 0 : first);
   };
 
   var CSS = '.vq-parts{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px}.vq-parts button{flex:1 0 auto;text-align:left;min-height:44px}.vq-parts small{display:block}' +
     '.vq-parts [aria-current]{background:#1b4d3e;color:#fff}.vq-grid{display:grid;grid-template-columns:3fr 2fr;gap:12px;align-items:start}.vq-grid.reading{grid-template-columns:1fr 1fr}' +
-    '.vq-frame{aspect-ratio:16/9;background:#000}.vq-frame iframe{width:100%;height:100%;border:0;display:block}.vq-ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.vq-ctl button{min-height:44px;min-width:44px}.vq-mine{display:block;width:100%;box-sizing:border-box;font:inherit;padding:8px}.vq-notes li{margin-bottom:8px}.vq-study{color:#a24b28}.vq-bar{height:8px;background:#e3d9c8;border-radius:4px;overflow:hidden}.vq-bar i{display:block;height:100%;background:#1b4d3e;width:0}.vq-score{text-align:center;font-weight:700}.vq-nav{display:flex;gap:8px}.vq-nav button{min-height:44px}.vq-nav .go{flex:1}.vq-nav [disabled]{opacity:.45}.vq-again button{min-height:44px}.vq-opts b{display:inline-block;width:28px;height:28px;line-height:28px;border-radius:50%;background:#e3d9c8;color:#000;text-align:center;margin-right:10px}.vq-sure [aria-pressed=true]{background:#1b4d3e;color:#fff}.vq-side h2 small{font-weight:400;font-size:13px}' +
+    '.vq-frame{aspect-ratio:16/9;background:#000}.vq-frame>div{width:100%;height:100%}.vq-frame iframe{width:100%;height:100%;border:0;display:block}.vq-gone{color:#fff;padding:20px;margin:0}.vq-gone a{color:#ffd97a}.vq-ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.vq-ctl button{min-height:44px;min-width:44px}.vq-mine{display:block;width:100%;box-sizing:border-box;font:inherit;padding:8px}.vq-notes li{margin-bottom:8px}.vq-study{color:#a24b28}.vq-bar{height:8px;background:#e3d9c8;border-radius:4px;overflow:hidden}.vq-bar i{display:block;height:100%;background:#1b4d3e;width:0}.vq-score{text-align:center;font-weight:700}.vq-nav{display:flex;gap:8px}.vq-nav button{min-height:44px}.vq-nav .go{flex:1}.vq-nav [disabled]{opacity:.45}.vq-again button{min-height:44px}.vq-opts b{display:inline-block;width:28px;height:28px;line-height:28px;border-radius:50%;background:#e3d9c8;color:#000;text-align:center;margin-right:10px}.vq-sure [aria-pressed=true]{background:#1b4d3e;color:#fff}.vq-side h2 small{font-weight:400;font-size:13px}' +
     '.vq-dots{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 6px}.vq-dots span{width:28px;height:28px;border-radius:50%;border:2px solid #cfc6ab;display:grid;place-items:center;font-size:14px}' +
     '.vq-dots .ok{background:#1b4d3e;border-color:#1b4d3e;color:#fff}.vq-dots .no{background:#8a3d1f;border-color:#8a3d1f;color:#fff}.vq-dots .now{outline:3px solid #e0a82e}' +
     '.vq-opts{display:flex;flex-direction:column;gap:8px}.vq-opts button{text-align:left;min-height:44px}.vq-opts [aria-pressed=true]{outline:3px solid #1b4d3e}' +
