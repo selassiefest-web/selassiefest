@@ -100,7 +100,7 @@ footer p+p{margin-top:6px}footer a{color:#1b4d3e}
     <div class="ring" id="ring" style="--p:0"><i id="ringTxt">0%</i></div>
     <div class="me-words"><h2 id="meHello">Welcome back</h2><p id="meSub"></p></div>
 
-    <a class="btn go" href="/neotuni/path.html">My Path: research and study</a><a class="btn go" href="/BIOS102/help.html">Behind or anxious?</a><a class="btn go" href="/BIOS102/my-grades.html">My grades</a>
+    <a class="btn go" href="/BIOS102/student/index.html">My progress</a><a class="btn go" href="/neotuni/path.html">My Path: research and study</a><a class="btn go" href="/BIOS102/help.html">Behind or anxious?</a><a class="btn go" href="/BIOS102/my-grades.html">My grades</a>
   </div>
 </div>
 
@@ -113,7 +113,7 @@ footer p+p{margin-top:6px}footer a{color:#1b4d3e}
 </main>
 <footer>
   <p>BIOS102 Labs · University of Wisconsin–Parkside Biological Sciences</p>
-  <p><a href="/BIOS102/review.html">Review</a> · <a href="/BIOS102/search.html">Search</a> · <a href="/BIOS102/site-map.html">Site Map</a> · <a href="/BIOS102/plan.html">My Study Plan</a> · <a href="/BIOS102/map.html">My Biology Map</a> · <a href="/BIOS102/slides.html">My Slides</a> · <a href="/BIOS102/keep.html">Take It With Me</a> · <a href="/BIOS102/signin.html">Sign in</a></p>
+  <p><a href="/BIOS102/review.html">Review</a> · <a href="/BIOS102/search.html">Search</a> · <a href="/BIOS102/site-map.html">Site Map</a> · <a href="/BIOS102/plan.html">My Study Plan</a> · <a href="/BIOS102/map.html">My Biology Map</a> · <a href="/BIOS102/slides.html">My Slides</a> · <a href="/BIOS102/keep.html">Take It With Me</a> · <a href="/BIOS102/signin.html">Sign in</a> · <a href="/BIOS102/account/index.html">My account</a> · <a href="/BIOS102/instructor/index.html">Instructors</a></p>
 </footer>
 
 <script src="/BIOS102/course/weeks-base.js?v=2701011800"></script>
@@ -144,9 +144,9 @@ footer p+p{margin-top:6px}footer a{color:#1b4d3e}
 <script src="/BIOS102/course/nav.js?v=2701011200"></script>
 <script>
 (function () {
-  // In progress: a named In-Lab step still has no photo of its own (2 Chlamydomonas, 4 Polytrichum and life cycle,
-  // 9 Cephalopods, 11 Frog organs). Take the number out once the photo is added. Every other week is tagged Ready.
-  var BUILDING = [2, 4, 9, 11];
+  // In progress: a named In-Lab step (course/steps.js) has no photo at all in course/photos.js (4: Life cycle).
+  // Take the number out once the photo is added. Every other week is tagged Ready.
+  var BUILDING = [4];
   var BLURB = {
     1: 'Naming and classifying life, and the blue-green bacteria.',
     2: 'Single cells, colonies and parasites under the microscope.',
@@ -165,12 +165,19 @@ footer p+p{margin-top:6px}footer a{color:#1b4d3e}
   var grid = document.getElementById('labs');
   var today = document.querySelector('.nav .wk.today');
 
+  // each week's own folder, read from the content scripts this page already loads
+  var FOLDER = {};
+  document.querySelectorAll('script[src*="/content/week.js"]').forEach(function (x) {
+    var m = x.getAttribute('src').match(/^\/BIOS102\/((\d\d)_[^\/]+)\//);
+    if (m) FOLDER[+m[2]] = '/BIOS102/' + m[1] + '/index.html';
+  });
+
   grid.innerHTML = WEEKS.map(function (w) {
-    var u = '/BIOS102/lab.html?w=' + w.n, now = today && today.getAttribute('href') === u, building = BUILDING.indexOf(w.n) >= 0;
+    var u = '/BIOS102/lab.html?w=' + w.n, now = today && today.getAttribute('href') === u, building = BUILDING.indexOf(w.n) >= 0, home = FOLDER[w.n] || u;
     return '<article class="lab' + (now ? ' today' : '') + '">' +
-      '<a class="lab-img" href="' + u + '" tabindex="-1" aria-hidden="true"><img src="/BIOS102/img/badges/w' + (w.n < 10 ? '0' : '') + w.n + '.webp" alt="" width="600" height="600">' +
+      '<a class="lab-img" href="' + home + '" tabindex="-1" aria-hidden="true"><img src="/BIOS102/img/badges/w' + (w.n < 10 ? '0' : '') + w.n + '.webp" alt="" width="600" height="600">' +
       '<span class="num">Week ' + w.n + '</span><span class="tag ' + (building ? 'building">In progress' : 'ready">Ready') + '</span></a>' +
-      '<div class="lab-body"><h3><a href="' + u + '">' + w.title + '</a></h3><p>' + BLURB[w.n] + '</p>' +
+      '<div class="lab-body"><h3><a href="' + home + '">' + w.title + '</a></h3><p>' + BLURB[w.n] + '</p>' +
       '<div class="quick"><a href="' + u + '&s=pre">Pre-Lab</a><a href="' + u + '&s=in">In-Lab</a><a href="' + u + '&s=post">Post-Lab</a></div></div></article>';
   }).join('');
 
