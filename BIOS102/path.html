@@ -82,13 +82,14 @@ form[hidden]{display:none}
   .row4,.board{display:block}
   .card{break-inside:avoid;margin-bottom:6px}
 }
+body[data-one] .board,body[data-one] #todo{display:block}
 </style>
 </head>
 <body>
 <main>
 <div class="bar"><h1>My Path</h1>
   <label>I want to become <select id="goal"></select></label>
-  <label>I am in <select id="year"><option value="1">first year</option><option value="2">second year</option><option value="3">third year</option><option value="4">fourth year</option></select></label>
+  <label class="yr">I am in <select id="year"><option value="1">first year</option><option value="2">second year</option><option value="3">third year</option><option value="4">fourth year</option></select></label>
   <a id="planChip" href="/BIOS102/courses.html">4-year plans: five students, and mine ›</a>
   <a id="examChip" href="/BIOS102/exams.html">Study for exams ›</a>
   <a id="helpChip" href="/BIOS102/help.html">Behind or anxious? Start here ›</a>
@@ -104,7 +105,7 @@ form[hidden]{display:none}
 
 <div id="nowCard"></div>
 
-<h2 class="sec">Beyond class, year by year</h2>
+<h2 class="sec" id="roadHead">Beyond class, year by year</h2>
 <div id="road"></div>
 
 <div class="board">
@@ -125,8 +126,8 @@ form[hidden]{display:none}
 </div>
 
 <div class="noprint">
-<h2 class="sec">Your research steps</h2>
-<ol class="row4">
+<h2 class="sec" id="resHead">Your research steps</h2>
+<ol class="row4" id="resSteps">
   <li class="card"><span class="tag">1 · Where you stand</span><p>Scores, grade so far, and what the final needs to be.</p>
     <div class="links"><a href="/BIOS102/my-grades.html">My Grades</a></div></li>
   <li class="card"><span class="tag">2 · Find a mentor</span><p>Match with a UW–Parkside biology professor and run your own interview.</p>
@@ -156,11 +157,28 @@ form[hidden]{display:none}
 <script src="/BIOS102/goal.js?v=12"></script>
 <script src="/BIOS102/mylog.js?v=12"></script>
 <script src="/BIOS102/ics.js?v=1"></script>
-<script src="/BIOS102/now.js?v=6"></script>
+<script src="/BIOS102/now.js?v=7"></script>
 <script src="/BIOS102/roadmap.js?v=4"></script>
 <script src="/BIOS102/students.js?v=2"></script>
-<script src="/BIOS102/courses.js?v=8"></script>
-<script src="/BIOS102/guide.js?v=11"></script>
+<script src="/BIOS102/courses.js?v=9"></script>
+<script src="/BIOS102/guide.js?v=12"></script>
+<script src="/BIOS102/one.js?v=1"></script>
+<script>
+(function () {
+  function has(k, f) { try { return !!JSON.parse(localStorage.getItem('bios102v2.' + k))[f]; } catch (e) { return false; } }
+  function card(n) { return ['#know .card:nth-child(' + n + ')']; }
+  One.setup({
+    views: function () {
+      return [['students', has('courses', 'mine') ? 'My 4-year plan' : 'Five students like me', ['#fyHead', '#fourYears']], ['steps', 'My eight steps', ['#guide', '.bar .yr']], ['week', 'This week', ['#nowCard']],
+        ['next', 'My next step', ['#nextCard']], ['log', 'My experience log', ['#logCard']], ['list', 'My checklist', ['#todo>.card:first-child']], ['soon', 'Coming next on my checklist', ['#coming']],
+        ['years', 'Beyond class, year by year', ['#roadHead', '#road']], ['research', 'My research steps', ['#resHead', '#resSteps']], ['ask', 'What applications ask for', card(1)], ['learn', 'AI: use it to learn', card(2)], ['honest', 'AI: keep it honest', card(3)], ['phone', 'Keep it on my phone', card(4)]];
+    },
+    hide: ['nav', '.bar>a', '.bar>label:not(.yr)', '.bar>small', '#know>summary'],
+    links: [['4-year plans', '/BIOS102/courses.html'], ['Study for exams', '/BIOS102/exams.html'], ['Behind or anxious? Start here', '/BIOS102/help.html'], ['My week, honestly', '/BIOS102/week.html'], ['My GPA', '/BIOS102/step.html?s=gpa'], ['Summary for my adviser', '/BIOS102/summary.html'], ['BIOS102 home', '/BIOS102/']],
+    start: function () { return has('courses', 'mine') || has('plan', 'done') ? 'week' : 'students'; }
+  });
+})();
+</script>
 <script src="/BIOS102/course/sync.js"></script>
 <script>
 (function () {

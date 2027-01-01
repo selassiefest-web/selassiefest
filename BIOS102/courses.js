@@ -162,6 +162,7 @@
   var box = document.getElementById('plan');
   if (!box) return;
   var who = new URLSearchParams(location.search).get('s') || (load().mine ? 'mine' : 'avery'), find = { q: '', sub: '', ge: '', term: '' }, said = '';
+  function view(v) { if (root.One) root.One.go(v); }
   function student(id) { return S.filter(function (s) { return s.id === id; })[0]; }
   if (who !== 'mine' && !student(who)) who = 'avery';
   function current() {
@@ -212,30 +213,30 @@
 
   function draw() {
     var lv = level(), cur = current(), was = box.querySelector('#look') && box.querySelector('#look').open;
-    var html = (cur && cur.mine ? '' : '<div class="tabs noprint" role="group" aria-label="Where I am"><b>I am a</b>' + [['first', 'First-year student: I began in fall 2026'], ['soph', 'Sophomore: I began in fall 2025']].map(function (x) { return '<button type="button" data-level="' + x[0] + '" aria-pressed="' + (lv === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>') +
-      '<div class="tabs noprint" role="group" aria-label="Whose plan">' + S.map(function (s) { return '<button type="button" data-who="' + s.id + '" aria-pressed="' + (who === s.id) + '">' + s.name + '</button>'; }).join('') + '<button type="button" data-who="mine" aria-pressed="' + (who === 'mine') + '">Build my own</button></div>';
+    var html = (cur && cur.mine ? '' : '<div class="tabs who noprint" role="group" aria-label="Where I am"><b>I am a</b>' + [['first', 'First-year student: I began in fall 2026'], ['soph', 'Sophomore: I began in fall 2025']].map(function (x) { return '<button type="button" data-level="' + x[0] + '" aria-pressed="' + (lv === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>') +
+      '<div class="tabs who noprint" role="group" aria-label="Whose plan">' + S.map(function (s) { return '<button type="button" data-who="' + s.id + '" aria-pressed="' + (who === s.id) + '">' + s.name + '</button>'; }).join('') + '<button type="button" data-who="mine" aria-pressed="' + (who === 'mine') + '">Build my own</button></div>';
     if (cur && cur.s) {
       var s = cur.s, p = cur.p, r = check(cur.at, cur.lang, cur.year, NOW), T = terms(cur.year), big = T.filter(function (k) { return k.charAt(0) !== 'M'; });
       var had = Object.keys(cur.at).reduce(function (n, id) { return n + (num(cur.at[id]) < num(NOW) ? credits(id) : 0); }, 0), sem = big.indexOf(NOW) + 1;
-      html += '<div class="card"><h4>' + s.name + ': ' + esc(s.line) + '</h4><div class="me"><p>' + esc(s.back) + '</p><p><b>Good at:</b> ' + esc(s.good) + '</p><p><b>Hard for me:</b> ' + esc(s.hard) + '</p><p><b>I like:</b> ' + esc(s.like) + '</p><p><b>I do not like:</b> ' + esc(s.not) + '</p>' +
-        '<p><b>I began with:</b> 0 credits' + (s.lang === 'done' ? '; two years of a language in high school' : '') + '</p></div></div>' +
+      html += '<div class="card meet"><h4>' + s.name + ': ' + esc(s.line) + '</h4><div class="me"><p>' + esc(s.back) + '</p><p><b>Good at:</b> ' + esc(s.good) + '</p><p><b>Hard for me:</b> ' + esc(s.hard) + '</p><p><b>I like:</b> ' + esc(s.like) + '</p><p><b>I do not like:</b> ' + esc(s.not) + '</p>' +
+        '<p><b>I began with:</b> 0 credits' + (s.lang === 'done' ? '; two years of a language in high school' : '') + '</p><p><b>Invented.</b> A sample, not official and not a promise. Check your own plan with your adviser.</p></div></div>' +
         '<ol class="road"><li><b>Began</b>Fall ' + p.start + ', 0 credits</li><li><b>Now</b>' + label(NOW) + (sem ? ', semester ' + sem + ' of 8' : '') + '. ' + had + ' credits finished</li><li><b>MCAT</b>' + p.mcat + '</li><li><b>Apply</b>' + p.apply + '</li><li><b>Graduate</b>Spring ' + (p.start + 4) + ', B.S. in Biological Sciences</li><li><b>First year of medical school</b>' + p.med + '</li></ol>' +
-        '<h2>8 semesters, Fall ' + p.start + ' to Spring ' + (p.start + 4) + ' · ' + r.total + ' credits</h2><p>' + s.route + '. ' + r.upper + ' credits are numbered 300 or above; 36 are needed. <button type="button" class="noprint" data-copy="' + s.id + '">Start my own from ' + s.name + '’s plan</button></p>' + cards(cur);
+        '<div class="intro"><h2>8 semesters, Fall ' + p.start + ' to Spring ' + (p.start + 4) + ' · ' + r.total + ' credits</h2><p>' + s.route + '. ' + r.upper + ' credits are numbered 300 or above; 36 are needed. <button type="button" class="noprint" data-copy="' + s.id + '">Start my own from ' + s.name + '’s plan</button></p></div>' + cards(cur);
     } else if (!cur) {
-      html += '<div class="card"><h4>Build my own from every course at UW–Parkside</h4><p>Start from the student most like you, then move, take out or add anything. Or start empty. Your ' + (lv === 'soph' ? 'three finished semesters' : 'finished fall semester') + ' will be there to correct.</p><p>' + S.map(function (s) { return '<button type="button" data-copy="' + s.id + '">' + s.name + ': ' + esc(s.line) + '</button>'; }).join(' ') + ' <button type="button" data-copy="">Start empty</button></p></div>';
+      html += '<div class="card meet"><h4>Build my own from every course at UW–Parkside</h4><p>Start from the student most like you, then move, take out or add anything. Or start empty. Your ' + (lv === 'soph' ? 'three finished semesters' : 'finished fall semester') + ' will be there to correct.</p><p>' + S.map(function (s) { return '<button type="button" data-copy="' + s.id + '">' + s.name + ': ' + esc(s.line) + '</button>'; }).join(' ') + ' <button type="button" data-copy="">Start empty</button></p></div>';
     } else {
       if (terms(cur.year).indexOf(find.term) < 0) find.term = terms(cur.year).indexOf(NOW) < 0 ? 'F' + cur.year : NOW;
       var k = check(cur.at, cur.lang, cur.year, NOW, cur.extra), good = !k.stop.length && !k.gap.length;
-      html += '<h2>My plan: ' + label('F' + cur.year) + ' to ' + label('S' + (cur.year + 4)) + ' · ' + k.total + ' of 120 credits</h2>' +
-        '<p class="noprint"><label>I began in fall <select data-set="start">' + [2024, 2025, 2026, 2027, 2028].map(function (y) { return option(y, String(y), y === cur.year); }).join('') + '</select></label> <label class="in"><input type="checkbox" data-set="lang"' + (cur.lang === 'done' ? ' checked' : '') + '> I had two years of one language in high school, C- or better</label> <label class="in">Other credits I already have <input type="number" data-set="extra" min="0" max="90" value="' + (cur.extra || '') + '"></label></p>' +
-        (num('F' + cur.year) < num(NOW) ? '<p><b>First, make the finished semesters true.</b> Take out what you did not take or did not pass, and add what you did. <label class="in"><input type="checkbox" data-set="ok"' + (cur.mine.ok ? ' checked' : '') + '> These finished semesters are right</label></p>' : '') +
+      html += '<h2 class="tot">My plan: ' + label('F' + cur.year) + ' to ' + label('S' + (cur.year + 4)) + ' · ' + k.total + ' of 120 credits</h2>' +
+        '<p class="noprint setup"><label>I began in fall <select data-set="start">' + [2024, 2025, 2026, 2027, 2028].map(function (y) { return option(y, String(y), y === cur.year); }).join('') + '</select></label> <label class="in"><input type="checkbox" data-set="lang"' + (cur.lang === 'done' ? ' checked' : '') + '> I had two years of one language in high school, C- or better</label> <label class="in">Other credits I already have <input type="number" data-set="extra" min="0" max="90" value="' + (cur.extra || '') + '"></label></p>' +
+        (num('F' + cur.year) < num(NOW) ? '<p class="setup"><b>First, make the finished semesters true.</b> Take out what you did not take or did not pass, and add what you did. <label class="in"><input type="checkbox" data-set="ok"' + (cur.mine.ok ? ' checked' : '') + '> These finished semesters are right</label></p>' : '') +
         '<div class="card" id="checks"><h4>' + (good ? 'Everything the degree and the MCAT need is here' : 'What to fix or add') + '</h4><div role="status">' + (said ? '<p><b>' + esc(said) + '</b></p>' : '') + '</div>' +
         (k.stop.length ? '<p><b>Fix these:</b></p><ul>' + k.stop.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') +
         (k.gap.length ? '<p><b>Still to add:</b></p><ul>' + k.gap.map(function (g) { return '<li>' + esc(g[0]) + (g[2] ? ' <button type="button" class="noprint" data-ge="' + g[2] + '">Show courses that count</button>' : ': ' + esc(g[1])) + '</li>'; }).join('') + '</ul>' : '') +
         (k.mcat ? '<p>MCAT courses finish in <b>' + label(k.mcat) + '</b>. ' + (num(k.mcat) <= num('S' + (cur.year + 3)) ? 'That can fit starting medical school the fall after you graduate.' : 'Plan a year between college and medical school. That is a real plan, and Jordan and Casey do it.') + '</p>' : '') +
         (k.look.length ? '<details id="look"' + (was ? ' open' : '') + '><summary>Check these yourself (' + k.look.length + ')</summary><ul>' + k.look.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></details>' : '') + '</div>' +
         '<div class="card noprint" id="finder"><h4>Find any course</h4><p class="ask"><label>Word or number <input type="search" id="q" value="' + esc(find.q) + '" placeholder="for example ethics"></label> <label>Subject <select data-find="sub">' + option('', 'All subjects', !find.sub) + Object.keys(cat.subjects).sort(function (a, b) { return cat.subjects[a] < cat.subjects[b] ? -1 : 1; }).map(function (x) { return option(x, cat.subjects[x] + ' (' + x + ')', find.sub === x); }).join('') + '</select></label> <label>Counts for <select data-find="ge">' + option('', 'Anything', !find.ge) + GE.map(function (g) { return option(g[0], g[1], find.ge === g[0]); }).join('') + '</select></label> <label>Add to <select data-find="term">' + terms(cur.year).map(function (t) { return option(t, label(t), t === find.term); }).join('') + '</select></label> <label class="in"><input type="checkbox" data-find="fit"' + (find.fit ? ' checked' : '') + '> Hide courses not offered that term</label></p><div id="hits">' + results(cur) + '</div></div>' +
-        cards(cur) + '<p class="noprint"><button type="button" data-redo="1">Start over from another student</button></p>';
+        cards(cur) + '<p class="noprint setup"><button type="button" data-redo="1">Start over from another student</button></p>';
     }
     box.innerHTML = html;
     if (root.WeekPlan) root.WeekPlan.draw(cur ? { terms: list(cur).filter(function (t) { return t.ids.length && num(t.key) >= num(NOW); }), student: cur.s, mine: !!cur.mine } : null);
@@ -247,8 +248,8 @@
     var b = e.target.closest('button'); if (!b) return;
     var g = function (n) { return b.getAttribute('data-' + n); };
     if (g('level')) { var lv = load(); lv.level = g('level'); save(lv); said = ''; draw(); focus('[data-level="' + lv.level + '"]'); }
-    else if (g('who')) { who = g('who'); said = ''; history.replaceState(null, '', '?s=' + who); draw(); focus('[data-who="' + who + '"]'); }
-    else if (g('week')) root.WeekPlan.show(g('week'));
+    else if (g('who')) { who = g('who'); said = ''; history.replaceState(null, '', '?s=' + who); draw(); view(who === 'mine' && load().mine ? 'setup' : 'meet'); focus('[data-who="' + who + '"]'); }
+    else if (g('week')) { view('week'); root.WeekPlan.show(g('week')); }
     else if (g('copy') !== null) {
       var s = student(g('copy')), old = load().mine;
       if (old && s && !b.hasAttribute('data-sure')) { b.setAttribute('data-sure', '1'); b.textContent = 'This replaces my own plan. Tap again to do it'; return; }
@@ -261,11 +262,11 @@
         if (s) Object.keys(p.at).forEach(function (id) { at[id] = p.at[id]; });
         v.mine = { from: s ? s.id : 'empty', start: level() === 'soph' ? 2025 : 2026, lang: s ? s.lang : 'no', extra: 0, ok: 0, at: at };
       });
-      focus('[data-who="mine"]'); box.scrollIntoView();
+      view('setup'); focus('[data-who="mine"]'); box.scrollIntoView();
     } else if (g('put')) { var id = g('put'); said = id + ' added to ' + label(find.term) + '.'; change(function (m) { m.at[id] = find.term; }); focus('#q'); }
-    else if (g('add')) { find.term = g('add'); draw(); box.querySelector('#finder').scrollIntoView(); focus('#q'); }
-    else if (g('ge')) { find.ge = g('ge'); find.q = ''; find.sub = ''; draw(); box.querySelector('#finder').scrollIntoView(); focus('[data-find="ge"]'); }
-    else if (g('redo')) { who = 'avery'; said = ''; draw(); box.scrollIntoView(); focus('[data-who="avery"]'); }
+    else if (g('add')) { find.term = g('add'); draw(); view('find'); box.querySelector('#finder').scrollIntoView(); focus('#q'); }
+    else if (g('ge')) { find.ge = g('ge'); find.q = ''; find.sub = ''; draw(); view('find'); box.querySelector('#finder').scrollIntoView(); focus('[data-find="ge"]'); }
+    else if (g('redo')) { who = 'avery'; said = ''; draw(); view('meet'); box.scrollIntoView(); focus('[data-who="avery"]'); }
   });
   box.addEventListener('input', function (e) { if (e.target.id === 'q') { find.q = e.target.value; box.querySelector('#hits').innerHTML = results(current()); } });
   box.addEventListener('change', function (e) {

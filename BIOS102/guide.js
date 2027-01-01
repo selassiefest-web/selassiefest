@@ -5,7 +5,7 @@
   'use strict';
   var box = document.getElementById('guide');
   if (!box) return;
-  var KEY = 'bios102v2.plan', whole = false;
+  var KEY = 'bios102v2.plan';
   var GOALS = { md: 'Doctor (MD or DO)', dent: 'Dentist', pharm: 'Pharmacist', pa: 'Physician Assistant', sci: 'Basic science researcher', unsure: 'Not sure yet' };
   var UWP = 'https://www.uwp.edu/learn/programs/';
   // the UW–Parkside page that lists the adviser's address; the address itself is not kept here
@@ -119,20 +119,15 @@
 
   function draw(focus) {
     var p = load(KEY), n = Math.min(Math.max(+p.step || 0, 0), 7), done = !!p.done;
-    document.body.classList.toggle('guiding', !done && !whole);
-    if (done && !whole) {
+    if (done) {
       box.innerHTML = '<div class="card"><h3 id="guideTitle" tabindex="-1">My goals and next steps</h3><p>' + (p.s1 ? 'This term: <b>' + esc(p.s1) + '</b>' : 'Your plan is saved.') + '</p><div class="links noprint"><button type="button" data-do="edit">Change my answers</button><a href="/BIOS102/summary.html">My one page</a></div></div>';
       if (focus) el('guideTitle').focus();
-      return;
-    }
-    if (!done && whole) {
-      box.innerHTML = '<div class="card"><h3>My goals and next steps</h3><div class="links noprint"><button type="button" data-do="back-in">Back to step ' + (n + 1) + ' of 8</button></div></div>';
       return;
     }
     box.innerHTML = '<div class="card"><h3 id="guideTitle" tabindex="-1">Step ' + (n + 1) + ' of 8 · ' + TITLES[n] + '</h3><p class="small">Saves as you go. Stopping partway is fine.</p>' +
       '<div class="gbody">' + body(n, p) + '</div><div class="links noprint">' + (n ? '<button type="button" data-do="prev">‹ Back</button>' : '') +
       '<button type="button" class="go" data-do="next">' + (n === 7 ? 'Finish' : 'Next ›') + '</button></div>' +
-      '<p class="small noprint"><a href="/BIOS102/help.html">Stuck or anxious? Start here</a> · <button type="button" class="plain" data-do="whole">See my whole path</button> · <a href="/BIOS102/">BIOS102 home</a></p></div>';
+      '<p class="small noprint"><a href="/BIOS102/help.html">Stuck or anxious? Start here</a> · <a href="/BIOS102/">BIOS102 home</a></p></div>';
     if (focus) el('guideTitle').focus();
     if (n === 3 || n === 5) fromPlan(n);
   }
@@ -175,8 +170,6 @@
       if (n >= 7) finish(); else keep('step', n + 1);
     }
     if (what === 'prev') keep('step', Math.max(n - 1, 0));
-    if (what === 'whole') whole = true;
-    if (what === 'back-in') whole = false;
     if (what === 'edit') { keep('done', 0); keep('step', 0); }
     draw(what === 'next' || what === 'prev' || what === 'edit');
   });
@@ -189,8 +182,7 @@
     '#guide input,#guide select{font-weight:400}#guide ::placeholder{color:#5b6b62!important;font-style:italic;opacity:1!important}#guide .gbody>p,#guide details{margin:6px 10px}#guide details{border:1px solid #d8ccb4;border-radius:8px;padding:2px 10px}#guide summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}#guide details p{margin:4px 0}' +
     '#guide ul{list-style:disc;padding-left:18px}#guide li{padding:2px 0}#guide h4{margin:8px 10px 2px}#guide .small{font-size:1rem;color:#4b5a52}#guide .links{margin-top:8px}' +
     '#guide .links [aria-pressed="true"],#guide .links .go{background:#1b4d3e;color:#fffcf6}#guide .plain{border:0;background:none;text-decoration:underline;padding:0}' +
-    '#guide .now{border:2px solid #a24b28;border-radius:8px;padding:6px 8px}' +
-    'body.guiding .bar>label,body.guiding .bar>a:not(#planChip):not(#examChip),body.guiding .bar>small,body.guiding main>.sec:not(#fyHead),body.guiding #road,body.guiding #nowCard,body.guiding .board,body.guiding main>.noprint,body.guiding nav{display:none!important}';
+    '#guide .now{border:2px solid #a24b28;border-radius:8px;padding:6px 8px}';
   document.head.appendChild(css);
   // a step page, another tab or the account may have changed something
   window.addEventListener('pageshow', function () { draw(); });

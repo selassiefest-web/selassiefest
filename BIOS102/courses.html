@@ -81,15 +81,16 @@ label.in input{width:20px;height:20px;margin:0}
 @media (max-width:1000px){.wkgrid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}}
 @media (max-width:560px){.wkgrid{grid-template-columns:minmax(0,1fr)}}
 @media print{.printonly{display:block}html,body{background:#fff}.noprint,nav,#fit-fill,#bios-search-float{display:none!important}.card{break-inside:avoid}}
+body[data-one] .years{display:block}
 </style>
 </head>
 <body>
 <main>
 <div class="bar"><a href="/BIOS102/path.html">← My Path</a><h1>My 4-year schedule</h1><a href="#week">My week ↓</a></div>
-<p class="warn"><b>Five invented students. Same start: 0 credits, and all in BIOS 102 this spring. Same finish: a biology degree, the MCAT and the first year of medical school.</b> Different people, different roads. Find the one most like you, then build your own from every course at UW–Parkside. These are samples, not official, and nobody is promised a place in medical school. Check your plan with your adviser before you register.</p>
+<p class="warn" id="about"><b>Five invented students. Same start: 0 credits, and all in BIOS 102 this spring. Same finish: a biology degree, the MCAT and the first year of medical school.</b> Different people, different roads. Find the one most like you, then build your own from every course at UW–Parkside. These are samples, not official, and nobody is promised a place in medical school. Check your plan with your adviser before you register.</p>
 <div id="plan" class="sp"></div>
 <div id="week" class="sp"></div>
-<p>Built from the UW–Parkside 2026–2027 catalog, read Dec 31, 2026: <a href="https://catalog.uwp.edu/programs/biological-sciences/biological-sciences-major/" target="_blank" rel="noopener">the major and the 120-credit rule</a>, <a href="https://catalog.uwp.edu/policies/" target="_blank" rel="noopener">general education and language rules</a>, <a href="https://catalog.uwp.edu/programs/general-education-program/" target="_blank" rel="noopener">courses that count for general education</a>, <a href="https://catalog.uwp.edu/course-descriptions/" target="_blank" rel="noopener">prerequisites and terms</a>, the <a href="https://www.uwp.edu/learn/programs/premedicine/" target="_blank" rel="noopener">pre-medicine course list</a>, the <a href="https://www.uwp.edu/live/offices/registrars-office/academic-calendar/" target="_blank" rel="noopener">academic calendar</a> and, for the MCAT, the <a href="https://students-residents.aamc.org/whats-mcat-exam/publication-chapters/whats-mcat-exam" target="_blank" rel="noopener">AAMC</a>. The degree is the Biological Sciences major with the Pre-Health Professions concentration. Courses, terms and test dates can change.</p>
+<p id="sources">Built from the UW–Parkside 2026–2027 catalog, read Dec 31, 2026: <a href="https://catalog.uwp.edu/programs/biological-sciences/biological-sciences-major/" target="_blank" rel="noopener">the major and the 120-credit rule</a>, <a href="https://catalog.uwp.edu/policies/" target="_blank" rel="noopener">general education and language rules</a>, <a href="https://catalog.uwp.edu/programs/general-education-program/" target="_blank" rel="noopener">courses that count for general education</a>, <a href="https://catalog.uwp.edu/course-descriptions/" target="_blank" rel="noopener">prerequisites and terms</a>, the <a href="https://www.uwp.edu/learn/programs/premedicine/" target="_blank" rel="noopener">pre-medicine course list</a>, the <a href="https://www.uwp.edu/live/offices/registrars-office/academic-calendar/" target="_blank" rel="noopener">academic calendar</a> and, for the MCAT, the <a href="https://students-residents.aamc.org/whats-mcat-exam/publication-chapters/whats-mcat-exam" target="_blank" rel="noopener">AAMC</a>. The degree is the Biological Sciences major with the Pre-Health Professions concentration. Courses, terms and test dates can change.</p>
 </main>
 <script src="/assets/js/supabase-client.js"></script>
 <script src="/BIOS102/js/data.js"></script>
@@ -97,7 +98,21 @@ label.in input{width:20px;height:20px;margin:0}
 <script src="/BIOS102/catalog.js?v=1"></script>
 <script src="/BIOS102/students.js?v=2"></script>
 <script src="/BIOS102/week-plan.js?v=3"></script>
-<script src="/BIOS102/courses.js?v=8"></script>
+<script src="/BIOS102/courses.js?v=9"></script>
+<script src="/BIOS102/one.js?v=1"></script>
+<script>
+One.setup({
+  views: function () {
+    var years = [1, 2, 3, 4].map(function (n) { return ['year' + n, 'Year ' + n, ['#plan .year:nth-child(' + n + ')']]; }), mine = document.querySelector('#plan .tot');
+    return (mine ? [['setup', 'Where I started', ['#plan .who', '#plan .setup']], ['fix', 'What to fix or add', ['#plan .tot', '#checks']], ['find', 'Find a course', ['#finder']]]
+      : [['meet', document.querySelector('#plan .road') ? 'Meet the student' : 'Build my own', ['#plan .who', '#plan .meet', '#plan .intro']], ['dates', 'The big dates', ['#plan .road']]])
+      .concat(years, [['week', 'A week', ['#week']], ['about', 'About these plans', ['#about', '#sources']]]);
+  },
+  hide: ['nav', '.bar a[href="#week"]'],
+  links: [['My Path', '/BIOS102/path.html'], ['Summary for my adviser', '/BIOS102/summary.html']],
+  start: function () { var ok = document.querySelector('#plan [data-set=ok]'); return !document.querySelector('#plan .tot') ? 'meet' : ok && !ok.checked ? 'setup' : 'fix'; }
+});
+</script>
 <script src="/BIOS102/course/sync.js"></script>
 <script>BIOS.requireSession();</script>
 <script src="/BIOS102/course/fit.js"></script>

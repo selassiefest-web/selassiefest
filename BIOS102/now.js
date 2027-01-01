@@ -98,9 +98,9 @@
     try { items = window.MyPath.items(); } catch (e) { return; }
     if (!items || !items.forEach) return;
     items = course.concat(items);
-    var p = pick(items), list = p.list.slice(0, p.behind && !more ? 1 : 2);
+    var p = pick(items), single = p.behind || !!window.One && window.One.on(), list = p.list.slice(0, single && !more ? 1 : 2);
     box.innerHTML = '<div class="card"><h3>This week</h3>' + (list.length
-      ? '<ul>' + list.map(row).join('') + '</ul>' + (p.behind && !more && p.list.length > 1 ? '<div class="links noprint"><button type="button" data-do="more">Show more</button></div>' : '')
+      ? '<ul>' + list.map(row).join('') + '</ul>' + (single && !more && p.list.length > 1 ? '<div class="links noprint"><button type="button" data-do="more">Show more</button></div>' : '')
       : '<p>Nothing needs doing this week.</p>') + away(items) + '</div>';
     // the saved step is on this card, so "My next step" below does not repeat it
     var card = document.getElementById('nextCard');
@@ -176,10 +176,11 @@
   css.textContent = '#nowCard{margin-top:8px}#nowCard:empty{display:none}#nowCard .card{border:2px solid #1b4d3e}' +
     '#nowCard ul{margin-bottom:8px}#nowCard li{border-top:1px solid #ece3d0;padding:5px 0}#nowCard li:first-child{border:0}' +
     '#nowCard li.main>p>b{font-size:1.1rem}#nowCard .why{color:#5b6b62;margin:2px 0 4px}#nowCard .card .links{margin-top:0}#nowCard li .links{margin-bottom:0}#nowCard li{overflow-wrap:anywhere}' +
-    '@media screen{#nextCard.inweek #nextShow>p,#nextCard.inweek #nextShow>.cal{display:none}#nextCard.inweek #nextShow::before{content:"Shown above, under This week.";display:block;margin-bottom:4px}}';
+    '@media screen{body:not([data-one]) #nextCard.inweek #nextShow>p,body:not([data-one]) #nextCard.inweek #nextShow>.cal{display:none}body:not([data-one]) #nextCard.inweek #nextShow::before{content:"Shown above, under This week.";display:block;margin-bottom:4px}}';
   document.head.appendChild(css);
   window.addEventListener('mypath-draw', draw);
   window.addEventListener('bios-log', draw);
+  window.addEventListener('one', draw);
   document.addEventListener('DOMContentLoaded', plan);
   window.addEventListener('pageshow', function (e) { if (e.persisted) plan(); });
   draw();
