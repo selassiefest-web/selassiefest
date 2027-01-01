@@ -234,11 +234,7 @@
         tried: function () { var p = d.pad || {}, pp = d.paper || {}; return !!(p.base || (p.items || []).length || (pp.ticks || []).some(Boolean) || pp.photo); },
         pictures: function () { return p ? '<div class="refpics">' + figures(p, s) + '</div>' : ''; },
         aim: s.noDraw || !s.labels.length ? '' : 'find, sketch and label: ' + s.labels.join(', ') + '.',
-        chi: function (el) {
-          el.innerHTML = extras();
-          el.querySelectorAll('[data-val]').forEach(function (c) { c.oninput = function () { S.val[c.dataset.val] = c.value; save(n); chi(); }; });
-          chi();
-        },
+        chi: function (el) { window.ChiSteps(el, { tests: W.chi, val: S.val, save: function () { save(n); } }); },
         // a step that names a Post-Lab card (r5, p2) sends that card back; any other step sends its own
         miss: function (id) { missed({ w: n, id: /^[wpr]\d+$/.test(id) ? id : 'b.' + s.code + '.' + id }); }, finish: function () { navStations(i); } });
     }

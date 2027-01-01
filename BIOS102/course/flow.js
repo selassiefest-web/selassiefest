@@ -98,7 +98,7 @@
       if (x.type === 'table') return quote(x.say, x.page) + '<div class="tblwrap"><table><tr><th>' + esc(x.corner || '') + '</th>' + x.cols.map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('') + '</tr>' + x.rows.map(function (r, a) {
         return '<tr><th>' + esc(r) + '</th>' + x.cols.map(function (c, b) { var cell = key + '.' + a + '-' + b; return '<td><input type="text" data-cell="' + cell + '" value="' + esc(S.ans[cell] || '') + '" aria-label="' + esc(r + ', ' + c) + '"></td>'; }).join('') + '</tr>';
       }).join('') + '</table></div><p><button type="button" class="go" data-did>Next</button></p>';
-      if (x.type === 'chi') return quote(x.say, x.page) + '<div id="chihost"></div><p><button type="button" class="go" data-did>Next</button></p>';
+      if (x.type === 'chi') return '<div id="chihost"></div><p><button type="button" class="go" data-did>Chi-square done: next part</button></p>';
       if (x.type === 'timer') return quote(x.say, x.page) + '<p class="wpick">' + x.times.map(function (t, k) { return '<button type="button" data-timer="' + k + '">' + esc(t[0]) + ': ' + t[1] + ' min</button>'; }).join('') + '</p><p class="q" data-clock role="timer"></p><p><button type="button" class="go" data-did>Next</button></p>';
       if (x.type === 'coach') return '<div id="coachhost"></div><p><button type="button" class="go" data-did>Next</button></p>';
       if (x.type === 'must') return '<div id="musthost"></div><p><button type="button" class="go" data-did>Next</button></p>';
