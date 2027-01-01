@@ -27,7 +27,8 @@
   // ---- cards ----
   function cardsFor(w, s) {
     var X = WEEKS[w - 1];
-    if (s === 'pre') return X.words.map(function (x, i) { return { w: w, id: 'w' + i, word: x[0], clue: x[1] }; }).concat(X.pre.map(function (x, i) { return { w: w, id: 'p' + i, q: x[0], a: x[1] }; }));
+    var k = 0; // a question added later carries its own id (x[2]), so saved progress stays on its question
+    if (s === 'pre') return X.words.map(function (x, i) { return { w: w, id: 'w' + i, word: x[0], clue: x[1] }; }).concat(X.pre.map(function (x, i) { return { w: w, id: x[2] || 'p' + k++, q: x[0], a: x[1] }; }));
     return X.post.map(function (x, i) { return { w: w, id: 'r' + i, q: x[0], a: x[1] }; });
   }
   function isDue(c) { var S = store(c.w), d = S.done[c.id]; return !!S.again[c.id] || (!!d && (d.due || 0) <= Date.now()); }
