@@ -156,7 +156,7 @@
       if (x.id === 'counts') {
         var how = tip(s.fixed ? ['<b>O = observed.</b> These are the real counts. Nothing is calculated yet.'] : ['<b>O = observed.</b> The real counts. Nothing is calculated yet.', 'Use the <b>class data</b>: add every group\'s isopods in the same chamber, then type that number here.']);
         if (s.fixed) return how + '<p class="q">Observed (O) is what was counted.</p><ul><li>Small females mated: <b>11</b></li><li>Large females mated: <b>23</b></li></ul>';
-        return how + '<div data-pool></div><p class="q">3. Class totals (your observed numbers).</p>' + s.cats.map(function (c, j) { return '<label class="line"><span>' + esc(c) + '</span><input type="text" inputmode="numeric" autocomplete="off" data-count="' + j + '" value="' + esc(counts(s)[j]) + '"></label>'; }).join('');
+        return how + '<div data-pool></div><p class="q">Class totals (your observed numbers).</p>' + s.cats.map(function (c, j) { return '<label class="line"><span>' + esc(c) + '</span><input type="text" inputmode="numeric" autocomplete="off" data-count="' + j + '" value="' + esc(counts(s)[j]) + '"></label>'; }).join('');
       }
       var F = figures(s), w = wants(s, F, x);
       if (w) {
