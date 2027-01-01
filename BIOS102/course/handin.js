@@ -1,6 +1,6 @@
 /* Write-up hand-in. The worksheet page calls HandIn({host, week, collect}); the instructor page uses WriteUp.html and WriteUp.when.
    Signed in: the hand-in is a copy kept on the account, so it shows on any device the student signs in on.
-   Not signed in: the write-up downloads as a text file, which the student uploads to Canvas. */
+   Not signed in: the write-up downloads as a text file. */
 (function () {
   'use strict';
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -29,9 +29,9 @@
   }
   window.WriteUp = { html: html, when: when, esc: esc };
 
-  function forCanvas(o) {
+  function forTalk(o) {
     var host = o.host, sure = false;
-    host.innerHTML = '<p><button type="button" class="go" data-file>Download for Canvas</button></p><p>Upload the file to your Canvas assignment. Your writing stays on this device.</p><p class="say" role="status"></p>';
+    host.innerHTML = '<p><button type="button" class="go" data-file>Download my copy</button></p><p>There is nothing to hand in. Be ready to talk about it in lab. Your writing stays on this device.</p><p class="say" role="status"></p>';
     host.querySelector('[data-file]').onclick = function () {
       var doc = o.collect(), fields = [], status = host.querySelector('.say');
       doc.sections.forEach(function (s) { fields = fields.concat(s.fields || []); });
@@ -42,7 +42,7 @@
       a.href = URL.createObjectURL(new Blob([text(doc, o.week)], { type: 'text/plain' })); a.download = 'bios102-week-' + o.week + '-write-up.txt';
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
-      sure = false; status.textContent = 'Downloaded. Now upload it in Canvas.';
+      sure = false; status.textContent = 'Downloaded.';
     };
   }
 
@@ -50,7 +50,7 @@
     var me;
     try { me = JSON.parse(localStorage.getItem('bios102_session') || 'null'); } catch (e) { me = null; }
     var host = o.host, sure = false;
-    if (!me || !me.sessionToken) return forCanvas(o);
+    if (!me || !me.sessionToken) return forTalk(o);
     function rpc(fn, args) { args.p_session = me.sessionToken; args.p_week = o.week; return window.sfSupabase.bios102Rpc(fn, args); }
     function draw(r, say) {
       var done = r && r.status === 'done';
