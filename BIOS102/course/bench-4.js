@@ -58,9 +58,12 @@
   BK.week(5, '55–64', [
     ['Psilotum', [
       st('A1a', 'A1a. Psilotum plant', 55, 'Find the living Psilotum and sketch below.', ['Forking aerial stems'], ['Before you look: will you find leaves?', YN], {
-        t: [{ type: 'ask', id: 'lignin', head: 'Growing tall', q: 'Vascular plants can grow tall because they make a strong structural compound. What is it, and which part of the cell is it in?',
-          check: '~6a360b0575',
-          key: ['~dca49d8858~55'] }] }),
+        t: [{ type: 'ask', id: 'lignin', head: 'Growing tall', q: 'Vascular plants can grow tall because they make a strong structural compound. What is it?',
+          check: '~abc14bdf68',
+          key: ['~9db1cb6140~55'] },
+          { type: 'ask', id: 'ligninb', head: 'Where lignin is', q: 'Which part of a plant cell is lignin in?',
+          check: '~c96764adf2',
+          key: ['~30615aafc1~55'] }] }),
       st('A1b', 'A1b. Psilotum rhizome', 56, 'Psilotum rhizome, x.s. (observe using 4X objective to see entire stem but use 10X objective to see the core of vascular tissues). Make a circular shape of the outside, sketch the entire center core but just sketch a wedge of the cortex.', ['Epidermis', 'Cortex region (region between epidermis and vascular tissue core; use a bracket)', 'Parenchyma cells (contain starch)', 'Xylem (chain of reddish cells in very center)', 'Phloem (greenish cells surrounding xylem)'], ['Before you look: which tissue is in the very center?', ['Xylem', 'Phloem', 'Cortex']]),
       st('A1d', 'A1d. Psilotum sporangia', 56, 'Psilotum sporanges, l.s. (observe using 4X objective)', ['Stem', 'Sporangia', 'Spores (undergoing meiosis)'], ['Before you look: are the sporangia in a cone?', YN])]],
     ['Lycopodium', [
@@ -121,22 +124,25 @@
       st('IIA1', 'IIA1. Lily flower', 71, 'Genus Lilium - - make a large sketch of the flower', ['Pistil (use a bracket)', 'Stigma', 'Style', 'Ovary', 'Stamen (use a bracket)', 'Filament', 'Anther'], ['Before you look: which part makes the pollen?', ['Anther', 'Stigma', 'Ovary']]),
       st('IIA2', 'IIA2. Geranium flower', 71, 'Geranium flower - - view this small flower with the stereomicroscope on demonstration.', ['Pistil (use a bracket)', 'Stigma', 'Style', 'Ovary', 'Stamen (use a bracket)', 'Filament', 'Anther'], ['Before you look: monocot or dicot?', MD]),
       { c: 'MD', n: 'Monocot or dicot?', p: 72, a: [['Use the flowers as a clue', 'In order to predict whether a plant is a monocot or dicot, flowers can provide a clue; consult the textbook for the general rule of what types of flowers monocots and dicots usually have (Ch 30, pg 649; Fig 30.16 for reference)', 'I checked the rule']],
-        q: [['Geranium', 'Is the geranium a monocot or a dicot plant? Explain how you decided:', ''], ['Lily', 'Is the lily a monocot or a dicot plant? Explain how you decided:', ''], ['Apple blossom', 'Is the apple blossom (model) a monocot or a dicot plant? Explain how you decided:', '']],
+        q: [['Geranium', 'Is the geranium a monocot or a dicot plant?', ''], ['Geranium: why', 'How did you decide which group the geranium belongs to?', '', 0, 'geraniumwhy'], ['Lily', 'Is the lily a monocot or a dicot plant?', ''], ['Lily: why', 'How did you decide which group the lily belongs to?', '', 0, 'lilywhy'], ['Apple blossom', 'Is the apple blossom (model) a monocot or a dicot plant?', ''], ['Apple blossom: why', 'How did you decide which group the apple blossom (model) belongs to?', '', 0, 'applewhy']],
         t: [] }]],
     ['Pollen and ovary', [
       st('IIB1', 'IIB1. Lilium anther', 72, 'Lilium anther, x.s. View and sketch whole anther using 4x objective; view and sketch pollen grain using either 10x or 40x objective. *Note that slide includes four-chambered anthers surrounding a stigma in the middle. Choose one of the anthers to draw.', ['Whole anther (bracket) (tot mag: 40x)', 'Pollen grains', 'Pollen grain (tot mag: 100x or 400x)'], ['Before you look: how many chambers does one anther have?', ['Two', 'Four', 'Six']]),
       st('IIB2', 'IIB2. Pollen tube', 72, 'Pollen grain with growing pollen tube (on demonstration microscope). The pollen grain contains three nuclei (one tube nucleus and two sperm nuclei). The tube nucleus is not visible in this slide as it has already made the tube and disintegrated.', ['Two sperm nuclei (traveling down the tube—may still see sperm nucleus from tube nucleus)'], ['Before you look: how many sperm nuclei travel down the tube?', ['One', 'Two']]),
       st('IIB6', 'IIB6. Ovary and embryo sac', 73, 'This is a section through the female flower part called the ovary which contains the ovules where the female gametophytes will form. The mature female gametophyte is called the embryo sac and contains 8 haploid nuclei (although only 6 of these nuclei are visible on this slide). Sketch at total magnification of 400X.', ['Egg nuclei (use bracket)'], ['Before you look: how many nuclei are in a mature embryo sac?', ['1', '6', '8']], {
-        t: [{ type: 'ask', id: 'nuclei', head: 'Name the nuclei', q: 'Turn to the Angiosperm Life Cycle on lab manual page 78. Name the nuclei in the embryo sac. Which ones sit beside the egg, near the micropyle?',
+        t: [{ type: 'ask', id: 'nuclei', head: 'Name the nuclei', q: 'Turn to the Angiosperm Life Cycle on lab manual page 78. Name the nuclei in the embryo sac.',
           check: '~e484023d82',
-          key: ['~001080603b~78'] }] })]],
+          key: ['~d8dc86619c~78'] },
+          { type: 'ask', id: 'nucleib', head: 'Beside the egg', q: 'In the embryo sac, which nuclei sit beside the egg, near the micropyle?',
+          check: '~ece7af23f3',
+          key: ['~d784b0f539~78'] }] })]],
     ['Bean seed', [
       { c: 'FR', n: 'Fruits on display', p: 73, g: ['Before you look: what is the fruit of a bean plant?', ['The pod', 'The bean seed', 'The flower']],
         a: [['Look at the fruits', 'The surrounding ovary wall enlarges and forms the fruit. Fruit types are numerous (some on display); in the case of the bean, the pod is the fruit and for the peanut, the outer shell is the fruit.', 'I have looked at them']] },
       st('IIC1', 'IIC1. Bean, outside', 73, 'Bean seed anatomy - - external features', ['Seed coat', 'Hilum (white scar)', 'Micropyle (tiny hole ABOVE hilum)'], ['Before you look: what made the white scar?', ['Where the seed was attached', 'Where the pollen landed']], {
         a: [['Set up', 'Locate the demonstration stereomicroscopes to examine the bean and peanut seeds.', 'I have the seed in view']] }),
       st('IIC2', 'IIC2. Bean, inside', 73, 'Bean seed - - internal view', ['Cotyledons (within each half)', 'Radicle', 'Plumule'], ['Before you look: which part becomes the root?', ['Radicle', 'Plumule', 'Cotyledon']], {
-        q: [['Bean', 'Are the bean and the peanut seed monocots or dicots? Bean. Explain how you decided.', '~d13d290b6a', 73], ['Peanut', 'Peanut. Explain how you decided.', '', 73]] }),
+        q: [['Bean', 'Is the bean seed a monocot or a dicot?', '~333dd4f2a4', 73], ['Bean: why', 'What did you see in the bean seed that shows its group?', '~f654ef15ee', 73, 'beanwhy'], ['Peanut', 'Is the peanut seed a monocot or a dicot?', '', 73], ['Peanut: why', 'What did you see in the peanut seed that shows its group?', '', 73, 'peanutwhy']] }),
       R('R2', 'Review: angiosperms', 74, [
         ['What specific part of the stamen contains microsporangia in which microspores become pollen grains at maturity?', '~67728810a8', '71 and 72'], ['What specific part of the pistil contains the ovules where the embryo sacs form?', '~5635c4e507', 73],
         ['What is considered the male gametophyte? What is considered the female gametophyte?', '~da8defe643', '72 and 73'],

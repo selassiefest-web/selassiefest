@@ -48,7 +48,7 @@
     ['Mushroom', [{ c: '2', n: 'Agaricus mushroom', p: 33, g: ['Before you look: is the mushroom you eat the whole organism?'],
       a: [['Get one', 'Locate the common edible mushroom.', 'I have it']],
       d: 'Sketch this organism below.', l: ['Fruiting body (indicate with a bracket)', 'Cap', 'Gills', 'Spores (not visible, but indicate where they are located)', 'Stalk'],
-      q: [['Not the whole organism', 'Why is the mushroom that we eat NOT the entire organism? Explain your answer.', '']] }]],
+      q: [['Not the whole organism', 'Why is the mushroom that we eat NOT the entire organism?', '']] }]],
     ['Lichens', [
       { c: '3A', n: 'Lichen', p: 34, g: ['Before you look: is a lichen one organism?', ['One', 'A partnership of two']],
         a: [['Go to the dissection microscope', 'View the lichen specimen under the dissection microscope.', 'I am looking at it']],

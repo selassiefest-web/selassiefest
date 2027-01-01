@@ -59,7 +59,7 @@
         ['Describe the nervous system in Hydra.', '~9aa716259d', 86]], [91, 6])]],
     ['Film worksheet', [{ c: 'FILM', n: '“Shape of Life”: Cnidaria', p: 92, note: 'Check your answer against the film. Saved in My Sheet.',
       a: [['Read first, then watch', '“Shape of Life” Movie Worksheet: Phylum Cnidaria', 'Start the film']],
-      q: [['1', 'The first animal phyla to do movement was Cnidaria. (TRUE or FALSE)?'], ['2', 'A medusa form of a Cnidaria is (FREE-FLOATING or STATIONARY) whereas a polyp form of a Cnidarian is (FREE-FLOATING or STATIONARY)'],
+      q: [['1', 'The first animal phyla to do movement was Cnidaria. (TRUE or FALSE)?'], ['2', 'A medusa form of a Cnidarian is (FREE-FLOATING or STATIONARY)'], ['2, polyp', 'A polyp form of a Cnidarian is (FREE-FLOATING or STATIONARY)', '', 0, 'q2polyp'],
         ['3', 'What are the structures that Cnidarian have that allow them to contract/constrict their muscles?'], ['4', 'Cnidarians were the first animals to develop ______ that could reach out and perceive the world.'],
         ['5', 'The Cnidarian, Praya is made up of the two basic shapes-medusa and polyp. (TRUE or FALSE)?'], ['6', 'Animals don’t have to be near the predator/prey/competitor to release their nematocysts. (TRUE or FALSE)?'],
         ['7', 'How many sets of muscles do Cnidarian have?'], ['8', 'Cnidarians were the first animals to swim in the ocean? (TRUE or FALSE)?'],
@@ -75,7 +75,7 @@
       { c: 'A1a', n: 'A1a. Living Planaria', p: 95, g: ['Before you watch: will it move faster with the light on or off?', ['Light on', 'Light off']],
         a: [['Get one', 'With your partner, obtain a living Dugesia (Planaria) in a Petri dish and take it back to your desk.', 'It is at my desk'], ['Watch it move', 'Using the dissecting microscope, notice their morphology and how they move by positioning the animal in the center of the dish and following its movement.', 'I watched it move']],
         d: 'Next, make a sketch of this animal.', l: ['Eyespots', 'Auricles (lateral lobes of head)', 'Pharynx region (bracket)'],
-        q: [['1. Movement', 'Describe how does the Planaria moves.'], ['2. Light', 'Does it move faster or slower with the light on? (circle one). What is a possible reason for this?'], ['4. Feeding', 'Finally put a pinch of boiled egg in with the Planaria. Does it eat? If so, describe the feeding process.']],
+        q: [['1. Movement', 'Describe how does the Planaria moves.'], ['2. Light', 'Does it move faster or slower with the light on? (circle one).'], ['2. Light: why', 'What is a possible reason the light changed how the Planaria moved?', '', 0, 'q2why'], ['4. Feeding', 'Finally put a pinch of boiled egg in with the Planaria. Does it eat?'], ['4. Feeding: how', 'If your Planaria ate the egg, how did it feed?', '', 0, 'q3how']],
         t: [{ type: 'act', head: 'Return it', say: 'When done with this section, please return the Planaria to the appropriate jar labeled “Used Planaria.”', btn: 'Planaria returned' }] },
       st('A1b', 'A1b. Stained Planaria', 96, 'Use a stereoscope to examine a slide of a Planaria, w.m. which has been stained to show the branches of the gastrovascular cavity (GVC).', ['Head region (use a bracket)', 'Eye spots', 'Branches of GVC', 'Auricle', 'Pharynx region (bracket)', 'Mouth opening'], ['Before you look: is the mouth on the head?', YN])]],
     ['Tapeworms', [
@@ -95,17 +95,26 @@
     ['Roundworms', [
       st('B1', 'B1. Trichinella', 99, 'Trichinella - causes trichinosis; the larvae are encysted in skeletal muscle. Look at 100X for coiled larvae which haven’t been cut up into pieces and then sketch at 400X.', ['Infected muscle tissue', 'Coiled larvae (encysted)'], ['Before you look: which tissue hides the larvae?', ['Muscle', 'Blood', 'Skin']]),
       st('B2', 'B2. Hookworm', 99, 'Ancylostoma - hookworm (only anterior end on demonstration)', ['Mouth', 'Cutting plates (teeth) - focus to see clearly'], ['Before you look: what is the main risk of hookworm?', ['Anemia', 'Fever']], {
-        t: [{ type: 'ask', id: 'hook', head: 'Where hookworm lives', q: 'Which organ of the host does hookworm live in, and why does it make the host anemic?',
-          check: '~846d64b53c',
-          key: ['~46f75ab1c0~99'] }] }),
+        t: [{ type: 'ask', id: 'hook', head: 'Where hookworm lives', q: 'Which organ of the host does hookworm live in?',
+          check: '~9e47865651',
+          key: ['~c4308f6260~99'] },
+          { type: 'ask', id: 'hookb', head: 'Why anemic', q: 'Why does hookworm make the host anemic?',
+          check: '~477e256a1e',
+          key: ['~5fd2ebb982~99'] }] }),
       st('B3', 'B3. Whipworm', 100, 'Trichuris trichiura — Human whipworm. Intestine is located adjacent to uterus with eggs. Look at total magnification of 40x. (Skinny whip end is the “head”)', ['Head', 'Intestine', 'Eggs', 'Tail'], ['Before you look: which end is the head?', ['The skinny end', 'The thick end']], {
-        t: [{ type: 'ask', id: 'whip', head: 'How whipworm feeds', q: 'Which organ does whipworm infect, and what does it feed on instead of blood?',
-          check: '~98db167a1c',
-          key: ['~06ee0535ed~100'] }] }),
+        t: [{ type: 'ask', id: 'whip', head: 'How whipworm feeds', q: 'Which organ does whipworm infect?',
+          check: '~83cc0d5ba8',
+          key: ['~25a0095e95~100'] },
+          { type: 'ask', id: 'whipb', head: 'What it eats', q: 'What does whipworm feed on instead of blood?',
+          check: '~142b1ffc44',
+          key: ['~e25e455647~100'] }] }),
       st('B4', 'B4. Pinworm', 100, 'Enterobius vermicularis — Human pinworm. Look at total magnification of 40x (Pointy “pin” is the tail end)', ['Head', 'Tail'], ['Before you look: which end is pointed?', ['Tail', 'Head']], {
-        t: [{ type: 'ask', id: 'pin', head: 'Where pinworm goes', q: 'Where does a female pinworm full of eggs go to release them, and what do the eggs get there?',
-          check: '~a4737de67e',
-          key: ['~496faabb87~100'] }] }),
+        t: [{ type: 'ask', id: 'pin', head: 'Where pinworm goes', q: 'Where does a female pinworm full of eggs go to release them?',
+          check: '~404cfc0061',
+          key: ['~bb8659fe20~100'] },
+          { type: 'ask', id: 'pinb', head: 'What the eggs get', q: 'What do pinworm eggs get where the female releases them?',
+          check: '~710a5cb65d',
+          key: ['~ebaaa81590~100'] }] }),
       R('R2', 'Review: roundworms', 100, [
         ['What are the advantages of a complete digestive tract with a separate entrance and exit?', ''],
         ['These animals have a body cavity called a pseudocoel. Explain how this differs from a true coelom (body cavity). Also explain what a hydrostatic skeleton means.', '~8fcc4da559', '86, 99 and 111'],
@@ -164,7 +173,7 @@
         a: [['Find these', 'Study the model of the clam and locate the following labels:', 'Found them all', ['Anterior and posterior ends (labels)', 'Dorsal and ventral sides (labels)', 'Anterior adductor muscle #5', 'Posterior adductor muscle #6', 'Gills #21', 'Incurrent and excurrent siphons #22, #23']],
           ['And these', null, 'Found them all', ['Umbo #4', 'Foot #9', 'Labial palps #11', 'Mantle #8', 'Anus #17', 'Heart #28']]] }]],
     ['Chiton', [st('B', 'B. Chiton', 113, 'The chitons have an oval body shape with eight dorsal calcareous plates. Sketch an example from the available specimens.', ['Eight dorsal plates'], ['Before you look: how many shell plates?', ['One', 'Two', 'Eight']], {
-      q: [['Habitat', 'What habitat do chitons inhabit? Be specific!', ''], ['Shell', 'What is characteristic about the chiton’s shell?', '~5b179b0ce4', 113], ['Head and nerves', 'Can you distinguish a head region from an external view of the chiton shell? Explain. Does the nervous system indicate cephalization? (See figure 49.2 on pg 1086) Explain.', '']] })]],
+      q: [['Habitat', 'What habitat do chitons inhabit? Be specific!', ''], ['Shell', 'What is characteristic about the chiton’s shell?', '~5b179b0ce4', 113], ['Head and nerves', 'Can you distinguish a head region from an external view of the chiton shell?', ''], ['Head and nerves: why', 'What did you see that tells you whether the chiton shell has a head region?', '', 0, 'q3why'], ['Nerves', 'Does the chiton’s nervous system indicate cephalization? (See figure 49.2 on pg 1086)', '', 0, 'q3ceph'], ['Nerves: why', 'What about the chiton’s nervous system shows whether it has cephalization?', '', 0, 'q3cephwhy']] })]],
     ['Tooth shell', [st('C', 'C. Tooth shell', 114, 'The tooth shells have an elongated body encased in a tapered shell. Sketch the shell on demonstration.', ['Tapered shell'], ['Before you look: what shape is the shell?', ['A tusk', 'A spiral', 'Two halves']])]],
     ['Snail and slug', [st('D', 'D. Gastropods', 114, 'The snails, slugs, whelks, and limpets have a long flat foot, a head with tentacles, and are usually housed in a spiral shell. You are required to sketch one example but you should recognize any of the specimens on display as molluscs.', ['Foot', 'Head with tentacles', 'Shell (if present)'], ['Before you look: do all gastropods have shells?', YN], {
       q: [['Habitats', 'What habitat(s) do gastropods live in?', '']] })]],

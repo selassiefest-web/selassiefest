@@ -14,9 +14,10 @@
     if (s.g) out.push({ type: 'guess', id: 'g', q: s.g[0], opts: s.g[1] || MARK });
     (s.a || []).forEach(function (a, k) { out.push({ type: 'act', id: 'a' + k, head: a[0], say: a[1] || undefined, btn: a[2], list: a[3], page: a[4] || (a[1] ? s.p : undefined) }); });
     if (s.d) out.push({ type: 'draw', id: 'draw', head: s.dh || 'Sketch it', say: s.d, page: s.p });
-    (s.q || []).forEach(function (q, k) {
+    var k = 0; // an added question carries its own id (q[4]), so saved answers stay on their question
+    (s.q || []).forEach(function (q) {
       var from = q[3] ? 'The lab manual, p. ' + q[3] : undefined;
-      out.push({ type: 'ask', id: 'q' + (k + 1), head: q[0], q: q[1], key: q[3] ? q[2] : undefined, keyFrom: from, page: s.p, note: s.note || (q[2] && !q[3] ? 'The lab manual does not print this answer. Saved in My Sheet.' : undefined) });
+      out.push({ type: 'ask', id: q[4] || 'q' + (++k), head: q[0], q: q[1], key: q[3] ? q[2] : undefined, keyFrom: from, page: q[4] ? undefined : s.p, note: s.note || (q[2] && !q[3] ? 'The lab manual does not print this answer. Saved in My Sheet.' : undefined) });
     });
     (s.t || []).forEach(function (t, k) { t.id = t.id || 't' + k; if (!t.check) t.page = t.page || s.p; out.push(t); });
     if (s.g) out.push({ type: 'cmp', id: 'cmp', of: 'g' });
