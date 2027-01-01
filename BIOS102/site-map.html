@@ -229,7 +229,7 @@ summary::before{content:"▸"}details[open]>summary::before{content:"▾"}
 
   function draw(labs) {
   WEEKS.sort(function (x, y) { return x.n - y.n; });
-  var h = stop('', '', '<h2>Start here</h2>', row([['Course home', ''], ['Lab safety and course guide', 'course-info.html'],['Sign in', 'signin.html'], ['My Path', 'path.html'], ['My 4-year schedule', 'courses.html'], ['Study for exams', 'exams.html'], ['One step today', 'help.html'], ['My week, honestly', 'week.html'], ['My grades', 'my-grades.html'], ['Review', 'review.html'], ['My Study Plan', 'plan.html'], ['My Biology Map', 'map.html'], ['My Slides', 'slides.html'], ['Take It With Me', 'keep.html'], ['Search', 'search.html'], ['Pronunciation guide', 'pronounce.html'], ['Live slides', 'live.html']]));
+  var h = stop('', '', '<h2>Start here</h2>', row([['Course home', ''], ['Lab safety and course guide', 'course-info.html'],['Sign in', 'signin.html'], ['My Path', 'path.html'], ['My 4-year schedule', 'courses.html'], ['Study for exams', 'exams.html'], ['One step today', 'help.html'], ['My week, honestly', 'week.html'], ['My grades', 'my-grades.html'], ['Review', 'review.html'], ['My Study Plan', 'plan.html'], ['My Biology Map', 'map.html'], ['My Slides', 'slides.html'], ['Take It With Me', 'keep.html'], ['Search', 'search.html'], ['Pronunciation guide', 'pronounce.html'], ['Live slides', 'live.html'], ['Student pages', 'student/index.html'], ['My account', 'account/index.html'], ['Course documents', 'docs/index.html']]));
   labs.forEach(function (l) {
     h += week(l);
     if (l.n === '6') h += exam(1, '1 to 6', [['Study guide', 'study-guide.html'], ['Mock exam', 'mock-exam.html']]);
@@ -237,7 +237,7 @@ summary::before{content:"▸"}details[open]>summary::before{content:"▾"}
     if (l.n === '11') h += exam(3, '7 to 11', [['Study guide', 'exam-3-study-guide.html'], ['Mock exam', 'mock-exam-3.html']]);
   });
   h += stop('', 'research', '<h2>Beyond the labs</h2>', row([['Research Match', 'research-match.html'], ['Research-to-Grant Studio', 'grant-studio.html'], ['Summer Plan', 'summer.html'], ['Application Hub', 'apply.html']]));
-  h += stop('', 'teach', '<h2>Instructors</h2>', row([['Instructors home', 'instructor.html'], ['Gradebook', 'grades.html'], ['Coach queue', 'coach.html']]));
+  h += stop('', 'teach', '<h2>Instructors</h2>', row([['Instructors home', 'instructor.html'], ['Gradebook', 'grades.html'], ['Coach queue', 'coach.html'], ['Instructor folder', 'instructor/index.html']]));
   el('path').innerHTML = h;
 
   // "Not finished yet": manual topics not fully covered, then sketch screens with no photo
