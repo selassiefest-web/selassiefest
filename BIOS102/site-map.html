@@ -8,61 +8,72 @@
 <title>Site Map | BIOS102</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,640&family=Source+Sans+3:wght@400;700&display=swap">
 <style>
-/* laid out like BIOS101's site-map.html, in BIOS102 colors */
+/* arranged like 101Labs/site-map.html, in BIOS102 colors */
+:root{--pre:#1b4d3e;--in:#a24b28;--post:#6b4a12;--line:#cdc3ae}
 *{box-sizing:border-box}
 body{margin:0;background:#f3f0e8;color:#17241f;font:16px/1.4 "Source Sans 3",system-ui,sans-serif}
 h1,h2,h3{font-family:Fraunces,Georgia,serif;margin:0;line-height:1.25;color:#1b4d3e}
-ul,ol{list-style:none;margin:0;padding:0}
+p,ul,ol{margin:0;padding:0}
+ul,ol{list-style:none}
 [hidden]{display:none!important}
-a:focus-visible,button:focus-visible{outline:3px solid #a24b28;outline-offset:2px}
-.hero,main{max-width:1400px;margin:0 auto;padding:10px 20px}
-.hero{display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #a24b28;outline-offset:2px}
+/* course/bar.js gives every page header its light look, so the header is written for a light background */
+.hero>div,main{max-width:1400px;margin:0 auto;padding:10px 20px}
+.hero>div{display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px}
 h1{font-size:1.5rem}
+.hero ol{display:flex;flex-wrap:wrap;gap:2px 16px}
 .views{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
 .views button{min-height:44px;padding:4px 14px;border:2px solid #1b4d3e;border-radius:10px;background:#fffcf6;color:#1b4d3e;font:inherit;font-weight:700;cursor:pointer}
 .views button[aria-pressed=true]{background:#1b4d3e;color:#fff}
-.path{position:relative;display:grid;gap:10px;padding-left:26px}
+/* the semester: one line down the left, a stop for each week */
+.path{position:relative;display:grid;gap:10px}
+.path .stop{margin-left:26px}
 .path::before{content:"";position:absolute;left:8px;top:14px;bottom:14px;width:4px;background:#1b4d3e;border-radius:2px}
-.stop{position:relative;background:#fffcf6;border:2px solid #cdc3ae;border-radius:12px;padding:8px 12px;min-width:0}
-.path .stop::before{content:"";position:absolute;left:-26px;top:14px;width:20px;height:20px;border-radius:50%;background:#fff;border:4px solid #1b4d3e}
-.stop.exam{background:#f8eadf;border-color:#a24b28}
+.stop{position:relative;background:#fffcf6;border:2px solid var(--line);border-radius:12px;padding:8px 12px;min-width:0}
+.stop::before{content:"";position:absolute;left:-26px;top:14px;width:20px;height:20px;border-radius:50%;background:#fff;border:4px solid #1b4d3e}
+.stop.exam{background:#f8eadf;border-color:#a24b28}.stop.exam::before{background:#a24b28}
 .stop.now{border-color:#a24b28;border-width:3px}
 .head{display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px}
 h2{font-size:1.2rem}
 .tag{padding:1px 10px;border-radius:99px;background:#a24b28;color:#fff;font-weight:700}
 .flow{display:grid;gap:8px;margin-top:4px}
 @media(min-width:900px){.flow{grid-template-columns:minmax(0,4fr) minmax(0,6fr) minmax(0,4fr)}}
-.stage{border:2px solid #cdc3ae;border-radius:10px;padding:6px 8px;min-width:0}
-.stage h3{font-size:1rem;margin-bottom:4px}
+.stage{border:2px solid var(--c);border-radius:10px;padding:6px 8px;min-width:0}
+.stage h3{font-size:1rem;color:var(--c);margin-bottom:4px}
 .stage ol,.more{display:flex;flex-wrap:wrap;gap:6px}
-.stage a,.more a{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:2px 10px;border:1px solid #1b4d3e;border-radius:8px;color:#17241f;font-weight:700;text-decoration:none;background:#fff}
-.stage a b{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:12px;background:#1b4d3e;color:#fff}
-.more{margin-top:6px}
+.stage a,.more a{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:2px 10px;border:1px solid var(--c,#1b4d3e);border-radius:8px;color:#17241f;font-weight:700;text-decoration:none;background:#fff}
+.stage a:hover,.more a:hover{text-decoration:underline}
+.stage a b{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:12px;background:var(--c);color:#fff}
+.more{margin-top:6px;align-items:center}
+.foot{display:flex;flex-wrap:wrap;align-items:center;gap:0 20px;margin-top:4px}.foot .more{margin-top:0}.foot details{margin:0}.foot details[open]{flex:1 1 100%}
 .stop p{margin:4px 0 0}
-details{margin-top:8px}
-summary{min-height:44px;display:flex;align-items:center;font-weight:700;color:#1b4d3e;cursor:pointer}
-.rows li{display:grid;gap:2px 12px;padding:6px 0;border-top:1px solid #cdc3ae}
-.rows .pg{color:#4f5b55}
-.rows .st{justify-self:start;white-space:nowrap;padding:0 8px;border-radius:99px;background:#1b4d3e;color:#fff;font-weight:700}
-.rows .s1 .st{background:#a24b28}
-.rows .s0 .st{background:#7a1f1f}
+summary{min-height:44px;display:flex;align-items:center;gap:8px;font-weight:700;color:#1b4d3e;cursor:pointer}
+summary::before{content:"▸"}details[open]>summary::before{content:"▾"}
+/* the manual check */
+.rows li{display:grid;grid-template-columns:minmax(0,1fr);gap:2px 14px;padding:6px 0;border-top:1px solid var(--line)}
+@media(min-width:900px){.rows li{grid-template-columns:11rem minmax(0,1fr) minmax(0,1fr);align-items:center}}
+.rows .t span{white-space:nowrap}
 .rows .go{display:flex;flex-wrap:wrap;gap:4px 12px}
 .rows .go a{display:inline-flex;align-items:center;min-height:44px;color:#1b4d3e;font-weight:700}
-@media(min-width:900px){.rows li{grid-template-columns:70px minmax(0,3fr) 150px minmax(0,4fr);align-items:center}}
-@media(max-width:600px){.hero,main{padding-left:10px;padding-right:10px}.path{padding-left:20px}.path::before{left:5px}.path .stop::before{left:-20px;width:14px;height:14px}.views{margin-left:0}}
+.st{justify-self:start;font-weight:700;padding:0 10px;border-radius:8px;border:2px solid transparent}
+.s2{background:#e0ecdf}.s1{background:#f8eadf;border-color:#a24b28}.s0{background:#fff;border:2px dashed #7a1f1f}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:10px}.key li{display:flex;flex-wrap:wrap;gap:0 8px;align-items:center}
+.gap{margin-bottom:10px}.gap::before{display:none}.gap h2{padding:2px 0}
+@media(max-width:600px){.hero>div,main{padding-left:10px;padding-right:10px}.path .stop{margin-left:20px}.path::before{left:5px}.stop{padding:6px 8px}.stop::before{left:-20px;width:14px;height:14px}.views{margin-left:0}}
 @media print{.views,nav{display:none!important}}
 </style>
 </head>
 <body>
-<header class="hero">
+<header class="hero"><div>
   <h1>Site Map</h1>
-  <p>Follow the line down: one stop is one lab week. In each: Pre-Lab, then In-Lab, then Post-Lab.</p>
+  <ol><li>Follow the line down: one stop is one lab week.</li><li>In each week: Pre-Lab, then In-Lab, then Post-Lab.</li></ol>
   <div class="views"><button type="button" id="vAll" aria-pressed="true">The semester</button><button type="button" id="vGap" aria-pressed="false">Not finished yet</button></div>
-</header>
+</div></header>
 <main>
-  <div id="all"><div class="path" id="path"></div></div>
+  <div id="all"><div class="path" id="path"><p>Loading the weeks…</p></div></div>
   <div id="gap" hidden></div>
 </main>
+<!-- The semester view is drawn from shared/labs.json. These course files are only for the sketch screens in "Not finished yet". -->
 <script src="/BIOS102/course/weeks-1-6.js?v=0101p"></script>
 <script src="/BIOS102/course/weeks-7-11.js?v=0101p"></script>
 <script src="/BIOS102/course/steps.js?v=1230a"></script>
@@ -73,14 +84,14 @@ summary{min-height:44px;display:flex;align-items:center;font-weight:700;color:#1
 <script src="/BIOS102/course/bench-7.js?v=0101p"></script>
 <script src="/BIOS102/course/bench-10.js?v=0101p"></script>
 <script src="/BIOS102/course/photos.js?v=1230a"></script>
-<script src="/BIOS102/course/more-data.js?v=0101p"></script>
 <script>
 (function () {
   'use strict';
-  var B = '/BIOS102/', MONDAY = { 1: '2027-02-01', 2: '2027-02-08', 3: '2027-02-15', 4: '2027-02-22', 5: '2027-03-01', 6: '2027-03-29', 7: '2027-04-05', 8: '2027-04-12', 9: '2027-04-19', 10: '2027-04-26', 11: '2027-05-03' };
+  var B = '/BIOS102/';
   var MON = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
+  function el(id) { return document.getElementById(id); }
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
-  function a(name, p) { return '<a href="' + B + p + '">' + esc(name) + '</a>'; }
+  function a(name, p) { return '<a href="' + B + esc(p) + '">' + esc(name) + '</a>'; }
   function stop(cls, id, head, body) { return '<article class="stop' + cls + '"' + (id ? ' id="' + id + '"' : '') + '><div class="head">' + head + '</div>' + body + '</article>'; }
   function row(links) { return '<div class="more">' + links.map(function (x) { return a(x[0], x[1]); }).join('') + '</div>'; }
   // pages that belong to one week, besides its steps
@@ -184,61 +195,76 @@ summary{min-height:44px;display:flex;align-items:center;font-weight:700;color:#1
       ['155–162', 'Reprinted frog dissection guide', 2, [L(11, 'B3', 'Organs'), L(11, 'post')]]]
   };
   var SAY = ['Not on the site yet', 'Partly on the site', 'On the site'];
-  function topics(list) {
-    return '<ul class="rows">' + list.map(function (t) {
-      return '<li class="s' + t[2] + '"><span class="pg">p. ' + t[0] + '</span><span>' + esc(t[1]) + '</span><span class="st">' + SAY[t[2]] + '</span><span class="go">' +
-        (typeof t[3] === 'string' ? esc(t[3]) : t[3].map(function (x) { return a(x[0], x[1]); }).join('')) + '</span></li>';
-    }).join('') + '</ul>';
+  var STAGES = [['pre', 'Pre-Lab', 'before class'], ['in', 'In-Lab', 'in class'], ['post', 'Post-Lab', 'after class']];
+  function topic(t) {
+    var links = typeof t[3] === 'string' ? esc(t[3]) : t[3].map(function (x) { return a(x[0], x[1]); }).join('');
+    return '<li><span class="st s' + t[2] + '">' + (t[2] === 2 ? '✓ ' : '') + SAY[t[2]] + '</span><span class="t"><b>' + esc(t[1]) + '</b> <span>· p. ' + esc(t[0]) + '</span></span><span class="go">' + links + '</span></li>';
   }
+  function rows(list) { return '<ul class="rows">' + list.map(topic).join('') + '</ul>'; }
+  function count(list, k) { return list.filter(function (t) { return t[2] === k; }).length; }
   function check(n) {
-    var T = MANUAL[n], on = T.filter(function (t) { return t[2] === 2; }).length;
-    return '<details><summary>Lab manual check: ' + on + ' of ' + T.length + ' topics on the site</summary>' + topics(T) + '</details>';
+    var T = MANUAL[n];
+    return '<details><summary>Lab manual check: ' + count(T, 2) + ' of ' + T.length + ' topics on the site</summary>' + rows(T) + '</details>';
   }
-  function steps(w) {
-    var u = 'lab.html?w=' + w.n + '&s=';
-    return [['Pre-Lab · before class', [['Start Here', u + 'pre&at=start'], ['Lesson', u + 'pre&at=lesson'], ['Specimens', u + 'pre&at=specimens'], ['Words', u + 'pre&at=words'], ['Questions', u + 'pre&at=questions']]],
-      ['In-Lab · in class', STEPS[w.n].map(function (g) { return [g[0], u + 'in&at=' + encodeURIComponent(g[1][0])]; })],
-      ['Post-Lab · after class', [['Rebuild It', u + 'post&at=rebuild'], ['Big Idea', u + 'post&at=idea'], ['Questions', u + 'post&at=questions'], ['My Sheet', u + 'post&at=sheet'], ['Study', u + 'post&at=study']].concat(SHEETS[w.n] ? [['Worksheet', u + 'post&at=worksheet']] : [])]];
+  function dates(iso) {
+    var p = iso.split('-'), s = new Date(+p[0], p[1] - 1, +p[2]), f = new Date(+p[0], p[1] - 1, +p[2] + 4), now = new Date();
+    return { now: now >= s && now < new Date(+p[0], p[1] - 1, +p[2] + 7), text: MON[s.getMonth()] + ' ' + s.getDate() + '–' + (f.getMonth() === s.getMonth() ? '' : MON[f.getMonth()] + ' ') + f.getDate() };
   }
-  function week(w) {
-    var p = MONDAY[w.n].split('-'), s = new Date(+p[0], p[1] - 1, +p[2]), f = new Date(+p[0], p[1] - 1, +p[2] + 4), now = new Date() >= s && new Date() < new Date(+p[0], p[1] - 1, +p[2] + 7);
-    var dates = MON[s.getMonth()] + ' ' + s.getDate() + '–' + (f.getMonth() === s.getMonth() ? '' : MON[f.getMonth()] + ' ') + f.getDate();
-    var flow = steps(w).map(function (g) {
-      return '<section class="stage"><h3>' + g[0] + '</h3><ol>' + g[1].map(function (x, k) { return '<li><a href="' + B + esc(x[1]) + '"><b>' + (k + 1) + '</b>' + esc(x[0]) + '</a></li>'; }).join('') + '</ol></section>';
-    }).join('');
-    var more = [['Week ' + w.n + ' page', 'lab.html?w=' + w.n], ['Practice quiz', 'game.html?ex=' + w.n], ['Photo swipe', 'swipe.html?ex=' + w.n], ['Comparison table', 'exercise.html?ex=' + w.n]].concat(MORE[w.n] || []);
-    return stop(now ? ' now' : '', 'week' + w.n, '<h2>Week ' + w.n + ' · ' + esc(w.title) + '</h2><span>' + dates + '</span>' + (now ? '<span class="tag">This week</span>' : '') + '<span>Manual pages ' + w.pages + '</span>', '<div class="flow">' + flow + '</div>' + row(more) + check(w.n));
+  function stage(lab, g) {
+    return '<section class="stage" style="--c:var(--' + g[0] + ')"><h3>' + g[1] + ' · ' + g[2] + '</h3><ol>' +
+      lab.stages[g[0]].map(function (x, k) { return '<li><a href="' + B + esc(x.href) + '"><b>' + (k + 1) + '</b>' + esc(x.label) + '</a></li>'; }).join('') + '</ol></section>';
+  }
+  function week(lab) {
+    var n = +lab.n, d = dates(lab.week);
+    var more = [['Week ' + n + ' page', 'lab.html?w=' + n], ['Practice quiz', 'game.html?ex=' + n], ['Photo swipe', 'swipe.html?ex=' + n], ['Comparison table', 'exercise.html?ex=' + n]].concat(MORE[n] || []);
+    return stop(d.now ? ' now' : '', 'week' + n, '<h2>Week ' + n + ' · ' + esc(lab.title) + '</h2><span>' + d.text + '</span>' + (d.now ? '<span class="tag">This week</span>' : '') + '<span>Manual pages ' + esc(lab.pages) + '</span>',
+      '<div class="flow">' + STAGES.map(function (g) { return stage(lab, g); }).join('') + '</div><div class="foot">' + row(more) + check(n) + '</div>');
   }
   function exam(k, weeks, links) { return stop(' exam', 'exam' + k, '<h2>Lab Exam ' + k + '</h2><span>Covers Weeks ' + weeks + '</span><span>Your instructor gives the date.</span>', row(links)); }
+  function view(g) { el('all').hidden = g; el('gap').hidden = !g; el('vAll').setAttribute('aria-pressed', !g); el('vGap').setAttribute('aria-pressed', g); }
+  el('vAll').onclick = function () { view(false); history.replaceState(null, '', location.pathname); };
+  el('vGap').onclick = function () { view(true); history.replaceState(null, '', '#not-finished'); };
+  // one-part-per-screen runs after the page is drawn, so that #week links and the Back button find their part
+  function deck() { var s = document.createElement('script'); s.src = B + 'course/deck.js?v=0101a'; document.body.appendChild(s); }
+
+  function draw(labs) {
   WEEKS.sort(function (x, y) { return x.n - y.n; });
   var h = stop('', '', '<h2>Start here</h2>', row([['Course home', ''], ['Lab safety and course guide', 'course-info.html'],['Sign in', 'signin.html'], ['My Path', 'path.html'], ['My 4-year schedule', 'courses.html'], ['Study for exams', 'exams.html'], ['One step today', 'help.html'], ['My week, honestly', 'week.html'], ['My grades', 'my-grades.html'], ['Review', 'review.html'], ['My Study Plan', 'plan.html'], ['My Biology Map', 'map.html'], ['My Slides', 'slides.html'], ['Take It With Me', 'keep.html'], ['Search', 'search.html'], ['Pronunciation guide', 'pronounce.html'], ['Live slides', 'live.html']]));
-  WEEKS.forEach(function (w) {
-    h += week(w);
-    if (w.n === 6) h += exam(1, '1 to 6', [['Study guide', 'study-guide.html'], ['Mock exam', 'mock-exam.html']]);
-    if (w.n === 8) h += exam(2, '7 and 8', [['Mock exam', 'mock-exam-2.html']]);
-    if (w.n === 11) h += exam(3, '7 to 11', [['Study guide', 'exam-3-study-guide.html'], ['Mock exam', 'mock-exam-3.html']]);
+  labs.forEach(function (l) {
+    h += week(l);
+    if (l.n === '6') h += exam(1, '1 to 6', [['Study guide', 'study-guide.html'], ['Mock exam', 'mock-exam.html']]);
+    if (l.n === '8') h += exam(2, '7 and 8', [['Mock exam', 'mock-exam-2.html']]);
+    if (l.n === '11') h += exam(3, '7 to 11', [['Study guide', 'exam-3-study-guide.html'], ['Mock exam', 'mock-exam-3.html']]);
   });
   h += stop('', 'research', '<h2>Beyond the labs</h2>', row([['Research Match', 'research-match.html'], ['Research-to-Grant Studio', 'grant-studio.html'], ['Summer Plan', 'summer.html'], ['Application Hub', 'apply.html']]));
   h += stop('', 'teach', '<h2>Instructors</h2>', row([['Instructors home', 'instructor.html'], ['Gradebook', 'grades.html'], ['Coach queue', 'coach.html']]));
-  document.getElementById('path').innerHTML = h;
+  el('path').innerHTML = h;
 
   // "Not finished yet": manual topics not fully covered, then sketch screens with no photo
-  var total = 0, open = 0;
+  var every = [];
   var gap = WEEKS.map(function (w) {
     var P = (window.PHOTOS || {})[w.n] || {}, none = w.stations.filter(function (s) { return !P[s.code]; }), short = MANUAL[w.n].filter(function (t) { return t[2] < 2; });
-    total += MANUAL[w.n].length; open += short.length;
-    return none.length || short.length ? stop('', '', '<h2>Week ' + w.n + ' · ' + esc(w.title) + '</h2>', (short.length ? topics(short) : '') +
-      (none.length ? '<p>' + none.length + ' sketch screen' + (none.length > 1 ? 's' : '') + ' with no reference photo:</p>' + row(none.map(function (s) { return [s.name, 'lab.html?w=' + w.n + '&s=in&at=' + encodeURIComponent(s.code)]; })) : '')) : '';
+    every = every.concat(MANUAL[w.n]);
+    return none.length || short.length ? '<section class="stop gap"><h2>Week ' + w.n + ' · ' + esc(w.title) + '</h2>' + (short.length ? rows(short) : '') +
+      (none.length ? '<p>' + none.length + ' sketch screen' + (none.length > 1 ? 's' : '') + ' with no reference photo:</p>' + row(none.map(function (s) { return [s.name, 'lab.html?w=' + w.n + '&s=in&at=' + encodeURIComponent(s.code)]; })) : '') + '</section>' : '';
   }).join('');
-  document.getElementById('gap').innerHTML = '<p>Lab manual check: ' + (total - open) + ' of ' + total + ' topics are on the site. "On the site" means a screen, a card or a page covers the topic; it is not a full written lesson.</p><div class="path">' + gap + '</div>';
+  el('gap').innerHTML = '<p>Lab manual check: ' + count(every, 2) + ' of ' + every.length + ' topics are on the site. "On the site" means a screen, a card or a page covers the topic; it is not a full written lesson.</p>' +
+    '<ul class="key"><li><span class="st s2">✓ On the site</span>' + count(every, 2) + ' topics</li><li><span class="st s1">Partly on the site</span>' + count(every, 1) + ' topics</li><li><span class="st s0">Not on the site yet</span>' + count(every, 0) + ' topics</li></ul>' + gap;
+  }
 
-  function view(g) { document.getElementById('all').hidden = g; document.getElementById('gap').hidden = !g; document.getElementById('vAll').setAttribute('aria-pressed', !g); document.getElementById('vGap').setAttribute('aria-pressed', g); }
-  document.getElementById('vAll').onclick = function () { view(false); history.replaceState(null, '', location.pathname); };
-  document.getElementById('vGap').onclick = function () { view(true); history.replaceState(null, '', '#not-finished'); };
-  view(location.hash === '#not-finished');
+  fetch(B + 'shared/labs.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (labs) {
+    draw(labs);
+    view(location.hash === '#not-finished');
+    var at = /^#(week\d+|exam\d+|research|teach)$/.test(location.hash) && el(location.hash.slice(1));
+    if (at) at.scrollIntoView();
+    deck();
+  }).catch(function (e) {
+    console.error(e);
+    el('path').innerHTML = '<p>The list of weeks did not load. Check your connection, then open this page again.</p>';
+    deck();
+  });
 })();
 </script>
 <script src="/BIOS102/course/fit.js"></script>
-<script src="/BIOS102/course/deck.js?v=0101a"></script>
 </body>
 </html>
