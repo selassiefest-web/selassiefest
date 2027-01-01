@@ -82,7 +82,7 @@
       }
       if (x.type === 'ask') {
         var sure = S.sure[key], h = (x.page ? '<blockquote class="manual">' + esc(x.q) + '</blockquote><p class="mpage">Lab manual p. ' + x.page + '</p>' : '<p class="q">' + esc(x.q) + '</p>') + '<textarea data-ans aria-label="Your answer" placeholder="Write it in your own words first."' + (sure === undefined ? '' : ' readonly') + '>' + esc(S.ans[key] || '') + '</textarea>';
-        if (!x.key) return h + '<p class="hint">' + esc(x.note || 'Saved in My Sheet.') + '</p><p><button type="button" class="go" data-save>Save and go on</button></p><p class="hint say" role="status"></p>';
+        if (!x.key) { var led = guideFor(x.q); return h + (led ? led.open + '<p class="hint">' + led.check + ' Saved in My Sheet.</p>' : '<p class="hint">' + esc(x.note || 'Saved in My Sheet.') + '</p>') + '<p><button type="button" class="go" data-save>Save and go on</button></p><p class="hint say" role="status"></p>'; }
         if (sure === undefined) return h + '<p>How sure are you?</p>' + choices(SURE, 'data-conf') + '<p class="hint say" role="status"></p>';
         h += '<div class="key"><p class="mpage">' + esc(x.keyFrom || 'Compare') + '</p>' + [].concat(x.key).map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + '</div>';
         if (x.open) return h + '<p><button type="button" class="go" data-did>Next</button></p>';

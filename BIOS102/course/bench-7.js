@@ -15,7 +15,7 @@
       st('A1a', 'A1. Grantia, 40X and 100X', 82, 'Grantia, x.s. Observe at total magnification of 40X and 100X and sketch the overall shape.', ['Spongocoel', 'Incurrent canals', 'Inner lining of collar cells'], ['Before you look: does a sponge have a mouth?', YN]),
       st('A1b', 'A1. Grantia, 400X', 82, 'Then select a good radial canal and sketch a portion of the circular wall at a total magnification of 400X to see better detail of the collar cells.', ['Radial canal with collar cell'], ['Before you look: what do the collar cells do?', ['Move water and catch food', 'Digest rock']]),
       st('A2', 'A2. Calcium carbonate spicules', 82, 'Calcium carbonate spicules w.m. Locate the prepared slide and sketch at a total magnification of 100x. (You will need to decrease the light intensity to see these spicules).', ['Monaxons (pointed at both ends)', 'Triradiates (Y-shaped)'], ['Before you look: what are spicules for?', ['Skeleton', 'Feeding']], {
-        q: [['Which class?', CLASS + 'calcium carbonate for its exoskeleton?', '~c7116b88ef', 83]] }),
+        q: [['Which class?', CLASS + 'calcium carbonate for its exoskeleton? (Hint: It’s all in the name....)', '~c7116b88ef', 83]] }),
       st('A3', 'A3. Spongin', 82, 'Spongin (protein fibers teased apart). Find the demonstration microscope with this slide and sketch specimen.', ['Spongin fibers'], ['Before you look: is spongin mineral or protein?', ['Mineral', 'Protein']], {
         q: [['Which class?', CLASS + 'spongin for its exoskeleton? (Hint: It’s all in the name....)', '~71d4138712', 82]] })]],
     ['Sponge classes', [
@@ -31,10 +31,10 @@
         ['What are the functions of the amoebocytes?', '~b889a40138', 81],
         ['Describe sexual reproduction in sponges. Include in your answer how cross fertilization is accomplished.', '~2e6287e9ca', 81],
         ['Are sponges capable of asexual reproduction? Explain.', '~fee1436788', 81],
-        ['How do sponges perceive stimuli?', '~22f103ad49', 81]])]],
+        ['How do sponges perceive stimuli?', '~22f103ad49', 81]], [85, 5])]],
     ['Hydra', [
       st('7.2.1', '7.2.1 Relaxed Hydra', 86, 'A relaxed Hydra with tentacles outstretched.', ['Gastrovascular cavity', 'Mouth', 'Tentacles', 'Basal disc'], ['Before you look: is Hydra a polyp or a medusa?', ['Polyp', 'Medusa']], {
-        a: [['Do not bump the scope', 'Locate the stereomicroscopes which provide views of living Hydra. Try not to bump the scope for C1, as this will startle the animal; gently move the dish for C2 to disturb the Hydra.', 'Scope one is still']] }),
+        a: [['Do not bump the scope', 'Find the stereomicroscopes with living Hydra. Go to the scope for C1. Do not bump it, as this will startle the animal.', 'I am at C1 and did not bump it']] }),
       { c: '7.2.2', n: '7.2.2 Startled Hydra', p: 86, pal: 'hydra', g: ['Before you move the dish: what will Hydra do?', ['Shorten and pull in', 'Stretch longer', 'Nothing']],
         a: [['Gently disturb it', 'Gently move the dish for C2 to disturb the Hydra.', 'I moved the dish gently']],
         d: 'A startled Hydra; sketch and describe how it reacts.', l: ['Startled Hydra'], q: [['Describe it', 'A startled Hydra; sketch and describe how it reacts.']] },
@@ -56,7 +56,7 @@
         ['What triggers sexual reproduction?', '~654e0aaee8'],
         ['What are the two functions of the gastrovascular cavity in Cnidarians?', '~d429c846c3', 86],
         ['How does a hydrostatic skeleton function? Specifically in Hydra, how can it elongate its body?', '~d3d7de8160', 86],
-        ['Describe the nervous system in Hydra.', '~9aa716259d', 86]])]],
+        ['Describe the nervous system in Hydra.', '~9aa716259d', 86]], [91, 6])]],
     ['Film worksheet', [{ c: 'FILM', n: '“Shape of Life”: Cnidaria', p: 92, note: 'Check your answer against the film. Saved in My Sheet.',
       a: [['Read first, then watch', '“Shape of Life” Movie Worksheet: Phylum Cnidaria', 'Start the film']],
       q: [['1', 'The first animal phyla to do movement was Cnidaria. (TRUE or FALSE)?'], ['2', 'A medusa form of a Cnidaria is (FREE-FLOATING or STATIONARY) whereas a polyp form of a Cnidarian is (FREE-FLOATING or STATIONARY)'],
@@ -91,14 +91,14 @@
         ['Describe the “eyes” of Planaria. Do planarians actually see images?', '~a1418a38df'],
         ['What is the function of the auricles (lateral flaps) seen in the anterior end of Planaria?', '~a4be8959b4'],
         ['Why is there a dichotomy (contrast) between the number of germ layers and acoelomate characteristics of Platyhelminthes? Explain.', '~fa926e056a', 95],
-        ['For what evolutionary purpose is the Planarian mouth located in the middle of its body?', '~caa92d4dbe']])]],
+        ['For what evolutionary purpose is the Planarian mouth located in the middle of its body?', '']], [98, 5])]],
     ['Roundworms', [
       st('B1', 'B1. Trichinella', 99, 'Trichinella - causes trichinosis; the larvae are encysted in skeletal muscle. Look at 100X for coiled larvae which haven’t been cut up into pieces and then sketch at 400X.', ['Infected muscle tissue', 'Coiled larvae (encysted)'], ['Before you look: which tissue hides the larvae?', ['Muscle', 'Blood', 'Skin']]),
       st('B2', 'B2. Hookworm', 99, 'Ancylostoma - hookworm (only anterior end on demonstration)', ['Mouth', 'Cutting plates (teeth) - focus to see clearly'], ['Before you look: what is the main risk of hookworm?', ['Anemia', 'Fever']], {
         t: [{ type: 'ask', id: 'hook', head: 'Where hookworm lives', q: 'Which organ of the host does hookworm live in, and why does it make the host anemic?',
           check: '~846d64b53c',
           key: ['~46f75ab1c0~99'] }] }),
-      st('B3', 'B3. Whipworm', 100, 'Trichuris trichiura — Human whipworm. Look at total magnification of 40x. (Skinny whip end is the “head”)', ['Head', 'Intestine', 'Eggs', 'Tail'], ['Before you look: which end is the head?', ['The skinny end', 'The thick end']], {
+      st('B3', 'B3. Whipworm', 100, 'Trichuris trichiura — Human whipworm. Intestine is located adjacent to uterus with eggs. Look at total magnification of 40x. (Skinny whip end is the “head”)', ['Head', 'Intestine', 'Eggs', 'Tail'], ['Before you look: which end is the head?', ['The skinny end', 'The thick end']], {
         t: [{ type: 'ask', id: 'whip', head: 'How whipworm feeds', q: 'Which organ does whipworm infect, and what does it feed on instead of blood?',
           check: '~98db167a1c',
           key: ['~06ee0535ed~100'] }] }),
@@ -107,12 +107,12 @@
           check: '~a4737de67e',
           key: ['~496faabb87~100'] }] }),
       R('R2', 'Review: roundworms', 100, [
-        ['What are the advantages of a complete digestive tract with a separate entrance and exit?', '~be3872851a'],
+        ['What are the advantages of a complete digestive tract with a separate entrance and exit?', ''],
         ['These animals have a body cavity called a pseudocoel. Explain how this differs from a true coelom (body cavity). Also explain what a hydrostatic skeleton means.', '~8fcc4da559', '86, 99 and 111'],
-        ['Why do these worms move by thrashing, whip-like motions instead of like earthworms that have the ability to lengthen and shorten their body?', '~dbace105e4'],
-        ['Nematodes lack a circulatory system. How are nutrients transported in this organism?', '~e5a965f2a7'],
+        ['Why do these worms move by thrashing, whip-like motions instead of like earthworms that have the ability to lengthen and shorten their body?', ''],
+        ['Nematodes lack a circulatory system. How are nutrients transported in this organism?', ''],
         ['Discuss reasons why members of this phylum are of great ecological importance.', '~afb45af19e', 99],
-        ['Describe how humans become infected with Trichinella spiralis.', '~9837a3a688', 99]])]],
+        ['Describe how humans become infected with Trichinella spiralis.', '~9837a3a688', 99]], [101, 2])]],
     ['Earthworm', [
       { c: 'C-I', n: 'I. Earthworm outside', p: 102, pal: 'pear', g: ['Before you touch it: where will you feel bristles?', ['Ventral side', 'Dorsal side']],
         a: CUT.concat([['Look and feel', 'Note the segmentation and the smooth epidermis and cuticle (no parapodia). Gently rub your fingers on the ventral surface to feel the short bristle-like setae. Examine these setae as well as the mouth and the preceding fleshy lobe called the prostomium. The anus is at the posterior end; note the absence of a distinct head.', 'I felt the setae'], ['Find the ducts', 'Also locate the male sperm ducts on the ventral surface of segment XV and the less conspicuous female oviducts located in segment XIV.', 'I found the ducts']]),
@@ -123,9 +123,9 @@
           ['Open the wall', 'Hold the epidermis up with forceps to avoid cutting too deeply, especially in the region of the five aortic arches in the anterior third of the worm. Use your sharp probe to gently break the septa from the body wall and pin (45° angle) the wall open. Note the large body cavity, the coelom that is divided into compartments by the septa.', 'It is pinned open'],
           ['Circulatory', 'The earthworm has red blood due to the presence of hemoglobin. If you didn’t accidentally cut too deeply, you should see blood within the hearts (five aortic arches) that loop around the esophagus. Use the dissecting microscope to observe.', 'I found the hearts'],
           ['Digestive', 'The digestive tract is a straight tube that begins at the mouth and buccal cavity. This connects to the muscular pharynx and then the esophagus which passes under the hearts and seminal vesicles to connect with the crop, a food storage area. The crop connects to the muscular gizzard which grinds the food before it is passed to the long intestine for digestion and absorption. Undigested materials pass out the anus.', 'I traced the gut'],
-          ['Excretory', 'Each segment except the first three or four and the last contain a pair of tubular excretory organs, the nephridia. Look in the compartments lateral to the intestine to see these tiny whitish tubes floating in the watery fluid. Use a probe and the dissecting microscope to help locate these small structures.', 'I found nephridia', null, 104],
-          ['Reproductive', 'Find the large seminal vesicles (storage sacs in which the sperm mature and are stored until copulation) and the smaller, round seminal receptacles (these receive sperm from another earthworm during copulation and later are used to fertilize the eggs.)', 'I found both', null, 104],
-          ['Nervous', 'Start by looking dorsal and anterior to the pharynx. You may need to pin it open more to be able to see the two large ganglia that constitute the bi-lobed brain. Locate the ventral nerve cord beneath the intestine where it extends posteriorly close to the ventral blood vessel.', 'I found brain and cord', null, 104]],
+          ['Excretory', 'Each segment except the first three or four and the last contain a pair of tubular excretory organs, the nephridia. Look in the compartments lateral to the intestine to see these tiny whitish tubes floating in the watery fluid. Use a probe and the dissecting microscope to help locate these small structures.', 'I found nephridia'],
+          ['Reproductive', 'Find the large seminal vesicles (storage sacs in which the sperm mature and are stored until copulation) and the smaller, round seminal receptacles (these receive sperm from another earthworm during copulation and later are used to fertilize the eggs.)', 'I found both'],
+          ['Nervous', 'Start by looking dorsal and anterior to the pharynx. You may need to pin it open more to be able to see the two large ganglia that constitute the bi-lobed brain. Use the dissecting microscope to examine the ganglia. There are nerves called the circumpharyngeal connectives (which are difficult to see) that pass laterally and ventrally to join beneath the pharynx to form the ventral nerve cord. Locate the ventral nerve cord beneath the intestine where it extends posteriorly close to the ventral blood vessel.', 'I found brain and cord', null, 104]],
         d: 'Make a detailed sketch of your dissection and label. Have the instructor check and initial your finished sketch.', dh: 'Sketch your dissection', l: ['Mouth', 'Pharynx', 'Esophagus', 'Crop', 'Intestine', 'Aortic arches (5) or hearts', 'Nephridia (in each segment)', 'Intersegmental septa', 'Anus', 'Seminal vesicles', 'Seminal receptacles', 'Brain (two ganglia)', 'Gizzard', 'Ventral nerve cord'],
         t: [{ type: 'act', head: 'Initials', say: 'Have the instructor check and initial your finished sketch.', page: 104, btn: 'My sketch is initialed' }] },
       st('C-II', 'II. Earthworm cross section', 105, 'Locate a slide of an earthworm, x.s. and observe with a microscope at your desk. Be sure to adjust the mirror of the scope for a white background. Make sure that the dorsal side of the worm is up (look for the dark red circle—dorsal blood vessel).', ['Intestine', 'Lumen of intestine', 'Nephridia', 'Circular muscles (found in body cavity; not just intestinal)', 'Longitudinal muscles', 'Dorsal blood vessel'], ['Before you look: what is the dark red circle at the top?', ['Dorsal blood vessel', 'Nerve cord']]),
@@ -138,12 +138,12 @@
       R('R3', 'Review: annelids', 106, [
         ['Discuss the two evolutionary adaptations that are present in this phylum.', '~91760920e7', 102],
         ['Explain how locomotion occurs for earthworms.', '~1b42573fff', '102 and 105'],
-        ['Explain why the earthworm’s blood is red while a clam’s blood is clear. Also describe how the blood circulates in this efficient closed circulatory system.', '~dfd94bff30', 103],
+        ['Explain why the earthworm’s blood is red while a clam’s blood is clear. Also describe how the blood circulates in this efficient closed circulatory system.', '~e508b96ef4', 103],
         ['Describe reproduction in the earthworm.', '~26dab12a59', 102],
-        ['In class Errantians, you observed parapodia in marine worms. Discuss the functions of these structures.', '~cc7fbce4f6'],
-        ['Describe gas exchange (respiration) in the earthworm.', '~9cebc6b921'],
-        ['Leeches (Class Sedentarian) secrete a substance called hirudin after biting their host. What is the purpose of hirudin?', '~daffa10473'],
-        ['Why can leeches go unnoticed while feeding on a host?', '~189518ec5f']])]]
+        ['In class Errantians, you observed parapodia in marine worms. Discuss the functions of these structures.', ''],
+        ['Describe gas exchange (respiration) in the earthworm.', ''],
+        ['Leeches (Class Sedentarian) secrete a substance called hirudin after biting their host. What is the purpose of hirudin?', ''],
+        ['Why can leeches go unnoticed while feeding on a host?', '']], [107, 2])]]
   ]);
 
   BK.week(9, '111–116', [
@@ -151,7 +151,7 @@
       { c: 'A1', n: 'A1. Clam outside', p: 111, pal: 'pear', g: ['Before you look: is the umbo nearer the front or the back?', ['Anterior', 'Posterior']],
         a: [['Get a clam', 'Obtain a preserved freshwater clam from the instructor. Locate the dorsal hinge and umbo, which is the oldest part of the shell.', 'I found the umbo'], ['Estimate its age', 'The concentric lines are lines of growth. Try to predict the age of your clam. Not every single line represents a year; you must look and feel for ridges that separate groups of lines.', 'I have a guess']],
         d: 'Make a sketch of the external features of the clam.', l: ['Umbo', 'Ventral and dorsal edges', 'Anterior and posterior ends'],
-        q: [['The umbo', 'Is the umbo located closer to the posterior or anterior end?', '~56f9892026']] },
+        q: [['The umbo', 'Is the umbo located closer to the posterior or anterior end?', '']] },
       { c: 'A2', n: 'A2. Clam dissection', p: 112, pal: 'blood', g: ['Before you open it: what holds the two valves shut?', ['Adductor muscles', 'The foot', 'The mantle']],
         a: [['Cut the adductor muscles', 'Open the shell by carefully inserting the scalpel into the edge of the shell to cut the anterior adductor muscle. Refer to pictures to see the location of this muscle that holds the valves closed. You will also need to cut the posterior adductor muscle in the same way.', 'Both are cut'],
           ['Open and remove one half', 'As you carefully pry the shell open, loosen the mantle from one of the valves. After examining the thin mantle, remove the top half to expose the internal organs.', 'It is open'],
@@ -159,32 +159,24 @@
           ['Palps, siphons, foot', 'At the anterior end of the visceral mass, there is a pair of labial palps on each side. The mouth opening lies on the midline where the labial palps meet. At the posterior end are two siphons. On the ventral side of the visceral mass is the muscular foot that can be used for locomotion and for burrowing.', 'I found them'],
           ['Find the heart', 'You must locate the heart in the area dorsal to the visceral mass. The heart is located within a pericardial cavity (the reduced coelom) and sits along the intestine. Carefully use the sharp probe to open the cavity to expose the heart.', 'I see the heart']],
         d: 'Make a detailed sketch of your dissection and label. Have the instructor check and initial your finished sketch.', dh: 'Sketch your dissection', l: ['Visceral mass (know what it contains)', 'Foot', 'Gills', 'Labial palps', 'Intestine', 'Anterior and posterior adductor muscles', 'Mantle', 'Incurrent siphon', 'Excurrent siphon', 'Heart'],
-        t: [{ type: 'act', head: 'Initials', say: 'Have the instructor check and initial your finished sketch.', btn: 'My sketch is initialed' },
-          { type: 'ask', id: 'blood', head: 'Follow the blood', q: 'Start at the clam’s gills. Where does the blood go next, does it carry much oxygen then, and where does the heart send it?',
-            check: '~9054c12e25',
-            key: ['~51181a3e38'],
-            src: ['University of California, Riverside: Mollusca', 'https://faculty.ucr.edu/~legneref/invertebrate/mollusca.htm'] },
-          { type: 'ask', id: 'nephridia', head: 'Nephridia and you', q: 'Molluscs have nephridia. Which organ in your body does the same job, and what is the job?',
-            check: '~99d9c84ce9',
-            key: ['~5cf5321e19'],
-            src: ['NOAA Fishery Bulletin: excretory system of a bivalve', 'https://spo.nmfs.noaa.gov/sites/default/files/pdf-content/fish-bull/ch12.pdf'] }] },
+        t: [{ type: 'act', head: 'Initials', say: 'Have the instructor check and initial your finished sketch.', btn: 'My sketch is initialed' }] },
       { c: 'A3', n: 'A3. Clam model', p: 113, g: ['Before you touch the model: can you point to the labial palps?'],
         a: [['Find these', 'Study the model of the clam and locate the following labels:', 'Found them all', ['Anterior and posterior ends (labels)', 'Dorsal and ventral sides (labels)', 'Anterior adductor muscle #5', 'Posterior adductor muscle #6', 'Gills #21', 'Incurrent and excurrent siphons #22, #23']],
           ['And these', null, 'Found them all', ['Umbo #4', 'Foot #9', 'Labial palps #11', 'Mantle #8', 'Anus #17', 'Heart #28']]] }]],
     ['Chiton', [st('B', 'B. Chiton', 113, 'The chitons have an oval body shape with eight dorsal calcareous plates. Sketch an example from the available specimens.', ['Eight dorsal plates'], ['Before you look: how many shell plates?', ['One', 'Two', 'Eight']], {
-      q: [['Habitat', 'What habitat do chitons inhabit? Be specific!', '~6a84b475c5'], ['Shell', 'What is characteristic about the chiton’s shell?', '~5b179b0ce4', 113], ['Head and nerves', 'Can you distinguish a head region from an external view of the chiton shell? Explain. Does the nervous system indicate cephalization? (See figure 49.2 on pg 1086) Explain.', '~afeaafc8a6']] })]],
+      q: [['Habitat', 'What habitat do chitons inhabit? Be specific!', ''], ['Shell', 'What is characteristic about the chiton’s shell?', '~5b179b0ce4', 113], ['Head and nerves', 'Can you distinguish a head region from an external view of the chiton shell? Explain. Does the nervous system indicate cephalization? (See figure 49.2 on pg 1086) Explain.', '']] })]],
     ['Tooth shell', [st('C', 'C. Tooth shell', 114, 'The tooth shells have an elongated body encased in a tapered shell. Sketch the shell on demonstration.', ['Tapered shell'], ['Before you look: what shape is the shell?', ['A tusk', 'A spiral', 'Two halves']])]],
     ['Snail and slug', [st('D', 'D. Gastropods', 114, 'The snails, slugs, whelks, and limpets have a long flat foot, a head with tentacles, and are usually housed in a spiral shell. You are required to sketch one example but you should recognize any of the specimens on display as molluscs.', ['Foot', 'Head with tentacles', 'Shell (if present)'], ['Before you look: do all gastropods have shells?', YN], {
-      q: [['Habitats', 'What habitat(s) do gastropods live in?', '~420cd1dd93']] })]],
+      q: [['Habitats', 'What habitat(s) do gastropods live in?', '']] })]],
     ['Bivalves', [st('E', 'E. Bivalves', 114, 'The clams are in this class as well as mussels, oysters, and scallops. The body is contained in a bivalve shell (two sides). There is no head. Sketch one but recognize all specimens as molluscs.', ['Two-part shell'], ['Before you look: does a bivalve have a head?', YN], {
       q: [['How a clam feeds', 'Explain how a clam feeds. Be specific. (Use such terms as incurrent and excurrent siphons)', '~241c62a42e', 112]] })]],
     ['Cephalopods', [st('F', 'F. Cephalopods', 115, 'The squids, nautili, and octopi are members of this class. This group is the most advanced of all the mollusc classes. Sketch one but recognize all specimens as molluscs.', ['Head', 'Arms or tentacles'], ['Before you look: which class is the most advanced?', ['Cephalopoda', 'Bivalvia']]),
       R('R1', 'Review: molluscs', 115, [
         ['Describe several advantages of having a coelom.', '~b6fc772a9f', '157 (Frog Guide)'],
-        ['Describe the circulatory system of molluscs.', '~e27cdd0572'],
-        ['What structure contains glands that secrete the shell?', '~af12ae7777', 111], ['What structure forms the incurrent and excurrent siphons?', '~af12ae7777'],
-        ['Describe the nervous system of the chiton and compare with the nervous system of the squid.', '~26a8a59073'],
-        ['Describe the characteristics of the class Cephalopoda that make them successful predators:', '~f75fba33ba'],
-        ['Discuss the advantages / disadvantages of the exoskeleton of mollusks.', '~e23a0ecbf3']])]]
+        ['Describe the circulatory system of molluscs.', ''],
+        ['What structure contains glands that secrete the shell?', '~af12ae7777', 111], ['What structure forms the incurrent and excurrent siphons?', ''],
+        ['Describe the nervous system of the chiton and compare with the nervous system of the squid.', ''],
+        ['Describe the characteristics of the class Cephalopoda that make them successful predators:', ''],
+        ['Discuss the advantages / disadvantages of the exoskeleton of mollusks.', '']], [116, 4])]]
   ]);
 })();

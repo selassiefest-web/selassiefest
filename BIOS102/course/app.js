@@ -73,7 +73,6 @@
     ] : s === 'post' ? [
       { key: 'postRebuild', label: 'Rebuild It', href: url(n, 'post', '&at=rebuild'), auto: been('postRebuild') },
       { key: 'postIdea', label: 'Big Idea', href: url(n, 'post', '&at=idea'), auto: been('postIdea') },
-      { key: 'postThink', label: 'Think', href: url(n, 'post', '&at=think'), auto: been('postThink') },
       { key: 'post0', label: 'Questions', href: url(n, 'post', '&at=questions'), auto: all(cardsFor(n, 'post')) },
       { key: 'postSheet', label: 'My Sheet', href: url(n, 'post', '&at=sheet'), auto: been('postSheet') },
       { key: 'postStudy', label: 'Study', href: url(n, 'post', '&at=study'), auto: been('postStudy') }
@@ -105,10 +104,10 @@
   }
   function cardScreen(go) {
     at = go === undefined ? nextOpen(at) : go;
-    var c = cards[at], body;
+    var c = cards[at], body, led = c && c.q && !c.a && !c.photo ? guideFor(c.q, true) : null; // the manual prints no answer: the student builds it
     if (!c) body = finished();
     else if (c.word) body = '<div class="ask"><div><p>Which word means this?</p><p class="q">' + esc(c.clue) + '</p></div><div><form class="line"><input type="text" id="ans" aria-label="Your word" autocomplete="off" spellcheck="false" placeholder="Type the word"><button class="go">Check</button></form><div id="fb" aria-live="polite"></div></div></div>';
-    else body = '<div class="ask">' + (c.photo ? '<div class="refpics"><figure><img src="/BIOS102/course/img/' + c.photo.f + '" alt="Specimen to name"><figcaption>' + esc(c.photo.by) + ', ' + esc(c.photo.lic) + '</figcaption></figure><p class="q">' + esc(c.q) + '</p></div>' : '<p class="q">' + esc(c.q) + '</p>') + '<div><textarea id="ans" aria-label="Your answer" placeholder="Say it in your own words. A wrong try still helps."></textarea><div class="line"><span>Show the key. I was:</span><button type="button" data-sure="1">Sure</button><button type="button" data-sure="0">Not sure</button></div><div id="fb" aria-live="polite"></div></div></div>';
+    else body = '<div class="ask">' + (c.photo ? '<div class="refpics"><figure><img src="/BIOS102/course/img/' + c.photo.f + '" alt="Specimen to name"><figcaption>' + esc(c.photo.by) + ', ' + esc(c.photo.lic) + '</figcaption></figure><p class="q">' + esc(c.q) + '</p></div>' : '<p class="q">' + esc(c.q) + '</p>') + '<div><textarea id="ans" aria-label="Your answer" placeholder="Say it in your own words. A wrong try still helps."></textarea>' + (led ? led.open : '') + '<div class="line"><span>' + (led ? 'My answer is written. I am:' : 'Show the key. I was:') + '</span><button type="button" data-sure="1">Sure</button><button type="button" data-sure="0">Not sure</button></div><div id="fb" aria-live="polite"></div></div></div>';
     if (REVIEW) drawNav(0, 'review'); else navSteps();
     app.innerHTML = '<section class="card">' + body + '</section>' + about(c);
     if ($('#skip')) $('#skip').onclick = function () { var next = nextOpen(at < 0 ? 0 : at); cardScreen(next < 0 ? (at + 1) % cards.length : next); };
@@ -118,6 +117,12 @@
       $('#fb').innerHTML = '<div class="key">' + verdict + '</div><div class="line"><button type="button" class="go" id="got">I had it</button><button type="button" id="redo">Ask me again later</button></div>';
       $('#got').onclick = function () { pass(); cardScreen(); };
       $('#redo').onclick = function () { missed(c); cardScreen(nextOpen(at)); };
+    }
+    // what is typed for a Post-Lab question is kept, and shows in My Sheet
+    if (c && c.q && stage === 'post' && $('#ans')) {
+      var kept = store(c.w).val, slot = 'a.' + c.id;
+      if (kept[slot]) $('#ans').insertAdjacentHTML('afterend', '<details><summary>My last answer</summary><p>' + esc(kept[slot]) + '</p></details>');
+      $('#ans').oninput = function () { if (this.value.trim()) { kept[slot] = this.value; save(c.w); } };
     }
     var f = $('form');
     if (f) f.onsubmit = function (e) {
@@ -132,7 +137,10 @@
       } else rate('The word is <b>' + esc(c.word) + '</b>. You typed “' + esc(typed) + '”. Check the spelling.');
     };
     all('[data-sure]', function (b) {
-      b.onclick = function () { rate((b.dataset.sure === '1' ? '' : '<span class="note">You were not sure: read this twice.</span><br>') + (c.photo ? '<b>' + esc(c.a) + '</b><br><small>' + esc(c.photo.what) + ', <a href="' + esc(c.photo.url) + '" target="_blank" rel="noopener">' + esc(c.photo.src || 'Wikimedia Commons') + '</a></small>' : c.a ? '<b>Answer key:</b> ' + esc(c.a) : 'The lab manual does not print this answer. Check your textbook or ask your instructor.')); };
+      b.onclick = function () {
+        if (led && !$('#ans').value.trim()) { $('#fb').innerHTML = '<p class="note">Write something first, even a guess. Guide me has clues.</p>'; $('#ans').focus(); return; }
+        rate((b.dataset.sure === '1' || led ? '' : '<span class="note">You were not sure: read this twice.</span><br>') + (c.photo ? '<b>' + esc(c.a) + '</b><br><small>' + esc(c.photo.what) + ', <a href="' + esc(c.photo.url) + '" target="_blank" rel="noopener">' + esc(c.photo.src || 'Wikimedia Commons') + '</a></small>' : c.a ? '<b>Answer key:</b> ' + esc(c.a) : led.check));
+      };
     });
   }
 
@@ -264,7 +272,7 @@
     drawNav(n, s, steps, k);
     app.innerHTML = '<div class="w101"><div class="top"><h1>' + title + ' <em>· Week ' + n + '</em></h1>' + next + '</div>' + body + '</div>';
   }
-  // Week 1 Start Here: nothing to just read. Rate each goal, tap each word, open each specimen.
+  // Start Here: nothing to just read. Rate each goal, tap each word, open each specimen.
   function startTaps() {
     var S = store(n), rate = ['Not yet', 'A little', 'Yes'];
     var box = function (h, inner) { return '<section class="tile"><h2>' + h + '</h2>' + inner + '</section>'; };
@@ -275,7 +283,7 @@
       box('Words: guess, then tap', W.words.map(function (w) { return '<details class="peek"><summary>' + esc(w[0]) + '</summary><p>' + esc(w[1]) + '</p></details>'; }).join('')) +
       box('What you will do in lab', stepsOf('in').map(function (t) { return '<p><a class="btn" href="' + t.href + '">' + esc(t.label) + '</a></p>'; }).join('')) +
       '</div><style>.peek summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700;border-bottom:1px solid #e3d9c8}[data-rate]{min-height:44px}[data-rate][aria-pressed=true]{background:#1b4d3e;color:#fff}</style>',
-      link(url(1, 'pre', '&at=method'), 'Next: Method'));
+      n === 1 ? link(url(1, 'pre', '&at=method'), 'Next: Method') : link(url(n, 'pre', '&at=lesson'), 'Next: Lesson'));
     all('[data-rate]', function (b) {
       b.onclick = function () {
         S.val['goal' + b.dataset.rate] = +b.dataset.k; save(n);
@@ -285,13 +293,7 @@
   }
   function startScreen() {
     seenStep('preStart');
-    if (n === 1) return startTaps();
-    var box = function (h, items) { return '<section class="tile"><h2>' + h + '</h2><ul>' + items.join('') + '</ul></section>'; };
-    screen('pre', 'preStart', 'Start Here', '<p class="pages">' + esc(W.title) + '. Lab manual pages ' + W.pages + '.</p><div class="tiles">' +
-      box('What you will be able to do', W.goals.map(function (g) { return '<li>' + esc(g) + '</li>'; })) +
-      box('What you will sketch in lab', stepsOf('in').map(function (t) { return '<li><a href="' + t.href + '">' + esc(t.label) + '</a></li>'; })) +
-      box('Words you will meet', W.words.map(function (w) { return '<li>' + esc(w[0]) + '</li>'; })) + '</div>',
-      link(url(n, 'pre', '&at=lesson'), 'Next: Lesson'));
+    startTaps();
   }
   function specimenScreen() {
     seenStep('preSpec');
@@ -342,20 +344,45 @@
       return rows ? '<p><b>' + esc(x.head) + '</b></p><ul>' + rows + '</ul>' : '';
     }).join('');
   }
+  // before against after: the ratings, the guesses that were wrong, the answers that were sure and wrong
+  function lookBack(S) {
+    var rate = ['Not yet', 'A little', 'Yes'], wrong = [], sure = [];
+    W.stations.forEach(function (s) {
+      var f = (S.st[s.code] || {}).flow, B = benchSteps(s.code) || [];
+      if (!f || !f.ans) return;
+      B.forEach(function (x) {
+        if (x.type === 'cmp' && f.ans[x.id] === 1) B.forEach(function (g) { if (g.id === x.of) wrong.push(s.name + ': ' + g.q.replace('Before you look: ', '') + (f.ans[g.id] === undefined ? '' : ' You guessed: ' + g.opts[f.ans[g.id]])); });
+        if (x.type === 'ask' && (f.sure || {})[x.id] === 2 && (f.had || {})[x.id] === 0) sure.push(s.name + ': ' + x.q);
+      });
+    });
+    var list = function (head, l) { return l.length ? '<p><b>' + head + '</b></p><ul>' + l.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : ''; };
+    var box = function (id, label) { return '<p><label>' + label + '<textarea data-val="' + id + '">' + esc(S.val[id] || '') + '</textarea></label></p>'; };
+    return '<section class="tile" id="lookback" style="grid-column:1/-1"><h2>Look back: what changed?</h2>' + W.goals.map(function (g, i) {
+      var was = S.val['goal' + i];
+      return '<p>' + esc(g) + (was === undefined ? '' : ' <small>Before lab you said: <b>' + rate[was] + '</b></small>') + '</p>' + picks('data-now', i, rate, S.val['now' + i]);
+    }).join('') + list('In lab, these surprised you', wrong) + list('You were sure, and the key did not match', sure) +
+      box('why', 'What do you understand now that you did not before? What did you see that changed it?') + box('next', 'One thing I will study again, and how') + '</section>';
+  }
+  function myAnswers(S) {
+    var P = W.post.map(function (x, i) { return S.val['a.r' + i] ? '<p><b>' + esc(x[0]) + '</b><br>' + esc(S.val['a.r' + i]) + '</p>' : ''; }), c = P.filter(Boolean).length;
+    return '<section class="tile" id="myanswers" style="grid-column:1/-1"><h2>My review answers</h2>' + P.join('') + '<p class="pages">' + c + ' of ' + P.length + ' answered. <a href="' + url(n, 'post', '&at=questions') + '">Go to the questions</a></p></section>';
+  }
   function sheetScreen() {
     seenStep('postSheet');
     var S = store(n);
-    screen('post', 'postSheet', 'My Sheet', '<p class="pages">Your sketches, label ticks and answers from this device. <button type="button" id="print">Print or save as PDF</button></p><div class="tiles">' + W.stations.map(function (s) {
+    screen('post', 'postSheet', 'My Sheet', '<p class="pages">Your sketches, label ticks and answers from this device. <button type="button" id="print">Print or save as PDF</button></p><div class="tiles">' + lookBack(S) + W.stations.map(function (s) {
       var d = S.st[s.code] || {}, seen = d.seen || [], ticked = s.labels.filter(function (l, k) { return seen[k]; });
       if (s.noDraw) { var said = benchAnswers(s); return said ? '<section class="tile"><h2>' + esc(s.name) + '</h2>' + said + '</section>' : ''; }
       return '<section class="tile"><h2>' + esc(s.name) + '</h2><div class="shot" data-code="' + esc(s.code) + '">' +
-        (drawn(s.code) ? (d.paper && d.paper.on ? '<p>Drawn on paper.</p>' : '') : '<p><a href="' + url(n, 'in', '&at=' + encodeURIComponent(s.code)) + '">Not drawn yet: sketch it</a></p>') +
+        (drawn(s.code) || (d.pad && d.pad.base) ? (d.paper && d.paper.on ? '<p>Drawn on paper.</p>' : '') : '<p><a href="' + url(n, 'in', '&at=' + encodeURIComponent(s.code)) + '">Not drawn yet: sketch it</a></p>') +
         '</div><p>' + ticked.length + ' of ' + s.labels.length + ' labels ticked' + (ticked.length ? ': ' + ticked.map(esc).join(', ') : '') + '</p>' + benchAnswers(s) + '</section>';
-    }).join('') + '</div>', link(url(n, 'post', '&at=study'), 'Next: Study'));
+    }).join('') + myAnswers(S) + '</div>', link(url(n, 'post', '&at=study'), 'Next: Study'));
+    wire();
+    taps('data-now', function (i, k) { S.val['now' + i] = k; save(n); });
     $('#print').onclick = function () { window.print(); };
     all('.shot', function (el) {
       var d = S.st[el.dataset.code];
-      if (!(d && d.pad && d.pad.items && d.pad.items.length)) return;
+      if (!(d && d.pad && (d.pad.base || (d.pad.items || []).length))) return;
       var s = W.stations[byCode(el.dataset.code)], pad = SketchPad(document.createElement('div'), { colors: s.pal });
       pad.load(d.pad);
       pad.ready().then(function () { var i = new Image(); i.alt = 'Your sketch of ' + s.name; i.src = pad.picture(); el.insertBefore(i, el.firstChild); });
@@ -422,12 +449,30 @@
       };
     });
   }
+  // a row of choices, one of them on; done(row, choice) runs at each tap
+  function picks(attr, i, names, on) {
+    return '<p class="wpick">' + names.map(function (t, k) { return '<button type="button" ' + attr + '="' + i + '" data-k="' + k + '" aria-pressed="' + (on === k) + '"' + (on === k ? ' class="go"' : '') + '>' + esc(t) + '</button>'; }).join(' ') + '</p>';
+  }
+  function taps(attr, done) {
+    all('[' + attr + ']', function (b) {
+      b.onclick = function () {
+        all('[' + attr + '="' + b.getAttribute(attr) + '"]', function (x) { x.setAttribute('aria-pressed', String(x === b)); x.classList.toggle('go', x === b); });
+        done(+b.getAttribute(attr), +b.dataset.k);
+      };
+    });
+  }
   function ideaScreen() {
-    var I = IDEA[n], next = 0, order = mix(I.steps);
+    var I = IDEA[n], next = 0, order = mix(I.steps || []), right = {};
     screen('post', 'postIdea', 'Big Idea', '<p class="q">' + esc(I.say) + '</p><div class="tiles">' +
-      tile('Rebuild it: tap in order', '<p>' + order.map(function (t) { return '<button type="button" data-step="' + esc(t) + '">' + esc(t) + '</button> '; }).join('') + '</p><ol id="built"></ol><p id="order" aria-live="polite"></p>') +
+      (I.sort ? tile('Sort it: which one?', mix(I.sort.list.map(function (x, i) { return i; })).map(function (i) {
+        return '<p>' + esc(I.sort.list[i][0]) + '</p>' + picks('data-item', i, I.sort.names);
+      }).join('') + '<p id="sorted" aria-live="polite"></p><p class="pages">Lab manual p. ' + I.sort.page + '</p>') : tile('Rebuild it: tap in order', '<p>' + order.map(function (t) { return '<button type="button" data-step="' + esc(t) + '">' + esc(t) + '</button> '; }).join('') + '</p><ol id="built"></ol><p id="order" aria-live="polite"></p>')) +
       tile('Explain it', recall('idea-why', I.why[0], I.why[1])) + tile('Use it', recall('idea-use', I.use[0], I.use[1])) + '</div>',
-      link(url(n, 'post', '&at=think'), 'Next: Think'));
+      link(url(n, 'post', '&at=questions'), 'Next: Questions'));
+    taps('data-item', function (i, k) {
+      right[i] = k === I.sort.list[i][1];
+      $('#sorted').textContent = (right[i] ? 'Yes. ' : 'Not that one. Think again, then change it. ') + I.sort.list.filter(function (x, j) { return right[j]; }).length + ' of ' + I.sort.list.length + ' right.';
+    });
     all('[data-step]', function (b) {
       b.onclick = function () {
         if (b.dataset.step !== I.steps[next]) { $('#order').textContent = 'Not that one yet.'; return; }
@@ -437,24 +482,10 @@
     });
     wire(function () { if (!app.querySelector('[data-key-of][hidden]')) seenStep('postIdea'); });
   }
-  function thinkScreen() {
-    var T = THINK[n];
-    screen('post', 'postThink', 'Think Like a Scientist', '<p class="pages">A practice study. The numbers are made up for practice.</p><div class="tiles">' +
-      tile('The study', '<p>' + esc(T[0]) + '</p><div class="tblwrap"><table>' + T[1].map(function (r, i) { var c = i ? 'td' : 'th'; return '<tr>' + r.map(function (v) { return '<' + c + '>' + esc(v) + '</' + c + '>'; }).join('') + '</tr>'; }).join('') + '</table></div>') +
-      tile(esc(T[2]), '<p>' + T[3].map(function (t, i) { return '<button type="button" data-pick="' + i + '">' + esc(t) + '</button> '; }).join('') + '</p><p id="verdict" aria-live="polite"></p>') + '</div>',
-      link(url(n, 'post', '&at=questions'), 'Next: Questions'));
-    all('[data-pick]', function (b) {
-      b.onclick = function () {
-        var ok = +b.dataset.pick === T[4];
-        $('#verdict').innerHTML = ok ? '<b>Yes.</b> What the numbers do not show: ' + esc(T[5]) : 'Not this one. Read the table again.';
-        if (ok) seenStep('postThink');
-      };
-    });
-  }
   function worksheetScreen() {
     var S = store(n);
     var field = function (id, label) { return '<input type="text" data-val="' + id + '" value="' + esc(S.val[id] || '') + '" aria-label="' + esc(label) + '">'; };
-    screen('post', 'postWork', 'Worksheet', '<p class="pages">Saved on this device as you type. <button type="button" id="print">Print or save as PDF</button></p><div class="tiles">' + SHEETS[n].map(function (p, i) {
+    screen('post', 'postWork', 'Worksheet', '<p class="pages">Saved on this device as you type. <button type="button" id="print">Print or save as PDF</button></p><div class="tiles">' + (n === 3 ? tile('What you predicted in Week 1', ['My hypothesis', 'I predicted for constant light', 'I predicted for no light'].map(function (t, i) { var v = store(1).val['ws0-' + i]; return v ? '<p><b>' + t + '</b><br>' + esc(v) + '</p>' : ''; }).join('') || '<p>Nothing saved. <a href="' + url(1, 'post', '&at=worksheet') + '">Open the Week 1 worksheet</a></p>') : '') + SHEETS[n].map(function (p, i) {
       var h = p[1] ? '<p class="pages">' + esc(p[1]) + '</p>' : '';
       h += p[2].map(function (label, j) { var id = 'ws' + i + '-' + j; return '<p><label>' + esc(label) + '<textarea data-val="' + id + '">' + esc(S.val[id] || '') + '</textarea></label></p>'; }).join('');
       if (p[3]) h += '<div class="tblwrap"><table><tr><th></th>' + p[3][0].map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('') + '</tr>' + p[3][1].map(function (r, a) {
@@ -525,6 +556,6 @@
       cardScreen(open === undefined ? from : open);
     } else (which === 'specimens' ? specimenScreen : which === 'lesson' ? lessonScreen : startScreen)();
     if (n === 2 && (!which || which === 'start')) { mustHost('later'); ladder('recite'); }
-  } else ({ questions: function () { cardScreen(); }, sheet: sheetScreen, study: studyScreen, idea: ideaScreen, think: thinkScreen, worksheet: window.SHEETS[n] ? worksheetScreen : rebuildScreen }[q.get('at')] || rebuildScreen)();
+  } else ({ questions: function () { cardScreen(); }, sheet: sheetScreen, study: studyScreen, idea: ideaScreen, think: ideaScreen, worksheet: window.SHEETS[n] ? worksheetScreen : rebuildScreen }[q.get('at')] || rebuildScreen)();
   if (n === 1 && stage === 'post' && (!q.get('at') || q.get('at') === 'rebuild')) mustHost('post');
 })();

@@ -25,14 +25,17 @@
   }
   window.BK = {
     table: function (head, cols, rows, say, page, corner) { return { type: 'table', head: head, cols: cols, rows: rows, say: say, page: page, corner: corner }; },
-    // a numbered review list from the manual: [[question, answer], ...]
-    review: function (code, name, page, list) {
-      return { c: code, n: name, p: page, q: list.map(function (q, k) { return ['Question ' + (k + 1) + ' of ' + list.length, q[0], q[1], q[2]]; }) };
+    // a review list from the manual, answered after lab: [[question, answer, page of the answer], ...].
+    // next: [the page the list runs over to, the first question on that page]
+    review: function (code, name, page, list, next) {
+      return { review: list.map(function (q, k) { return [q[0] + ' (Lab manual p. ' + (next && k >= next[1] ? next[0] : page) + ')', q[2] ? [].concat(q[1]).join(' ') : '']; }) };
     },
     week: function (n, pages, groups) {
       var W = window.WEEKS[n - 1], old = {}, list = [], steps = [], B = window.BENCH[n] = window.BENCH[n] || {};
       W.stations.forEach(function (x) { old[x.code] = x; });
-      groups.forEach(function (g) {
+      // the manual's review questions are Post-Lab work: they come first in this week's Post-Lab questions
+      W.post = groups.reduce(function (all, g) { return g[1].reduce(function (a, s) { return a.concat(s.review || []); }, all); }, []).concat(W.post);
+      groups.map(function (g) { return [g[0], g[1].filter(function (s) { return !s.review; })]; }).filter(function (g) { return g[1].length; }).forEach(function (g) {
         steps.push([g[0], g[1].map(function (s) { return s.c; })]);
         g[1].forEach(function (s) {
           var x = old[s.c] || { code: s.c, pal: s.pal || 'plain' };
