@@ -90,18 +90,23 @@
     var list = stepsOf(stage), key = stage === 'post' ? 'post0' : at >= W.words.length ? 'pre1' : 'pre0';
     drawNav(n, stage, list, list.map(function (t) { return t.key; }).indexOf(key));
   }
+  // the step after this one in Post-Lab; after the last one, next week's Pre-Lab
+  function afterPost(key) {
+    var list = stepsOf('post'), t = list[list.map(function (x) { return x.key; }).indexOf(key) + 1];
+    return t ? link(t.href, 'Next: ' + t.label) : n < WEEKS.length ? link(url(n + 1, 'pre'), 'Next: Week ' + (n + 1) + ' Pre-Lab') : link('/BIOS102/', 'All weeks');
+  }
   function count() { return '<b>' + cards.filter(learned).length + ' of ' + cards.length + (REVIEW ? ' reviewed' : ' learned') + '</b>'; }
   // one strip under the card: what the week is about, and the way forward
   function about(c) {
     if (REVIEW) return c ? '<aside class="card about"><span>From Week ' + c.w + ' · ' + esc(WEEKS[c.w - 1].title) + '</span>' + count() + '</aside>' : '';
     return '<aside class="card about">' + (stage === 'pre' ? '<div class="goals"><b>Goals:</b> ' + W.goals.map(esc).join(' ') + ' <i>Manual pages ' + W.pages + '.</i></div>' : '<div class="goals">Answer from memory first, then compare with the key. <i>Manual pages ' + W.pages + '.</i></div>') +
-      '<div class="acts">' + (stage === 'pre' ? link(url(n, 'in'), 'Go to In-Lab') : n < WEEKS.length ? link(url(n + 1, 'pre'), 'Week ' + (n + 1) + ' Pre-Lab') : link('/BIOS102/', 'All weeks')) +
+      '<div class="acts">' + (stage === 'pre' ? link(url(n, 'in'), 'Go to In-Lab') : afterPost('post0')) +
       (cards.length > 1 ? '<button type="button" id="skip">Skip card</button>' : '') + '<button type="button" id="again">Start over</button>' + count() + '</div></aside>';
   }
   function finished() {
     if (REVIEW) return '<p class="q">' + (cards.length ? 'Review done. These come back later, further apart each time.' : 'Nothing is due yet. Cards you learn come back here the next day.') + '</p><div class="line">' + link('/BIOS102/', 'All weeks') + '</div>';
     return '<p class="q">All ' + cards.length + ' learned. They come back under Review tomorrow.</p><div class="line">' +
-      (stage === 'pre' ? link(url(n, 'in'), 'Start In-Lab') : n < WEEKS.length ? link(url(n + 1, 'pre'), 'Week ' + (n + 1) + ' Pre-Lab') : link('/BIOS102/', 'All weeks')) + '</div>';
+      (stage === 'pre' ? link(url(n, 'in'), 'Start In-Lab') : afterPost('post0')) + '</div>';
   }
   function cardScreen(go) {
     at = go === undefined ? nextOpen(at) : go;
@@ -110,7 +115,7 @@
     else if (c.word) body = '<div class="ask"><div><p>Which word means this?</p><p class="q">' + esc(c.clue) + '</p></div><div><form class="line"><input type="text" id="ans" aria-label="Your word" autocomplete="off" spellcheck="false" placeholder="Type the word"><button class="go">Check</button></form><div id="fb" aria-live="polite"></div></div></div>';
     else body = '<div class="ask">' + (c.photo ? '<div class="refpics"><figure><img src="/BIOS102/course/img/' + c.photo.f + '" alt="Specimen to name"><figcaption>' + esc(c.photo.by) + ', ' + esc(c.photo.lic) + '</figcaption></figure><p class="q">' + esc(c.q) + '</p></div>' : '<p class="q">' + esc(c.q) + '</p>') + '<div><textarea id="ans" aria-label="Your answer" placeholder="Say it in your own words. A wrong try still helps."></textarea>' + (led ? led.open : '') + '<div class="line"><span>' + (led ? 'My answer is written. I am:' : 'Show the key. I was:') + '</span><button type="button" data-sure="1">Sure</button><button type="button" data-sure="0">Not sure</button></div><div id="fb" aria-live="polite"></div></div></div>';
     if (REVIEW) drawNav(0, 'review'); else navSteps();
-    app.innerHTML = '<section class="card">' + body + '</section>' + about(c);
+    app.innerHTML = '<div class="w101"><div class="top"><h1>' + (REVIEW ? 'Review' : (stage === 'pre' && at >= 0 && at < W.words.length ? 'Words' : 'Questions') + ' <em>· ' + STAGES[stage][0] + ', Week ' + n + '</em>') + '</h1></div></div><section class="card">' + body + '</section>' + about(c);
     if ($('#skip')) $('#skip').onclick = function () { var next = nextOpen(at < 0 ? 0 : at); cardScreen(next < 0 ? (at + 1) % cards.length : next); };
     if ($('#again')) $('#again').onclick = function () { cards.forEach(function (x) { var S = store(x.w); delete S.done[x.id]; S.tick = {}; save(x.w); }); cardScreen(0); };
     function pass() { seen[c.w + c.id] = 1; got(c); }
@@ -331,7 +336,7 @@
   }
   function studyScreen() {
     var items = W.stations.filter(photo).map(function (s, i) { return { name: s.name, ok: [s.name], html: img(photo(s), 'Specimen photo ' + (i + 1)) + credit(photo(s)) }; });
-    matching('postStudy', 'Study', 'Name each specimen from its photo.', items, link('/BIOS102/review.html', 'Review all my cards'));
+    matching('postStudy', 'Study', 'Name each specimen from its photo.', items, '<a class="btn" href="/BIOS102/review.html">Review all my cards</a>' + afterPost('postStudy'));
   }
   function benchAnswers(s) {
     var flow = benchSteps(s.code), d = store(n).st[s.code], A = d && d.flow && d.flow.ans;
@@ -494,7 +499,7 @@
         return '<tr><th>' + esc(r) + '</th>' + p[3][0].map(function (c, b) { return '<td>' + field('ws' + i + '-' + a + '-' + b, r + ', ' + c) + '</td>'; }).join('') + '</tr>';
       }).join('') + '</table></div>';
       return tile(esc(p[0]), h);
-    }).join('') + '</div>', link(url(n, 'post', '&at=sheet'), 'Next: My Sheet'));
+    }).join('') + '</div>', afterPost('postWork'));
     wire();
     all('[data-val]', function (c) { c.addEventListener('input', function () { seenStep('postWork'); }); });
     $('#print').onclick = function () { window.print(); };

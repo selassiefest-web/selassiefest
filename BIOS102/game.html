@@ -12,7 +12,7 @@
   <div id="topbar" class="topbar"></div>
 
   <div class="wrap">
-    <p><a href="#" id="back-link">&larr; Back</a></p>
+    <p><a href="#" id="back-link">&larr; Comparison table</a></p>
     <h1 id="game-title">Practice Quiz</h1>
     <p class="lede" id="game-meta"></p>
 
@@ -77,7 +77,7 @@
         const exam = BIOS.getExamRange(examParam);
         scopeExercises = BIOS.getExercisesForExam(examParam);
         if (!exam || !scopeExercises.length) {
-          document.querySelector('.wrap').innerHTML = '<p><a href="/BIOS102/">&larr; BIOS102 home</a></p><p class="form-msg error">That quiz wasn\'t found.</p>';
+          document.querySelector('.wrap').innerHTML = '<h1>Practice Quiz</h1><p>Choose a week.</p><p>' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((w) => '<a class="btn" style="display:inline-block!important;width:auto!important;margin:0 4px 6px 0!important" href="?ex=' + w + '">Week ' + w + '</a>').join(' ') + '</p><p>Or an exam.</p><p>' + [1, 2, 3].map((x) => '<a class="btn" style="display:inline-block!important;width:auto!important;margin:0 4px 6px 0!important" href="?exam=' + x + '">Exam ' + x + '</a>').join(' ') + '</p>';
           return;
         }
         scopeLabel = exam.label + ' — test yourself across Exercises ' + scopeExercises.map((e) => e.number).join(', ') + '.';
@@ -86,7 +86,7 @@
       } else {
         const exercise = BIOS.getExercise(exParam);
         if (!exercise) {
-          document.querySelector('.wrap').innerHTML = '<p><a href="/BIOS102/">&larr; BIOS102 home</a></p><p class="form-msg error">That exercise wasn\'t found.</p>';
+          document.querySelector('.wrap').innerHTML = '<h1>Practice Quiz</h1><p>Choose a week.</p><p>' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((w) => '<a class="btn" style="display:inline-block!important;width:auto!important;margin:0 4px 6px 0!important" href="?ex=' + w + '">Week ' + w + '</a>').join(' ') + '</p><p>Or an exam.</p><p>' + [1, 2, 3].map((x) => '<a class="btn" style="display:inline-block!important;width:auto!important;margin:0 4px 6px 0!important" href="?exam=' + x + '">Exam ' + x + '</a>').join(' ') + '</p>';
           return;
         }
         scopeExercises = [exercise];
@@ -95,6 +95,7 @@
         storageKey = 'bios102_quiz_best_ex' + exercise.number;
       }
 
+      document.title = 'Practice Quiz · ' + (examParam ? 'Exam ' + examParam : 'Week ' + exParam) + ' | BIOS102';
       document.getElementById('back-link').href = backHref;
       document.getElementById('game-meta').textContent = scopeLabel;
 

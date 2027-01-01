@@ -34,7 +34,7 @@
       e.__tidy = 1;
       p = e.parentElement; pw = p.clientWidth;
       // numbers and bullets stay on the screen
-      if (/^(OL\|UL)$/.test(e.tagName) && s.listStyleType !== 'none' && parseFloat(s.paddingLeft) < 22) e.style.setProperty('padding-left', '24px', 'important');
+      if (/^(OL|UL)$/.test(e.tagName) && s.listStyleType !== 'none' && parseFloat(s.paddingLeft) < 22) e.style.setProperty('padding-left', '24px', 'important');
       var block = /^(block|flex|grid|list-item|flow-root)$/.test(s.display), inFlow = s.position === 'static' || s.position === 'relative';
       // with a mouse, a one-line button or button-like link hugs its text
       if (mouse && /^(A|BUTTON|LABEL|SUMMARY|SELECT|INPUT)$/.test(e.tagName) && e.offsetHeight > 34 && e.offsetHeight <= 64 && (parseFloat(s.borderTopWidth) > 0 || s.backgroundColor !== 'rgba(0, 0, 0, 0)')) {
@@ -43,7 +43,7 @@
       if (parseFloat(s.fontSize) < 16 && !/^(SUP|SUB)$/.test(e.tagName)) e.style.setProperty('font-size', '16px', 'important');
       if (!block || !inFlow) continue;
       // a centered or capped column: let it use the room it is in
-      if (s.maxWidth !== 'none' && e.offsetWidth < pw - 24 && !/^(IMG|VIDEO|CANVAS|INPUT|BUTTON)$/.test(e.tagName) && e.children.length) {
+      if (s.maxWidth !== 'none' && e.offsetWidth < pw - 24 && !e.closest('.sd-head') && !/^(IMG|VIDEO|CANVAS|INPUT|BUTTON)$/.test(e.tagName) && e.children.length) {
         e.style.setProperty('max-width', 'none', 'important');
         if (getComputedStyle(p).display.indexOf('flex') < 0) e.style.setProperty('width', 'auto', 'important');
         e.style.setProperty('margin-left', '0', 'important');

@@ -173,7 +173,7 @@
   async function load() {
     var ok;
     try { ok = await window.sfSupabase.bios102GradesIsInstructor(session.sessionToken); } catch (e) { ok = false; }
-    if (!ok) { $('gate').innerHTML = '<h2>Instructors only</h2><p>This page is for course instructors. If you are one and see this, log in again from the BIOS102 home page.</p>'; return; }
+    if (!ok) { $('gate').innerHTML = '<h2>Instructors only</h2><p>This page is for course instructors. If you are one and see this, <a href="/BIOS102/signin.html?again=1">sign in again</a>.</p>'; return; }
     // other instructors: names and final scores, nothing else (the database enforces this too)
     if (!/^harria01@uwp\.edu$/i.test((session && session.email) || '')) { await finalOnly(); return; }
     try {

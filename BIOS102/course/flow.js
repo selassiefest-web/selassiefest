@@ -108,7 +108,7 @@
         else if (s.type === 'coach' && o.coached && o.coached() !== 'passed') open.push([k, what, 'not passed yet']);
       });
       return (o.aim ? '<p class="q">Without looking, can you ' + esc(o.aim.replace(/\.$/, '')) + '?</p>' : '') + calibrate() + (x.say ? quote(x.say, x.page) : '') + (open.length ? '<p><b>Still open. Tap one to go back.</b></p><ul>' + open.map(function (r) { return '<li><button type="button" class="linkish" data-goto="' + r[0] + '">' + esc(r[1]) + '</button> (' + r[2] + ')</li>'; }).join('') + '</ul>' : '<p><b>Every step is done and nothing is marked unsure.</b></p>') +
-        '<p>' + esc(x.prompt || 'Say out loud: what did you see that you did not expect?') + '</p><p><button type="button" class="go" data-did>' + (S.finished ? 'Finished ✓' : 'Finish this station') + '</button> ' + (S.finished ? o.next : '') + '</p>';
+        '<p>' + esc(x.prompt || 'Say out loud: what did you see that you did not expect?') + '</p><p>' + (S.finished ? '<b role="status">Finished ✓</b> ' + o.next : '<button type="button" class="go" data-did>Finish this station</button>') + '</p>';
     }
 
     // how sure against how it went, and one thing to work on
@@ -128,9 +128,9 @@
     function show() {
       var x = steps[at], key = id(at);
       var head = x.head || { guess: 'Guess first', cmp: 'Check your guess', draw: 'Sketch at the microscope', must: 'Look again', table: 'Record it', chi: 'Chi-square', coach: 'Show your coach', look: 'Before you leave' }[x.type] || '';
-      o.host.innerHTML = '<div class="flow"><p class="where">Step ' + (at + 1) + ' of ' + steps.length + (o.aim && !at ? ' · Goal: ' + esc(o.aim) : '') + '</p><div class="bar" aria-hidden="true">' + steps.map(function (s, k) { return '<i class="' + (k === at ? 'now' : S.done[id(k)] ? 'did' : '') + '"></i>'; }).join('') + '</div>' +
+      o.host.innerHTML = '<div class="flow"><p class="where">Part ' + (at + 1) + ' of ' + steps.length + (o.aim && !at ? ' · Goal: ' + esc(o.aim) : '') + '</p><div class="bar" aria-hidden="true">' + steps.map(function (s, k) { return '<i class="' + (k === at ? 'now' : S.done[id(k)] ? 'did' : '') + '"></i>'; }).join('') + '</div>' +
         '<section class="card step"><h3>' + esc(head) + '</h3>' + body(x) + '</section>' +
-        '<p class="line"><button type="button" data-fback' + (at ? '' : ' disabled') + '>Back</button>' + (at < steps.length - 1 ? '<button type="button" data-flater>Leave it for now</button>' : '') + '</p></div>';
+        '<p class="line"><button type="button" data-fback' + (at ? '' : ' disabled') + '>Back</button>' + (at < steps.length - 1 ? '<button type="button" data-flater>Skip to part ' + (at + 2) + '</button>' : '') + '</p></div>';
       var q = function (s) { return o.host.querySelector(s); };
       var each = function (s, fn) { o.host.querySelectorAll(s).forEach(fn); };
       var step = q('.step');
@@ -157,7 +157,7 @@
       if (x.type === 'chi') o.chi(q('#chihost'));
       each('[data-cell]', function (c) { c.oninput = function () { S.ans[c.dataset.cell] = c.value; o.save(); }; });
       if (q('[data-save]')) q('[data-save]').onclick = function () {
-        if (!String(S.ans[key] || '').trim()) { q('.say').textContent = 'Write something first, or use Leave it for now.'; q('[data-ans]').focus(); return; }
+        if (!String(S.ans[key] || '').trim()) { q('.say').textContent = 'Write something first, or use the Skip button.'; q('[data-ans]').focus(); return; }
         pass();
       };
       q('[data-fback]').onclick = function () { go(at - 1); };

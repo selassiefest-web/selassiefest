@@ -88,7 +88,7 @@
   function expiredBanner() {
     if (document.getElementById('expired')) return;
     const b = document.createElement('div'); b.id = 'expired'; b.className = 'rm-card warn'; b.style.cssText = 'margin:0;border-radius:0;position:sticky;top:0;z-index:60';
-    b.innerHTML = '<strong>Your sign-in expired.</strong> Your work is safe on this device. <a href="/BIOS102/index.html">Sign in again</a> to keep saving to your account.';
+    b.innerHTML = '<strong>Your sign-in expired.</strong> Your work is safe on this device. <a href="/BIOS102/signin.html?again=1">Sign in again</a> to keep saving to your account.';
     document.body.insertBefore(b, document.body.firstChild);
   }
   // Saves run one at a time, so a second save never goes out with a stale base while the first is in flight.

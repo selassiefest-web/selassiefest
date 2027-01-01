@@ -12,7 +12,7 @@
   <div id="topbar" class="topbar"></div>
 
   <div class="wrap">
-    <p><a href="/BIOS102/">&larr; BIOS102 home</a> &middot; <a href="#" id="quiz-link">Practice Quiz &rarr;</a> &middot; <a href="#" id="swipe-link">Swipe Study &rarr;</a></p>
+    <p><a href="#" id="quiz-link">Practice Quiz &rarr;</a> &middot; <a href="#" id="swipe-link">Swipe Study &rarr;</a></p>
     <h1 id="ex-title">Loading&hellip;</h1>
     <p class="lede" id="ex-meta"></p>
     <div id="ex-callout"></div>
@@ -71,7 +71,7 @@
         const exam = BIOS.getExamRange(examParam);
         includedExercises = BIOS.getExercisesForExam(examParam);
         if (!exam || !includedExercises.length) {
-          document.querySelector('.wrap').innerHTML = '<p><a href="/BIOS102/">&larr; BIOS102 home</a></p><p class="form-msg error">That exam table wasn\'t found.</p>';
+          document.querySelector('.wrap').innerHTML = '<h1>Comparison table</h1><p>Choose a week.</p><p>' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((w) => '<a class="btn" style="display:inline-block!important;width:auto!important;margin:0 4px 6px 0!important" href="?ex=' + w + '">Week ' + w + '</a>').join(' ') + '</p><p>Or an exam.</p><p>' + [1, 2, 3].map((x) => '<a class="btn" style="display:inline-block!important;width:auto!important;margin:0 4px 6px 0!important" href="?exam=' + x + '">Exam ' + x + '</a>').join(' ') + '</p>';
           return;
         }
         storageExerciseNumber = exam.storageId;
@@ -83,7 +83,7 @@
       } else {
         const exercise = BIOS.getExercise(exParam);
         if (!exercise) {
-          document.querySelector('.wrap').innerHTML = '<p><a href="/BIOS102/">&larr; BIOS102 home</a></p><p class="form-msg error">That exercise wasn\'t found.</p>';
+          document.querySelector('.wrap').innerHTML = '<h1>Comparison table</h1><p>Choose a week.</p><p>' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((w) => '<a class="btn" style="display:inline-block!important;width:auto!important;margin:0 4px 6px 0!important" href="?ex=' + w + '">Week ' + w + '</a>').join(' ') + '</p><p>Or an exam.</p><p>' + [1, 2, 3].map((x) => '<a class="btn" style="display:inline-block!important;width:auto!important;margin:0 4px 6px 0!important" href="?exam=' + x + '">Exam ' + x + '</a>').join(' ') + '</p>';
           return;
         }
         includedExercises = [exercise];
@@ -93,6 +93,7 @@
         groupByExercise = false;
       }
 
+      document.title = 'Comparison table · ' + (examParam ? 'Exam ' + examParam : 'Week ' + exParam) + ' | BIOS102';
       document.getElementById('ex-title').textContent = pageTitle;
       document.getElementById('ex-meta').textContent = pageMeta;
       document.getElementById('ref-heading').textContent = examParam ? 'Reference: organisms across these exercises' : 'Reference: organisms in this exercise';

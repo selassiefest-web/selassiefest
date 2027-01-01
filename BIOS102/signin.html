@@ -45,6 +45,8 @@
     (function () {
       const INSTRUCTOR_EMAIL = 'harria01@uwp.edu';
 
+      // sent here by a page whose sign-in ran out: drop the old one, or this page would send them straight back
+      if (new URLSearchParams(location.search).get('again')) localStorage.removeItem('bios102_session');
       const existing = BIOS.getSession();
       if (existing && existing.sessionToken) {
         window.location.href = '/BIOS102/';

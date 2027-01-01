@@ -268,7 +268,7 @@
 
   async function reload() {
     try { data = await API.bios102StudyLoad(tok); say(''); render(); }
-    catch (e) { say('Your sign-in expired or the calendar could not load. Go back to the login page and request a new link.'); }
+    catch (e) { say('The calendar could not load. Reload this page, or '); const a = document.createElement('a'); a.href = '/BIOS102/signin.html?again=1'; a.textContent = 'sign in again'; document.getElementById('cal-msg').appendChild(a); }
   }
   async function act(fn) {
     busy = true; say(''); render();

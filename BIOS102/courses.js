@@ -160,7 +160,7 @@
   }
 
   var box = document.getElementById('plan');
-  if (!box) return;
+  if (!box || !S.length) return;   // the progress page has its own #plan and no sample students
   var who = new URLSearchParams(location.search).get('s') || (load().mine ? 'mine' : 'avery'), find = { q: '', sub: '', ge: '', term: '' }, said = '';
   function view(v) { if (root.One) root.One.go(v); }
   function student(id) { return S.filter(function (s) { return s.id === id; })[0]; }

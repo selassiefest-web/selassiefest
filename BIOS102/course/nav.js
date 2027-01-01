@@ -48,13 +48,21 @@
     }
     // phone: previous, the current step with its list, next
     var t = steps[cur], p = steps[cur - 1], n = steps[cur + 1];
-    h += '<div class="pager">' + (W ? '<a class="arrow' + (p ? '" href="' + p.href + '" aria-label="Previous step' : ' off') + '">‹</a>' : '') +
+    // at the first and last step the arrows lead on to the stage (or week) before and after
+    if (W) {
+      var wk = function (w, s) { return WEEKS[w - 1] ? { href: s ? at(w, s) : BASE + 'lab.html?w=' + w, label: 'Week ' + w + (s ? ' ' + STAGE[s][0] : '') } : null; };
+      if (!p) p = stage === 'in' ? wk(week, 'pre') : stage === 'post' ? wk(week, 'in') : S ? wk(week) : wk(week - 1);
+      if (!n) n = stage === 'pre' ? wk(week, 'in') : stage === 'in' ? wk(week, 'post') : S ? wk(week + 1, 'pre') : wk(week + 1);
+    }
+    var arrow = function (x, sign, word) { return x ? '<a class="arrow" href="' + x.href + '" aria-label="' + word + ': ' + esc(x.label) + '">' + sign + '</a>' : '<span class="arrow off" aria-hidden="true">' + sign + '</span>'; };
+    h += '<div class="pager">' + (W ? arrow(p, '‹', 'Previous') : '') +
       '<button type="button" class="cur" data-open="steps" aria-expanded="false">' + (W && t ? '<b>' + (cur + 1) + '/' + steps.length + '</b><em>' + esc(t.label) + '</em>' : '<em>' + (review ? 'Review' : W ? 'Week ' + week : 'Weeks') + '</em>') + '</button>' +
-      (W ? '<a class="arrow' + (n ? '" href="' + n.href + '" aria-label="Next step' : ' off') + '">›</a>' : '') + '</div>';
+      (W ? arrow(n, '›', 'Next') : '') + '</div>';
     h += '<a class="review' + (review ? ' now' : '') + '" href="' + BASE + 'review.html" aria-label="Review">' + REVIEW + '<span>Review</span></a>' +
       '<a class="search" id="bios-search" href="' + BASE + 'search.html" aria-label="Search">' + SEARCH + '<span>Search</span></a>' +
       (s ? '<a class="acct tools" href="' + BASE + 'path.html">My Path</a><a class="acct" href="' + BASE + 'my-grades.html" title="My grades">' + esc(String(s.displayName || s.email || 'Me').split(/[\s@,]+/)[0]) + '</a>' : '<a class="acct" href="' + BASE + 'signin.html">Sign in</a>') +
       (instructor ? '<a class="acct inst" href="' + BASE + 'instructor.html">Instructor</a>' : '') +
+      (s && !S ? '<a class="acct out" data-logout href="' + BASE + 'signin.html">Log out</a>' : '') +
       '<button type="button" class="burger" data-open="menu" aria-label="Menu" aria-expanded="false">☰</button></div>';
     // the lists a phone opens
     var rows = function (list, numbered, now) {
@@ -65,17 +73,18 @@
       '<div class="panel" data-panel="menu"><a class="prow" href="' + BASE + '">BIOS102 home</a><a class="prow" href="' + BASE + 'review.html">Review</a><a class="prow" href="' + BASE + 'site-map.html">Site Map</a><a class="prow" href="' + BASE + 'plan.html">My Study Plan</a><a class="prow" href="' + BASE + 'map.html">My Biology Map</a><a class="prow" href="' + BASE + 'slides.html">My Slides</a><a class="prow" href="' + BASE + 'keep.html">Take It With Me</a>' + (s ? '' : '<a class="prow" href="' + BASE + 'signin.html">Sign in</a>') + '' + (s ? '<a class="prow" href="' + BASE + 'path.html">My Path: research and study</a><a class="prow" href="' + BASE + 'my-grades.html">My grades</a>' : '') + (instructor ? '<a class="prow" href="' + BASE + 'instructor.html">Instructor</a>' : '') + (s ? '<a class="prow" data-logout href="' + BASE + 'signin.html">Log out</a>' : '') + weekRows + '</div>';
     nav.innerHTML = h;
     // the browser tab names what the bar has lit, and the phone's browser bar takes its color
-    if (W) document.title = (S && steps[cur] ? steps[cur].label + ' · ' : '') + 'Week ' + week + (S ? ' ' + S[0] : '') + ' | BIOS102';
+    if (W && (S || /\/lab(\.html)?$/.test(location.pathname))) document.title = (S && steps[cur] ? steps[cur].label + ' · ' : '') + 'Week ' + week + (S ? ' ' + S[0] : '') + ' | BIOS102';
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.content = W && S ? S[1] : '#1b4d3e';
     nav.style.setProperty('--stage', W && S ? S[1] : '#1b4d3e');
     nav.className = 'nav' + (W ? ' inweek s-' + stage : ' wks') + (week === 1 && stage === 'pre' ? ' circles' : '');   // Week 1 Pre-Lab: numbered circles, as in BIOS101
-    var out = nav.querySelector('[data-logout]');
-    if (out) out.onclick = function (e) {
-      e.preventDefault();
-      if (window.BIOS && window.BIOS.logout) return window.BIOS.logout(out.getAttribute('href'));
-      localStorage.removeItem('bios102_session'); location.href = out.getAttribute('href');
-    };
+    nav.querySelectorAll('[data-logout]').forEach(function (out) {
+      out.onclick = function (e) {
+        e.preventDefault();
+        if (window.BIOS && window.BIOS.logout) return window.BIOS.logout(out.getAttribute('href'));
+        localStorage.removeItem('bios102_session'); location.href = out.getAttribute('href');
+      };
+    });
     nav.querySelectorAll('[data-open]').forEach(function (b) {
       b.onclick = function (e) {
         e.stopPropagation();

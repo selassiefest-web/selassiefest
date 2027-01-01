@@ -41,7 +41,7 @@
     var h = '<p><b>' + P.instructions + '</b></p>' + P.big.map(function (b) { return '<div class="card"><b>' + b[0] + '.</b> ' + b[1] + '</div>'; }).join('');
     if (!P.read.length) return h + '<p class="rule">No AI and no new reading in this part. Use your own work from Parts 1 and 2.</p>';
     h += '<h2>Step 1: Read it yourself</h2><p>Use your course copies.</p><ul>' + P.read.map(function (r) { return '<li><b>' + r[0] + '</b> · ' + r[1] + '</li>'; }).join('') + '</ul>' +
-      P.video.map(function (v) { return '<p><b>' + v[0] + '</b></p><iframe src="https://www.youtube-nocookie.com/embed/' + v[1] + '" title="' + v[0] + '" loading="lazy" allowfullscreen></iframe>'; }).join('') +
+      P.video.map(function (v) { return '<p><a class="btn" href="/BIOS102/lab.html?w=1&s=pre&at=evolution&v=' + v[2] + '">Video quiz: ' + v[0] + '</a></p>'; }).join('') +
       box(boxes[0], last) +
       '<h2>Step 2: Choose how to get help</h2><p>Both ways have the same questions and the same grading. You do not have to explain your choice.</p><p class="tabs">' +
       '<button type="button" data-path="ai" aria-pressed="' + (path === 'ai') + '">I will use AI</button> <button type="button" data-path="none" aria-pressed="' + (path === 'none') + '">I will not use AI</button></p>';

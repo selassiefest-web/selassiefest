@@ -3,12 +3,6 @@
    steps: [key, label, at, title]. tiles: [heading, html]. asks: [id, question, answer key]. */
 window.PRELAB1 = (function () {
   'use strict';
-  // linkOnly: the owner does not let the video play inside another page
-  function video(id, title, linkOnly) {
-    if (linkOnly) return '<p><b>' + title + '</b></p><p><a class="btn" href="https://www.youtube.com/watch?v=' + id + '" target="_blank" rel="noopener">Watch on YouTube</a></p>';
-    return '<p><b>' + title + '</b></p><iframe src="https://www.youtube-nocookie.com/embed/' + id + '" title="' + title + '" loading="lazy" allowfullscreen allow="fullscreen; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" style="width:100%;aspect-ratio:16/9;border:0"></iframe>' +
-      '<p><a href="https://www.youtube.com/watch?v=' + id + '" target="_blank" rel="noopener">Open on YouTube</a></p>';
-  }
   function list(items) { return '<ul>' + items.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>'; }
   // our own drawing of the three-animal cladogram in the reading
   var TREE = '<svg viewBox="0 0 300 210" role="img" aria-label="Cladogram. Lizards branch off first, after the amniotic egg. Bears and cats share a later ancestor with body hair." style="width:100%;max-width:420px;height:auto">' +
@@ -133,9 +127,9 @@ window.PRELAB1 = (function () {
 
   return [
     { key: 'preMethod', at: 'method', label: 'Method', title: 'Scientific Method',
-      lead: 'Watch both short videos, then answer from memory.',
+      lead: 'Do both short video quizzes, then answer from memory.',
       tiles: [
-        ['Watch', video('r_oKpNYRyKc', 'Scientific Method Made Easy (about 9 minutes)', true) + video('BVfI1wat2y8', 'Scientific Method: Steps, Terms and Examples (about 4 minutes)')],
+        ['Watch and answer', '<p>Two short videos. Each one stops and asks you a question.</p><p><a class="btn go" href="/BIOS102/video-quiz.html?w=1&v=methodeasy">Video quiz: Scientific method made easy (9 min)</a></p><p><a class="btn go" href="/BIOS102/video-quiz.html?w=1&v=methodsteps">Video quiz: Steps and terms (4 min)</a></p>'],
         ['The loop', list(['Observe something and ask a question about it.', 'Propose a hypothesis: a possible explanation that could be shown wrong.', 'Predict: if the hypothesis is right, what should you see?', 'Test it. Change one thing, measure another, keep the rest the same.', 'Compare the results with the prediction. Support, reject or revise, and test again.'])]
       ],
       asks: [

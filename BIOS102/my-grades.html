@@ -372,7 +372,7 @@
   }
 
   function render() {
-    $('app').innerHTML = '<h1>My grades, ' + esc(D.first) + '</h1><p class="lede">Use it to understand your grade and to try out “what if” questions. Nothing you do here changes your actual grade.</p>' +
+    $('app').innerHTML = '<h1>My grades' + (D.first ? ', ' + esc(D.first) : '') + '</h1><p class="lede">Use it to understand your grade and to try out “what if” questions. Nothing you do here changes your actual grade.</p>' +
       finalHTML() + scoresHTML() + excuseHTML() + makeupHTML() + projectionHTML() + studyHTML();
   }
 
@@ -452,7 +452,7 @@
       } catch (err) { $('app').innerHTML = '<div class="card2"><h2>View as is for instructors</h2><p class="lead">Log in with an instructor account to view a student’s page.</p></div>'; return; }
     }
     else try { D = await window.sfSupabase.bios102GradesMine(session.sessionToken); }
-    catch (err) { $('app').innerHTML = '<div class="card2"><h2>Could not load your grades</h2><p class="lead">Please try again in a moment. If it keeps happening, tell your instructor.</p></div>'; return; }
+    catch (err) { $('app').innerHTML = '<div class="card2"><h2>Could not load your grades</h2><p class="lead">Reload this page, or <a href="/BIOS102/signin.html?again=1">sign in again</a>. If it keeps happening, tell your instructor.</p></div>'; return; }
     if (!pv && (!hasPts(D))) {
       // Instructors have no student row. bios102_grades_load only answers instructor sessions, so success means send them to the gradebook.
       try { await window.sfSupabase.bios102GradesLoad(session.sessionToken); D = null; $('app').innerHTML = '<div class="card2"><h2>You are signed in as an instructor</h2><p class="lead">Taking you to the gradebook. <a href="/BIOS102/grades.html">Open the gradebook</a>. To see a student’s view, use “Preview as this student” there.</p></div>'; location.replace('/BIOS102/grades.html'); return; } catch (e) { /* not an instructor: fall through to the student message */ }

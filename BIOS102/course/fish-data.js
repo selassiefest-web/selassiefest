@@ -35,7 +35,7 @@ window.FISH = {
         'More diary entries, over several weeks.',
         'Trace the chain from a sketch to an identification.',
         'Notice how one finding can change what people thought they knew.']],
-      video: [['Never extinct (video)', 'LhyQ5z5f-m8'], ['Coelacanth (video)', '4jl_txxYQEA']],
+      video: [['Never extinct', 'LhyQ5z5f-m8', 'x'], ['Coelacanth', '4jl_txxYQEA', 'c']],
       words: [['cable', 'a telegram', 'how the reply arrives'], ['taxidermist', 'someone who preserves and mounts animals', 'who helps with the fish']],
       asks: [
         ['f3', '', 'Why was there a gap of 70 million years in the coelacanth’s fossil record? (think about the process of fossilization and where coelacanths are found).'],
@@ -51,7 +51,7 @@ window.FISH = {
         'A list of things learned later, then a picture of how animal groups branch.',
         'Read the diagram from the bottom up and follow one branch at a time.',
         'Later evidence can keep or change an earlier idea.']],
-      video: [['Never extinct (video)', 'LhyQ5z5f-m8'], ['Coelacanth (video)', '4jl_txxYQEA']],
+      video: [['Never extinct', 'LhyQ5z5f-m8', 'x'], ['Coelacanth', '4jl_txxYQEA', 'c']],
       words: [['extant', 'still living', 'used for one group of fishes'], ['phylogeny', 'how groups are related by descent', 'what the diagram shows']],
       asks: [
         ['f6', '', 'Look again at the title of this case: “A Strange Fish Indeed: The ‘Discovery’ of a Living Fossil” Why might the word “discovery” be in quotation marks?'],

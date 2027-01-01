@@ -5,6 +5,10 @@
   var page = location.pathname.split('/').pop().replace('.html', '');
   if (document.querySelector('nav.nav') || page === 'live' || page === 'signin' || page === 'verify') return;   // the slide show keeps the whole screen
 
+  // a practice page that belongs to one week shows that week in the bar
+  var ex = parseInt(new URLSearchParams(location.search).get('ex'), 10);
+  var WEEK = { 'fish': 1, 'pilobolus': 3, 'mock-quiz-3': 4, 'morphemes-ex4': 4, 'homosporous-heterosporous': 5, 'Studio_vs._Duplex__Homosporous_vs._Heterosporous': 5, 'morphemes-ex7': 7, 'follow-the-sperm': 7, 'porifera-cnidaria': 7, 'sponge-systems': 7, 'cnidaria-video-quiz': 7, 'worm-lab-makeup': 8 }[page] || (/^(exercise|game|swipe)$/.test(page) && ex >= 1 && ex <= 11 ? ex : 0);
+
   function load(src) {
     return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
   }
@@ -17,12 +21,9 @@
   }
   function tidyOld() {
     var nav = document.querySelector('nav.nav');
-    // Log out lives in the old header: keep the button, move it into the bar
-    var out = document.getElementById('bios-logout-btn');
-    if (out && !nav.contains(out)) nav.querySelector('.bar1').appendChild(out);
     [].forEach.call(document.querySelectorAll('.topbar'), function (t) { if (t.style.display !== 'none') t.style.display = 'none'; });
     [].forEach.call(document.querySelectorAll('a[href="/BIOS102/"]'), function (a) {
-      if (nav.contains(a) || !/Weekly course/.test(a.textContent)) return;
+      if (nav.contains(a) || !/Weekly course|^\s*← BIOS102( home)?\s*$/.test(a.textContent)) return;   // the bar has the way home
       var p = a.parentElement, gone = p.tagName === 'P' && p.textContent.trim() === a.textContent.trim() ? p : a;
       if (gone.style.display !== 'none') gone.style.display = 'none';
     });
@@ -33,10 +34,9 @@
     var st = document.createElement('style');
     st.textContent = '.nav{--line:#e3d9c8;--ink:#17241f;--forest:#1b4d3e;--rust:#a24b28;--rustsoft:#f8eadf;--bg:#f3f0e8;--soft:#e8efe9;box-sizing:border-box;margin:0 -4px;text-align:left}' +
       '.nav *{box-sizing:border-box;margin-top:0;margin-bottom:0}' + barRules(sheet.cssRules) +
-      '.nav #bios-logout-btn{order:3;flex:none;width:auto;border:0;background:none;color:#1b4d3e;font:700 14px/1.2 Inter,system-ui,sans-serif;cursor:pointer;padding:0 8px}' +
       // a page's own .search or .stage (the video quiz) must not stretch the bar's buttons
       '.nav .search{width:auto}.nav .stage{position:static;aspect-ratio:auto;flex:0 0 auto}' +
-      '.sd-nav,.gs-nav{top:46px!important}' +
+      '.sd-nav,.gs-nav{top:46px!important}#logout{display:none!important}' +   // the bar has Log out
       // the plain white study pages take the cream ground and the course font
       (/^(mock-exam|mock-exam-2|study-guide|exam-3-study-guide|search)$/.test(page) ? 'html,body{background:#f3f0e8!important}body{font-family:"Source Sans 3",system-ui,sans-serif!important;color:#17241f}' : '') +
       // the few pages with a dark green title block
@@ -53,7 +53,7 @@
         document.body.insertBefore(nav, document.body.firstChild);
         return load('/BIOS102/course/nav.js');
       }).then(function () {
-        window.drawNav(0);
+        if (WEEK) window.drawNav(WEEK, 'week'); else window.drawNav(0, 'tool');
         if (mine !== undefined) window.STEPS = mine;
         tidyOld();
         new MutationObserver(tidyOld).observe(document.body, { childList: true, subtree: true });

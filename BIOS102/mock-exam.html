@@ -98,7 +98,7 @@
     const g = $('gate'); g.textContent = '';
     if (started) { g.hidden = true; return; }
     g.hidden = false;
-    if (!state) { g.appendChild(el('p', null, 'Your sign-in expired. Go back to the login page and request a new link.')); return; }
+    if (!state) { const p = el('p', null, 'Your sign-in expired. '), a = el('a', null, 'Sign in again'); a.href = '/BIOS102/signin.html?again=1'; p.appendChild(a); g.appendChild(p); return; }
     asked = asked || state.asked;
     if (state.allowed) {
       g.appendChild(el('p', null, state.instructor ? 'Instructor preview. You can take the mock at any time.' : 'You have access to the mock.'));
