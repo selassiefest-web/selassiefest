@@ -49,12 +49,12 @@ window.LINKS = [
    part = [heading, note, [writing lines], table: [column names, row names] or nothing] */
 window.SHEETS = {
  1: [
-  ['Pilobolus hypothesis (manual p. 38)', 'Extra credit, up to 2 points. To be done on CANVAS: due by the beginning of your lab period next week. Draft it here.', ['My hypothesis', 'My prediction: constant light (control)', 'My prediction: no light (foil)']]
+  ['Pilobolus hypothesis (manual p. 38)', 'Extra credit, up to 2 points. Due by the beginning of your lab period next week. Ask your instructor how to hand it in. Draft it here.', ['My hypothesis', 'My prediction: constant light (control)', 'My prediction: no light (foil)']]
  ],
  3: [
-  ['Write-up notes (p. 40)', '15 points. To be done on CANVAS: due by the beginning of your lab period next week. Draft it here. Your tables are in My Sheet. Late submissions will be deducted two points/24 hours after the due date for up to 48 hours (max -4 pts).', ['What we tested and why', 'What we did', 'What we found', 'What it means for the hypothesis', 'Was each prediction supported? Mycelium, developing sporangiophores, developed sporangiophores, sporangia shot', 'Biological reasons for the results, with a source', 'Reference']]
+  ['Write-up notes (p. 40)', '15 points. Due by the beginning of your lab period next week. Ask your instructor how to hand it in. Draft it here. Your tables are in My Sheet. Late submissions will be deducted two points/24 hours after the due date for up to 48 hours (max -4 pts).', ['What we tested and why', 'What we did', 'What we found', 'What it means for the hypothesis', 'Was each prediction supported? Mycelium, developing sporangiophores, developed sporangiophores, sporangia shot', 'Biological reasons for the results, with a source', 'Reference']]
  ],
  10: [
-  ['Animal behavior write-up notes (p. 131)', '20 points. To be done on CANVAS: due by the beginning of your lab period next week. Draft it here. Your data are in My Sheet. Late submissions will be deducted two points/24 hours after the due date for up to 48 hours (max -4 pts).', ['Introduction', 'Methods', 'Results', 'Discussion', 'Chi-square for habitat, pH and light: calculated value, table value, degrees of freedom, p, null hypothesis rejected or not', 'Biological reasons for each result, with a source', 'My own test: what happened, and what I would do differently', 'Reference']]
+  ['Animal behavior write-up notes (p. 131)', '20 points. Due by the beginning of your lab period next week. Ask your instructor how to hand it in. Draft it here. Your data are in My Sheet. Late submissions will be deducted two points/24 hours after the due date for up to 48 hours (max -4 pts).', ['Introduction', 'Methods', 'Results', 'Discussion', 'Chi-square for habitat, pH and light: calculated value, table value, degrees of freedom, p, null hypothesis rejected or not', 'Biological reasons for each result, with a source', 'My own test: what happened, and what I would do differently', 'Reference']]
  ]
 };

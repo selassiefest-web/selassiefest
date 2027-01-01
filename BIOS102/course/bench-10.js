@@ -59,7 +59,7 @@
           T('Investigation 4: Your own design', ['What was in the chamber', 'Number of isopods (our group)'], ['Choice 1', 'Choice 2', 'Choice 3', 'Choice 4', 'TOTAL'], 'Preference test of own design (no Chi-square test will be done—you will summarize qualitatively in results section)', 128, 'Variable'),
           { type: 'chi', head: 'Chi-square on the class data', say: ['Determine degrees of freedom and χ² table value. Assume p = 0.05.', 'Degrees of freedom can be calculated as the number of categories in the problem minus one.', 'If X² (calculated) is GREATER THAN X² (table), then we can REJECT the null hypothesis. If X² (calculated) is LESS THAN X² (table), then we ACCEPT the null hypothesis.'], page: 130 },
           { type: 'act', head: 'When you are finished', say: 'When finished with all tests: Place isopods in location determined by instructor for “used isopods”. We will not use the same isopods for more than one lab period per day.', btn: 'Isopods are put away' },
-          { type: 'act', head: 'The write-up', say: 'Animal Behavior Lab Write-Up: (20 points) To be done on CANVAS: Due by the beginning of your lab period next week.', page: 131, btn: 'I know when it is due' }] }]]
+          { type: 'act', head: 'The write-up', say: 'Animal Behavior Lab Write-Up: (20 points) … Due by the beginning of your lab period next week.', page: 131, btn: 'I know when it is due' }] }]]
   ]);
 
   function film(q) { return [q[0], q[1]]; }

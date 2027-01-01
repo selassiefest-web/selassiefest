@@ -75,6 +75,6 @@
       t: [T('Table 1: your group, after the first week', cols, ['Constant fluorescent light', 'No light'], 'Growth of Pilobolus after FIRST week (INDIVIDUAL GROUP DATA)', 39, 'Light conditions'),
         T('Table 2: pooled class data', cols, ['Constant fluorescent light', 'Constant fluorescent light AVERAGE', 'No light', 'No light AVERAGE'], 'Record data on board to obtain class data!', 40, 'Light conditions'),
         { type: 'act', head: '6 and 7. Clean up', say: ['Clean all work areas with ethanol.', 'At the completion of this exercise, dispose of culture dishes and all other materials in the autoclavable disposal bag. Wash your hands.'], page: 37, btn: 'Bench is clean' },
-        { type: 'act', head: 'The write-up', say: 'Pilobolus Lab Write-Up: (15 points) To be done on CANVAS: Due by the beginning of your lab period NEXT WEEK', page: 40, btn: 'I know when it is due' }] }]]
+        { type: 'act', head: 'The write-up', say: 'Pilobolus Lab Write-Up: (15 points) … Due by the beginning of your lab period NEXT WEEK', page: 40, btn: 'I know when it is due' }] }]]
   ]);
 })();
