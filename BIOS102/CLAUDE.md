@@ -48,7 +48,7 @@ No plain answer key for a written answer goes in a course file. Files hold a mar
 
 - `gate.js` holds the one switch, `window.BIOS102_OPEN`. `false`: signed out, every page goes to sign-in. `true`: no redirect. Change only that line.
 - Every wording or link that depends on it reads the flag; new pages must too. Instructor pages keep `requireSession` or say "Instructor sign in"; student pages use `getSession`.
-- Graded quizzes need a class code (`code.html`, `course/anon.js`). The database keeps a random number and scrambled forms of the email and, for a day or two, the network address. Instructors: `class-code.html`, `receipt-check.html`.
+- Graded quizzes need a class code (`code.html`, `course/anon.js`). The database keeps a random number and scrambled forms of the email and, for a day or two, the network address. Instructors: `class-code.html`. Nothing is handed in: students talk about finished graded activities in lab.
 - Open only: a sign-in that has run out is moved to `bios102_old_signin` (treated as signed out) until "Forget this sign-in" in the menu.
 - "Clear my work from this device" (menu, `course/nav.js`) removes keys starting `bios102`, `ap_v1_`, `sd_v1_`, `rm_state_v1_`, `gs_state_v1_`, `sponge7:` and the photo store. A new saved key must start with one of these.
 - Some bench review markers have no stored answer because the question shows none (no page number). That is expected.
