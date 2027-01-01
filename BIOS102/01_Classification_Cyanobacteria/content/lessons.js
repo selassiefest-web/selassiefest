@@ -1,0 +1,9 @@
+/* One short lesson per lab week, written from the lab manual (page = printed page number). */
+window.LESSONS = Object.assign(window.LESSONS || {}, {
+ 1: [
+  ['Why we classify', '15–16', ['Cell theory: every living thing is made of cells.', 'Taxonomy (systematics) organizes, names and classifies organisms.', 'A species has a two-part name: genus (capitalized) and specific epithet (lowercase), italicized or underlined. The epithet is never used alone.', 'From most inclusive to least: Domain, Kingdom, Phylum, Class, Order, Family, Genus, Species (textbook: Campbell Biology, Figure 1.13).']],
+  ['How relationships are judged', '16', ['Modern classification follows evolutionary history (phylogeny).', 'Homologous structures point to a common ancestor.', 'Physiology, behavior and molecules (amino acid and nucleotide sequences) count too.', 'Three approaches: phenetics, cladistics and classical evolutionary taxonomy.', 'The old two-kingdom system sorted everything into plants or animals.', 'Homologous and analogous structures are different things: read your textbook on both.', 'Taxonomy is dynamic: it keeps testing its hypotheses as new data is found.']],
+  ['Prokaryotes', '18', ['Domains Bacteria and Archaea are prokaryotes: no membrane-bound nucleus or organelles.', 'Cyanobacteria photosynthesize with chlorophyll a but have no chloroplasts.', 'They live almost anywhere, even hot springs and frigid lakes, and helped build the oxygen in early air.', 'They occur as single cells, filaments or chains. New cells form by fission; filaments break to start new ones.']],
+  ['What you will see', '19–20', ['Oscillatoria: thin pale green filaments that sway or rotate. Find at 10X with low light, sketch at 40X.', 'Anabaena: chains of cells. Larger heterocysts fix nitrogen and are common break points.']]
+ ]
+});

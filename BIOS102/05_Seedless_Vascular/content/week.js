@@ -1,0 +1,18 @@
+/* BIOS102 week 5. Source: BIOS102 lab manual (page = printed page number). Needs course/weeks-base.js. */
+WEEKS.push({ n: 5, title: 'Seedless Vascular Plants', short: 'Ferns', pages: '55–64',
+goals: ['Recognize the specimens and give common names.', 'Describe the fern life cycle.', 'Explain homospory and heterospory.'],
+words: [['Xylem', 'Vascular tissue that carries water'], ['Phloem', 'Vascular tissue that carries food'], ['Lignin', 'Strong compound that let plants grow tall'], ['Strobilus', 'Cone-like cluster of spore leaves'], ['Sporophyll', 'Leaf that bears sporangia'], ['Homosporous', 'Makes one kind of spore'], ['Heterosporous', 'Makes microspores and megaspores'], ['Sorus', 'Cluster of sporangia under a fern frond'], ['Prothallus', 'Small heart-shaped fern gametophyte'], ['Fiddlehead', 'Young coiled fern frond']],
+pre: [['In vascular plants, which generation is larger, the gametophyte or the sporophyte?', '~db85af3397'], ['Why is Psilotum considered a simple plant?', '~6a5132f823'], ['Which plant is heterosporous, Lycopodium or Selaginella?', '~893d2790ec'], ['What are the brown spots on the underside of a fern frond called?', '~171e7f46d7'], ['What is each sorus on a fern frond made of?', '~8fae34e238', 'p3b']],
+stations: [St('A1a', 'Psilotum plant', 'Sketch the living whisk fern.', ['Forking stems', 'Rhizome'], 'tube', 'Psilotum nudum plant'),
+  St('A1b', 'Psilotum rhizome section', '4X for the whole stem, 10X for the core. Sketch the core and a wedge of cortex.', ['Epidermis', 'Cortex (bracket)', 'Parenchyma (starch)', 'Xylem (center)', 'Phloem'], 'sunflower', 'Psilotum stem cross section micrograph'),
+  St('A1d', 'Psilotum sporangia', 'Longitudinal section, 4X.', ['Stem', 'Sporangia', 'Spores'], 'sunflower', 'Psilotum sporangia section'),
+  St('B1a', 'Lycopodium plant', 'Use both kinds of dried mounts for one composite sketch.', ['Erect stems', 'Microphylls', 'Strobilus', 'Rhizome', 'Adventitious roots'], 'tube', 'Lycopodium clavatum plant strobili'),
+  St('B1b', 'Lycopodium strobilus', '40X total. Draw a couple of sporophyll units.', ['Sporangium', 'Spores', 'Sporophyll'], 'testis', 'Lycopodium strobilus longitudinal section'),
+  St('B2b', 'Selaginella strobilus', '40X to find, sketch at 100X.', ['Microsporophyll', 'Microsporangium', 'Microspores', 'Megasporophyll', 'Megasporangium', 'Megaspores'], 'testis', 'Selaginella strobilus longitudinal section'),
+  St('C1', 'Fern plant', 'Living and dried ferns; composite sketch.', ['Rhizome', 'Frond (bracket)', 'Sori', 'Fiddlehead'], 'tube', 'fern fiddlehead sori frond'),
+  St('C1a', 'Mature prothallus', 'Stereomicroscope.', ['Prothallus', 'Rhizoids'], 'sunflower', 'fern prothallus gametophyte'),
+  St('C1b', 'Prothallus with organs', 'Stereomicroscope.', ['Prothallus', 'Rhizoids', 'Archegonia', 'Antheridia'], 'sunflower', 'fern prothallium archegonia antheridia micrograph'),
+  St('C1c', 'Prothallus with embryo', 'Stereomicroscope.', ['Prothallus', 'Rhizoids', 'Embryo'], 'sunflower', 'fern embryo on prothallium'),
+  St('C1d', 'Young sporophyte', 'Stereomicroscope.', ['Young sporophyte', 'Prothallus', 'Rhizoids'], 'sunflower', 'young fern sporophyte growing from gametophyte')],
+post: [['Why is one type of Selaginella called the “resurrection plant”?', '~86b89654dc'], ['How does curling up save water for the resurrection plant?', '~a50e10afa5', 'r17b'],
+  ['Trace the fern life cycle from spore to spore. Label each stage haploid (n) or diploid (2n).', '~3af2a4867b~64']] });

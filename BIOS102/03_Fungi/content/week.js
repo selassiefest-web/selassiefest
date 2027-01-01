@@ -1,0 +1,14 @@
+/* BIOS102 week 3. Source: BIOS102 lab manual (page = printed page number). Needs course/weeks-base.js. */
+WEEKS.push({ n: 3, title: 'Fungi and Pilobolus', short: 'Fungi', pages: '33–40',
+goals: ['Know the features that set fungi apart.', 'Describe how fungi get food.', 'Explain the ecological role of fungi.', 'Test how light affects Pilobolus.'],
+words: [['Chitin', 'Material of fungal cell walls'], ['Ascus', 'Sac holding spores in sac fungi (plural asci)'], ['Ascocarp', 'Cup-shaped fruiting body of a sac fungus'], ['Basidiomycetes', 'Club fungi, such as the mushroom'], ['Lichen', 'Fungus living with algae or cyanobacteria'], ['Hypha', 'One fungal filament'], ['Mycelium', 'Mass of hyphae'], ['Saprobe', 'Decomposer that feeds on dead matter'], ['Coprophilous', 'Growing on dung'], ['Phototropic', 'Growing toward light'], ['Sporangiophore', 'Thin stalk of Pilobolus that carries the sporangium']],
+pre: [['What are fungal cell walls made of?', '~d3e945865f'], ['Which three phyla of fungi will you study in lab?', '~ac993fe8a6'], ['Which genus will you view in lab from each of the three fungal phyla?', '~4ab0dad5e9', 'p1b'], ['What variable do you test in the Pilobolus experiment?', '~3703427c2e'], ['In which direction do you predict Pilobolus will shoot its sporangia?', '~b47ac345cb'], ['Why would Pilobolus shoot its sporangia toward the light?', '~8aa10bf18d', 'p3b'], ['Which phyla are fungi currently classified into?', '~45f7789589']],
+stations: [St('1a', 'Peziza cup', 'Demonstration dissecting microscope.', ['Ascocarp (bracket)'], 'potato', 'Peziza cup fungus'),
+  St('1b', 'Peziza asci', 'Demonstration microscope, cross section.', ['Asci (bracket)', 'Spores (the dots)'], 'potato', 'Peziza asci micrograph'),
+  St('2', 'Agaricus mushroom', 'Sketch the common edible mushroom.', ['Fruiting body (bracket)', 'Cap', 'Gills', 'Where the spores are', 'Stalk'], 'potato', 'Agaricus bisporus mushroom gills'),
+  St('3A', 'Lichen', 'Dissecting microscope.', ['Mycelial mat', 'Fungal ascocarps'], 'sunflower', 'lichen apothecia close up'),
+  St('3B', 'Lichen section', 'Compound microscope, whole mount.', ['Algal cells', 'Fungal hyphae'], 'sunflower', 'lichen thallus cross section micrograph algae hyphae'),
+  St('II', 'Pilobolus', 'Stereomicroscope. Look for orange developing sporangiophores and black sporangia.', ['Mycelium', 'Sporangiophore', 'Black sporangium', 'Drops of liquid'], 'potato', 'Pilobolus sporangiophore')],
+table: { title: 'Table 1: your Pilobolus results', cols: ['Mycelium squares', 'Developing', 'Developed', 'Shot toward light', 'Other'], rows: ['Constant light', 'No light'] },
+post: [['How do you set up the Pilobolus experiment?', '~addd50aa80'], ['How do you measure growth in the Pilobolus experiment?', '~c0a8461f3f', 'r8b'],
+  ['Describe how Pilobolus completes its life cycle. Start when the sporangium is shot off.', '~3c52d37ac8']] });

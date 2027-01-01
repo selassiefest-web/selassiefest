@@ -1,0 +1,18 @@
+/* BIOS102 week 10. Source: BIOS102 lab manual (page = printed page number). Needs course/weeks-base.js. */
+WEEKS.push({ n: 10, title: 'Arthropods and Isopod Behavior', short: 'Arthropods', pages: '119–131',
+goals: ['Recognize Arthropoda specimens.', 'Investigate the behavior of terrestrial isopods.'],
+words: [['Exoskeleton', 'External skeleton of chitin'], ['Spiracle', 'Opening of the insect air tubes'], ['Tympanum', 'Sound receptor'], ['Ocelli', 'Simple eyes'], ['Hemolymph', 'Fluid of an open circulation'], ['Maxillary glands', 'Excretory organs of isopods'], ['Telson', 'Tail piece, a long spine on horseshoe crabs'], ['Null hypothesis', 'There is no difference between observed and expected'], ['Independent variable', 'What the scientist changes'], ['Dependent variable', 'What the scientist measures']],
+pre: [['Write a null hypothesis for the isopod habitat test.', '~b6524c9046'], ['You test 15 isopods in 4 habitats. If the isopods have no preference, how many do you expect in each habitat?', '~d1a5446fc6'], ['A chi-square test compares 4 habitats. How many degrees of freedom does it have?', '~b015bc82f1'], ['In a chi-square test, when do you reject the null hypothesis?', '~2a256f0523']],
+stations: [St('A1', 'Grasshopper', 'Find each structure. Sketch is optional.', ['Head', 'Thorax', 'Abdomen', 'Antennae', 'Two pairs of wings', 'Three pairs of legs', 'Spiracles', 'Tympanum', 'Compound eyes', 'Ocelli'], 'tube', 'grasshopper lateral view'),
+  St('B', 'Horseshoe crab', 'Class Merostomata.', ['Shield', 'Telson'], 'potato', 'Limulus polyphemus horseshoe crab'),
+  St('C', 'Arachnid', 'Class Arachnida.', ['Four pairs of legs', 'Abdomen'], 'potato', 'spider dorsal'),
+  St('D', 'Centipede', 'One pair of legs per segment.', ['Segments', 'Legs', 'Antennae'], 'pear', 'centipede Scolopendra'),
+  St('E', 'Millipede', 'Two pairs of legs per segment.', ['Segments', 'Legs', 'Antennae'], 'pear', 'millipede'),
+  St('F', 'Crustacean', 'Crayfish, crab, shrimp or lobster.', ['Two pairs of antennae', 'Mandibles', 'Legs'], 'blood', 'crayfish'),
+  St('II', 'Isopod', 'Sketch your test animal.', ['Head', 'Segments', 'Legs', 'Antennae'], 'potato', 'Oniscus asellus woodlouse')],
+chi: [['Habitat', ['Sand', 'Bark mulch', 'Moss', 'Pine shavings'], 7.82], ['pH', ['Water', 'Grapefruit juice', 'Ammonia'], 5.99], ['Light', ['No light', 'Visible light'], 3.84]],
+post: [['How do you run an isopod preference test?', '~b32895e63c'],
+  ['Which preference tests does each group run?', '~84d3224069'],
+  ['In the isopod habitat test, what is the independent variable?', '~ddc83e0cf3'], ['In the isopod habitat test, what is the dependent variable?', '~9576dc30e1', 'r13b'],
+  ['Write the chi-square formula.', '~71c6539ce0'], ['How do you find the degrees of freedom in a chi-square test?', '~e7148ad904', 'r14b'],
+  ['How do terrestrial isopods breathe?', '~ff12a0a446'], ['How do terrestrial isopods conserve water?', '~ffa5d97be6', 'r15b']] });

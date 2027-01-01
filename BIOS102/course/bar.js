@@ -9,8 +9,10 @@
   var ex = parseInt(new URLSearchParams(location.search).get('ex'), 10);
   var WEEK = { 'fish': 1, 'pilobolus': 3, 'mock-quiz-3': 4, 'morphemes-ex4': 4, 'homosporous-heterosporous': 5, 'Studio_vs._Duplex__Homosporous_vs._Heterosporous': 5, 'morphemes-ex7': 7, 'follow-the-sperm': 7, 'porifera-cnidaria': 7, 'sponge-systems': 7, 'cnidaria-video-quiz': 7, 'worm-lab-makeup': 8 }[page] || (/^(exercise|game|swipe)$/.test(page) && ex >= 1 && ex <= 11 ? ex : 0);
 
+  // each week's data sits in its own folder
+  var WEEK_FOLDERS = ['01_Classification_Cyanobacteria', '02_Protists', '03_Fungi', '04_Liverworts_Mosses', '05_Seedless_Vascular', '06_Seed_Plants', '07_Sponges_Cnidarians', '08_Worms', '09_Molluscs', '10_Arthropods', '11_Echinoderms_Chordates'];
   function load(src) {
-    return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+    return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = src; s.async = false; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
   }
   // only the bar's own rules, so course.css cannot restyle the page
   function barRules(rules) {
@@ -47,7 +49,7 @@
     var mine = window.STEPS;   // two study pages have their own STEPS
     var nav = document.createElement('nav'); nav.className = 'nav'; nav.setAttribute('aria-label', 'Course weeks');
     // a page that already has the weeks (the Site Map) must not get them twice
-    var weeks = window.WEEKS && window.WEEKS.length ? Promise.resolve() : load('/BIOS102/course/weeks-1-6.js').then(function () { return load('/BIOS102/course/weeks-7-11.js'); });
+    var weeks = window.WEEKS && window.WEEKS.length ? Promise.resolve() : Promise.all(['/BIOS102/course/weeks-base.js'].concat(WEEK_FOLDERS.map(function (f) { return '/BIOS102/' + f + '/content/week.js'; })).map(load)); // run in this order
     return weeks
       .then(function () {
         document.body.insertBefore(nav, document.body.firstChild);

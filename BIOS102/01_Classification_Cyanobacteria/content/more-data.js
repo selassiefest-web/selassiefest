@@ -1,0 +1,18 @@
+/* Big Idea, Think Like a Scientist and the Biology Map: one entry per lab week.
+   IDEA: say = the idea; steps = put in order (correct order as written); why = explain from memory; use = [new situation, answer].
+   LINKS: [week a, week b, how they belong together]. */
+window.IDEA = Object.assign(window.IDEA || {}, {
+ 1: { say: 'Names and groups follow shared ancestry.', steps: ['Class', 'Domain', 'Family', 'Genus', 'Kingdom', 'Order', 'Phylum', 'Species'], stepsKey: '~81c6c0cfed', why: ['Why are homologous structures useful for classifying organisms?', '~d9d1e920a3~16'], use: ['Cyanobacteria used to be called blue-green algae. Why are they classified as bacteria and not as algae?', '~ec9c98fe21~18'] }
+});
+/* The class videos and readings, week by week. They stay with their owners: never copies. [address, name]
+   No video is only watched: every video here must be a video quiz, never a plain link (Stephen, Dec 31, 2026). */
+window.VIDEOS = Object.assign(window.VIDEOS || {}, {
+ 1: [['/BIOS102/video-quiz.html?w=1&v=methodeasy', 'Video quiz: Scientific method made easy (9 min)'], ['/BIOS102/video-quiz.html?w=1&v=methodsteps', 'Video quiz: Scientific method steps (4 min)'], ['/BIOS102/course-info.html', 'Lab safety and course guide'], ['https://www.sciencebuddies.org/blog/a-strong-hypothesis', 'Writing a strong hypothesis (reading)'], ['https://www.khanacademy.org/science/high-school-biology/hs-biology-foundations/hs-biology-and-the-scientific-method/a/the-science-of-biology', 'The scientific method (reading)']]
+});
+/* Worksheets the manual hands out: a place to plan and record. The graded copy is still handed in as the course says.
+   part = [heading, note, [writing lines], table: [column names, row names] or nothing] */
+window.SHEETS = Object.assign(window.SHEETS || {}, {
+ 1: [
+  ['Pilobolus hypothesis (manual p. 38)', 'Extra credit, up to 2 points. Due by the beginning of your lab period next week. Write it here, on any device you sign in on, then hand it in at the end of this page.', ['My hypothesis', 'My prediction: constant light (control)', 'My prediction: no light (foil)']]
+ ]
+});
