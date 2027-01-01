@@ -107,11 +107,43 @@
     // class data, as on the Pilobolus sheet: each group saves its counts, everyone sees all groups and the totals.
     // Shows only when the account answers; the boxes below always work by hand.
     function session() { try { return JSON.parse(localStorage.getItem('bios102_session') || 'null'); } catch (e) { return null; } }
+    // Signed in (instructor): the account's class table as before, plus what students with a code saved.
+    // Not signed in: the code's class table (course/anon.js).
+    function withAnon(go) {
+      if (window.Anon) return go();
+      var x = document.createElement('script'); x.src = '/BIOS102/course/anon.js'; x.onload = go; document.head.appendChild(x);
+    }
+    function codeRows() {
+      return window.Anon.rpc('bios102_class_load', { p_kind: 'isopod' }).then(function (all) {
+        return (all || []).filter(function (d) { return d.data && Array.isArray(d.data.counts); })
+          .map(function (d) { return { group_number: +d.group_number, test: +d.test, counts: d.data.counts, updated_at: d.updated_at }; });
+      });
+    }
+    function classRows(who) {
+      if (!who) return codeRows();
+      return window.sfSupabase.bios102Rpc('bios102_load_isopods', { p_session: who.sessionToken }).then(function (own) {
+        return codeRows().then(function (more) {
+          var all = (own || []).slice();
+          more.forEach(function (d) {
+            var i = all.map(function (a) { return a.test + '-' + a.group_number; }).indexOf(d.test + '-' + d.group_number);
+            if (i < 0) all.push(d); else if (Date.parse(d.updated_at) > Date.parse(all[i].updated_at || 0)) all[i] = d;
+          });
+          return all.sort(function (a, b) { return a.group_number - b.group_number; });
+        }, function () { return own; });
+      });
+    }
     function pooled(s, note) {
       var box = el.querySelector('[data-pool]'), who = session();
-      if (!box || !who || !who.sessionToken) return;
-      if (!window.sfSupabase) { if (document.readyState !== 'complete') window.addEventListener('load', function () { pooled(s, note); }, { once: true }); return; }
-      window.sfSupabase.bios102Rpc('bios102_load_isopods', { p_session: who.sessionToken }).then(function (all) {
+      if (!box) return;
+      if (who && !who.sessionToken) who = null;
+      if (!window.sfSupabase && document.readyState !== 'complete') { window.addEventListener('load', function () { pooled(s, note); }, { once: true }); return; }
+      if (who && !window.sfSupabase) return;
+      withAnon(function () {
+      var needCode = function (msg) {
+        box.innerHTML = '<div class="tut"><p>' + esc(msg) + '</p><p><a href="/BIOS102/code.html?back=' + encodeURIComponent(location.pathname + location.search) + '">Get a code</a> to save your group\'s counts and see the class data. You can still type the totals below.</p></div>';
+      };
+      if (!who && !window.Anon.token()) return needCode('Class data is shared with a code.');
+      classRows(who).then(function (all) {
         if (!box.isConnected || !Array.isArray(all)) return;
         var rows = all.filter(function (d) { return d.test === s.id; }), mine = +localStorage.getItem('bios102_pilobolus_group') || 0;
         var my = rows.filter(function (d) { return d.group_number === mine; })[0];
@@ -130,9 +162,12 @@
           var tell = function (t) { box.querySelector('[data-note]').textContent = t; };
           if (!g) return tell('Choose your group first.');
           if (!v.every(function (x) { return /^\d{1,3}$/.test(x); })) return tell('Type a whole number in every box (0 is fine).');
-          window.sfSupabase.bios102Rpc('bios102_save_isopods', { p_session: who.sessionToken, p_group_number: g, p_test: s.id, p_counts: v.map(Number) }).then(function () { pooled(s, 'Saved for group ' + g + '.'); }, function () { tell('Not saved. Check your connection and sign-in.'); });
+          var send = who ? window.sfSupabase.bios102Rpc('bios102_save_isopods', { p_session: who.sessionToken, p_group_number: g, p_test: s.id, p_counts: v.map(Number) })
+            : window.Anon.rpc('bios102_class_save', { p_kind: 'isopod', p_group_number: g, p_test: s.id, p_data: { counts: v.map(Number) } });
+          send.then(function () { pooled(s, 'Saved for group ' + g + '.'); }, function (e) { tell(!who && e.needCode ? e.message : 'Not saved. Check your connection' + (who ? ' and sign-in.' : '.')); });
         };
-      }, function () { /* no class table or no connection: type the totals by hand */ });
+      }, function (e) { if (e && e.needCode && box.isConnected) needCode(e.message); /* else: no class table or no connection, type the totals by hand */ });
+      });
     }
 
     function body(s, S, x) {

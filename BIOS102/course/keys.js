@@ -1,5 +1,6 @@
 /* Written-answer keys are not in the site's files. A page holds only a marker ("~id" or "~id~page");
-   the key comes from the database, for a signed-in student, after they have written an answer. */
+   the key comes from the database after the student has written an answer. Nobody needs to sign in for lesson
+   answers; graded quizzes need the code from code.html (course/anon.js). A signed-in instructor gets every key. */
 (function () {
   'use strict';
   var got = {};
@@ -16,14 +17,39 @@
     if (have !== undefined) return Promise.resolve(have);
     return ready.then(function () { return fetchKey(m, answer); });
   };
+  function stored(name) { try { return JSON.parse(localStorage.getItem(name) || 'null'); } catch (e) { return null; } }
+  function anonToken() { var a = stored('bios102_anon'); return a && a.token && !(Date.parse(a.expiresAt) <= Date.now()) ? a.token : null; }
+  function said(e) { return (e && e.message) || ''; }
   function fetchKey(m, answer) {
-    var session;
-    try { session = JSON.parse(localStorage.getItem('bios102_session') || 'null'); } catch (e) { session = null; }
-    if (!session || !session.sessionToken || !window.sfSupabase) return Promise.reject(new Error('Sign in again to open the key.'));
-    return window.sfSupabase.bios102Rpc('bios102_answer_key', { p_session: session.sessionToken, p_id: id(m), p_answer: String(answer || '') }).then(function (key) {
-      return (got[id(m)] = key);
-    }, function (e) {
-      throw new Error(/session/.test(e && e.message) ? 'Sign in again to open the key.' : /real answer|too many/.test(e && e.message) ? e.message.charAt(0).toUpperCase() + e.message.slice(1) + '.' : 'Could not reach the server. Your answer is kept: try again.');
+    if (!window.sfSupabase) return Promise.reject(new Error('Could not reach the server. Your answer is kept: try again.'));
+    var session = stored('bios102_session');
+    var keep = function (key) { return (got[id(m)] = key); };
+    var ask = function (fn, who) {
+      who.p_id = id(m); who.p_answer = String(answer || '');
+      return window.sfSupabase.bios102Rpc(fn, who);
+    };
+    var open = function (oldSignIn) {
+      return ask('bios102_open_key', { p_token: anonToken() }).then(keep, function (e) { throw refused(e, oldSignIn); });
+    };
+    if (!session || !session.sessionToken) return open(false);
+    return ask('bios102_answer_key', { p_session: session.sessionToken }).then(keep, function (e) {
+      // a sign-in that has run out: carry on as a visitor
+      if (/BIOS102 session/.test(said(e))) return open(true);
+      throw refused(e, false);
     });
+  }
+  // what to show, as the Error's message; needCode means code.html will help
+  function refused(e, oldSignIn) {
+    var m = said(e), out;
+    if (oldSignIn && /not open|code is needed|code session/.test(m)) return new Error('Sign in again to open the key.');
+    if (/code is needed|code session/.test(m)) {
+      if (/code session/.test(m)) localStorage.removeItem('bios102_anon');
+      out = new Error('This answer is graded. Get a code first: selassiefest.com/BIOS102/code.html');
+      out.needCode = true;
+      return out;
+    }
+    if (/not open/.test(m)) return new Error('This answer is not open.');
+    if (/real answer|too many/.test(m)) return new Error(m.charAt(0).toUpperCase() + m.slice(1) + '.');
+    return new Error('Could not reach the server. Your answer is kept: try again.');
   }
 })();

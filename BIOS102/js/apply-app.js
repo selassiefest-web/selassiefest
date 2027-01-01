@@ -7,12 +7,14 @@
   const D = window.AP_DATA;
   const E = window.RM_ENGINE;
   const esc = (s) => BIOS.escapeHtml(s);
-  const session = BIOS.requireSession();
+  // signed out: everything stays on this device; signed in: as before
+  const DEVICE = !window.DeviceMode.signedIn();
+  const session = DEVICE ? { email: '', displayName: '' } : BIOS.requireSession();
   if (!session) return;
 
   const $ = (sel, root) => (root || document).querySelector(sel);
   const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
-  const KEY = 'ap_v1_' + String(session.email || '').toLowerCase();
+  const KEY = 'ap_v1_' + (DEVICE ? 'device' : String(session.email || '').toLowerCase());
   const PR = Object.fromEntries(D.PROGRAMS.map((p) => [p.id, p]));
   const MINI = new URLSearchParams(location.search).get('mini');
   const WARN_LIST = 8;
@@ -85,7 +87,7 @@
   const PF = [
     { g: 'You', f: [
       ['first', 'First name (as on your ID)', 'text', 'given-name'], ['middle', 'Middle name (optional)', 'text', 'additional-name'], ['last', 'Last name', 'text', 'family-name'],
-      ['preferred', 'Preferred name (optional)', 'text', 'nickname'], ['email', 'Email (use your UWP Outlook address)', 'email', 'email'], ['altEmail', 'Backup email (optional)', 'email', ''], ['phone', 'Phone', 'tel', 'tel'] ] },
+      ['preferred', 'Preferred name (optional)', 'text', 'nickname'], ['email', 'Email (optional; any address you check)', 'email', 'email'], ['altEmail', 'Backup email (optional)', 'email', ''], ['phone', 'Phone', 'tel', 'tel'] ] },
     { g: 'Where you live', f: [
       ['addr1', 'Street address', 'text', 'address-line1'], ['addr2', 'Apartment or unit (optional)', 'text', 'address-line2'], ['city', 'City', 'text', 'address-level2'],
       ['state', 'State', 'text', 'address-level1'], ['zip', 'ZIP code', 'text', 'postal-code'], ['country', 'Country', 'text', 'country-name'] ] },
@@ -275,7 +277,7 @@
       <p>Most application forms ask for the same things: name, email, phone, address. Let your browser remember them so it fills them in for you on every portal. Do this once in the browser you use for applications:</p>
       ${BROWSERS.map((b) => `<details style="margin:4px 0"><summary><strong>${esc(b[0])}</strong></summary><p style="margin:6px 0 6px 18px">${esc(b[1])}</p></details>`).join('')}
       <p class="hint">Menu names change between versions. If you do not see them, type &ldquo;autofill&rdquo; in the browser&rsquo;s settings search box.</p>
-      <ul style="margin:8px 0 0 18px;padding:0"><li>Use your UWP email so every program reaches you in Outlook.</li><li><strong>Never</strong> save a Social Security number, and skip date of birth. Type those in the portal by hand if a form asks.</li><li>Do this only on your own device. On a library or lab computer, skip autofill and use the copy buttons, then close the browser.</li><li>Autofill is for names and addresses. For essays, use the copy buttons in each program&rsquo;s packet.</li></ul></div>`;
+      <ul style="margin:8px 0 0 18px;padding:0"><li>Use an email address you check often, so every program reaches you.</li><li><strong>Never</strong> save a Social Security number, and skip date of birth. Type those in the portal by hand if a form asks.</li><li>Do this only on your own device. On a library or lab computer, skip autofill and use the copy buttons, then close the browser.</li><li>Autofill is for names and addresses. For essays, use the copy buttons in each program&rsquo;s packet.</li></ul></div>`;
   }
   function vDash() {
     const first = esc(prof().first || (session.displayName || '').split(' ')[0] || 'there');
@@ -289,7 +291,7 @@
       <div class="rm-hero"><h1 class="rm-h1">Hi ${first}. Let&rsquo;s get your summer research applications ready.</h1>
       <p class="rm-lede">Fill in your information once. This hub keeps it ready, builds a packet for every program, and puts a copy button next to every answer. You press Submit yourself in each program&rsquo;s official portal.</p></div>
       <div class="rm-card tint rm-spread"><div><strong>Looking for a research mentor on campus?</strong><div class="rm-muted">Research Match helps you choose a Parkside professor and set up the interview.</div></div><a class="btn-s" href="/BIOS102/research-match.html">Open Research Match</a></div>
-      <div class="rm-card warn"><strong>Your information stays on this computer.</strong> Everything you type here is saved only in this browser. It is never sent to a server, and your instructor cannot see it. Use &ldquo;Save a backup file&rdquo; at the bottom to move it to another device. Check your UWP Outlook every day; programs write to that address.</div>
+      <div class="rm-card warn"><strong>Your information stays on this computer.</strong> Everything you type here is saved only in this browser. It is never sent to a server, and your instructor cannot see it. Use &ldquo;Save a backup file&rdquo; at the bottom to move it to another device. Check the email you give programs every day.</div>
       <div class="rm-grid">
         ${step(1, 'Fill in your profile', 'Name, contact, school, GPA, and the eligibility answers programs ask for. ' + pct + '% complete.', pct === 100, 'profile', pct === 100 ? 'Review' : 'Open my profile')}
         ${step(2, 'Write your story', 'Your master statement, your experience, and a one-page r\u00e9sum\u00e9. Honest, specific, yours.', storyDone, 'story', storyDone ? 'Review' : 'Start')}
@@ -458,7 +460,7 @@
         <p class="hint">Mention a specific class or moment. No [brackets] left in it.</p>
         <label class="f">Preview</label><div class="preview" id="rprev">${esc(draft.body)}</div>
         <div class="rm-row"><button class="btn-p" data-act="recOutlook" ${ready ? '' : 'disabled'} data-rneeds="1">Open in Outlook (web)</button><button class="btn-s" data-act="recMail" ${ready ? '' : 'disabled'} data-rneeds="1">Open in my mail app</button><button class="btn-s" data-act="recCopy" ${ready ? '' : 'disabled'} data-rneeds="1">Copy it</button></div>
-        <p class="hint">Attach your r\u00e9sum\u00e9, your unofficial transcript and your master statement before you send. You send this yourself from your UWP Outlook.</p></div>`;
+        <p class="hint">Attach your r\u00e9sum\u00e9, your unofficial transcript and your master statement before you send. You send this yourself from your own email.</p></div>`;
   }
   function recDraft(r, progs, line) {
     const list = progs.map((p) => `- ${p.name}: due ${dl(p) ? dl(p).toLocaleDateString('en-US', { month: 'long', day: 'numeric' }) : '(date to be confirmed)'}. ${recHow(p)}`).join('\n');
@@ -707,7 +709,7 @@ ${prof().email || ''}`;
       case 'unsubmit': { const st = PS(id); st.submittedAt = ''; st.status = 'working'; save(); render(); break; }
       case 'mini': window.open(location.pathname + '?mini=' + encodeURIComponent(id), 'aphelper', 'width=480,height=800,noopener'); break;
       case 'backup': backup(); break;
-      case 'wipe': if (window.confirm('Erase everything you entered on this device? This cannot be undone unless you saved a backup file.')) { try { localStorage.removeItem(KEY); } catch (er) { /* ignore */ } S = blank(); render(); flash('Erased'); } break;
+      case 'wipe': if (window.confirm('Erase everything you entered on this device? This cannot be undone unless you saved a backup file.')) { try { localStorage.removeItem(KEY); } catch (er) { /* ignore */ } window.DeviceMode.forget(KEY); S = blank(); render(); flash('Erased'); } break;
       case 'printResume': printResume(); break;
       case 'icsAll': icsAll(); break;
       case 'dictate': toggleDictation(b); break;
@@ -755,7 +757,9 @@ ${prof().email || ''}`;
 
   // ---------------- boot ----------------
   function boot() {
-    $('#who').textContent = session.displayName || session.email || '';
+    $('#who').textContent = DEVICE ? 'Saved on this device only' : session.displayName || session.email || '';
+    $('#logout').hidden = DEVICE;
+    if (DEVICE) window.DeviceMode.offer({ key: KEY, prefix: 'ap_v1_', before: $('#view') });
     $('#checked').textContent = D.CHECKED;
     $('#logout').addEventListener('click', () => BIOS.logout('/BIOS102/index.html'));
     loadState();

@@ -58,7 +58,12 @@
 <script>
 (function () {
   'use strict';
-  var session = BIOS.requireSession();
+  var session = BIOS.getSession();
+  if (window.BIOS102_OPEN && !(session && session.sessionToken)) {
+    document.getElementById('app').innerHTML = '<div class="card2"><h2>No grades on this device</h2><p class="lead">You use this course without signing in, so this page has no scores for you. Ask your instructor for your scores.</p><p><a href="/BIOS102/">Back to the course</a></p></div>';
+    return;
+  }
+  session = BIOS.requireSession();
   if (!session) return;
   BIOS.mountTopbar(session);
 

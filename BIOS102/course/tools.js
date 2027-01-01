@@ -1,4 +1,4 @@
-/* The student's own pages: Biology Map, My Slides, Take It With Me, Study Plan. Data stays on this device; My Slides can also copy originals to the student's own OneDrive. */
+/* The student's own pages: Biology Map, My Slides, Take It With Me, Study Plan. Data stays on this device. */
 (function () {
   'use strict';
   var app = document.getElementById('app'), TOOL = document.body.dataset.tool;
@@ -39,37 +39,35 @@
   // ---- My Slides: own microscope and specimen photos, kept in this browser's database ----
   function slides() {
     var said = '';
-    Slides.onChange(function (text) { said = text; draw(); });
-    Cloud.ready.then(function (problem) { said = problem; draw(); Slides.send(); });
     function draw() {
-      Slides.list().then(function (all_) {
-        var list = all_, waiting = list.filter(function (p) { return p.orig; }).length, on = Cloud.connected();
-        page('My Slides', 'Your own photos, sorted by lab week. Connect your uwp.edu OneDrive first, and each original is kept there in <b>Apps/BIOS102</b>.',
-          '<p role="status"><b>' + (said ? esc(said) : on ? '✓ OneDrive connected.' : 'OneDrive is not connected.') + (waiting ? ' ' + waiting + ' waiting.' : '') + '</b> ' +
-          (on ? (waiting ? '<button type="button" id="retry">Try again</button> ' : '') + '<button type="button" id="off">Disconnect</button>' : '<button type="button" class="go" id="on">Connect my OneDrive</button>') + '</p>' +
+      Slides.list().then(function (list) {
+        page('My Slides', 'Your own photos, sorted by lab week. They are kept in this browser, on this device, so download them to keep a copy.',
+          '<p><button type="button" class="go" id="down">Download my photos</button> <b role="status">' + esc(said) + '</b></p>' +
           '<div class="tiles">' + WEEKS.map(function (w) {
           var mine = list.filter(function (p) { return p.w === w.n; });
           return tile('Week ' + w.n + ' · ' + esc(w.short), '<p><select data-spec="' + w.n + '" aria-label="Specimen">' + w.stations.map(function (s) { return '<option>' + esc(s.name) + '</option>'; }).join('') + '</select></p><p><label>Add a photo<input type="file" accept="image/*" data-add="' + w.n + '"></label></p>' +
-            mine.map(function (p) { return '<figure style="margin:6px 0"><img src="' + p.data + '" alt="' + esc(p.name) + '"><figcaption><b data-hide="' + p.id + '">' + esc(p.name) + '</b> <span>' + (p.cloud ? (/^https:/.test(p.cloud) ? '<a href="' + esc(p.cloud) + '" target="_blank" rel="noopener">✓ In OneDrive</a>' : '✓ In OneDrive') : p.orig ? 'Not in OneDrive yet' : '') + '</span> <button type="button" data-quiz="' + p.id + '">Hide name / show</button> <button type="button" data-del="' + p.id + '">Delete</button></figcaption></figure>'; }).join(''));
+            mine.map(function (p) { return '<figure style="margin:6px 0"><img src="' + esc(p.data) + '" alt="' + esc(p.name) + '"><figcaption><b data-hide="' + p.id + '">' + esc(p.name) + '</b> <button type="button" data-quiz="' + p.id + '">Hide name / show</button> <button type="button" data-del="' + p.id + '">Delete</button></figcaption></figure>'; }).join(''));
         }).join('') + '</div>');
-        if ($('#on')) $('#on').onclick = Cloud.connect;
-        if ($('#off')) $('#off').onclick = function () { Cloud.disconnect(); said = ''; draw(); };
-        if ($('#retry')) $('#retry').onclick = function () { said = ''; draw(); Slides.send(); };
+        $('#down').onclick = function () {
+          Slides.download().then(function (n) { said = n ? 'Saved ' + n + ' photo(s) to your downloads.' : 'No photos are kept on this device yet.'; draw(); }, function (e) { said = e.message; draw(); });
+        };
         all('[data-add]', function (f) { f.onchange = function () { add(+f.dataset.add, f.files[0], $('[data-spec="' + f.dataset.add + '"]').value); }; });
         all('[data-quiz]', function (b) { b.onclick = function () { var t = $('[data-hide="' + b.dataset.quiz + '"]'); t.style.visibility = t.style.visibility ? '' : 'hidden'; }; });
-        all('[data-del]', function (b) { b.onclick = function () { if (confirm('Delete this photo from this device? A copy already in OneDrive stays there.')) Slides.remove(+b.dataset.del).then(draw); }; });
+        all('[data-del]', function (b) { b.onclick = function () { if (confirm('Delete this photo from this device?')) Slides.remove(+b.dataset.del).then(draw); }; });
       }, function (e) { page('My Slides', esc(e.message), ''); });
     }
     function add(w, file, name) {
       if (file) Slides.add(w, file, name).then(draw, function (e) { alert(e.message); });
     }
+    draw();
   }
 
   // ---- Take It With Me: the student's work as one file. Never the sign-in. ----
   function mine(k) { return /^bios102v2\./.test(k); }
   function keep() {
-    var keys = Object.keys(localStorage).filter(mine);
-    page('Take My Biology With Me', 'One file with your cards, ticks, sketches, notes and plan from this browser. It does not include your sign-in or your My Slides photos.', '<div class="tiles">' +
+    var keys = [];
+    try { keys = Object.keys(localStorage).filter(mine); } catch (e) { /* storage is blocked */ }
+    page('Take My Biology With Me', 'One file with your cards, ticks, sketches, notes and plan from this browser. It does not include your My Slides photos: download those from My Slides.', '<div class="tiles">' +
       tile('Save', '<p>' + keys.length + ' part' + (keys.length === 1 ? '' : 's') + ' of your work found.</p><p><button type="button" class="go" id="save"' + (keys.length ? '' : ' disabled') + '>Save my work to a file</button></p>') +
       tile('Bring it back', '<p>Choose a file you saved here. It replaces the same parts on this device.</p><p><input type="file" id="load" accept="application/json" aria-label="Your saved file"></p><p id="said" role="status"></p>') + '</div>');
     $('#save').onclick = function () {

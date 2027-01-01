@@ -160,6 +160,7 @@ label.stack input,label.stack textarea{display:block;width:100%;box-sizing:borde
 <script src="/BIOS102/students.js"></script>
 <script src="/BIOS102/catalog.js"></script>
 <script src="/BIOS102/week-plan.js"></script>
+<script src="/BIOS102/js/device-mode.js?v=270101"></script>
 <script>
 (function () {
   'use strict';
@@ -167,12 +168,13 @@ label.stack input,label.stack textarea{display:block;width:100%;box-sizing:borde
   var S, $ = function (id) { return document.getElementById(id); };
   // Two stores. bios102v2.* follows the student's account (course/sync.js). Everything else, including the
   // gut check, "about me", hours and struggling screens, stays in this browser only and is erased at log out.
-  var who = '';
+  var who = '', DEVICE = !DeviceMode.signedIn();
   try { who = String(JSON.parse(localStorage.getItem('bios102_session')).email || '').toLowerCase(); } catch (e) {}
-  var OWN = 'bios102own.' + who + '.path';
+  // signed out: the private part has its own device key, which logging in or out never removes
+  var OWN = DEVICE ? 'bios102device.path' : 'bios102own.' + who + '.path';
   var SHARED = ['year', 'name', 'piece', 'sr', 'term', 'rate', 'lab'];
   var PRIVATE = /^(help|behind|failed|anxious|gut|weeks|who|careers)$/;
-  try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('bios102own.') === 0 && k !== OWN) localStorage.removeItem(k); }); } catch (e) {}
+  if (!DEVICE) try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('bios102own.') === 0 && k !== OWN) localStorage.removeItem(k); }); } catch (e) {}
   function fresh() { return { at: 's1', trail: [], words: [], h: { job: 0, family: 0, travel: 5, sleep: 8 }, year: 1, name: '', piece: 0, log: [], sr: [], rate: {} }; }
   function load(k) { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } }
   S = fresh();
@@ -183,6 +185,7 @@ label.stack input,label.stack textarea{display:block;width:100%;box-sizing:borde
     if (b.here) { S.at = b.here.at; S.trail = b.here.trail; }
   })();
   function save() {
+    if (DeviceMode.adopted) return;
     var a = {}, b = {}, trail = S.trail.filter(function (x) { return !PRIVATE.test(x); }), at = S.at;
     if (PRIVATE.test(at)) { b.here = { at: at, trail: S.trail }; at = trail.length ? trail[trail.length - 1] : 's1'; trail = trail.slice(0, -1); }
     Object.keys(S).forEach(function (k) { if (SHARED.indexOf(k) >= 0) a[k] = S[k]; else if (k !== 'at' && k !== 'trail') b[k] = S[k]; });
@@ -518,7 +521,7 @@ label.stack input,label.stack textarea{display:block;width:100%;box-sizing:borde
           '<div class="yn"><button type="button" class="yes" data-act="ans|' + c[0] + '|1" aria-pressed="' + (a[c[0]] === true) + '">Yes</button><button type="button" class="not" data-act="ans|' + c[0] + '|0" aria-pressed="' + (a[c[0]] === false) + '">Not yet</button></div>';
       }
       var me = S.me || {};
-      if (n === CHECKS.length + 1) return '<h1 class="q">What about me did you not ask?</h1><p class="note">Tap any, or type your own. Only on this computer. Log out erases it.</p><div class="words">' +
+      if (n === CHECKS.length + 1) return '<h1 class="q">What about me did you not ask?</h1><p class="note">Tap any, or type your own. Only on this computer. ' + (DEVICE ? 'Start over' : 'Log out') + ' erases it.</p><div class="words">' +
         ['ADHD or a learning difference', 'Health', 'Grief or loss', 'Money', 'Housing or food', 'Commute', 'English is not my first language', 'Older than my classmates', 'Faith or culture', 'Safety at home'].map(function (t) {
           return '<button type="button" data-act="tag|' + t + '" aria-pressed="' + ((me.tags || []).indexOf(t) >= 0) + '">' + t + '</button>';
         }).join('') + '</div><label class="stack">In my words<textarea rows="3" maxlength="300" data-me="note">' + esc(me.note || '') + '</textarea></label>' +
@@ -719,8 +722,12 @@ label.stack input,label.stack textarea{display:block;width:100%;box-sizing:borde
   $('help').onclick = function () { if (S.at !== 'help') go('help'); };
   $('helpers').onclick = function () { if (S.at !== 'who') go('who'); };
   $('out').onclick = function () { BIOS.logout('/BIOS102/signin.html'); };
-  BIOS.requireSession();
-  $('reset').onclick = function () { S = fresh(); save(); draw(); };
+  if (DEVICE) {
+    $('out').hidden = true;
+    $('out').style.display = 'none';
+    DeviceMode.offer({ key: OWN, prefix: 'bios102own.', suffix: '.path', before: $('screen') });
+  } else BIOS.requireSession();
+  $('reset').onclick = function () { if (DEVICE) DeviceMode.forget(OWN); S = fresh(); save(); draw(); };
 
   // coming back later opens where I left off, never on a help screen
   while (S.trail.length && /^(help|behind|failed|anxious|careers)$/.test(S.at)) S.at = S.trail.pop();

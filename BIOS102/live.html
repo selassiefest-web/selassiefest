@@ -119,10 +119,10 @@
 <script src="/BIOS102/js/app.js"></script>
 <script>
 (function () {
-  const session = BIOS.requireSession();
-  if (!session) return;
+  // signed out: follows the presenter, read only
+  const session = BIOS.getSession();
   const API = window.sfSupabase;
-  const tok = session.sessionToken;
+  const tok = session && session.sessionToken;
   const $ = (id) => document.getElementById(id);
 
   const card = (h, p) => `<div class="card"><h3>${h}</h3><p>${p}</p></div>`;
@@ -264,7 +264,7 @@
   async function poll() {
     if (document.hidden && !firstPoll) return;
     try {
-      const r = await API.bios102LiveGet(tok);
+      const r = (tok ? await API.bios102LiveGet(tok) : await API.bios102Rpc('bios102_live_public', {})) || { slide: 0, active: false };
       lostLink = false;
       isProf = !!r.instructor;
       const was = live;

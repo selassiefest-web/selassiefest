@@ -5,11 +5,13 @@
 (function () {
   const E = window.RM_ENGINE;
   const esc = (s) => BIOS.escapeHtml(s);
-  const session = BIOS.requireSession();
+  // signed out: everything stays on this device; signed in: as before
+  const DEVICE = !window.DeviceMode.signedIn();
+  const session = DEVICE ? { email: '', displayName: '' } : BIOS.requireSession();
   if (!session) return;
   const $ = (s, r) => (r || document).querySelector(s);
   const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
-  const EMAIL = String(session.email || '').toLowerCase();
+  const EMAIL = DEVICE ? 'device' : String(session.email || '').toLowerCase();
   const KEY = 'sd_v1_' + EMAIL, APKEY = 'ap_v1_' + EMAIL;
   const WEEK_CAP = 3;
 
@@ -138,7 +140,7 @@
     const aim = (k) => { const a = AIMS[k]; const c = cts[k].met; return `<div class="rm-card" style="margin:0"><div class="rm-muted" style="font-weight:600">${esc(kindLabel(k))}</div><div class="rank" style="font-size:32px">${c}<span class="rm-muted" style="font-size:16px"> met</span></div><div class="rm-muted">${cts[k].all} on the list &middot; aim ${a[0]}&ndash;${a[1]}${c > a[1] ? '. Enough: more will crowd the lab.' : ''}</div></div>`; };
     return `<div class="rm-hero"><h1 class="rm-h1">Hi ${first}. Run the summer as a program.</h1>
       <p class="rm-lede">You won a research spot. This plan helps you do the research well and also learn from the people around it, without letting the lab slip. It starts empty: nothing here is invented for you.</p></div>
-      <div class="rm-card warn"><strong>Your information stays on this computer.</strong> Nothing here is sent anywhere. The tool never sends a message for you; you review and send every email yourself from your UWP Outlook. Check Outlook every day.</div>
+      <div class="rm-card warn"><strong>Your information stays on this computer.</strong> Nothing here is sent anywhere. The tool never sends a message for you; you review and send every email yourself from your own email. Check it every day.</div>
       ${!S.setup.program ? `<div class="rm-card green rm-spread"><div><strong>First, tell it about your program.</strong><div class="rm-muted">Your program, host campus and dates (it builds your ten weeks from them).</div></div><button class="btn-p" data-act="go" data-v="setup">Set up</button></div>` : `<div class="rm-card green"><strong>${esc(S.setup.program)}</strong>${S.setup.university ? ' at ' + esc(S.setup.university) : ''}${wk ? ' &middot; ' + (wk >= 1 && wk <= 10 ? 'Week ' + wk : wk === 0 ? 'starts ' + esc(fmt(S.setup.start)) : 'program ended') : ''}</div>`}
       <div class="rm-grid sd-aims" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">${['researcher', 'leadership', 'mentor', 'student'].map(aim).join('')}</div>
       <p class="hint">These counts are aims, not promises anyone owes you. Quality beats quantity.</p>
@@ -175,7 +177,7 @@
         ${fieldRow('Source page for that sentence (web address)', 'setup.affiliationSource', s.affiliationSource)}
         <p class="hint">A hospital appointment is not a medical-college appointment. Check each person&rsquo;s own official profile.</p></div>
       <div class="rm-card"><h3 class="rm-h3">About you</h3><div class="rm-grid" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr))">
-        ${fieldRow('Name', 'me.name', m.name)}${fieldRow('Email (your UWP Outlook)', 'me.email', m.email, '', 'email')}${fieldRow('Home university', 'me.home', m.home)}${fieldRow('Major', 'me.major', m.major)}${fieldRow('Year (for example second-year)', 'me.year', m.year)}</div>
+        ${fieldRow('Name', 'me.name', m.name)}${fieldRow('Email (optional)', 'me.email', m.email, '', 'email')}${fieldRow('Home university', 'me.home', m.home)}${fieldRow('Major', 'me.major', m.major)}${fieldRow('Year (for example second-year)', 'me.year', m.year)}</div>
         <label class="f" for="me.interests">Your scientific interests, honestly (it is fine to say you are still exploring)</label><textarea id="me.interests" data-bind="me.interests">${esc(m.interests)}</textarea>
         <label class="f" for="me.priorLab">Your real lab experience so far (or &ldquo;this is my first research experience&rdquo;)</label><textarea id="me.priorLab" data-bind="me.priorLab">${esc(m.priorLab)}</textarea></div>
       <div class="rm-card green"><h3 class="rm-h3">Your 30-second introduction</h3><div class="preview">${esc(intro())}</div><button class="btn-s btn-sm" data-act="copyIntro">Copy it</button></div>
@@ -183,7 +185,9 @@
   }
   function intro() {
     const m = S.me, s = S.setup;
-    return `I'm ${m.name || '[Your name]'}, a ${m.year || '[year]'} ${m.major || '[major]'} student at ${m.home || '[university]'}. This summer I'm in ${s.supervisor ? s.supervisor + "'s" : "a"} lab${s.project ? ' working on ' + s.project.replace(/[.\s]+$/, '') : ''}. I'm exploring ${m.interests ? m.interests.replace(/[.\s]+$/, '') : '[your honest interests]'}, and I'd like to understand [a specific topic for this person].`;
+    // signed out, a name and a university are never required: an empty one is left out
+    const who = DEVICE ? `${m.name ? m.name + ', ' : ''}a ${m.year || '[year]'} ${m.major || '[major]'} student${m.home ? ' at ' + m.home : ''}` : `${m.name || '[Your name]'}, a ${m.year || '[year]'} ${m.major || '[major]'} student at ${m.home || '[university]'}`;
+    return `I'm ${who}. This summer I'm in ${s.supervisor ? s.supervisor + "'s" : "a"} lab${s.project ? ' working on ' + s.project.replace(/[.\s]+$/, '') : ''}. I'm exploring ${m.interests ? m.interests.replace(/[.\s]+$/, '') : '[your honest interests]'}, and I'd like to understand [a specific topic for this person].`;
   }
 
   // People
@@ -236,9 +240,9 @@
   // Letters
   function ctx(c) { return { m: S.me, s: S.setup, c }; }
   function greet(c) { const n = (c.name || '').trim(); if (!n) return 'Hello'; const t = (c.title || '').toLowerCase(); const last = n.split(' ').slice(-1)[0]; if (c.kind === 'student') return 'Hi ' + n.split(' ')[0]; if (/dean/.test(t)) return 'Dear Dean ' + last; if (/professor|\bdr\b|director|chair|\bmd\b|phd/.test(t) || c.kind === 'researcher') return 'Dear Dr. ' + last; return 'Dear ' + n; }
-  function me() { const m = S.me, s = S.setup; return { who: `${m.name || '[Your name]'}, a ${m.year || '[year]'} ${m.major || '[major]'} student at ${m.home || '[home university]'}`, prog: s.program || '[program]', host: s.university || '[host]', sup: s.supervisor || '[supervisor]', proj: s.project ? s.project.replace(/[.\s]+$/, '') : '[your project]', sig: [m.name, (m.year || '') + ' ' + (m.major || ''), s.program, m.email].filter((x) => x && x.trim()).join('\n') }; }
+  function me() { const m = S.me, s = S.setup; return { who: DEVICE ? `${m.name ? m.name + ', ' : ''}a ${m.year || '[year]'} ${m.major || '[major]'} student${m.home ? ' at ' + m.home : ''}` : `${m.name || '[Your name]'}, a ${m.year || '[year]'} ${m.major || '[major]'} student at ${m.home || '[home university]'}`, prog: s.program || '[program]', host: s.university || '[host]', sup: s.supervisor || '[supervisor]', proj: s.project ? s.project.replace(/[.\s]+$/, '') : '[your project]', sig: [m.name, (m.year || '') + ' ' + (m.major || ''), s.program, m.email].filter((x) => x && x.trim()).join('\n') }; }
   const TPL = {
-    researcher: ['Research faculty: first request', (c, r, t) => ({ s: 'Summer research discussion: ' + (c.topic || 'your work'), b: `${greet(c)},\n\nMy name is ${me().who}. I am spending the summer at ${me().host} through ${me().prog}, working with ${me().sup} on ${me().proj}.\n\n${r}\n\nWould you be available for a 20 to 30 minute conversation about your research and how undergraduates may contribute to work in this area? I am not assuming any position exists. ${t ? 'I am free ' + t + ', and' : 'I'} can work around your schedule and my required lab commitments.\n\nSincerely,\n${me().sig}` })],
+    researcher: ['Research faculty: first request', (c, r, t) => ({ s: 'Summer research discussion: ' + (c.topic || 'your work'), b: `${greet(c)},\n\n${DEVICE && !S.me.name ? 'I am' : 'My name is'} ${me().who}. I am spending the summer at ${me().host} through ${me().prog}, working with ${me().sup} on ${me().proj}.\n\n${r}\n\nWould you be available for a 20 to 30 minute conversation about your research and how undergraduates may contribute to work in this area? I am not assuming any position exists. ${t ? 'I am free ' + t + ', and' : 'I'} can work around your schedule and my required lab commitments.\n\nSincerely,\n${me().sig}` })],
     leader: ['Dean or senior leader: first request', (c, r, t) => ({ s: 'Summer undergraduate researcher seeking educational guidance', b: `${greet(c)},\n\nI am ${me().who}, taking part in ${me().prog} at ${me().host} and working with ${me().sup} on ${me().proj}.\n\n${r}\n\nMay I request 20 to 30 minutes to ask for your perspective on how an undergraduate can make this summer meaningful? This is a learning conversation, not a request about any application. I would be equally grateful for time with a colleague you recommend. ${t ? 'I am free ' + t + '.' : ''}\n\nRespectfully,\n${me().sig}` })],
     mentor: ['Program or advising staff: first request', (c, r, t) => ({ s: 'Planning responsible campus engagement this summer', b: `${greet(c)},\n\nI am ${me().who}, spending the summer in ${me().prog} with ${me().sup}.\n\n${r}\n\nCould we meet for 20 to 30 minutes? I would like to understand program expectations, appropriate introductions, and any restrictions I should follow. ${t ? 'I am free ' + t + '.' : ''}\n\nThank you,\n${me().sig}` })],
     student: ['Student: first request', (c, r, t) => ({ s: 'A quick chat? Summer undergraduate researcher', b: `${greet(c)},\n\nI am ${me().who}, doing summer research here through ${me().prog}. ${r}\n\nCould I have 20 minutes to hear about your experience? A call, a walk or a few written answers all work, whatever fits your schedule. ${t ? 'I am free ' + t + '.' : ''}\n\nThanks either way,\n${me().sig}` })],
@@ -271,7 +275,7 @@
         <div><label class="f" for="ltm">When you are free (optional)</label><input type="text" id="ltm" data-letter="times" value="${esc(ui.times)}" placeholder="for example: Tuesday after 3 pm"></div></div>
         ${first && !canContact(c) ? `<p class="need" style="margin-top:10px">This person is not verified yet. Add their official page in People before you write to them.</p>` : ''}
         <label class="f" for="lr">Your specific reason (required, in your own words)</label><textarea id="lr" data-letter="reason" placeholder="${first ? 'One verified detail about this person, and why it matters to you' : d.id === 'thanks' ? 'Two specific things they said, and the one thing you will do because of it' : d.id === 'd60' ? 'What you have done since, and your one focused question' : 'One specific, real thing: a result, a milestone, or new context'}">${esc(ui.reason)}</textarea>
-        <p class="hint">Generic reasons mean do not send. No [brackets] may remain: fill in Set up and your name first if the preview still shows any.</p>
+        <p class="hint">Generic reasons mean do not send. No [brackets] may remain: fill in Set up first if the preview still shows any.</p>
         <label class="f">Preview</label><div class="preview" id="lprev"><b>To:</b> ${esc(d.to || '(add a public email, or use the office contact route)')}\n<b>Subject:</b> ${esc(d.subject)}\n\n${esc(d.body)}</div>
         <div class="rm-row"><button class="btn-p" data-act="lOutlook" ${ok ? '' : 'disabled'} data-lneeds="1">Open in Outlook (web)</button><button class="btn-s" data-act="lMail" ${ok ? '' : 'disabled'} data-lneeds="1">Open in my mail app</button><button class="btn-s" data-act="lCopy" ${ok ? '' : 'disabled'} data-lneeds="1">Copy it</button><button class="btn-s" data-act="lSent" ${ok ? '' : 'disabled'} data-lneeds="1">I sent it</button></div>
         <p class="hint">Check the details one more time, send it yourself, then tap &ldquo;I sent it&rdquo; so the tracker can remind you.</p></div>`;
@@ -333,7 +337,7 @@
       case 'lCopy': { const d = curDraft(); copy('To: ' + d.to + '\nSubject: ' + d.subject + '\n\n' + d.body, 'Letter copied'); break; }
       case 'lSent': { const d = curDraft(); const c = d.c; if (FIRST.indexOf(d.id) >= 0) { c.status = 'sent'; c.requestDate = today(); } else if (d.id === 'thanks') { c.status = 'thanked'; c.thanksSent = true; } else if (d.id === 'nudge') { c.nudged = true; c.status = 'awaiting'; } save(); ui.reason = ''; flash('Logged. The tracker will remind you.'); render(); break; }
       case 'backup': { const bl = new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' }); const a2 = document.createElement('a'); a2.href = URL.createObjectURL(bl); a2.download = 'my-summer-plan-backup.json'; document.body.appendChild(a2); a2.click(); document.body.removeChild(a2); flash('Backup saved'); break; }
-      case 'wipe': if (window.confirm('Erase everything you entered here on this device? This cannot be undone unless you saved a backup file.')) { try { localStorage.removeItem(KEY); } catch (er) { /* ignore */ } S = blank(); ui = { open: null, letterFor: '', tpl: '', reason: '', times: '' }; load(); render(); flash('Erased'); } break;
+      case 'wipe': if (window.confirm('Erase everything you entered here on this device? This cannot be undone unless you saved a backup file.')) { try { localStorage.removeItem(KEY); } catch (er) { /* ignore */ } window.DeviceMode.forget(KEY); S = blank(); ui = { open: null, letterFor: '', tpl: '', reason: '', times: '' }; load(); render(); flash('Erased'); } break;
       case 'dictate': dictate(b); break;
       default: break;
     }
@@ -358,7 +362,9 @@
   function handleRestore(e) { const f = e.target.files && e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const g = BIOS.cleanBackup(JSON.parse(String(r.result))); if (!g || g.v !== 1 || (g.contacts && !Array.isArray(g.contacts))) throw new Error('bad'); localStorage.setItem(KEY, JSON.stringify(g)); load(); render(); flash('Restored from your backup'); } catch (er) { flash('That file is not a valid backup.', true); } }; r.readAsText(f); }
 
   function boot() {
-    $('#who').textContent = session.displayName || session.email || '';
+    $('#who').textContent = DEVICE ? 'Saved on this device only' : session.displayName || session.email || '';
+    $('#logout').hidden = DEVICE;
+    if (DEVICE) window.DeviceMode.offer({ key: KEY, prefix: 'sd_v1_', before: $('#view') });
     $('#logout').addEventListener('click', () => BIOS.logout('/BIOS102/index.html'));
     load();
     const v = $('#view'); v.addEventListener('click', handleClick); v.addEventListener('input', handleInput); v.addEventListener('change', (ev) => { if (ev.target.id === 'restore') handleRestore(ev); else handleInput(ev); });

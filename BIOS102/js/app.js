@@ -101,6 +101,7 @@ window.BIOS = (() => {
     }
     Object.keys(localStorage).filter((k) => k.indexOf('bios102own.') === 0).forEach((k) => localStorage.removeItem(k));
     clearSession();
+    localStorage.removeItem('bios102_anon');   // a student's quiz code must not stay on a shared computer either
     window.location.href = dest || '/BIOS102/signin.html';
   }
 

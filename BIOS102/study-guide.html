@@ -196,8 +196,13 @@
 <script src="/BIOS102/js/app.js"></script>
 <script>
 (function () {
-  const session = BIOS.requireSession();
-  if (!session) return;
+  const session = BIOS.getSession();
+  if (!session || !session.sessionToken) {
+    const box = document.getElementById('cal-msg');
+    box.textContent = 'Closed'; box.hidden = false;
+    document.querySelectorAll('#help .legend, #help .calwrap, #help #detail').forEach((x) => { x.hidden = true; });
+    return;
+  }
   const API = window.sfSupabase;
   const tok = session.sessionToken;
   document.getElementById('who').textContent = session.displayName || session.email;

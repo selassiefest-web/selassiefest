@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Code for graded quizzes | BIOS102</title>
+  <meta name="theme-color" content="#1b4d3e" />
+  <link rel="stylesheet" href="/BIOS102/css/style.css" />
+  <link rel="stylesheet" href="/BIOS102/css/docket.css" />
+  <style>
+    body{padding-bottom:0!important}
+    .login-card input{width:100%;min-height:44px;font-size:16px;margin:6px 0 12px;}
+    .login-card [hidden]{display:none!important}
+    .login-card .btn{margin-top:4px}
+  </style>
+</head>
+<body class="sd-login">
+  <main class="login-shell">
+    <div class="login-card">
+      <p class="sd-kicker">BIOS102</p>
+      <h1>Code for graded quizzes</h1>
+      <p class="lede">Your work stays on this device. A code is only for graded quizzes. We store a random number and a scrambled form of your address, not your name or major. A scrambled network address is kept for a day or two, only to limit misuse. Our email and hosting providers keep their own delivery logs.</p>
+
+      <form id="ask">
+        <label for="email">Personal email (not a university address)</label>
+        <input type="email" id="email" required autocomplete="email" />
+        <label for="classcode">Class code from your instructor</label>
+        <input type="text" id="classcode" required autocomplete="off" autocapitalize="characters" spellcheck="false" />
+        <button type="submit" class="btn btn-block">Email me a code</button>
+      </form>
+
+      <form id="enter" hidden>
+        <label for="otp">6-digit code from the email</label>
+        <input type="text" id="otp" required inputmode="numeric" autocomplete="one-time-code" maxlength="7" />
+        <button type="submit" class="btn btn-block">Use this code</button>
+        <button type="button" class="btn btn-block" id="again">Start again</button>
+      </form>
+
+      <div id="done" hidden>
+        <p><b>This device is ready for graded quizzes.</b></p>
+        <a class="btn btn-block" id="back" href="/BIOS102/">Continue</a>
+        <button type="button" class="btn btn-block" id="remove">Remove my code from this device</button>
+      </div>
+
+      <p class="form-msg" id="msg" role="status"></p>
+    </div>
+  </main>
+
+  <script src="/BIOS102/course/anon.js"></script>
+  <script>
+    (function () {
+      var $ = function (id) { return document.getElementById(id); };
+      var ask = $('ask'), enter = $('enter'), done = $('done'), msg = $('msg'), challenge = null;
+
+      // ?back=/BIOS102/... returns the student to the page that sent them here
+      var back = new URLSearchParams(location.search).get('back');
+      if (back) {
+        try {
+          var to = new URL(back, location.origin);
+          if (to.origin === location.origin && to.pathname.indexOf('/BIOS102/') === 0) $('back').href = to.pathname + to.search + to.hash;
+        } catch (e) {}
+      }
+
+      function show(el) { [ask, enter, done].forEach(function (x) { x.hidden = x !== el; }); }
+      function say(text, kind) { msg.textContent = text || ''; msg.className = 'form-msg' + (kind ? ' ' + kind : ''); }
+      function busy(form, on) { form.querySelector('[type=submit]').disabled = on; }
+
+      ask.addEventListener('submit', function (e) {
+        e.preventDefault();
+        say('Sending...'); busy(ask, true);
+        Anon.request($('email').value.trim(), $('classcode').value.trim()).then(function (out) {
+          challenge = out.challengeId;
+          busy(ask, false); show(enter); $('otp').value = ''; $('otp').focus();
+          say('Check your email, and the spam folder. The code works for 10 minutes.', 'ok');
+        }, function (err) { busy(ask, false); say(err.message, 'error'); });
+      });
+
+      enter.addEventListener('submit', function (e) {
+        e.preventDefault();
+        say('Checking...'); busy(enter, true);
+        Anon.verify(challenge, $('otp').value).then(function () {
+          busy(enter, false); $('email').value = ''; show(done); say('');
+        }, function (err) {
+          busy(enter, false);
+          say(err.message + (err.left !== undefined ? ' Tries left: ' + err.left + '.' : ''), 'error');
+          if (err.code === 'expired' || err.code === 'full' || err.left === 0) show(ask);
+        });
+      });
+
+      $('again').addEventListener('click', function () { show(ask); say(''); });
+      $('remove').addEventListener('click', function () { Anon.signOut(); show(ask); say('Removed from this device.', 'ok'); });
+
+      show(Anon.token() ? done : ask);
+    })();
+  </script>
+  <script src="/BIOS102/course/fit.js"></script>
+</body>
+</html>

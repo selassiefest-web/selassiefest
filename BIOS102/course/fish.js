@@ -1,5 +1,5 @@
 /* Read the paper, have AI summarize it (or write your own), check the summary against the pages, then answer with everything closed. The instructor approves each part before the next opens.
-   Signed out: a preview that saves and sends nothing. */
+   Not signed in: drafts stay on this device, and each part downloads as a text file for Canvas. */
 (function () {
   'use strict';
   var F = window.FISH, app = document.getElementById('app'), session, work = [], part = 1, mode = 'read', level = 2, path = '';
@@ -85,7 +85,7 @@
         : '<textarea required data-draft="' + q[0] + '" aria-label="Answer ' + (i + 1) + '">' + esc(now) + '</textarea>';
       return '<div class="card"><p><b>' + (i + 1) + '. ' + q[2] + '</b></p>' + entry +
         '<input required data-draft="' + q[0] + '.s" aria-label="Source ' + (i + 1) + '" placeholder="Where is this from? Reading and page, or video and time" value="' + esc(s === null ? old.source : s) + '"></div>';
-    }).join('') + '<p><button class="go"' + (live ? '' : ' disabled') + '>Submit Part ' + P.n + '</button> ' + (live ? 'Drafts stay on this device until you submit. You cannot change it after you submit unless it is returned.' : 'Preview: sign in on the BIOS102 dashboard to submit.') + '</p><p id="say" role="status"></p></form>';
+    }).join('') + '<p><button class="go">' + (live ? 'Submit Part ' + P.n : 'Download Part ' + P.n + ' for Canvas') + '</button> ' + (live ? 'Drafts stay on this device until you submit. You cannot change it after you submit unless it is returned.' : 'Your work stays on this device. Upload the file to your Canvas assignment.') + '</p><p id="say" role="status"></p></form>';
   }
 
   function draw() {
@@ -106,7 +106,6 @@
     var form = app.querySelector('form');
     if (form) form.onsubmit = function (e) {
       e.preventDefault();
-      if (!live) return;
       var answers = {}, button = form.querySelector('button.go');
       P.asks.forEach(function (q) { answers[q[0]] = { text: form.querySelector('[data-draft="' + q[0] + '"]' + (q[3] ? ':checked' : '')).value.trim(), source: form.querySelector('[data-draft="' + q[0] + '.s"]').value.trim() }; });
       var boxes = prep(P), say = form.querySelector('#say');
@@ -114,12 +113,26 @@
       if (missing) { say.textContent = 'Not sent. Finish every box on the “Read” screen first.'; return; }
       boxes.forEach(function (f, i) { answers[f[0]] = { label: f[1], order: i + 1, text: val(f[0], latest(P.n)).trim(), source: f[2] ? val(f[0], latest(P.n), true).trim() : '' }; });
       if (boxes.length) answers['prep' + P.n + 'path'] = { label: 'Path', order: 0, text: path === 'ai' ? 'Used AI' : 'Did not use AI', source: '' };
+      if (!live) { download(P, answers); say.textContent = 'Downloaded. Now upload it in Canvas.'; return; }
       button.disabled = true;
       rpc('bios102_fish_submit', { p_part: P.n, p_answers: answers }).then(load).catch(function () {
         button.disabled = false;
         form.querySelector('#say').textContent = 'Not sent. Your answers are still on this device. Sign in again, then submit.';
       });
     };
+  }
+
+  function download(P, answers) {
+    var entry = function (label, a) { return ['', label, a.text || '(empty)'].concat(a.source ? ['Source: ' + a.source] : []); };
+    var out = ['BIOS102 paper assignment, Part ' + P.n + ': ' + P.title, 'Downloaded ' + new Date().toLocaleString()];
+    Object.keys(answers).filter(function (k) { return answers[k].label; }).sort(function (a, b) { return answers[a].order - answers[b].order; })
+      .forEach(function (k) { out = out.concat(entry(answers[k].label, answers[k])); });
+    P.asks.forEach(function (q, i) { out = out.concat(entry((i + 1) + '. ' + q[2].replace(/<[^>]+>/g, ''), answers[q[0]])); });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([out.join('\n').replace(/\r?\n/g, '\r\n')], { type: 'text/plain' }));
+    a.download = 'bios102-paper-part-' + P.n + '.txt';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
   }
 
   // instructor: every submission is kept; the newest one per student and part can be approved or returned

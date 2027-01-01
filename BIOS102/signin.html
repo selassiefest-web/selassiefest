@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
+  <meta charset="UTF-8" /><script src="/BIOS102/gate.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
   <title>Sign in | UW&ndash;Parkside Biology</title>
@@ -16,10 +16,16 @@
       
       <p class="sd-kicker">UW&ndash;Parkside Biology</p>
       <h1>Welcome</h1>
-      <p class="lede">The BIOS102 lab companion, Research Match, Application Hub and Summer Plan. Enter your UWP email and we'll send you a sign-in link.</p>
+      <div id="open-note" hidden>
+      <p class="lede"><b>Students do not need to sign in.</b> Your work stays on this device. A code is only for graded quizzes. We store a random number and a scrambled form of your address, not your name or major. A scrambled network address is kept for a day or two, only to limit misuse. Our email and hosting providers keep their own delivery logs.</p>
+      <a class="btn btn-block" href="/BIOS102/">Go to the course</a>
+      <a class="btn btn-block" href="/BIOS102/code.html">Get a code for graded quizzes</a>
+      <h2>Instructor sign in</h2>
+      </div>
+      <p class="lede" id="gated-lede">The BIOS102 lab companion, Research Match, Application Hub and Summer Plan. Enter your UWP email and we'll send you a sign-in link.</p>
 
       <form id="login-form">
-        <label for="email">UWP email</label>
+        <label for="email" id="email-label">UWP email</label>
         <input type="email" id="email" name="email" placeholder="you@uwp.edu or you@rangers.uwp.edu" required autocomplete="email" />
         <button type="submit" class="btn" id="login-btn">Email me a sign-in link</button>
       </form>
@@ -43,6 +49,13 @@
   <script src="/BIOS102/js/app.js"></script>
   <script>
     (function () {
+      // open access (gate.js): this screen is for instructors, and says so
+      if (window.BIOS102_OPEN) {
+        document.getElementById('open-note').hidden = false;
+        document.getElementById('gated-lede').textContent = 'Enter your instructor email and we will send you a sign-in link.';
+        document.getElementById('email-label').textContent = 'Instructor email';
+        document.getElementById('email').placeholder = '';
+      }
       const INSTRUCTOR_EMAIL = 'harria01@uwp.edu';
 
       // sent here by a page whose sign-in ran out: drop the old one, or this page would send them straight back

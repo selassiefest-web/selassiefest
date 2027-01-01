@@ -43,6 +43,7 @@
     <div class="actions-row">
       <button class="btn" id="save-btn" type="button">Save my table</button>
       <button class="btn btn-danger" id="reset-btn" type="button">Reset table</button>
+      <button class="btn btn-ghost" id="photo-download" type="button">Download my photos</button>
       <span class="form-msg" id="save-msg"></span>
     </div>
   </div>
@@ -52,11 +53,14 @@
   <script src="/assets/js/supabase-client.js"></script>
   <script src="/BIOS102/js/data.js"></script>
   <script src="/BIOS102/js/app.js"></script>
+  <script src="/BIOS102/course/myslides.js?v=2701012200"></script>
   <script>
     (async function () {
-      const session = BIOS.requireSession();
-      if (!session) return;
-      BIOS.mountTopbar(session);
+      // signed out: the page works, and everything stays on this device
+      const stored = BIOS.getSession();
+      const session = stored && stored.sessionToken ? stored : null;
+      if (session) BIOS.mountTopbar(session);
+      const deviceTables = () => JSON.parse(localStorage.getItem('bios102_tables') || '[]');
 
       const params = new URLSearchParams(window.location.search);
       const examParam = params.get('exam');
@@ -122,7 +126,7 @@
       let loaded = false;
       const NOT_LOADED = 'Your saved table could not be loaded, so saving is off to protect it. Reload the page to try again.';
       try {
-        const tables = await window.sfSupabase.bios102LoadStudentTables(session.sessionToken);
+        const tables = session ? await window.sfSupabase.bios102LoadStudentTables(session.sessionToken) : deviceTables();
         const existing = tables.find((t) => t.exercise_number === storageExerciseNumber && t.table_name === TABLE_NAME);
         if (existing) {
           if (Array.isArray(existing.columns) && existing.columns.length) columns = existing.columns;
@@ -170,7 +174,7 @@
           const replaceId = 'photo-replace-' + cssId(row.id) + '-' + i;
           return `
           <span class="photo-thumb-wrap">
-            <a href="${BIOS.escapeHtml(url)}" target="_blank" rel="noopener"><img src="${BIOS.escapeHtml(url)}" class="row-photo-thumb" alt="Photo ${i + 1} for ${BIOS.escapeHtml(row.label)}" /></a>
+            <a href="${BIOS.escapeHtml(url)}" ${/^data:/.test(url) ? 'download="my-photo.jpg"' : 'target="_blank" rel="noopener"'}><img src="${BIOS.escapeHtml(url)}" class="row-photo-thumb" alt="Photo ${i + 1} for ${BIOS.escapeHtml(row.label)}" /></a>
             <label class="photo-replace" for="${replaceId}" title="Replace this photo">&#8635;</label>
             <input type="file" accept="image/*" capture="environment" id="${replaceId}" data-row="${BIOS.escapeHtml(row.id)}" data-url="${BIOS.escapeHtml(url)}" class="photo-replace-input" hidden />
             <button type="button" class="photo-remove" data-row="${BIOS.escapeHtml(row.id)}" data-url="${BIOS.escapeHtml(url)}" title="Remove this photo">&times;</button>
@@ -432,10 +436,10 @@
             const row = rows.find((r) => r.id === input.dataset.row);
             if (!row) return;
             const msg = document.getElementById('save-msg');
-            msg.textContent = 'Uploading photo…';
+            msg.textContent = session ? 'Uploading photo…' : 'Adding photo…';
             msg.className = 'form-msg';
             try {
-              const url = await window.sfSupabase.bios102UploadOrganismPhoto(file);
+              const url = await storePhoto(file);
               row.photoPaths = rowPhotos(row).concat(url);
               delete row.photoPath; // fully migrated onto the array field now
               renderTable();
@@ -456,10 +460,10 @@
             if (!row) return;
             const oldUrl = input.dataset.url;
             const msg = document.getElementById('save-msg');
-            msg.textContent = 'Uploading replacement photo…';
+            msg.textContent = session ? 'Uploading replacement photo…' : 'Adding photo…';
             msg.className = 'form-msg';
             try {
-              const url = await window.sfSupabase.bios102UploadOrganismPhoto(file);
+              const url = await storePhoto(file);
               row.photoPaths = rowPhotos(row).map((u) => (u === oldUrl ? url : u));
               delete row.photoPath;
               renderTable();
@@ -484,11 +488,39 @@
         });
       }
 
+      // Signed in: the photo is uploaded. Signed out: a smaller copy is kept in this browser and never sent.
+      function storePhoto(file) {
+        if (session) return window.sfSupabase.bios102UploadOrganismPhoto(file);
+        return new Promise((ok, no) => {
+          const url = URL.createObjectURL(file), img = new Image();
+          img.onload = () => {
+            const k = Math.min(1, 900 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+            c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            URL.revokeObjectURL(url);
+            ok(c.toDataURL('image/jpeg', 0.75));
+          };
+          img.onerror = () => { URL.revokeObjectURL(url); no(new Error('That file is not a picture this browser can open.')); };
+          img.src = url;
+        });
+      }
+
+      function keepOnDevice() {
+        const all = deviceTables().filter((t) => !(t.exercise_number === storageExerciseNumber && t.table_name === TABLE_NAME));
+        all.push({ exercise_number: storageExerciseNumber, table_name: TABLE_NAME, columns, rows });
+        localStorage.setItem('bios102_tables', JSON.stringify(all));
+      }
+
       async function saveTable() {
         const msg = document.getElementById('save-msg');
         if (!loaded) { msg.textContent = NOT_LOADED; msg.className = 'form-msg error'; return; }
         msg.textContent = 'Saving…';
         msg.className = 'form-msg';
+        if (!session) {
+          try { keepOnDevice(); msg.textContent = 'Saved on this device.'; msg.className = 'form-msg ok'; }
+          catch (err) { msg.textContent = 'This browser is full or blocked, so that was not saved. Download your photos, then remove some.'; msg.className = 'form-msg error'; }
+          return;
+        }
         try {
           await window.sfSupabase.bios102SaveStudentTable({
             sessionToken: session.sessionToken,
@@ -538,6 +570,12 @@
       });
 
       document.getElementById('save-btn').addEventListener('click', saveTable);
+      if (session) document.getElementById('photo-download').remove();   // signed-in photos are on the account
+      else document.getElementById('photo-download').addEventListener('click', () => {
+        const msg = document.getElementById('save-msg');
+        Slides.download().then((n) => { msg.textContent = n ? 'Saved ' + n + ' photo(s) to your downloads.' : 'No photos are kept on this device yet.'; msg.className = 'form-msg'; },
+          (e) => { msg.textContent = e.message; msg.className = 'form-msg error'; });
+      });
 
       renderOrganismCards();
       renderColumnChips();

@@ -2,6 +2,7 @@
    review.html: the cards that are due again, from every week. One action per screen. Progress stays in this browser. */
 (function () {
   'use strict';
+  function signedIn() { try { return !!JSON.parse(localStorage.getItem('bios102_session')).sessionToken; } catch (e) { return false; } }
   var q = new URLSearchParams(location.search), REVIEW = !!window.REVIEW;
   var n = Math.min(Math.max(parseInt(q.get('w'), 10) || 1, 1), WEEKS.length), stage = REVIEW ? 'review' : STAGES[q.get('s')] ? q.get('s') : 'week';
   var W = WEEKS[n - 1], app = document.getElementById('app'), stores = {}, warned = false, DAY = 864e5, DAYS = [1, 3, 7, 14, 30];
@@ -264,11 +265,9 @@
     var box = $('#pad'), list = $('.paperlist');
     var pad = SketchPad(box, { colors: s.pal, onChange: function () { if (pad) { d.pad = pad.data(); save(n); navStations(i); } } });
     if (d.pad) pad.load(d.pad);
-    // the student's own photo under the drawing; the original goes to My Slides and their OneDrive
+    // the student's own photo under the drawing; the original is kept in My Slides, on this device
     LabPhoto(box, pad, s.name, function (file, say) {
-      var told = function (text) { say(text || (window.Cloud && Cloud.connected() ? 'Your photo is in. The original is going to your OneDrive.' : 'Your photo is in. The original is kept in My Slides until you connect your OneDrive there.')); };
-      Slides.onChange(told);
-      Slides.add(n, file, s.name).catch(function (e) { say(e.message); });
+      Slides.add(n, file, s.name).then(function () { say('Your photo is in. The original is kept on this device, in My Slides.'); }, function (e) { say(e.message); });
     });
     list.innerHTML = s.labels.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('');
     PaperSketch({ pad: [box], list: list, only: true, get: function () { return d.paper; }, set: function (v) { d.paper = v; save(n); navStations(i); } });
@@ -549,7 +548,7 @@
   function worksheetScreen() {
     var S = store(n);
     var field = function (id, label) { return '<input type="text" data-val="' + id + '" value="' + esc(S.val[id] || '') + '" aria-label="' + esc(label) + '">'; };
-    screen('post', 'postWork', 'Worksheet', '<p class="pages">Saved to your account as you type. <button type="button" id="print">Print or save as PDF</button></p><div class="tiles">' + (n === 3 ? tile('What you predicted in Week 1', ['My hypothesis', 'I predicted for constant light', 'I predicted for no light'].map(function (t, i) { var v = store(1).val['ws0-' + i]; return v ? '<p><b>' + t + '</b><br>' + esc(v) + '</p>' : ''; }).join('') || '<p>Nothing saved. <a href="' + url(1, 'post', '&at=worksheet') + '">Open the Week 1 worksheet</a></p>') : '') + SHEETS[n].map(function (p, i) {
+    screen('post', 'postWork', 'Worksheet', '<p class="pages">' + (signedIn() ? 'Saved to your account as you type.' : 'Saved on this device as you type.') + ' <button type="button" id="print">Print or save as PDF</button></p><div class="tiles">' + (n === 3 ? tile('What you predicted in Week 1', ['My hypothesis', 'I predicted for constant light', 'I predicted for no light'].map(function (t, i) { var v = store(1).val['ws0-' + i]; return v ? '<p><b>' + t + '</b><br>' + esc(v) + '</p>' : ''; }).join('') || '<p>Nothing saved. <a href="' + url(1, 'post', '&at=worksheet') + '">Open the Week 1 worksheet</a></p>') : '') + SHEETS[n].map(function (p, i) {
       var h = p[1] ? '<p class="pages">' + esc(p[1]) + '</p>' : '';
       h += p[2].map(function (label, j) { var id = 'ws' + i + '-' + j; return '<p><label>' + esc(label) + '<textarea data-val="' + id + '">' + esc(S.val[id] || '') + '</textarea></label></p>'; }).join('');
       if (p[3]) h += '<div class="tblwrap"><table><tr><th></th>' + p[3][0].map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('') + '</tr>' + p[3][1].map(function (r, a) {

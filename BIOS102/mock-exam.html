@@ -74,8 +74,8 @@
 <script src="/BIOS102/js/app.js"></script>
 <script>
 (function () {
-  const session = BIOS.requireSession();
-  if (!session) return;
+  const session = BIOS.getSession();
+  if (!session || !session.sessionToken) { document.getElementById('gate').textContent = 'Closed'; return; }
   const API = window.sfSupabase;
   const tok = session.sessionToken;
   const $ = (id) => document.getElementById(id);

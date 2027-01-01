@@ -1,5 +1,6 @@
 /* Write-up hand-in. The worksheet page calls HandIn({host, week, collect}); the instructor page uses WriteUp.html and WriteUp.when.
-   The hand-in is a copy kept on the account, so it shows on any device the student signs in on. */
+   Signed in: the hand-in is a copy kept on the account, so it shows on any device the student signs in on.
+   Not signed in: the write-up downloads as a text file, which the student uploads to Canvas. */
 (function () {
   'use strict';
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -16,13 +17,40 @@
       }).join('') + (s.lines || []).map(function (l) { return '<p style="white-space:pre-wrap">' + esc(l) + '</p>'; }).join('') + table(s.table);
     }).join('');
   }
+  function text(doc, week) {
+    var out = ['BIOS102 write-up, week ' + week, 'Downloaded ' + new Date().toLocaleString()];
+    ((doc && doc.sections) || []).forEach(function (s) {
+      out.push('', '== ' + s.head + ' ==');
+      (s.fields || []).forEach(function (f) { out.push('', String(f[0]), String(f[1] || '').trim() ? String(f[1]) : '(empty)'); });
+      (s.lines || []).forEach(function (l) { out.push(String(l)); });
+      (s.table || []).forEach(function (r) { out.push(r.join('\t')); });
+    });
+    return out.join('\n').replace(/\r?\n/g, '\r\n') + '\r\n';
+  }
   window.WriteUp = { html: html, when: when, esc: esc };
+
+  function forCanvas(o) {
+    var host = o.host, sure = false;
+    host.innerHTML = '<p><button type="button" class="go" data-file>Download for Canvas</button></p><p>Upload the file to your Canvas assignment. Your writing stays on this device.</p><p class="say" role="status"></p>';
+    host.querySelector('[data-file]').onclick = function () {
+      var doc = o.collect(), fields = [], status = host.querySelector('.say');
+      doc.sections.forEach(function (s) { fields = fields.concat(s.fields || []); });
+      var empty = fields.filter(function (f) { return !String(f[1] || '').trim(); }).length;
+      if (fields.length && empty === fields.length) { status.textContent = 'Write your answers first.'; return; }
+      if (empty && !sure) { sure = true; status.textContent = empty + (empty === 1 ? ' box is' : ' boxes are') + ' empty. Tap again to download anyway.'; return; }
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([text(doc, o.week)], { type: 'text/plain' })); a.download = 'bios102-week-' + o.week + '-write-up.txt';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
+      sure = false; status.textContent = 'Downloaded. Now upload it in Canvas.';
+    };
+  }
 
   window.HandIn = function (o) {
     var me;
     try { me = JSON.parse(localStorage.getItem('bios102_session') || 'null'); } catch (e) { me = null; }
     var host = o.host, sure = false;
-    if (!me || !me.sessionToken) { host.innerHTML = '<p><a href="/BIOS102/signin.html?again=1">Sign in</a> to hand this in.</p>'; return; }
+    if (!me || !me.sessionToken) return forCanvas(o);
     function rpc(fn, args) { args.p_session = me.sessionToken; args.p_week = o.week; return window.sfSupabase.bios102Rpc(fn, args); }
     function draw(r, say) {
       var done = r && r.status === 'done';

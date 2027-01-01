@@ -510,7 +510,9 @@
   // The gate (real access check) lives in startGated; run() is the app itself so it can be exercised in tests
   // with an injected session, without touching or bypassing the invitation check.
   async function startGated() {
-    session = window.BIOS && BIOS.requireSession(); if (!session) return;
+    const s = window.BIOS && BIOS.getSession();
+    if (!s || !s.sessionToken) return lockScreen('Ask <strong>' + ADMIN + '</strong> for access. Already invited? <a href="/BIOS102/signin.html">Sign in</a>.');
+    session = BIOS.requireSession(); if (!session) return;
     let has = false;
     try { has = !!(await window.sfSupabase.bios102StudioHasAccess(session.sessionToken)); } catch (e) { return lockScreen('The studio could not confirm your invitation just now. Check your connection and try again.', true); }
     if (!has) return lockScreen('Ask <strong>' + ADMIN + '</strong> for access. Once you are on the invitation list, reload this page.');

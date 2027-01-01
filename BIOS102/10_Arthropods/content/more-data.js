@@ -13,6 +13,6 @@ window.VIDEOS = Object.assign(window.VIDEOS || {}, {
    part = [heading, note, [writing lines], table: [column names, row names] or nothing] */
 window.SHEETS = Object.assign(window.SHEETS || {}, {
  10: [
-  ['Animal behavior write-up notes (p. 131)', '20 points. Due by the beginning of your lab period next week. Write it here, on any device you sign in on, then hand it in at the end of this page. Your data are in My Sheet. Late submissions will be deducted two points/24 hours after the due date for up to 48 hours (max -4 pts).', ['Introduction', 'Methods', 'Results', 'Discussion', 'Chi-square for habitat, pH and light: calculated value, table value, degrees of freedom, p, null hypothesis rejected or not', 'Biological reasons for each result, with a source', 'My own test: what happened, and what I would do differently', 'Reference']]
+  ['Animal behavior write-up notes (p. 131)', '20 points. Due by the beginning of your lab period next week. Write it here, then hand it in at the end of this page. Your data are in My Sheet. Late submissions will be deducted two points/24 hours after the due date for up to 48 hours (max -4 pts).', ['Introduction', 'Methods', 'Results', 'Discussion', 'Chi-square for habitat, pH and light: calculated value, table value, degrees of freedom, p, null hypothesis rejected or not', 'Biological reasons for each result, with a source', 'My own test: what happened, and what I would do differently', 'Reference']]
  ]
 });

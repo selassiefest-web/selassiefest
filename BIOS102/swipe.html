@@ -64,9 +64,11 @@
   <script src="/BIOS102/js/app.js?v=2701011200"></script>
   <script>
     (async function () {
-      const session = BIOS.requireSession();
-      if (!session) return;
-      BIOS.mountTopbar(session);
+      // signed out: the page works, and everything stays on this device
+      const stored = BIOS.getSession();
+      const session = stored && stored.sessionToken ? stored : null;
+      if (session) BIOS.mountTopbar(session);
+      const deviceTables = () => JSON.parse(localStorage.getItem('bios102_tables') || '[]');
 
       const params = new URLSearchParams(window.location.search);
       const examParam = params.get('exam');
@@ -107,7 +109,7 @@
       const photosByGenus = {};
       let loadFailed = false;
       try {
-        const tables = await window.sfSupabase.bios102LoadStudentTables(session.sessionToken);
+        const tables = session ? await window.sfSupabase.bios102LoadStudentTables(session.sessionToken) : deviceTables();
         const poolGenera = new Set(pool.map((o) => o.genus));
         tables.forEach((t) => (t.rows || []).forEach((r) => {
           if (r.genus && poolGenera.has(r.genus)) {

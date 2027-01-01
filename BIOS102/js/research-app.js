@@ -1,12 +1,16 @@
-// BIOS102 Research Match: the page. Requires a BIOS102 session (same sign-in as the
-// rest of the Lab Companion). State is one object saved per student through
-// bios102_rm_save (see supabase/bios102-research-match.sql), mirrored in
-// localStorage so a flaky connection never loses work.
+// BIOS102 Research Match: the page. Signed out, state is kept only in this browser. With a
+// BIOS102 session it is also saved per account through bios102_rm_save (see
+// supabase/bios102-research-match.sql), mirrored in localStorage so a flaky
+// connection never loses work.
 (function () {
   const D = window.RM_DATA;
-  const E = window.RM_ENGINE;
+  const DEVICE = !window.DeviceMode.signedIn();
+  // Signed out, a name is optional: a draft without one leaves the name out instead of blocking.
+  const RAW = window.RM_ENGINE;
+  const unnamed = (d) => (S.me && S.me.name ? d : Object.assign({}, d, { body: d.body.replace('My name is [Your name] and I am', 'I am').replace(/\[Your name\]\n?/g, '') }));
+  const E = !DEVICE ? RAW : Object.assign({}, RAW, ['interviewRequest', 'followUp', 'thankYou', 'askEmail'].reduce((o, k) => { o[k] = (...a) => unnamed(RAW[k](...a)); return o; }, {}));
   const esc = (s) => BIOS.escapeHtml(s);
-  const session = BIOS.requireSession();
+  const session = DEVICE ? { email: '', displayName: '' } : BIOS.requireSession();
   if (!session) return;
 
   const $ = (sel, root) => (root || document).querySelector(sel);
@@ -15,7 +19,7 @@
   // Illustrated photo badges (BIOS102/img/researchers/<id>.webp). A professor without a file simply shows no photo.
   const PHOTOS = ['barber', 'higgs', 'lee', 'noto', 'orlofske', 'preuss', 'richards', 'rogers', 'taft'];
   const photo = (f) => (PHOTOS.indexOf(f.id) >= 0 ? `<img class="fac-photo" src="/BIOS102/img/researchers/${f.id}.webp" width="88" height="88" loading="lazy" alt="Photo badge of ${esc(f.honorific + ' ' + f.last)}">` : '');
-  const LS_KEY = 'rm_state_v1_' + String(session.email || '').toLowerCase();
+  const LS_KEY = 'rm_state_v1_' + (DEVICE ? 'device' : String(session.email || '').toLowerCase());
   const MAX_LIST = 4;
 
   let S = blank();
@@ -51,7 +55,7 @@
   function student() {
     const k = S.answers.constraints || {};
     const stageMap = { first: 'a first-year student', second: 'a second-year student', third: 'a third-year or later student', undecided: 'still deciding on a major' };
-    return { name: session.displayName || '', email: session.email || '', hours: k.hours, stage: stageMap[k.stage] || '' };
+    return { name: DEVICE ? String((S.me && S.me.name) || '').trim() : session.displayName || '', email: session.email || '', hours: k.hours, stage: stageMap[k.stage] || '' };
   }
 
   // ---------- saving ----------
@@ -81,7 +85,9 @@
   function save(now) {
     recordMilestones();
     S._t = Date.now();
-    try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) { /* private mode: server copy still works */ }
+    let kept = true;
+    try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) { kept = false; /* private mode: a signed-in server copy still works */ }
+    if (DEVICE) { flash(kept ? 'Saved on this device' : 'This browser blocked saving.', !kept); return; }
     clearTimeout(saveTimer);
     if (!conflict) saveTimer = setTimeout(pushServer, now ? 0 : 900);
   }
@@ -143,7 +149,7 @@
     let local = null;
     try { local = JSON.parse(localStorage.getItem(LS_KEY) || 'null'); } catch (e) { local = null; }
     let remote = null;
-    try { remote = await window.sfSupabase.bios102RmLoad(session.sessionToken); } catch (e) { remote = null; if (/invalid or expired/i.test(String((e && e.message) || e))) expiredBanner(); }
+    if (!DEVICE) try { remote = await window.sfSupabase.bios102RmLoad(session.sessionToken); } catch (e) { remote = null; if (/invalid or expired/i.test(String((e && e.message) || e))) expiredBanner(); }
     const pick = (remote && remote.v ? remote : null);
     baseT = pick && pick._t != null ? pick._t : null;
     if (pick && local && local._t > (pick._t || 0)) S = Object.assign(blank(), local);
@@ -157,7 +163,7 @@
       if (local._base === pick._t || (local._base == null && pick._t == null)) save(true);
       else showConflict(pick);
     }
-    try { isInstructor = !!(await window.sfSupabase.bios102GradesIsInstructor(session.sessionToken)); } catch (e) { isInstructor = false; }
+    if (!DEVICE) try { isInstructor = !!(await window.sfSupabase.bios102GradesIsInstructor(session.sessionToken)); } catch (e) { isInstructor = false; }
   }
 
   // ---------- navigation ----------
@@ -214,6 +220,11 @@
     else out.then((h) => { if (token !== renderToken) return; $('#view').innerHTML = kick + h; if (window.Docket) Docket.head($('#view')); addMics(); });
   }
 
+  // signed out there is no account name; this one only signs the drafts and stays on this device
+  function nameCard() {
+    return DEVICE ? `<div class="rm-card"><label class="f" for="me-name" style="margin-top:0">Name to sign your emails with (optional, stays on this device)</label><input type="text" id="me-name" data-bind="me.name" autocomplete="off" value="${esc((S.me && S.me.name) || '')}" /></div>` : '';
+  }
+
   // --- Home ---
   function vHome() {
     const next = E.nextActions(S)[0];
@@ -228,9 +239,10 @@
     return `
       <div class="rm-hero"><h1 class="rm-h1">Hi ${first}. Let&rsquo;s find the research that fits you.</h1>
       <p class="rm-lede">UW&ndash;Parkside&rsquo;s biology faculty run real labs and field projects, and the department openly invites students to schedule an appointment with any of them to talk about research. This page walks you through doing exactly that: figure out what you care about, see who studies it, then set up and run your own interviews.</p></div>
+      ${nameCard()}
       ${next ? `<div class="rm-card green"><div class="rm-spread"><div><div class="band s1">Your next step</div><p style="margin:4px 0 0;font-size:18px">${esc(next.text)}</p></div><button class="btn-p" data-act="go" data-v="${next.stage === 'debrief' ? 'decide' : next.stage === 'know' ? 'know' : next.stage}">Go</button></div></div>` : ''}
       <div class="rm-card tint"><strong>Feeling nervous or behind? That is normal.</strong> You do not have to do everything today. Each step below can take 10 minutes, and the page saves your place. Your first step is only to rate a few activities.</div>
-      ${outreachStarted() ? `<div class="rm-card warn"><strong>Check your UWP Outlook every day.</strong> Professors will reply to your university email, and replies sometimes land in Junk or Other. If you set up Outlook on your phone, turn on notifications.</div>` : ''}
+      ${outreachStarted() ? `<div class="rm-card warn"><strong>Check your email every day.</strong> Professors will reply to the address you write from, and replies sometimes land in Junk or Other. Turn on mail notifications on your phone.</div>` : ''}
       <div class="rm-grid">
         ${steps.map(([id, n, t, d]) => `<div class="rm-card" style="margin:0"><div class="rm-row"><span class="rank">${n}</span><h3 class="rm-h3" style="margin:0">${t}</h3>${stepDone(id) ? '<span class="chip g">done</span>' : ''}</div><p style="margin:8px 0 12px" class="rm-muted">${d}</p><button class="btn-s btn-sm" data-act="go" data-v="${id}">${stepDone(id) ? 'Review' : 'Open'}</button></div>`).join('')}
       </div>
@@ -239,14 +251,14 @@
       <div class="rm-card tint">
         <ul style="margin:0 0 0 18px;padding:0">
           <li><strong>You are asking for a conversation, not a job.</strong> Twenty minutes to hear about their work. That is what the department invites.</li>
-          <li><strong>You write and send every email yourself</strong>, from your UWP Outlook account.</li>
+          <li><strong>You write and send every email yourself</strong>, from your own email account.</li>
           <li><strong>Be specific.</strong> Each draft makes you add one sentence about their actual work. Generic emails get ignored.</li>
           <li><strong>Talk to two or three people, not all of them.</strong> Faculty are busy and your classmates are doing this too. The page stops you at ${MAX_LIST}.</li>
           <li><strong>A no, or no reply, is normal.</strong> It is about their time, not your worth. The tracker tells you when to follow up once and when to move on.</li>
         </ul>
       </div>
       <p class="rm-muted">Stuck? Visit the department office: ${esc(D.DEPT.office)}.</p>
-      <div class="rm-card" style="margin-top:18px"><strong>Want to start over?</strong> <span class="rm-muted">This erases your answers, matches, interview list and notes on this device and on your account.</span><div style="margin-top:8px"><button class="btn-s btn-sm" data-act="resetAll">Erase everything and start over</button></div></div>`;
+      <div class="rm-card" style="margin-top:18px"><strong>Want to start over?</strong> <span class="rm-muted">This erases your answers, matches, interview list and notes on this device${DEVICE ? '' : ' and on your account'}.</span><div style="margin-top:8px"><button class="btn-s btn-sm" data-act="resetAll">Erase everything and start over</button></div></div>`;
   }
 
   // --- Know yourself ---
@@ -439,7 +451,7 @@
     if (!left.length) return true;
     const t = left[0].toLowerCase();
     let msg;
-    if (t.indexOf('your name') >= 0) msg = 'Your name is missing from your account, so the email cannot be signed. Ask your instructor to fix your roster name.';
+    if (t.indexOf('your name') >= 0) msg = DEVICE ? 'This email still has [Your name] in it. Add a name on the Start screen.' : 'Your name is missing from your account, so the email cannot be signed. Ask your instructor to fix your roster name.';
     else if (t.indexOf('hours per week') >= 0) msg = 'Answer the "hours a week" question under Know yourself first, so the email can say how much time you can give.';
     else msg = 'This email still has a [bracket] to fill in: ' + left[0] + ' Finish it before you send.';
     flash(msg, true);
@@ -457,11 +469,12 @@
     const cards = S.shortlist.map((id) => interviewCard(F[id])).join('');
     return `
       <h1 class="rm-h1">Set up your interviews</h1>
-      <p class="rm-lede">You are asking each professor for 20 minutes. You write the email, you send it from your UWP Outlook account, you run the conversation. Each card below walks you through one professor.</p>
-      <div class="rm-card warn"><strong>Check your UWP Outlook every day.</strong> Replies come to your university email and sometimes land in Junk or Other.</div>
+      <p class="rm-lede">You are asking each professor for 20 minutes. You write the email, you send it from your own email account, you run the conversation. Each card below walks you through one professor.</p>
+      ${nameCard()}
+      <div class="rm-card warn"><strong>Check your email every day.</strong> Replies come to the address you write from and sometimes land in Junk or Other.</div>
       ${calmCard()}
       <details class="rm-card tint"><summary><strong>Email etiquette (read this once)</strong></summary><ul style="margin:8px 0 0 18px;padding:0">
-        <li>Send from your UWP Outlook email and sign with your full name.</li>
+        <li>Send from an email account you check every day and sign with your name.</li>
         <li>Keep it short. One specific sentence about their work beats a paragraph of flattery.</li>
         <li>Offer two or three time windows, and say you can work around office hours.</li>
         <li>Wait a week, then send one polite follow-up. Then move on. Visiting office hours in person also works.</li>
@@ -512,7 +525,7 @@
     } else if (panel === 'sentok') {
       const fu = new Date(new Date(o.sentAt || Date.now()).getTime() + 7 * 86400000); fu.setHours(9, 0, 0, 0);
       const ev = { title: 'Follow up with ' + f.honorific + ' ' + f.last + ' about a research conversation', start: fu.toISOString(), minutes: 15, description: 'If there is no reply by today, send one short follow-up from the Research Match page, or visit office hours. Then move on to the next professor on your list.' };
-      body = `<div class="detail"><h4>Sent. Nice work.</h4><p>That was the hardest step. Now:</p><ul style="margin:0 0 8px 18px;padding:0"><li><strong>Check your UWP Outlook every day</strong>, including Junk and Other. A reply can come in hours or days.</li><li>Set a reminder so you do not have to remember to follow up in a week.</li></ul>
+      body = `<div class="detail"><h4>Sent. Nice work.</h4><p>That was the hardest step. Now:</p><ul style="margin:0 0 8px 18px;padding:0"><li><strong>Check your email every day</strong>, including Junk and Other. A reply can come in hours or days.</li><li>Set a reminder so you do not have to remember to follow up in a week.</li></ul>
         <div class="rm-row"><a class="btn-p btn-sm" href="${esc(E.outlookEvent(ev))}" target="_blank" rel="noopener">Add a follow-up reminder to Outlook</a><button class="btn-s btn-sm" data-act="followIcs" data-id="${f.id}">Download for another calendar</button><button class="btn-t" data-act="panel" data-id="${f.id}" data-v="sentok">Close</button></div></div>`;
     } else if (panel === 'follow') {
       const fu = E.followUp(student(), f, o);
@@ -606,11 +619,12 @@
         <p class="need" id="ask-need" ${askReady(fin) ? 'hidden' : ''}>Write your own reason (at least a sentence) and when you could start, with no [brackets] left, to unlock the buttons.</p>
         <div class="rm-row"><button class="btn-p" data-act="mailAsk" ${askReady(fin) ? '' : 'disabled'} data-needs="ask">Open in my email app</button><button class="btn-s" data-act="copyAsk" ${askReady(fin) ? '' : 'disabled'} data-needs="ask">Copy it</button>${E.askSentFor(fin) ? '<span class="chip g">sent</span>' : `<button class="btn-s" data-act="markAsk" ${askReady(fin) ? '' : 'disabled'} data-needs="ask">I sent it</button>`}</div></div>
         <h2 class="rm-h2">Your next 30 days</h2>${planHtml()}
-        <div class="rm-card green rm-spread"><div><strong>Want this plan in your inbox?</strong><div class="rm-muted">We email it only to your own roster address.</div></div><div class="rm-row"><button class="btn-p" data-act="emailPlan" id="emailPlanBtn">Email me my plan</button><button class="btn-s" data-act="printPlan">Print it</button></div></div>`;
+        <div class="rm-card green rm-spread"><div><strong>${DEVICE ? 'Keep a copy of this plan.' : 'Want this plan in your inbox?'}</strong>${DEVICE ? '' : '<div class="rm-muted">We email it only to your own roster address.</div>'}</div><div class="rm-row">${DEVICE ? '' : '<button class="btn-p" data-act="emailPlan" id="emailPlanBtn">Email me my plan</button>'}<button class="btn-s" data-act="printPlan">Print it</button></div></div>`;
     }
     return `
       <h1 class="rm-h1">Decide and ask</h1>
       <p class="rm-lede">Write up each interview, compare them honestly, and choose where to ask for a place.</p>
+      ${nameCard()}
       <h2 class="rm-h2">Debrief</h2>${debrief}
       <h2 class="rm-h2">Compare</h2>${table}
       ${ask}
@@ -794,7 +808,7 @@
     const fresh = blank();
     // Erase the account copy FIRST. If that fails, keep everything as it was and say so,
     // because a surviving server copy would silently come back on the next load.
-    try { await window.sfSupabase.bios102RmSave(session.sessionToken, Object.assign({}, fresh, { _base: baseT })); }
+    try { if (!DEVICE) await window.sfSupabase.bios102RmSave(session.sessionToken, Object.assign({}, fresh, { _base: baseT })); }
     catch (e) {
       const m = String((e && e.message) || e);
       if (/invalid or expired/i.test(m)) expiredBanner();
@@ -804,6 +818,7 @@
     }
     S = fresh; baseT = fresh._t; S._base = baseT;
     try { localStorage.removeItem(LS_KEY); } catch (e) { /* ignore */ }
+    window.DeviceMode.forget(LS_KEY);
     view = 'home'; ui = { open: {}, panel: {}, step: {}, filter: '' };
     render(); window.scrollTo(0, 0); flash('Everything erased. You are starting fresh.');
   }
@@ -863,6 +878,7 @@
     if (t.type === 'radio' && !t.checked) return;
     setPath(S, path, val);
     if (path.indexOf('answers.') === 0) refreshKnowIfOpen();
+    if (path === 'me.name' && e.type === 'change') { save(); render(); return; }
     if (t.dataset.live) updateLive(t.dataset.live);
     if (t.dataset.fit) { const o = O(t.dataset.fit); o.fit = o.fit || {}; o.fit.overall = overallFit(o); }
     if (t.dataset.redraft) updateAsk();
@@ -928,7 +944,14 @@
 
   // ---------- boot ----------
   async function boot() {
-    $('#who').textContent = session.displayName || session.email || '';
+    $('#who').textContent = DEVICE ? 'Saved on this device only' : session.displayName || session.email || '';
+    $('#logout').hidden = DEVICE;
+    if (DEVICE) {
+      $('#privacy').textContent = 'Your answers stay in this browser on this device. Nothing you type is sent to a server or shown to your instructor.';
+      window.DeviceMode.offer({ key: LS_KEY, prefix: 'rm_state_v1_', before: $('#view') });
+      const p = document.querySelector('#studioLocked p');
+      if (p) p.insertAdjacentHTML('beforeend', ' Already invited? <a href="/BIOS102/signin.html">Sign in</a>.');
+    }
     $('#checked').textContent = D.CHECKED;
     $('#logout').addEventListener('click', () => BIOS.logout('/BIOS102/index.html'));
     await load();
@@ -941,6 +964,7 @@
     $('#steps').addEventListener('click', handleClick);
     const sbtn = $('#studioBtn'), sdlg = $('#studioLocked');
     if (sbtn) sbtn.addEventListener('click', async () => {
+      if (DEVICE) { if (sdlg && sdlg.showModal) sdlg.showModal(); else window.location.href = '/BIOS102/grant-studio.html'; return; }
       sbtn.disabled = true;
       try {
         const has = !!(await window.sfSupabase.bios102StudioHasAccess(session.sessionToken));

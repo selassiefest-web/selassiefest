@@ -43,3 +43,12 @@ No plain answer key for a written answer goes in a course file. Files hold a mar
 - One idea per screen (students have ADHD). Pages load `course/deck.js`.
 - Drawings are never graded. Drawing is for the student: predict, build, blank, compare, fix, rate.
 - Private answers stay on the student's device. Nothing personal reaches an instructor unless the student shares it. Saved work uses `bios102v2.*` keys in the browser, and those keys follow a signed-in student's account, so a private item must not use that prefix.
+
+## Open access (students do not sign in)
+
+- `gate.js` holds the one switch, `window.BIOS102_OPEN`. `false`: signed out, every page goes to sign-in. `true`: no redirect. Change only that line.
+- Every wording or link that depends on it reads the flag; new pages must too. Instructor pages keep `requireSession` or say "Instructor sign in"; student pages use `getSession`.
+- Graded quizzes need a class code (`code.html`, `course/anon.js`). The database keeps a random number and scrambled forms of the email and, for a day or two, the network address. Instructors: `class-code.html`, `receipt-check.html`.
+- Open only: a sign-in that has run out is moved to `bios102_old_signin` (treated as signed out) until "Forget this sign-in" in the menu.
+- "Clear my work from this device" (menu, `course/nav.js`) removes keys starting `bios102`, `ap_v1_`, `sd_v1_`, `rm_state_v1_`, `gs_state_v1_`, `sponge7:` and the photo store. A new saved key must start with one of these.
+- Some bench review markers have no stored answer because the question shows none (no page number). That is expected.

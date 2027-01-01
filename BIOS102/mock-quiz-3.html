@@ -187,7 +187,7 @@
         <li>For fill-in-the-blank, type your answer or tap <strong>Speak</strong> and say it. Close spellings count.</li>
         <li>After 3 misses on a question you can choose to see the answer. Revealed answers don't count toward your score.</li>
         <li>The <strong>moss life cycle game</strong> at the end has you name every part of the life cycle on the diagram, then match structures to what they do.</li>
-        <li>Your work is saved to your BIOS102 account, so you can come back to it on any device all semester. <strong>Start over</strong> begins a new round with shuffled questions and keeps your past scores.</li>
+        <li><span id="where-saved">Your work is kept in this browser, on this device.</span> <strong>Start over</strong> begins a new round with shuffled questions and keeps your past scores.</li>
       </ul>
     </div>
 
@@ -214,13 +214,15 @@
   <footer class="site-foot">BIOS102 Lab Companion &middot; a course tool, not affiliated with SelassieFest</footer>
 
   <script src="/assets/js/supabase-client.js"></script>
-  <script src="/BIOS102/course/keys.js?v=0101q"></script>
+  <script src="/BIOS102/course/keys.js?v=0101q"></script><script src="/BIOS102/course/need-code.js?v=2701012200"></script>
   <script src="/BIOS102/js/app.js"></script>
   <script>
     (function () {
-      const session = BIOS.requireSession();
-      if (!session) return;
-      BIOS.mountTopbar(session);
+      // signed out: the page works, and everything stays on this device
+      const stored = BIOS.getSession();
+      const session = stored && stored.sessionToken ? stored : null;
+      if (session) BIOS.mountTopbar(session);
+      if (session) document.getElementById('where-saved').textContent = 'Your work is saved to your BIOS102 account, so you can come back to it on any device all semester.';
 
       // ---------------- question bank ----------------
       // Same subjects as the real Lab Quiz 3, deliberately different
@@ -460,7 +462,7 @@
       // and swipe.html skip it.
       const STORAGE_ID = 9103;
       const TABLE_NAME = 'Mock Quiz 3';
-      const LOCAL_KEY = 'bios102_mock3_' + String(session.email || 'anon').toLowerCase();
+      const LOCAL_KEY = 'bios102_mock3_' + String((session && session.email) || 'anon').toLowerCase();
 
       const SpeechRecognitionCtor = window.SpeechRecognition || window.webkitSpeechRecognition;
 
@@ -628,6 +630,7 @@
       document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });
 
       async function loadServer() {
+        if (!session) { setStatus('Saved on this device'); return; }
         try {
           const tables = await window.sfSupabase.bios102LoadStudentTables(session.sessionToken);
           const row = tables.find((t) => t.exercise_number === STORAGE_ID && t.table_name === TABLE_NAME);

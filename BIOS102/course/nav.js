@@ -20,8 +20,38 @@
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
   function at(w, s) { return BASE + 'lab.html?w=' + w + '&s=' + s; }
   function session() { try { var s = JSON.parse(localStorage.getItem('bios102_session') || 'null'); return s && s.sessionToken ? s : null; } catch (e) { return null; } }
+  // a student's code for graded quizzes (code.html); not a sign-in
+  function coded() { try { var a = JSON.parse(localStorage.getItem('bios102_anon') || 'null'); return !!(a && a.token && !(Date.parse(a.expiresAt) <= Date.now())); } catch (e) { return false; } }
   var SEARCH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg>';
   var REVIEW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 3v5h-5"/></svg>';
+
+  function oldSignIn() { try { return !!localStorage.getItem('bios102_old_signin'); } catch (e) { return false; } }
+  // every key the course keeps in this browser (this site shares its storage with other pages, so only these)
+  var OURS = /^(bios102|ap_v1_|sd_v1_|rm_state_v1_|gs_state_v1_|sponge7:)/;
+  function clearWork() {
+    var wipe = function () {
+      [localStorage, sessionStorage].forEach(function (store) {
+        Object.keys(store).forEach(function (k) { if (OURS.test(k) || (store === sessionStorage && k.indexOf('deck:') === 0)) store.removeItem(k); });
+      });
+    };
+    wipe();
+    // some pages save again as they close
+    window.addEventListener('pagehide', wipe);
+    document.addEventListener('visibilitychange', wipe);
+    try { indexedDB.deleteDatabase('bios102slides'); } catch (e) { /* no photo store */ }
+    location.href = BASE;
+  }
+  // the confirm is part of the menu, not a browser dialog
+  function askClear(panel, signedIn) {
+    panel.innerHTML = '<div role="alertdialog" aria-label="Clear my work" style="padding:12px 14px;color:#17241f;font-size:16px;line-height:1.35;white-space:normal;text-align:left">' +
+      '<p><b>Clear your work from this device?</b></p><p>This removes your notes, answers, plans, photos and quiz code from this browser. It cannot be undone.' +
+      (signedIn ? ' Work already saved to your account stays there, and you will be logged out.' : '') + ' To keep a copy, use Take It With Me and My Slides first.</p>' +
+      '<p style="margin-top:8px"><button type="button" data-yes style="min-height:44px;padding:0 14px;margin:0 8px 6px 0;border:1px solid #a24b28;border-radius:8px;background:#a24b28;color:#fff;font:700 16px system-ui,sans-serif">Yes, clear it</button>' +
+      '<button type="button" data-no style="min-height:44px;padding:0 14px;border:1px solid #1b4d3e;border-radius:8px;background:#fff;color:#1b4d3e;font:700 16px system-ui,sans-serif">Keep my work</button></p></div>';
+    panel.querySelector('[data-yes]').onclick = function (e) { e.stopPropagation(); clearWork(); };
+    panel.querySelector('[data-no]').onclick = function (e) { e.stopPropagation(); window.drawNav.apply(null, last); };
+    panel.onclick = function (e) { e.stopPropagation(); };
+  }
 
   var last = [0, 'pre', [], -1];
   window.drawNav = function (week, stage, steps, cur) {
@@ -29,7 +59,7 @@
     week = last[0]; steps = last[2]; cur = last[3];
     var nav = document.querySelector('nav.nav'), W = week && WEEKS[week - 1], review = stage === 'review', S = STAGE[stage];
     if (review) W = null;
-    var onHome = !week && !stage, s = session();
+    var onHome = !week && !stage, s = session(), open = !!window.BIOS102_OPEN;
     var h = '<div class="bar1"><a class="home" href="' + BASE + '" aria-label="BIOS102 home">' + (onHome ? 'BIOS102' : '← <span class="long">BIOS</span>102') + '</a>';
     if (W) {
       h += '<a class="wkname' + (S ? '' : ' now') + '" href="' + BASE + 'lab.html?w=' + week + '" title="' + esc(W.title) + '"><b>Week ' + week + '</b><small>' + (weekDates(week) || W.short) + '</small></a>' +
@@ -60,7 +90,8 @@
       (W ? arrow(n, '›', 'Next') : '') + '</div>';
     h += '<a class="review' + (review ? ' now' : '') + '" href="' + BASE + 'review.html" aria-label="Review">' + REVIEW + '<span>Review</span></a>' +
       '<a class="search" id="bios-search" href="' + BASE + 'search.html" aria-label="Search">' + SEARCH + '<span>Search</span></a>' +
-      (s ? '<a class="acct tools" href="' + '/neotuni/path.html">My Path</a><a class="acct" href="' + BASE + 'my-grades.html" title="My grades">' + esc(String(s.displayName || s.email || 'Me').split(/[\s@,]+/)[0]) + '</a>' : '<a class="acct" href="' + BASE + 'signin.html">Sign in</a>') +
+      (s || open ? '<a class="acct tools" href="/neotuni/path.html">My Path</a>' : '') +
+      (s ? '<a class="acct" href="' + BASE + 'my-grades.html" title="My grades">' + esc(String(s.displayName || s.email || 'Me').split(/[\s@,]+/)[0]) + '</a>' : '<a class="acct" href="' + BASE + 'code.html" title="Code for graded quizzes">' + (coded() ? 'Code ✓' : 'Code') + '</a>') +
       (instructor ? '<a class="acct inst" href="' + BASE + 'instructor.html">Instructor</a>' : '') +
       (s && !S ? '<a class="acct out" data-logout href="' + BASE + 'signin.html">Log out</a>' : '') +
       '<button type="button" class="burger" data-open="menu" aria-label="Menu" aria-expanded="false">☰</button></div>';
@@ -70,7 +101,7 @@
     };
     var weekRows = rows(WEEKS.map(function (w) { return { href: BASE + 'lab.html?w=' + w.n, label: 'Week ' + w.n + ' · ' + w.title }; }), false, W ? week - 1 : -1);
     h += '<div class="panel" data-panel="steps">' + (W ? '<div class="ptabs">' + Object.keys(STAGE).map(function (k) { return '<a class="' + (k === stage ? 'now' : '') + '" href="' + at(week, k) + '">' + STAGE[k][0] + '</a>'; }).join('') + '</div>' + (S ? rows(steps, true, cur) : weekRows) : weekRows) + '</div>' +
-      '<div class="panel" data-panel="menu"><a class="prow" href="' + BASE + '">BIOS102 home</a><a class="prow" href="' + BASE + 'review.html">Review</a><a class="prow" href="' + BASE + 'site-map.html">Site Map</a><a class="prow" href="' + BASE + 'plan.html">My Study Plan</a><a class="prow" href="' + BASE + 'map.html">My Biology Map</a><a class="prow" href="' + BASE + 'slides.html">My Slides</a><a class="prow" href="' + BASE + 'keep.html">Take It With Me</a>' + (s ? '' : '<a class="prow" href="' + BASE + 'signin.html">Sign in</a>') + '' + (s ? '<a class="prow" href="' + '/neotuni/path.html">My Path: research and study</a><a class="prow" href="' + BASE + 'my-grades.html">My grades</a>' : '') + (instructor ? '<a class="prow" href="' + BASE + 'instructor.html">Instructor</a>' : '') + (s ? '<a class="prow" data-logout href="' + BASE + 'signin.html">Log out</a>' : '') + weekRows + '</div>';
+      '<div class="panel" data-panel="menu"><a class="prow" href="' + BASE + '">BIOS102 home</a><a class="prow" href="' + BASE + 'review.html">Review</a><a class="prow" href="' + BASE + 'site-map.html">Site Map</a><a class="prow" href="' + BASE + 'plan.html">My Study Plan</a><a class="prow" href="' + BASE + 'map.html">My Biology Map</a><a class="prow" href="' + BASE + 'slides.html">My Slides</a><a class="prow" href="' + BASE + 'keep.html">Take It With Me</a>' + (s ? '' : '<a class="prow" href="' + BASE + 'code.html">Code for graded quizzes</a>' + (coded() ? '<a class="prow" data-forget href="' + BASE + 'code.html">Remove my code from this device</a>' : '') + '<a class="prow" href="' + BASE + 'signin.html">Instructor sign in</a>') + (s || open ? '<a class="prow" href="/neotuni/path.html">My Path: research and study</a>' : '') + (s ? '<a class="prow" href="' + BASE + 'my-grades.html">My grades</a>' : '') + (instructor ? '<a class="prow" href="' + BASE + 'instructor.html">Instructor</a>' : '') + (s ? '<a class="prow" data-logout href="' + BASE + 'signin.html">Log out</a>' : '') + (oldSignIn() ? '<a class="prow" data-old href="#">Forget this sign-in (it has run out)</a>' : '') + '<a class="prow" data-clear href="#">Clear my work from this device</a>' + weekRows + '</div>';
     nav.innerHTML = h;
     // the browser tab names what the bar has lit, and the phone's browser bar takes its color
     if (W && (S || /\/lab(\.html)?$/.test(location.pathname))) document.title = (S && steps[cur] ? steps[cur].label + ' · ' : '') + 'Week ' + week + (S ? ' ' + S[0] : '') + ' | BIOS102';
@@ -83,8 +114,18 @@
         e.preventDefault();
         if (window.BIOS && window.BIOS.logout) return window.BIOS.logout(out.getAttribute('href'));
         Object.keys(localStorage).forEach(function (k) { if (k.indexOf('bios102own.') === 0) localStorage.removeItem(k); });
+        localStorage.removeItem('bios102_anon');
         localStorage.removeItem('bios102_session'); location.href = out.getAttribute('href');
       };
+    });
+    nav.querySelectorAll('[data-forget]').forEach(function (out) {
+      out.onclick = function (e) { e.preventDefault(); localStorage.removeItem('bios102_anon'); window.drawNav.apply(null, last); };
+    });
+    nav.querySelectorAll('[data-old]').forEach(function (a) {
+      a.onclick = function (e) { e.preventDefault(); e.stopPropagation(); localStorage.removeItem('bios102_old_signin'); localStorage.removeItem('bios102sync'); a.textContent = 'Sign-in forgotten'; a.onclick = function (x) { x.preventDefault(); }; };
+    });
+    nav.querySelectorAll('[data-clear]').forEach(function (a) {
+      a.onclick = function (e) { e.preventDefault(); e.stopPropagation(); askClear(a.closest('.panel'), !!s); };
     });
     nav.querySelectorAll('[data-open]').forEach(function (b) {
       b.onclick = function (e) {

@@ -140,7 +140,7 @@
 
   <div class="wrap">
     <h1>Shape of Life: Cnidaria</h1>
-    <p class="lede">Lab 7 movie worksheet as an interactive quiz. <b>Finishing it earns your 3 Lab 7 participation points.</b> Watch the film with the pause, slow-motion, loop and caption controls, and answer each worksheet question the moment its clue plays. Your progress saves to your account automatically, so you can stop on one device and pick up on another.</p>
+    <p class="lede">Lab 7 movie worksheet as an interactive quiz. <b>Finishing it earns your 3 Lab 7 participation points.</b> The questions need a <a href="/BIOS102/code.html?back=/BIOS102/cnidaria-video-quiz.html">code</a> if you are not signed in. Watch the film with the pause, slow-motion, loop and caption controls, and answer each worksheet question the moment its clue plays. Your progress saves automatically on this device.</p>
 
     <div class="modebar">
       <span>Quiz style:</span>
@@ -261,18 +261,22 @@
 <script src="/assets/js/supabase-client.js"></script>
 <script src="/BIOS102/course/keys.js?v=0101q"></script>
 <script src="/BIOS102/js/app.js"></script>
+<script src="/BIOS102/course/anon.js"></script>
 <script>
 (function () {
-  var session = BIOS.requireSession();
-  if (!session) return;
-  BIOS.mountTopbar(session);
   'use strict';
+  // signed in (instructor): the account as before. Not signed in: this device, and a code for the questions.
+  var session = BIOS.getSession();
+  if (session && !session.sessionToken) session = null;
+  if (session) { if (!BIOS.requireSession()) return; BIOS.mountTopbar(session); }
+  var ACTIVITY = 'cnidaria-video-quiz', RECEIPT_BTN = 'cb play';
+  function locked() { return !session && !Anon.token(); }
 
   var VIDEO_SRC = 'https://xdjbgcqaynnzykrglgnf.supabase.co/storage/v1/object/public/site-videos/BIOS102/media/cnidarians.mp4';
   var DUR_GUESS = 883.8;
   var FRAME = 1 / 29.97;
   var RATES = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
-  var STORE = 'bios102-cnidaria-video-quiz-v1-' + String(session.email || 'anon').toLowerCase();
+  var STORE = 'bios102-cnidaria-video-quiz-v1-' + String((session && session.email) || 'anon').toLowerCase();
   var STORAGE_ID = 9201;            // exercise_number sentinel, same trick as the mock quizzes (9102, 9103)
   var TABLE_NAME = 'Cnidaria Video Quiz';
 
@@ -444,7 +448,7 @@
     // so the first finish time is kept even if the student later starts over.
     if (!S.completedAt && Q.every(done)) S.completedAt = Date.now();
     S.updatedAt = Date.now(); localSave(); dirty = true;
-    if (!serverReady) return;
+    if (!serverReady) { if (!session) setStatus('Saved on this device'); return; }
     clearTimeout(flushTimer); flushTimer = setTimeout(flush, 1000);
   }
   async function flush() {
@@ -461,6 +465,7 @@
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') flush(); });
   function validState(r) { return r && typeof r === 'object' && r.answers && typeof r.answers === 'object' && Array.isArray(r.bookmarks); }
   async function loadServer() {
+    if (!session) { setStatus('Saved on this device'); return; }
     try {
       var tables = await window.sfSupabase.bios102LoadStudentTables(session.sessionToken);
       var row = tables.find(function (t) { return t.exercise_number === STORAGE_ID && t.table_name === TABLE_NAME; });
@@ -514,7 +519,7 @@
       if (stopAt != null && t >= stopAt) {
         V.pause(); stopAt = null;
         if (reopen) { var q = reopen; reopen = null; openOv(q); }
-      } else if (S.mode === 'ask' && !V.paused && !ovQ) checkAsk(lastT, t);
+      } else if (S.mode === 'ask' && !V.paused && !ovQ && !locked()) checkAsk(lastT, t);
       lastT = t;
     }
     paint();
@@ -738,7 +743,11 @@
     }
     return h + '</div>';
   }
+  function gateHTML() {
+    return '<div class="done-box" style="grid-column:1/-1;margin:0"><b>These questions are graded.</b> Get a code to answer them. You can watch the film without one.<p style="margin-top:10px"><a class="btn" href="/BIOS102/code.html?back=/BIOS102/cnidaria-video-quiz.html">Get a code</a></p></div>';
+  }
   function renderList() {
+    if (locked()) { $('qgrid').innerHTML = gateHTML(); return; }
     var keep = {}; document.querySelectorAll('#qgrid input[data-q]').forEach(function (i) { if (!i.disabled) keep[i.id] = i.value; });
     var act = document.activeElement && document.activeElement.id;
     $('qgrid').innerHTML = Q.map(function (q) { return qHTML(q, 'list'); }).join('');
@@ -747,6 +756,7 @@
   }
   function renderOv() {
     var ov = $('ov');
+    if (locked()) ovQ = null;
     if (!ovQ) { ov.hidden = true; ov.innerHTML = ''; return; }
     ov.hidden = false; ov.innerHTML = qHTML(ovQ, 'ov');
     var inp = ov.querySelector('input:not([disabled])'); if (inp) inp.focus(); else { var c = ov.querySelector('[data-a=cont]'); if (c) c.focus(); }
@@ -758,7 +768,11 @@
     Q.forEach(function (q) { var a = S.answers[q.id]; if (done(q)) ans++; if (a && a.ok) { ok++; if (a.tries === 1) first++; } });
     $('meter').style.width = (ans / n * 100) + '%';
     $('stat').innerHTML = 'Answered <b>' + ans + '/' + n + '</b> &middot; correct <b>' + ok + '</b> &middot; first try <b>' + first + '</b>';
-    $('lab7').innerHTML = S.completedAt
+    if (!session) {
+      $('lab7').innerHTML = (S.completedAt && !locked()) || savedReceipt()
+        ? '<div class="done-box" style="margin:0 0 16px"><b>Finished.</b> For your <b>3 Lab 7 participation points</b>:' + receiptHTML() + '</div>'
+        : '<div class="done-box" style="margin:0 0 16px;background:var(--amber-soft);border-color:var(--amber)">Answer all ' + n + ' questions, then download your receipt for your <b>3 Lab 7 participation points</b>. You have done <b>' + ans + ' of ' + n + '</b>.</div>';
+    } else $('lab7').innerHTML = S.completedAt
       ? '<div class="done-box" style="margin:0 0 16px"><b>Finished</b> on ' + new Date(S.completedAt).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + '. This earns your <b>3 Lab 7 participation points</b>, and starting over will not take it away.</div>'
       : '<div class="done-box" style="margin:0 0 16px;background:var(--amber-soft);border-color:var(--amber)">Answer all ' + n + ' questions to earn your <b>3 Lab 7 participation points</b>. You have done <b>' + ans + ' of ' + n + '</b>.</div>';
     var f = $('finish');
@@ -777,6 +791,7 @@
       if (asking[q.id]) return;
       asking[q.id] = 1;
       openKey(q.key, 'answered').then(function () { delete asking[q.id]; keyError = ''; renderList(); renderOv(); }, function (e) {
+        if (e.needCode) { delete asking[q.id]; renderAll(); return; }
         keyError = e.message;
         document.querySelectorAll('[data-keywait]').forEach(function (n) { n.textContent = e.message; });
         setTimeout(function () { delete asking[q.id]; if (!keyNow(q.key)) loadKeys([q]); }, 15000);
@@ -787,7 +802,7 @@
   function answer(q, val) {
     if (done(q) || marking[q.id]) return;
     marking[q.id] = 1;
-    openKey(q.key, 'answered: ' + val).then(function (K) { delete marking[q.id]; mark(q, val, K); }, function (e) { delete marking[q.id]; say(e.message); });
+    openKey(q.key, 'answered: ' + val).then(function (K) { delete marking[q.id]; mark(q, val, K); }, function (e) { delete marking[q.id]; say(e.message); if (e.needCode) renderAll(); });
   }
   function mark(q, val, K) {
     var a = S.answers[q.id] || (S.answers[q.id] = { tries: 0, wrong: [] });
@@ -843,6 +858,62 @@
     skipped = {}; closeOv(); renderAll(); quiet--;
     if (S.pos > 5 && V.readyState >= 1 && V.currentTime < 2 && S.pos < dur() - 5) { V.currentTime = S.pos; say('Picked up where you left off on another device (' + fmt(S.pos) + ').'); }
   }
+
+
+  /* ---------- Receipt: a .txt file the student uploads to Canvas. Saved here, because only two can be made. ---------- */
+  var receiptBusy = false, receiptSaid = '';
+  function receiptStore() { return 'bios102anon.receipt.' + ACTIVITY; }
+  function savedReceipt() {
+    var r = null, a = window.Anon && Anon.info();
+    try { r = JSON.parse(localStorage.getItem(receiptStore()) || 'null'); } catch (e) {}
+    return r && r.text && (!a || a.account === r.account) ? r : null;
+  }
+  function download(name, text) {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' })); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
+  }
+  function makeReceipt(keys, lines) {
+    var issue = function () { return Anon.rpc('bios102_receipt_issue', { p_activity: ACTIVITY }); };
+    return issue().catch(function (e) {
+      if (!/answer every question/.test(e.message)) throw e;
+      // answered under an earlier code: open each key under this one, then ask again
+      return Promise.all(keys.map(function (k) { return Anon.rpc('bios102_open_key', { p_id: k.split('~')[1], p_answer: 'answered' }); })).then(issue);
+    }).then(function (r) {
+      var text = ['BIOS102 receipt. Upload this file to Canvas. Do not edit it.', '', 'Receipt: ' + r.receipt_id, 'Activity: ' + r.activity, 'Term: ' + r.term, 'Issued: ' + r.issued_on, 'Copy: ' + r.number + ' of 2', '',
+        'Reported by this device (the receipt number does not check these lines):'].concat(lines).join('\r\n') + '\r\n';
+      var saved = { account: (Anon.info() || {}).account, id: r.receipt_id, text: text };
+      try { localStorage.setItem(receiptStore(), JSON.stringify(saved)); } catch (e) {}
+      return saved;
+    });
+  }
+  function receiptHTML() {
+    var r = savedReceipt();
+    return '<p><button type="button" class="' + RECEIPT_BTN + '" data-receipt>Download my receipt (.txt)</button></p>' +
+      (r ? '<p>Receipt <b>' + r.id + '</b> is saved on this device. Upload the file to Canvas.</p>' : '<p>Upload the file to Canvas. That is how your instructor knows you finished.</p>') +
+      '<p role="status" data-receipt-say>' + esc(receiptSaid) + '</p>';
+  }
+  function wireReceipt(keys, lines, redraw) {
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-receipt]'); if (!b || receiptBusy) return;
+      var say = function (t) { receiptSaid = t; var el = document.querySelector('[data-receipt-say]'); if (el) el.textContent = t; };
+      var have = savedReceipt(), file = 'bios102-' + ACTIVITY + '-receipt.txt';
+      if (have) { download(file, have.text); say('Downloaded.'); return; }
+      if (!Anon.token()) { redraw(); return; }
+      receiptBusy = true; say('Making your receipt…');
+      makeReceipt(keys, lines()).then(function (r) { receiptBusy = false; download(file, r.text); receiptSaid = 'Downloaded.'; redraw(); }, function (err) {
+        receiptBusy = false; say(err.message.charAt(0).toUpperCase() + err.message.slice(1));
+        if (err.needCode) redraw();
+      });
+    });
+  }
+  function receiptLines() {
+    var ok = 0, first = 0;
+    Q.forEach(function (q) { var a = S.answers[q.id]; if (a && a.ok) { ok++; if (a.tries === 1) first++; } });
+    return ['Finished: ' + new Date(S.completedAt || Date.now()).toLocaleString(), 'Correct now: ' + ok + ' of ' + Q.length, 'Correct on the first try: ' + first + ' of ' + Q.length];
+  }
+  if (!session) wireReceipt(Q.map(function (q) { return q.key; }), receiptLines, renderAll);
 
   /* ---------- Boot ---------- */
   quiet = 1;

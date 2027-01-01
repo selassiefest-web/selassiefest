@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><script src="/BIOS102/gate.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Class codes | BIOS102</title>
+  <link rel="stylesheet" href="/BIOS102/css/style.css" />
+  <style>
+    main{max-width:760px;margin:0 auto;padding:16px}
+    label{display:block;margin:10px 0 4px;font-weight:600}
+    input{width:100%;min-height:44px;font-size:16px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;box-sizing:border-box}
+    .new{font-size:2rem;font-weight:700;letter-spacing:.12em;word-break:break-all}
+    .one{border:1px solid var(--border);border-radius:10px;background:var(--bg-panel);padding:10px 14px;margin:10px 0}
+    .one p{margin:4px 0}
+    .one b{font-size:1.2rem;letter-spacing:.08em}
+    .off{opacity:.6}
+    button{min-height:44px}
+    [hidden]{display:none!important}
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Class codes</h1>
+    <p>A student types a class code on <a href="/BIOS102/code.html">the code page</a> to get a code for graded quizzes. Lab instructor only.</p>
+
+    <form id="new">
+      <label for="term">Term (for example Spring 2027)</label>
+      <input id="term" required maxlength="30" />
+      <label for="until">Works through</label>
+      <input type="date" id="until" required />
+      <label for="max">Most students who can use it (1 to 500)</label>
+      <input type="number" id="max" required min="1" max="500" inputmode="numeric" />
+      <p><button type="submit" class="btn">Make a class code</button></p>
+    </form>
+    <div id="made" role="status"></div>
+    <p class="form-msg" id="msg" role="status"></p>
+
+    <h2>Codes</h2>
+    <div id="list">Loading…</div>
+  </main>
+
+  <script src="/assets/js/supabase-client.js"></script>
+  <script>
+    (function () {
+      var $ = function (id) { return document.getElementById(id); };
+      var me = null;
+      try { me = JSON.parse(localStorage.getItem('bios102_session') || 'null'); } catch (e) {}
+      if (!me || !me.sessionToken) {   // open access: gate.js no longer sends them to sign in
+        $('new').hidden = true;
+        $('list').innerHTML = '<p>Lab instructor only. <a href="/BIOS102/signin.html">Instructor sign in</a>.</p>';
+        return;
+      }
+
+      function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+      function rpc(fn, args) { args = args || {}; args.p_session = me.sessionToken; return window.sfSupabase.bios102Rpc(fn, args); }
+      function say(text, kind) { $('msg').textContent = text || ''; $('msg').className = 'form-msg' + (kind ? ' ' + kind : ''); }
+      function why(e) { var m = (e && e.message) || ''; return /instructor/i.test(m) ? 'Lab instructor only.' : /session/i.test(m) ? 'Your sign-in ran out. Sign in again.' : m || 'Could not reach the server.'; }
+      function day(t) { return new Date(t).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' }); }
+
+      function load() {
+        return rpc('bios102_class_code_list').then(function (rows) {
+          rows = rows || [];
+          $('list').innerHTML = rows.length ? rows.map(function (c) {
+            var over = Date.parse(c.expires_at) <= Date.now(), on = c.active && !over;
+            return '<div class="one' + (on ? '' : ' off') + '"><p><b>' + esc(c.code) + '</b> · ' + (!c.active ? 'Turned off' : over ? 'Expired' : 'Working') + '</p><p>' + esc(c.term) + ' · through ' + esc(day(c.expires_at)) + ' · ' + (+c.used) + ' of ' + (+c.max_accounts) + ' used</p>' +
+              (c.active ? '<p><button type="button" class="btn btn-ghost" data-off="' + esc(c.code) + '">Turn off</button></p>' : '') + '</div>';
+          }).join('') : '<p>No class codes yet.</p>';
+        }, function (e) { $('list').textContent = why(e); });
+      }
+
+      $('list').addEventListener('click', function (e) {
+        var b = e.target.closest('[data-off]'); if (!b) return;
+        if (!b.dataset.sure) {
+          b.dataset.sure = '1'; b.textContent = 'Tap again to turn off';
+          setTimeout(function () { delete b.dataset.sure; b.textContent = 'Turn off'; }, 4000);
+          return;
+        }
+        b.disabled = true;
+        rpc('bios102_class_code_off', { p_code: b.dataset.off }).then(function () { say('Turned off. Students who already have a code keep it.', 'ok'); $('made').innerHTML = ''; load(); }, function (err) { b.disabled = false; say(why(err), 'error'); });
+      });
+
+      $('new').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var button = this.querySelector('button'), until = new Date($('until').value + 'T23:59:59');
+        if (!(until > new Date())) { say('Choose a date that has not passed.', 'error'); return; }
+        button.disabled = true; say('Making…');
+        rpc('bios102_class_code_new', { p_term: $('term').value.trim(), p_expires_at: until.toISOString(), p_max_accounts: +$('max').value }).then(function (code) {
+          button.disabled = false; say('');
+          $('made').innerHTML = '<div class="one"><p>Give your class this code:</p><p class="new">' + esc(code) + '</p></div>';
+          load();
+        }, function (err) { button.disabled = false; say(why(err), 'error'); });
+      });
+
+      load();
+    })();
+  </script>
+  <script src="/BIOS102/course/fit.js"></script>
+</body>
+</html>

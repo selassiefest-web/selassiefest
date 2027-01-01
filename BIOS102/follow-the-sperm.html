@@ -276,16 +276,24 @@ button.btn:focus-visible, .chip:focus-visible, .opt:focus-visible { outline: 3px
 <script src="/assets/js/supabase-client.js"></script>
 <script src="/BIOS102/js/app.js"></script>
 <script src="/BIOS102/course/keys.js?v=0101q"></script>
+<script src="/BIOS102/course/anon.js"></script>
 <script>
-(function () { var s = BIOS.requireSession(); if (s) BIOS.mountTopbar(s); })();
+// signed in (instructor): the account as before. Not signed in: this device, and a code for the quick check.
+(function () { var s = BIOS.getSession(); if (s && s.sessionToken && (s = BIOS.requireSession())) BIOS.mountTopbar(s); })();
 
-/* ---------- Progress tracking: saved to the student's account (exercise 9202) ---------- */
+/* ---------- Progress tracking: the account when signed in (exercise 9202), else this device ---------- */
 var FS = (function () {
-  var session = BIOS.requireSession();
+  var session = BIOS.getSession();
+  if (session && !session.sessionToken) session = null;
+  var LOCAL = 'bios102-follow-the-sperm-v1-anon';
   var STORAGE_ID = 9202, TABLE_NAME = 'Follow the Sperm';
   var S = { v: 1, openedAt: Date.now(), found: false, foundAt: 0, fixed: false, fixedAt: 0, picks: [], typos: [], quiz: {}, maxStop: 0, updatedAt: 0 };
   var dirty = false, saving = false, ready = false, loaders = [];
-  function touch() { S.updatedAt = Date.now(); dirty = true; flush(); }
+  function touch() {
+    S.updatedAt = Date.now(); dirty = true;
+    if (!session) { try { localStorage.setItem(LOCAL, JSON.stringify(S)); } catch (e) {} return; }
+    flush();
+  }
   async function flush() {
     if (!session || !dirty || saving || !ready) return;
     saving = true; dirty = false;
@@ -299,7 +307,13 @@ var FS = (function () {
   // Nothing is saved until the account copy has loaded; a failed load is retried, never written over.
   var wait = 3000;
   async function load() {
-    if (!session) return;
+    if (!session) {
+      try { var kept = JSON.parse(localStorage.getItem(LOCAL) || 'null'); if (kept && kept.v === 1) S = kept; } catch (e) {}
+      ready = true;
+      loaders.forEach(function (f) { f(S); });
+      touch();
+      return;
+    }
     try {
       var tables = await window.sfSupabase.bios102LoadStudentTables(session.sessionToken);
       var row = tables.find(function (t) { return t.exercise_number === STORAGE_ID && t.table_name === TABLE_NAME; });
@@ -323,6 +337,9 @@ var FS = (function () {
   }
   load();
   return {
+    signedIn: !!session,
+    state: function () { return S; },
+    missedQuiz: function (qi) { (S.missed = S.missed || {})[qi] = 1; touch(); },
     onLoad: function (f) { if (ready) f(S); else loaders.push(f); },
     miss: function (w) { if (S.found) return; S.picks.push({ w: String(w).replace(/[^A-Za-z-]/g, '').slice(0, 40), at: Date.now() }); touch(); },
     found: function () { if (!S.found) { S.found = true; S.foundAt = Date.now(); touch(); } },
@@ -508,6 +525,78 @@ var FS = (function () {
   ];
   var root = document.getElementById('quiz'), tally = document.getElementById('tally');
   var score = 0, answered = 0;
+  var ACTIVITY = 'follow-the-sperm', RECEIPT_BTN = 'btn';
+  var anon = !FS.signedIn;
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  /* ---------- Receipt: a .txt file the student uploads to Canvas. Saved here, because only two can be made. ---------- */
+  var receiptBusy = false, receiptSaid = '';
+  function receiptStore() { return 'bios102anon.receipt.' + ACTIVITY; }
+  function savedReceipt() {
+    var r = null, a = window.Anon && Anon.info();
+    try { r = JSON.parse(localStorage.getItem(receiptStore()) || 'null'); } catch (e) {}
+    return r && r.text && (!a || a.account === r.account) ? r : null;
+  }
+  function download(name, text) {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' })); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
+  }
+  function makeReceipt(keys, lines) {
+    var issue = function () { return Anon.rpc('bios102_receipt_issue', { p_activity: ACTIVITY }); };
+    return issue().catch(function (e) {
+      if (!/answer every question/.test(e.message)) throw e;
+      // answered under an earlier code: open each key under this one, then ask again
+      return Promise.all(keys.map(function (k) { return Anon.rpc('bios102_open_key', { p_id: k.split('~')[1], p_answer: 'answered' }); })).then(issue);
+    }).then(function (r) {
+      var text = ['BIOS102 receipt. Upload this file to Canvas. Do not edit it.', '', 'Receipt: ' + r.receipt_id, 'Activity: ' + r.activity, 'Term: ' + r.term, 'Issued: ' + r.issued_on, 'Copy: ' + r.number + ' of 2', '',
+        'Reported by this device (the receipt number does not check these lines):'].concat(lines).join('\r\n') + '\r\n';
+      var saved = { account: (Anon.info() || {}).account, id: r.receipt_id, text: text };
+      try { localStorage.setItem(receiptStore(), JSON.stringify(saved)); } catch (e) {}
+      return saved;
+    });
+  }
+  function receiptHTML() {
+    var r = savedReceipt();
+    return '<p><button type="button" class="' + RECEIPT_BTN + '" data-receipt>Download my receipt (.txt)</button></p>' +
+      (r ? '<p>Receipt <b>' + r.id + '</b> is saved on this device. Upload the file to Canvas.</p>' : '<p>Upload the file to Canvas. That is how your instructor knows you finished.</p>') +
+      '<p role="status" data-receipt-say>' + esc(receiptSaid) + '</p>';
+  }
+  function wireReceipt(keys, lines, redraw) {
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-receipt]'); if (!b || receiptBusy) return;
+      var say = function (t) { receiptSaid = t; var el = document.querySelector('[data-receipt-say]'); if (el) el.textContent = t; };
+      var have = savedReceipt(), file = 'bios102-' + ACTIVITY + '-receipt.txt';
+      if (have) { download(file, have.text); say('Downloaded.'); return; }
+      if (!Anon.token()) { redraw(); return; }
+      receiptBusy = true; say('Making your receipt…');
+      makeReceipt(keys, lines()).then(function (r) { receiptBusy = false; download(file, r.text); receiptSaid = 'Downloaded.'; redraw(); }, function (err) {
+        receiptBusy = false; say(err.message.charAt(0).toUpperCase() + err.message.slice(1));
+        if (err.needCode) redraw();
+      });
+    });
+  }
+  var receiptBox = document.createElement('div'); receiptBox.className = 'explain'; receiptBox.hidden = true;
+  tally.parentNode.appendChild(receiptBox);
+  function finished() { return Object.keys(FS.state().quiz).length === qs.length; }
+  function showReceipt() {
+    if (!anon) return;
+    receiptBox.hidden = !(finished() || savedReceipt());
+    receiptBox.innerHTML = receiptBox.hidden ? '' : '<p><b>Quick check done.</b></p>' + receiptHTML();
+  }
+  function gate() {
+    root.innerHTML = '<p>The quick check is graded. Get a code to answer it. Everything above works without one.</p><p><a class="btn" style="display:inline-block;text-decoration:none;background:var(--ink);color:var(--bg);border-radius:8px;padding:9px 16px;font-weight:600" href="/BIOS102/code.html?back=/BIOS102/follow-the-sperm.html">Get a code</a></p>';
+    tally.textContent = '';
+    showReceipt();
+  }
+  if (anon) {
+    wireReceipt(qs.map(function (q) { return q.key; }), function () {
+      var S = FS.state(), right = Object.keys(S.quiz).reduce(function (a, k) { return a + S.quiz[k]; }, 0);
+      return ['Quick check answered: ' + qs.length + ' of ' + qs.length, 'Correct on the first try: ' + right + ' of ' + qs.length];
+    }, showReceipt);
+    if (!Anon.token()) { gate(); return; }
+  }
   qs.forEach(function (item, qi) {
     var box = document.createElement('div'); box.className = 'q';
     var p = document.createElement('p'); p.className = 't'; p.textContent = item.q; box.appendChild(p);
@@ -523,23 +612,34 @@ var FS = (function () {
         openKey(item.key, 'picked: ' + label).then(function (K) {
         delete box.dataset.wait;
         if (oi === K.a) {
-          b.classList.add('right'); box.dataset.done = '1';
-          if (!box.dataset.missed) score++;
-          FS.quiz(qi, !box.dataset.missed);
-          answered++;
-          fb.textContent = K.f;
-          btns.forEach(function (x) { x.disabled = true; });
-          tally.textContent = answered + ' of ' + qs.length + ' answered, ' + score + ' correct on the first try.';
+          var first = !box.dataset.missed && !(anon && (FS.state().missed || {})[qi]);
+          FS.quiz(qi, first);
+          solved(first, K);
         } else {
-          b.classList.add('wrong'); b.disabled = true; box.dataset.missed = '1';
+          b.classList.add('wrong'); b.disabled = true; box.dataset.missed = '1'; if (anon) FS.missedQuiz(qi);
           fb.textContent = 'Not that one. Try again.';
         }
-        }, function (e) { delete box.dataset.wait; fb.textContent = e.message; });
+        }, function (e) { delete box.dataset.wait; if (e.needCode) gate(); else fb.textContent = e.message; });
       });
       opts.appendChild(b); btns.push(b);
     });
+    function solved(first, K) {
+      btns[K.a].classList.add('right'); box.dataset.done = '1';
+      if (first) score++;
+      answered++;
+      fb.textContent = K.f;
+      btns.forEach(function (x) { x.disabled = true; });
+      tally.textContent = answered + ' of ' + qs.length + ' answered, ' + score + ' correct on the first try.';
+      showReceipt();
+    }
+    // answered earlier on this device: show it as done again
+    if (anon && qi in FS.state().quiz) {
+      box.dataset.wait = '1';
+      openKey(item.key, 'answered').then(function (K) { delete box.dataset.wait; solved(!!FS.state().quiz[qi], K); }, function (e) { delete box.dataset.wait; if (e.needCode) gate(); else fb.textContent = e.message; });
+    }
     root.appendChild(box);
   });
+  showReceipt();
 })();
 </script>
 <script src="/BIOS102/search/button.js"></script>
