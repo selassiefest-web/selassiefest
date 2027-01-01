@@ -43,7 +43,13 @@
       : (list.length > 1 ? '<a class="onenext" href="#one=' + then[0] + '">Then: ' + esc(then[1]) + ' ›</a>' : '') +
         '<details><summary>Other things</summary><div class="onerow">' + list.filter(function (x) { return x !== v && x !== then; }).map(function (x) { return link(x); }).join('') + out + whole + '</div></details>');
   }
-  function put(h) { if (nav.__h !== h) { nav.__h = h; nav.innerHTML = h; } }
+  // always in sight: the course home page and, inside My Path, the way back to its first screen
+  function way() {
+    var first = O.back && !all() ? (view(O.start()) || list[0])[0] : '', b = document.getElementById('oneback');
+    if (!b) return;
+    b.hidden = !first || first === cur; b.href = '#one=' + first;
+  }
+  function put(h) { way(); if (nav.__h !== h) { nav.__h = h; nav.innerHTML = h; } }
 
   function show(id, quiet) {
     cur = id; draw();
@@ -78,12 +84,13 @@
     O = o; cur = hash();
     css = document.createElement('style'); document.head.appendChild(css);
     var look = document.createElement('style');
-    look.textContent = '#one{margin:10px 0}#one a,#one button{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid #1b4d3e;border-radius:8px;background:#fffcf6;color:#1b4d3e;font:700 1rem "Source Sans 3",system-ui,sans-serif;text-decoration:none;cursor:pointer;width:auto;box-sizing:border-box}' +
+    look.textContent = '#onehome,#oneback{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:8px;background:#fffcf6!important;color:#1b4d3e!important;font-weight:700;text-decoration:none}#oneback[hidden]{display:none}#one{margin:10px 0}#one a,#one button{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid #1b4d3e;border-radius:8px;background:#fffcf6;color:#1b4d3e;font:700 1rem "Source Sans 3",system-ui,sans-serif;text-decoration:none;cursor:pointer;width:auto;box-sizing:border-box}' +
       '#one .onenext,#one [aria-current]{background:#1b4d3e;color:#fffcf6}#one details{margin-top:6px}#one summary{display:inline-flex;align-items:center;min-height:44px;font-weight:700;cursor:pointer;color:#1b4d3e;text-decoration:underline}#one .onerow{display:flex;flex-wrap:wrap;gap:6px}' +
       '#one a:focus-visible,#one button:focus-visible,#one summary:focus-visible{outline:3px solid #edbb2e;outline-offset:2px}[tabindex="-1"]:focus{outline:none}@media print{#one{display:none}}';
     document.head.appendChild(look);
     nav = document.createElement('div'); nav.id = 'one'; nav.className = 'sp noprint'; nav.setAttribute('role', 'navigation'); nav.setAttribute('aria-label', 'Parts of this page');
-    var main = document.querySelector('main');
+    var main = document.querySelector('main'), bar = main.querySelector('.bar');
+    bar.insertAdjacentHTML('afterbegin', '<a id="onehome" href="/BIOS102/">⌂ BIOS102 home</a>' + (o.back ? '<a id="oneback" href="#" hidden>← ' + o.back + '</a>' : ''));
     if (o.tabs) main.insertBefore(nav, main.children[1]); else main.appendChild(nav);
     nav.addEventListener('click', function (e) {
       var b = e.target.closest('[data-one-all]');

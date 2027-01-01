@@ -162,7 +162,7 @@ body[data-one] .board,body[data-one] #todo{display:block}
 <script src="/BIOS102/students.js?v=2"></script>
 <script src="/BIOS102/courses.js?v=9"></script>
 <script src="/BIOS102/guide.js?v=12"></script>
-<script src="/BIOS102/one.js?v=1"></script>
+<script src="/BIOS102/one.js?v=2"></script>
 <script>
 (function () {
   function has(k, f) { try { return !!JSON.parse(localStorage.getItem('bios102v2.' + k))[f]; } catch (e) { return false; } }
@@ -173,8 +173,9 @@ body[data-one] .board,body[data-one] #todo{display:block}
         ['next', 'My next step', ['#nextCard']], ['log', 'My experience log', ['#logCard']], ['list', 'My checklist', ['#todo>.card:first-child']], ['soon', 'Coming next on my checklist', ['#coming']],
         ['years', 'Beyond class, year by year', ['#roadHead', '#road']], ['research', 'My research steps', ['#resHead', '#resSteps']], ['ask', 'What applications ask for', card(1)], ['learn', 'AI: use it to learn', card(2)], ['honest', 'AI: keep it honest', card(3)], ['phone', 'Keep it on my phone', card(4)]];
     },
-    hide: ['nav', '.bar>a', '.bar>label:not(.yr)', '.bar>small', '#know>summary'],
+    hide: ['nav', '.bar>a:not(#onehome):not(#oneback)', '.bar>label:not(.yr)', '.bar>small', '#know>summary'],
     links: [['4-year plans', '/BIOS102/courses.html'], ['Study for exams', '/BIOS102/exams.html'], ['Behind or anxious? Start here', '/BIOS102/help.html'], ['My week, honestly', '/BIOS102/week.html'], ['My GPA', '/BIOS102/step.html?s=gpa'], ['Summary for my adviser', '/BIOS102/summary.html'], ['BIOS102 home', '/BIOS102/']],
+    back: 'My Path start',
     start: function () { return has('courses', 'mine') || has('plan', 'done') ? 'week' : 'students'; }
   });
 })();
