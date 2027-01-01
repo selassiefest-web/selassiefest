@@ -92,6 +92,18 @@
       var foot = ['<td>' + (S.d.total ? F.total : '') + '</td>', '<td></td>', '<td></td>', '<td></td>', '<td>' + (S.d.sum ? 'χ² = ' + r(F.x2) : '') + '</td>'];
       return '<div class="tblwrap" data-sofar><table class="chitable"><tr><th>Choice</th>' + COLS.slice(0, n).map(function (c) { return '<th>' + esc(c[0]) + '<small>' + esc(c[1]) + '</small></th>'; }).join('') + '</tr>' + rows + '<tr><th>Total</th>' + foot.slice(0, n).join('') + '</tr></table></div>';
     }
+    // the df generator: why it is "choices − 1" (set 2 to 5 choices and watch the last box be forced), then new examples to try
+    var QUIZ = [['Pea flowers come out purple or white.', 2], ['Isopods choose water, grapefruit juice or ammonia.', 3], ['Seedlings grow in red, blue, green or white light.', 4], ['Birds visit five feeders with different seeds.', 5], ['Offspring are red, pink or white.', 3], ['Fruit flies pick banana, apple, grape or orange.', 4], ['A coin lands heads or tails.', 2]];
+    function maker(S) {
+      var g = S.gen = S.gen || { n: 3, q: 0, said: '' }, n = g.n, total = 30, free = [9, 7, 6, 4].slice(0, n - 1);
+      var last = total - free.reduce(function (a, b) { return a + b; }, 0), ex = QUIZ[g.q % QUIZ.length];
+      return tip(['<b>Degrees of freedom (df)</b> = how many counts are free to be anything.', 'The total is fixed. Once you know all the counts but one, the last one is forced.']) +
+        '<div class="tut dfgen"><p><b>DF generator.</b> Total = ' + total + ' isopods. Choices: <button type="button" data-gn="-1" aria-label="one choice fewer"' + (n > 2 ? '' : ' disabled') + '>−</button> <b class="nums">' + n + '</b> <button type="button" data-gn="1" aria-label="one choice more"' + (n < 5 ? '' : ' disabled') + '>+</button></p>' +
+        '<p class="boxes">' + free.map(function (v) { return '<span>' + v + '<small>free</small></span>'; }).join('') + '<span class="forced">' + last + '<small>forced</small></span></p>' +
+        '<p>' + total + ' − (' + free.join(' + ') + ') = ' + last + '</p><p><b class="nums">df = ' + n + ' − 1 = ' + (n - 1) + '</b> → table value at p = 0.05: <b class="nums">' + TABLE[n - 2][1].toFixed(2) + '</b></p></div>' +
+        '<div class="tut"><p><b>Try a new one.</b> ' + esc(ex[0]) + ' What is df?</p><p class="wpick">' + [1, 2, 3, 4].map(function (d) { return '<button type="button" data-qdf="' + d + '">' + d + '</button>'; }).join('') + '</p><p role="status">' + esc(g.said) + '</p><p><button type="button" data-qnew>New example</button></p></div>';
+    }
+
     function body(s, S, x) {
       var done = S.d[x.id];
       if (x.id === 'read') {
@@ -119,7 +131,7 @@
       if (w) {
         var lead = { total: 'How many isopods were counted in all?', exp: 'If the null hypothesis is true, how many should be in each choice?', sum: 'χ² is the sum (∑) of the last column.', df: 'How many degrees of freedom?' }[x.id] || '<b>' + esc(x.name) + '</b>: observed ' + F.parts[x.j || 0].o + ', expected ' + r(F.E) + '.';
         if (s.fixed && x.id === 'total') lead = 'How many matings were counted in all?';
-        return (x.id === 'df' ? quote('Degrees of freedom can be calculated as the number of categories in the problem minus one.', 130) : '') + '<p class="q">' + lead + '</p>' + lines(S, x, w);
+        return (x.id === 'df' ? maker(S) + quote('Degrees of freedom can be calculated as the number of categories in the problem minus one.', 130) : '') + '<p class="q">' + lead + '</p>' + lines(S, x, w);
       }
       if (x.id === 'table') {
         return tip(['The table value is the line χ² has to beat.', '<b>1.</b> Find the <b>row</b>: df = ' + F.df + '.', '<b>2.</b> Find the <b>column</b>: p = 0.05, which is <b>5%</b> (we accept a 5% chance of being wrong).', '<b>3.</b> Tap where that row and column cross.']) + '<p class="q">Tap the table value: df = ' + F.df + ', p = 0.05 (5% error).</p><div class="tblwrap"><table><tr><th>df</th><th>10%</th><th>5%</th><th>1%</th><th>0.1%</th></tr>' + TABLE.map(function (row, a) {
@@ -229,6 +241,15 @@
         o.save(); show('[data-col]');
       };
       each('[data-null]', function (b) { b.onclick = function () { if (+b.dataset.null === 0) pass('Yes. The null hypothesis says there is no difference, and it is what chi-square tests.'); else say('Not that one. The null hypothesis is the "no difference" statement, and it is what the test checks.'); }; });
+      each('[data-gn]', function (b) { b.onclick = function () { S.gen.n += +b.dataset.gn; o.save(); show('[data-gn="' + b.dataset.gn + '"]'); }; });
+      each('[data-qdf]', function (b) {
+        b.onclick = function () {
+          var ex = QUIZ[S.gen.q % QUIZ.length];
+          S.gen.said = +b.dataset.qdf === ex[1] - 1 ? 'Yes: ' + ex[1] + ' choices − 1 = ' + (ex[1] - 1) + '.' : 'Not yet. Count the choices in the sentence, then take away one.';
+          o.save(); show('[data-qnew]');
+        };
+      });
+      if (q('[data-qnew]')) q('[data-qnew]').onclick = function () { S.gen.q++; S.gen.said = ''; o.save(); show('[data-qdf]'); };
       each('[data-cellv]', function (b) {
         b.onclick = function () {
           var F = figures(s), at = b.dataset.cellv.split('-').map(Number);
