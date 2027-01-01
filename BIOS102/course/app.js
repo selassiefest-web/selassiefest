@@ -140,11 +140,12 @@
         pass();
         $('#fb').innerHTML = '<div class="key"><b>Yes: ' + esc(c.word) + '.</b></div><div class="line"><button type="button" class="go" id="got">Next</button></div>';
         $('#got').onclick = function () { cardScreen(); }; $('#got').focus();
-      } else rate('The word is <b>' + esc(c.word) + '</b>. You typed “' + esc(typed) + '”. Check the spelling.');
+      } else { $('#fb').innerHTML = '<p class="note">Not that word. Check the clue and try again, or skip it for now.</p>'; $('#ans').focus(); }
     };
     all('[data-sure]', function (b) {
       b.onclick = function () {
-        if (led && !$('#ans').value.trim()) { $('#fb').innerHTML = '<p class="note">Write something first, even a guess. Guide me has clues.</p>'; $('#ans').focus(); return; }
+        var bad = tryProblem($('#ans').value, c.q, tryTopic(0, c.a));
+        if (bad) { $('#fb').innerHTML = tryHelp(bad, c.q, c.w, ((String(c.a || '').match(/pp?\. ?(\d+)/) || [])[1])); $('#ans').focus(); return; }
         rate((b.dataset.sure === '1' || led ? '' : '<span class="note">You were not sure: read this twice.</span><br>') + (c.photo ? '<b>' + esc(c.a) + '</b><br><small>' + esc(c.photo.what) + ', <a href="' + esc(c.photo.url) + '" target="_blank" rel="noopener">' + esc(c.photo.src || 'Wikimedia Commons') + '</a></small>' : c.a ? '<b>Answer key:</b> ' + esc(c.a) : led.check));
       };
     });
@@ -450,7 +451,10 @@
     all('[data-show]', function (b) {
       b.onclick = function () {
         var id = b.dataset.show, box = $('[data-val="' + id + '"]');
-        if (!box.value.trim()) { box.focus(); box.placeholder = 'Write your try first. A wrong try still helps.'; return; }
+        var keyBox = $('[data-key-of="' + id + '"]'), note = keyBox.parentNode.querySelector('.note');
+        var bad = tryProblem(box.value, box.getAttribute('aria-label'), tryTopic(0, keyBox.textContent));
+        if (bad) { if (!note) { note = document.createElement('div'); note.className = 'note'; keyBox.parentNode.insertBefore(note, keyBox); } note.innerHTML = tryHelp(bad, box.getAttribute('aria-label'), n, (keyBox.textContent.match(/pp?\. ?(\d+)/) || [])[1]); keyBox.hidden = true; box.focus(); return; }
+        if (note) note.innerHTML = '';
         $('[data-key-of="' + id + '"]').hidden = false;
         if (onShow) onShow();
       };

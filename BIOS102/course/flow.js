@@ -51,12 +51,12 @@
     function checked(x, key) {
       var L = S.look[key], open = L && L.open, sure = S.sure[key];
       var h = '<p class="q">' + esc(x.q) + '</p><textarea data-ans aria-label="Your answer" placeholder="Write it in your own words first."' + (open ? ' readonly' : '') + '>' + esc(S.ans[key] || '') + '</textarea>';
-      if (!L || sure === undefined) return h + '<p>How sure are you? Your answer is checked next.</p>' + choices(SURE, 'data-conf') + '<p class="hint say" role="status"></p>';
+      if (!L || sure === undefined) return h + '<p>How sure are you? Your answer is checked next.</p>' + choices(SURE, 'data-conf') + '<div class="hint say" role="status"></div>';
       var r = read(x, L.text);
       h += '<div class="key" role="status"><p><b>What the checker found in your words</b></p><ul>' + x.check.map(function (c, k) {
         return '<li>' + (r.has[k] ? '✓ ' + esc(c[0]) : '○ ' + esc(c[0]) + (open ? ' (not found)' : '. <b>Hint:</b> ' + esc(c[2]))) + '</li>';
       }).join('') + r.traps.map(function (t) { return '<li>⚠ ' + esc(t[1]) + '</li>'; }).join('') + '</ul></div>';
-      if (!open) return h + '<p>Change or add to your answer, then check it again.</p><p><button type="button" class="go" data-recheck>Check again</button> <button type="button" data-reveal>Show me the answer</button></p><p class="hint say" role="status"></p>';
+      if (!open) return h + '<p>Change or add to your answer, then check it again.</p><p><button type="button" class="go" data-recheck>Check again</button> <button type="button" data-reveal>Show me the answer</button></p><div class="hint say" role="status"></div>';
       var had = S.had[key];
       var say = L.first ? (sure === 2 ? 'You were sure, and your words had it.' : 'Your words had it. You knew more than you thought.')
         : had ? 'You got there after ' + (L.n > 1 ? 'a hint' : 'comparing') + '. ' + (sure === 2 ? 'You were sure at first, so this is one to remember.' : 'It comes back in Review.')
@@ -77,13 +77,13 @@
       }
       if (x.type === 'act') return quote(x.say, x.page) + (x.list ? '<ul class="tick">' + x.list.map(function (t, k) { return '<li><label><input type="checkbox" data-have="' + k + '"' + (S.tick[key + '.' + k] ? ' checked' : '') + '>' + esc(t) + '</label></li>'; }).join('') + '</ul>' : '') + '<p><button type="button" class="go" data-did>' + esc(x.btn || 'Done') + '</button></p>';
       if (x.type === 'draw') {
-        if (!S.cmp[key]) return quote(x.say, x.page) + '<div id="drawhost"></div><p><button type="button" class="go" data-compare>My sketch is labeled: compare it</button></p><p class="hint say" role="status"></p>';
+        if (!S.cmp[key]) return quote(x.say, x.page) + '<div id="drawhost"></div><p><button type="button" class="go" data-compare>My sketch is labeled: compare it</button></p><div class="hint say" role="status"></div>';
         return quote(x.say, x.page) + '<div id="drawhost"></div><p class="q">Now compare. Find each labeled part on the picture and on your drawing.</p>' + (o.pictures ? o.pictures() : '') + '<p>Fix your drawing if you need to. Say out loud what tells this apart from the thing you might mix it up with.</p><p>How is your drawing now?</p>' + choices(['It matched', 'I fixed it', 'Something still differs'], 'data-drawn', S.ans[key]);
       }
       if (x.type === 'ask') {
         var sure = S.sure[key], h = (x.page ? '<blockquote class="manual">' + esc(x.q) + '</blockquote><p class="mpage">Lab manual p. ' + x.page + '</p>' : '<p class="q">' + esc(x.q) + '</p>') + '<textarea data-ans aria-label="Your answer" placeholder="Write it in your own words first."' + (sure === undefined ? '' : ' readonly') + '>' + esc(S.ans[key] || '') + '</textarea>';
-        if (!x.key) { var led = guideFor(x.q); return h + (led ? led.open + '<p class="hint">' + led.check + ' Saved in My Sheet.</p>' : '<p class="hint">' + esc(x.note || 'Saved in My Sheet.') + '</p>') + '<p><button type="button" class="go" data-save>Save and go on</button></p><p class="hint say" role="status"></p>'; }
-        if (sure === undefined) return h + '<p>How sure are you?</p>' + choices(SURE, 'data-conf') + '<p class="hint say" role="status"></p>';
+        if (!x.key) { var led = guideFor(x.q); return h + (led ? led.open + '<p class="hint">' + led.check + ' Saved in My Sheet.</p>' : '<p class="hint">' + esc(x.note || 'Saved in My Sheet.') + '</p>') + '<p><button type="button" class="go" data-save>Save and go on</button></p><div class="hint say" role="status"></div>'; }
+        if (sure === undefined) return h + '<p>How sure are you?</p>' + choices(SURE, 'data-conf') + '<div class="hint say" role="status"></div>';
         h += '<div class="key"><p class="mpage">' + esc(x.keyFrom || 'Compare') + '</p>' + [].concat(x.key).map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + '</div>';
         if (x.open) return h + '<p><button type="button" class="go" data-did>Next</button></p>';
         var had = S.had[key];
@@ -157,7 +157,8 @@
       if (x.type === 'chi') o.chi(q('#chihost'));
       each('[data-cell]', function (c) { c.oninput = function () { S.ans[c.dataset.cell] = c.value; o.save(); }; });
       if (q('[data-save]')) q('[data-save]').onclick = function () {
-        if (!String(S.ans[key] || '').trim()) { q('.say').textContent = 'Write something first, or use the Skip button.'; q('[data-ans]').focus(); return; }
+        var bad = tryProblem(S.ans[key], x.q, tryTopic(0, x.q));
+        if (bad) { q('.say').innerHTML = tryHelp(bad, x.q, (parseInt(new URLSearchParams(location.search).get('w'), 10) || 1), (x.page || (String(x.keyFrom || '').match(/p\. (\d+)/) || [])[1]), true); q('[data-ans]').focus(); return; }
         pass();
       };
       q('[data-fback]').onclick = function () { go(at - 1); };
@@ -172,7 +173,8 @@
       if (q('[data-ans]')) q('[data-ans]').oninput = function () { S.ans[key] = this.value; o.save(); };
       each('[data-conf]', function (b) {
         b.onclick = function () {
-          if (!String(S.ans[key] || '').trim()) { step.querySelector('.say').textContent = 'Write your try first. A wrong try still helps.'; q('[data-ans]').focus(); return; }
+          var bad = tryProblem(S.ans[key], x.q, tryTopic(0, [].concat(x.key || []).join(' ')));
+          if (bad) { step.querySelector('.say').innerHTML = tryHelp(bad, x.q, (parseInt(new URLSearchParams(location.search).get('w'), 10) || 1), (x.page || (String(x.keyFrom || '').match(/p\. (\d+)/) || [])[1]), true); q('[data-ans]').focus(); return; }
           S.sure[key] = +b.dataset.conf; if (x.check) look(x, key); o.save(); show();
         };
       });
