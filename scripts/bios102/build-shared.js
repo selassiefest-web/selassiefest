@@ -19,7 +19,7 @@ const PAGES = {
   ]],
   instructor: ['Instructor pages', 'For course instructors. These pages check your account on the server: a student account cannot read the class records or make changes.', [
     ['Class and grades', [['Class list', 'grades.html#manage'], ['Insights', 'grades.html#insights'], ['Students', 'grades.html#people'], ['Gradebook', 'grades.html#book'], ['Enter scores', 'grades.html#enter'], ['Final lab scores', 'grades.html#final'], ['Video quiz results', 'grades.html#quiz']]],
-    ['Open access', [['Class codes', 'class-code.html'], ['Check receipts', 'receipt-check.html']]],
+    ['Open access', [['Class codes', 'class-code.html']]],
     ['In lab', [['Coach queue', 'coach.html'], ['Write-ups', 'writeups.html'], ['Live slides', 'live.html']]],
     ['Exam 1', [['Mock exam and who can take it', 'mock-exam.html'], ['Study sessions', 'study-guide.html']]]
   ]],

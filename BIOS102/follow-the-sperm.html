@@ -525,76 +525,21 @@ var FS = (function () {
   ];
   var root = document.getElementById('quiz'), tally = document.getElementById('tally');
   var score = 0, answered = 0;
-  var ACTIVITY = 'follow-the-sperm', RECEIPT_BTN = 'btn';
   var anon = !FS.signedIn;
-  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-
-  /* ---------- Receipt: a .txt file the student uploads to Canvas. Saved here, because only two can be made. ---------- */
-  var receiptBusy = false, receiptSaid = '';
-  function receiptStore() { return 'bios102anon.receipt.' + ACTIVITY; }
-  function savedReceipt() {
-    var r = null, a = window.Anon && Anon.info();
-    try { r = JSON.parse(localStorage.getItem(receiptStore()) || 'null'); } catch (e) {}
-    return r && r.text && (!a || a.account === r.account) ? r : null;
-  }
-  function download(name, text) {
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' })); a.download = name;
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
-  }
-  function makeReceipt(keys, lines) {
-    var issue = function () { return Anon.rpc('bios102_receipt_issue', { p_activity: ACTIVITY }); };
-    return issue().catch(function (e) {
-      if (!/answer every question/.test(e.message)) throw e;
-      // answered under an earlier code: open each key under this one, then ask again
-      return Promise.all(keys.map(function (k) { return Anon.rpc('bios102_open_key', { p_id: k.split('~')[1], p_answer: 'answered' }); })).then(issue);
-    }).then(function (r) {
-      var text = ['BIOS102 receipt. Upload this file to Canvas. Do not edit it.', '', 'Receipt: ' + r.receipt_id, 'Activity: ' + r.activity, 'Term: ' + r.term, 'Issued: ' + r.issued_on, 'Copy: ' + r.number + ' of 2', '',
-        'Reported by this device (the receipt number does not check these lines):'].concat(lines).join('\r\n') + '\r\n';
-      var saved = { account: (Anon.info() || {}).account, id: r.receipt_id, text: text };
-      try { localStorage.setItem(receiptStore(), JSON.stringify(saved)); } catch (e) {}
-      return saved;
-    });
-  }
-  function receiptHTML() {
-    var r = savedReceipt();
-    return '<p><button type="button" class="' + RECEIPT_BTN + '" data-receipt>Download my receipt (.txt)</button></p>' +
-      (r ? '<p>Receipt <b>' + r.id + '</b> is saved on this device. Upload the file to Canvas.</p>' : '<p>Upload the file to Canvas. That is how your instructor knows you finished.</p>') +
-      '<p role="status" data-receipt-say>' + esc(receiptSaid) + '</p>';
-  }
-  function wireReceipt(keys, lines, redraw) {
-    document.addEventListener('click', function (e) {
-      var b = e.target.closest('[data-receipt]'); if (!b || receiptBusy) return;
-      var say = function (t) { receiptSaid = t; var el = document.querySelector('[data-receipt-say]'); if (el) el.textContent = t; };
-      var have = savedReceipt(), file = 'bios102-' + ACTIVITY + '-receipt.txt';
-      if (have) { download(file, have.text); say('Downloaded.'); return; }
-      if (!Anon.token()) { redraw(); return; }
-      receiptBusy = true; say('Making your receipt…');
-      makeReceipt(keys, lines()).then(function (r) { receiptBusy = false; download(file, r.text); receiptSaid = 'Downloaded.'; redraw(); }, function (err) {
-        receiptBusy = false; say(err.message.charAt(0).toUpperCase() + err.message.slice(1));
-        if (err.needCode) redraw();
-      });
-    });
-  }
-  var receiptBox = document.createElement('div'); receiptBox.className = 'explain'; receiptBox.hidden = true;
-  tally.parentNode.appendChild(receiptBox);
+  var doneBox = document.createElement('div'); doneBox.className = 'explain'; doneBox.hidden = true;
+  tally.parentNode.appendChild(doneBox);
   function finished() { return Object.keys(FS.state().quiz).length === qs.length; }
-  function showReceipt() {
+  function showDone() {
     if (!anon) return;
-    receiptBox.hidden = !(finished() || savedReceipt());
-    receiptBox.innerHTML = receiptBox.hidden ? '' : '<p><b>Quick check done.</b></p>' + receiptHTML();
+    doneBox.hidden = !finished();
+    doneBox.innerHTML = doneBox.hidden ? '' : '<p><b>Quick check done.</b> Be ready to talk about it in lab. There is nothing to hand in.</p>';
   }
   function gate() {
     root.innerHTML = '<p>The quick check is graded. Get a code to answer it. Everything above works without one.</p><p><a class="btn" style="display:inline-block;text-decoration:none;background:var(--ink);color:var(--bg);border-radius:8px;padding:9px 16px;font-weight:600" href="/BIOS102/code.html?back=/BIOS102/follow-the-sperm.html">Get a code</a></p>';
     tally.textContent = '';
-    showReceipt();
+    showDone();
   }
   if (anon) {
-    wireReceipt(qs.map(function (q) { return q.key; }), function () {
-      var S = FS.state(), right = Object.keys(S.quiz).reduce(function (a, k) { return a + S.quiz[k]; }, 0);
-      return ['Quick check answered: ' + qs.length + ' of ' + qs.length, 'Correct on the first try: ' + right + ' of ' + qs.length];
-    }, showReceipt);
     if (!Anon.token()) { gate(); return; }
   }
   qs.forEach(function (item, qi) {
@@ -630,7 +575,7 @@ var FS = (function () {
       fb.textContent = K.f;
       btns.forEach(function (x) { x.disabled = true; });
       tally.textContent = answered + ' of ' + qs.length + ' answered, ' + score + ' correct on the first try.';
-      showReceipt();
+      showDone();
     }
     // answered earlier on this device: show it as done again
     if (anon && qi in FS.state().quiz) {
@@ -639,7 +584,7 @@ var FS = (function () {
     }
     root.appendChild(box);
   });
-  showReceipt();
+  showDone();
 })();
 </script>
 <script src="/BIOS102/search/button.js"></script>

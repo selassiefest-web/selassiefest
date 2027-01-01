@@ -269,7 +269,6 @@
   var session = BIOS.getSession();
   if (session && !session.sessionToken) session = null;
   if (session) { if (!BIOS.requireSession()) return; BIOS.mountTopbar(session); }
-  var ACTIVITY = 'cnidaria-video-quiz', RECEIPT_BTN = 'cb play';
   function locked() { return !session && !Anon.token(); }
 
   var VIDEO_SRC = 'https://xdjbgcqaynnzykrglgnf.supabase.co/storage/v1/object/public/site-videos/BIOS102/media/cnidarians.mp4';
@@ -769,9 +768,9 @@
     $('meter').style.width = (ans / n * 100) + '%';
     $('stat').innerHTML = 'Answered <b>' + ans + '/' + n + '</b> &middot; correct <b>' + ok + '</b> &middot; first try <b>' + first + '</b>';
     if (!session) {
-      $('lab7').innerHTML = (S.completedAt && !locked()) || savedReceipt()
-        ? '<div class="done-box" style="margin:0 0 16px"><b>Finished.</b> For your <b>3 Lab 7 participation points</b>:' + receiptHTML() + '</div>'
-        : '<div class="done-box" style="margin:0 0 16px;background:var(--amber-soft);border-color:var(--amber)">Answer all ' + n + ' questions, then download your receipt for your <b>3 Lab 7 participation points</b>. You have done <b>' + ans + ' of ' + n + '</b>.</div>';
+      $('lab7').innerHTML = S.completedAt && !locked()
+        ? '<div class="done-box" style="margin:0 0 16px"><b>Finished.</b> Be ready to talk about it in lab for your <b>3 Lab 7 participation points</b>. There is nothing to hand in.</div>'
+        : '<div class="done-box" style="margin:0 0 16px;background:var(--amber-soft);border-color:var(--amber)">Answer all ' + n + ' questions, then be ready to talk about it in lab for your <b>3 Lab 7 participation points</b>. You have done <b>' + ans + ' of ' + n + '</b>.</div>';
     } else $('lab7').innerHTML = S.completedAt
       ? '<div class="done-box" style="margin:0 0 16px"><b>Finished</b> on ' + new Date(S.completedAt).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + '. This earns your <b>3 Lab 7 participation points</b>, and starting over will not take it away.</div>'
       : '<div class="done-box" style="margin:0 0 16px;background:var(--amber-soft);border-color:var(--amber)">Answer all ' + n + ' questions to earn your <b>3 Lab 7 participation points</b>. You have done <b>' + ans + ' of ' + n + '</b>.</div>';
@@ -859,61 +858,6 @@
     if (S.pos > 5 && V.readyState >= 1 && V.currentTime < 2 && S.pos < dur() - 5) { V.currentTime = S.pos; say('Picked up where you left off on another device (' + fmt(S.pos) + ').'); }
   }
 
-
-  /* ---------- Receipt: a .txt file the student uploads to Canvas. Saved here, because only two can be made. ---------- */
-  var receiptBusy = false, receiptSaid = '';
-  function receiptStore() { return 'bios102anon.receipt.' + ACTIVITY; }
-  function savedReceipt() {
-    var r = null, a = window.Anon && Anon.info();
-    try { r = JSON.parse(localStorage.getItem(receiptStore()) || 'null'); } catch (e) {}
-    return r && r.text && (!a || a.account === r.account) ? r : null;
-  }
-  function download(name, text) {
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' })); a.download = name;
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
-  }
-  function makeReceipt(keys, lines) {
-    var issue = function () { return Anon.rpc('bios102_receipt_issue', { p_activity: ACTIVITY }); };
-    return issue().catch(function (e) {
-      if (!/answer every question/.test(e.message)) throw e;
-      // answered under an earlier code: open each key under this one, then ask again
-      return Promise.all(keys.map(function (k) { return Anon.rpc('bios102_open_key', { p_id: k.split('~')[1], p_answer: 'answered' }); })).then(issue);
-    }).then(function (r) {
-      var text = ['BIOS102 receipt. Upload this file to Canvas. Do not edit it.', '', 'Receipt: ' + r.receipt_id, 'Activity: ' + r.activity, 'Term: ' + r.term, 'Issued: ' + r.issued_on, 'Copy: ' + r.number + ' of 2', '',
-        'Reported by this device (the receipt number does not check these lines):'].concat(lines).join('\r\n') + '\r\n';
-      var saved = { account: (Anon.info() || {}).account, id: r.receipt_id, text: text };
-      try { localStorage.setItem(receiptStore(), JSON.stringify(saved)); } catch (e) {}
-      return saved;
-    });
-  }
-  function receiptHTML() {
-    var r = savedReceipt();
-    return '<p><button type="button" class="' + RECEIPT_BTN + '" data-receipt>Download my receipt (.txt)</button></p>' +
-      (r ? '<p>Receipt <b>' + r.id + '</b> is saved on this device. Upload the file to Canvas.</p>' : '<p>Upload the file to Canvas. That is how your instructor knows you finished.</p>') +
-      '<p role="status" data-receipt-say>' + esc(receiptSaid) + '</p>';
-  }
-  function wireReceipt(keys, lines, redraw) {
-    document.addEventListener('click', function (e) {
-      var b = e.target.closest('[data-receipt]'); if (!b || receiptBusy) return;
-      var say = function (t) { receiptSaid = t; var el = document.querySelector('[data-receipt-say]'); if (el) el.textContent = t; };
-      var have = savedReceipt(), file = 'bios102-' + ACTIVITY + '-receipt.txt';
-      if (have) { download(file, have.text); say('Downloaded.'); return; }
-      if (!Anon.token()) { redraw(); return; }
-      receiptBusy = true; say('Making your receipt…');
-      makeReceipt(keys, lines()).then(function (r) { receiptBusy = false; download(file, r.text); receiptSaid = 'Downloaded.'; redraw(); }, function (err) {
-        receiptBusy = false; say(err.message.charAt(0).toUpperCase() + err.message.slice(1));
-        if (err.needCode) redraw();
-      });
-    });
-  }
-  function receiptLines() {
-    var ok = 0, first = 0;
-    Q.forEach(function (q) { var a = S.answers[q.id]; if (a && a.ok) { ok++; if (a.tries === 1) first++; } });
-    return ['Finished: ' + new Date(S.completedAt || Date.now()).toLocaleString(), 'Correct now: ' + ok + ' of ' + Q.length, 'Correct on the first try: ' + first + ' of ' + Q.length];
-  }
-  if (!session) wireReceipt(Q.map(function (q) { return q.key; }), receiptLines, renderAll);
 
   /* ---------- Boot ---------- */
   quiet = 1;
