@@ -185,7 +185,7 @@
       var mine = store(n).val['c' + i] || {}, no = c > t[2], counts = v.join();
       if (mine.v !== counts) mine = { v: counts }; // a corrected count is a new problem: ask again
       if (mine.x === undefined || mine.x === '' || mine.no === undefined) {
-        out.innerHTML = 'Work it out: find the expected number, then χ².<br><label>My χ² <input type="number" step="0.01" min="0" data-chi="' + i + '" value="' + esc(mine.x || '') + '"></label> Compare with ' + t[2] + ', then: <button type="button" data-chino="1">Reject the null</button> <button type="button" data-chino="0">Keep the null</button><br><span class="say" role="status"></span>';
+        out.innerHTML = 'Work it out: find the expected number, then χ².<br><label>My χ² <input type="number" step="0.01" min="0" data-chi="' + i + '" value="' + esc(mine.x || '') + '"></label> Compare with ' + t[2] + ', then: <button type="button" data-chino="1">Reject the null</button> <button type="button" data-chino="0">Fail to reject the null</button><br><span class="say" role="status"></span>';
         var box = out.querySelector('[data-chi]');
         box.oninput = function () { mine.x = box.value; store(n).val['c' + i] = mine; save(n); };
         [].forEach.call(out.querySelectorAll('[data-chino]'), function (b) {
@@ -196,7 +196,7 @@
         });
         return;
       }
-      out.innerHTML = (Math.abs(+mine.x - c) < 0.05 && !mine.no === !no ? '<b>Yours matches.</b> ' : '<b>Check yours.</b> You had χ² = ' + esc(mine.x) + ' and chose to ' + (mine.no ? 'reject' : 'keep') + ' the null. ') + 'Expected ' + +e.toFixed(2) + ' each. χ² = <b>' + c.toFixed(2) + '</b>. ' + (no ? 'Greater than ' + t[2] + ': reject the null hypothesis.' : 'Not greater than ' + t[2] + ': keep the null hypothesis.');
+      out.innerHTML = (Math.abs(+mine.x - c) < 0.05 && !mine.no === !no ? '<b>Yours matches.</b> ' : '<b>Check yours.</b> You had χ² = ' + esc(mine.x) + ' and chose to ' + (mine.no ? 'reject' : 'fail to reject') + ' the null. ') + 'Expected ' + +e.toFixed(2) + ' each. χ² = <b>' + c.toFixed(2) + '</b>. ' + (no ? 'Greater than ' + t[2] + ': reject the null hypothesis.' : 'Not greater than ' + t[2] + ': fail to reject the null hypothesis.');
     });
   }
   function drawn(code) { var x = store(n).st[code]; return !!(x && ((x.pad && x.pad.items && x.pad.items.length) || (x.paper && x.paper.on))); }
@@ -526,7 +526,7 @@
     if (W.table) data.push({ head: W.table.title, table: [['Light'].concat(W.table.cols)].concat(W.table.rows.map(function (r, i) { return [r].concat(W.table.cols.map(function (c, j) { return val(S.val, 't' + i + '-' + j); })); })) });
     (W.chi || []).forEach(function (t, i) {
       var counts = t[1].map(function (name, j) { return name + ': ' + (val(S.val, 'x' + i + '-' + j) || '(empty)'); }), mine = S.val['c' + i] || {};
-      if (t[1].some(function (name, j) { return val(S.val, 'x' + i + '-' + j); })) data.push({ head: 'Chi-square: ' + t[0], lines: counts.concat(mine.x ? ['My χ²: ' + mine.x + (mine.no === undefined ? '' : mine.no ? ', reject the null' : ', keep the null')] : []) });
+      if (t[1].some(function (name, j) { return val(S.val, 'x' + i + '-' + j); })) data.push({ head: 'Chi-square: ' + t[0], lines: counts.concat(mine.x ? ['My χ²: ' + mine.x + (mine.no === undefined ? '' : mine.no ? ', reject the null' : ', fail to reject the null')] : []) });
     });
     W.stations.forEach(function (s) {
       var box = document.createElement('div');

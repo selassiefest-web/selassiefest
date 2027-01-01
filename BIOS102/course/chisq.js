@@ -104,11 +104,42 @@
         '<div class="tut"><p><b>Try a new one.</b> ' + esc(ex[0]) + ' What is df?</p><p class="wpick">' + [1, 2, 3, 4].map(function (d) { return '<button type="button" data-qdf="' + d + '">' + d + '</button>'; }).join('') + '</p><p role="status">' + esc(g.said) + '</p><p><button type="button" data-qnew>New example</button></p></div>';
     }
 
+    // class data, as on the Pilobolus sheet: each group saves its counts, everyone sees all groups and the totals.
+    // Shows only when the account answers; the boxes below always work by hand.
+    function session() { try { return JSON.parse(localStorage.getItem('bios102_session') || 'null'); } catch (e) { return null; } }
+    function pooled(s, note) {
+      var box = el.querySelector('[data-pool]'), who = session();
+      if (!box || !who || !who.sessionToken) return;
+      if (!window.sfSupabase) { if (document.readyState !== 'complete') window.addEventListener('load', function () { pooled(s, note); }, { once: true }); return; }
+      window.sfSupabase.bios102Rpc('bios102_load_isopods', { p_session: who.sessionToken }).then(function (all) {
+        if (!box.isConnected || !Array.isArray(all)) return;
+        var rows = all.filter(function (d) { return d.test === s.id; }), mine = +localStorage.getItem('bios102_pilobolus_group') || 0;
+        var my = rows.filter(function (d) { return d.group_number === mine; })[0];
+        var sum = s.cats.map(function (c, j) { return rows.reduce(function (a, d) { return a + +d.counts[j]; }, 0); });
+        box.innerHTML = '<div class="tut"><p><b>1. Your group saves its counts.</b> The whole class sees them.</p><label class="line"><span>My group</span><select data-group><option value="">Choose</option>' + [1, 2, 3, 4, 5, 6].map(function (g) { return '<option' + (g === mine ? ' selected' : '') + '>' + g + '</option>'; }).join('') + '</select></label>' +
+          s.cats.map(function (c, j) { return '<label class="line"><span>' + esc(c) + '</span><input type="text" inputmode="numeric" autocomplete="off" data-mine="' + j + '" value="' + (my ? +my.counts[j] : '') + '"></label>'; }).join('') +
+          '<p><button type="button" class="go" data-share>Save my group\'s counts</button></p><p role="status" data-note>' + esc(note || '') + '</p></div>' +
+          '<div class="tut"><p><b>2. Class data</b> (' + rows.length + ' of 6 groups in)</p><div class="tblwrap"><table class="chitable"><tr><th>Group</th>' + s.cats.map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('') + '</tr>' +
+          rows.map(function (d) { return '<tr><th>' + d.group_number + '<small>' + esc(d.updated_by_name || '') + '</small></th>' + d.counts.map(function (v) { return '<td>' + +v + '</td>'; }).join('') + '</tr>'; }).join('') +
+          '<tr><th>Class total</th>' + sum.map(function (v) { return '<td><b>' + v + '</b></td>'; }).join('') + '</tr></table></div><p><button type="button" data-reload>Refresh</button> ' + (rows.length ? '<button type="button" class="go" data-use>Use the class totals</button>' : '') + '</p></div>';
+        box.querySelector('[data-reload]').onclick = function () { pooled(s); };
+        box.querySelector('[data-group]').onchange = function () { localStorage.setItem('bios102_pilobolus_group', this.value); pooled(s); };
+        if (box.querySelector('[data-use]')) box.querySelector('[data-use]').onclick = function () { sum.forEach(function (v, j) { val['x' + s.id + '-' + j] = String(v); }); o.save(); show(); el.querySelector('.say').textContent = 'Class totals are in the boxes. Tap Save my counts.'; };
+        box.querySelector('[data-share]').onclick = function () {
+          var g = +box.querySelector('[data-group]').value, v = [].map.call(box.querySelectorAll('[data-mine]'), function (e) { return e.value.trim(); });
+          var tell = function (t) { box.querySelector('[data-note]').textContent = t; };
+          if (!g) return tell('Choose your group first.');
+          if (!v.every(function (x) { return /^\d{1,3}$/.test(x); })) return tell('Type a whole number in every box (0 is fine).');
+          window.sfSupabase.bios102Rpc('bios102_save_isopods', { p_session: who.sessionToken, p_group_number: g, p_test: s.id, p_counts: v.map(Number) }).then(function () { pooled(s, 'Saved for group ' + g + '.'); }, function () { tell('Not saved. Check your connection and sign-in.'); });
+        };
+      }, function () { /* no class table or no connection: type the totals by hand */ });
+    }
+
     function body(s, S, x) {
       var done = S.d[x.id];
       if (x.id === 'read') {
         return tip(['<b>Read the whole question before you write anything.</b>']) + '<blockquote class="manual">' + esc(ASKED[s.id]) + '</blockquote>' +
-          tip(['As you read, find three things:', '<b>1. The choices:</b> they become the rows of your table.', '<b>2. What was counted:</b> those are your observed numbers.', '<b>3. What you must decide:</b> reject or accept the null hypothesis.']) +
+          tip(['As you read, find three things:', '<b>1. The choices:</b> they become the rows of your table.', '<b>2. What was counted:</b> those are your observed numbers.', '<b>3. What you must decide:</b> reject, or fail to reject, the null hypothesis.']) +
           (done ? '' : '<p><button type="button" class="go" data-read>I read all of it</button></p>');
       }
       if (x.id === 'setup') {
@@ -125,7 +156,7 @@
       if (x.id === 'counts') {
         var how = tip(s.fixed ? ['<b>O = observed.</b> These are the real counts. Nothing is calculated yet.'] : ['<b>O = observed.</b> The real counts. Nothing is calculated yet.', 'Use the <b>class data</b>: add every group\'s isopods in the same chamber, then type that number here.']);
         if (s.fixed) return how + '<p class="q">Observed (O) is what was counted.</p><ul><li>Small females mated: <b>11</b></li><li>Large females mated: <b>23</b></li></ul>';
-        return how + '<p class="q">Type the class counts you observed.</p>' + s.cats.map(function (c, j) { return '<label class="line"><span>' + esc(c) + '</span><input type="text" inputmode="numeric" autocomplete="off" data-count="' + j + '" value="' + esc(counts(s)[j]) + '"></label>'; }).join('');
+        return how + '<div data-pool></div><p class="q">3. Class totals (your observed numbers).</p>' + s.cats.map(function (c, j) { return '<label class="line"><span>' + esc(c) + '</span><input type="text" inputmode="numeric" autocomplete="off" data-count="' + j + '" value="' + esc(counts(s)[j]) + '"></label>'; }).join('');
       }
       var F = figures(s), w = wants(s, F, x);
       if (w) {
@@ -142,16 +173,17 @@
         return quote('If X² (calculated) is GREATER THAN X² (table), then we can REJECT the null hypothesis. If X² (calculated) is LESS THAN X² (table), then we ACCEPT the null hypothesis.', 130) +
           tip(['<b>Your numbers</b>', 'χ² calculated = <b class="nums">' + F.x2.toFixed(2) + '</b>', 'χ² from the table = <b class="nums">' + F.table.toFixed(2) + '</b>']) +
           '<p class="q">Choose the sign: &lt; (smaller than) or &gt; (bigger than).</p><p class="sign"><b>' + F.x2.toFixed(2) + '</b>' + ['<', '>'].map(function (c, k) { return '<button type="button" data-sign="' + k + '" aria-label="' + (k ? 'is bigger than' : 'is smaller than') + '" aria-pressed="' + (!!(done || S.d['n:decide']) && (k === 1) === F.reject ? 'true' : 'false') + '">' + (k ? '&gt;' : '&lt;') + '</button>'; }).join('') + '<b>' + F.table.toFixed(2) + '</b></p>' +
-          (done || S.d['n:decide'] ? '<p class="q">Your χ² is ' + F.x2.toFixed(2) + '. The table value is ' + F.table.toFixed(2) + '. What do you do with H₀?</p><p class="wpick"><button type="button" data-rej="1" aria-pressed="' + (done && F.reject ? 'true' : 'false') + '">Reject the null</button><button type="button" data-rej="0" aria-pressed="' + (done && !F.reject ? 'true' : 'false') + '">Accept the null</button></p>' : '');
+          tip(['<b>Say it like a statistician</b>', 'χ² &gt; table means p &lt; 0.05: <b>"We reject the null hypothesis."</b> The difference is <b>statistically significant</b>.', 'χ² &lt; table means p &gt; 0.05: <b>"We fail to reject the null hypothesis."</b> It is <b>not statistically significant</b>.', 'Never say <b>"proved"</b>. A test cannot prove a hypothesis.', 'Your lab manual says <b>"accept"</b>. Statisticians say <b>"fail to reject"</b>: no evidence of a difference is not proof there is none.']) +
+          (done || S.d['n:decide'] ? '<p class="q">Your χ² is ' + F.x2.toFixed(2) + '. The table value is ' + F.table.toFixed(2) + '. What do you do with H₀?</p><p class="wpick"><button type="button" data-rej="1" aria-pressed="' + (done && F.reject ? 'true' : 'false') + '">Reject the null</button><button type="button" data-rej="0" aria-pressed="' + (done && !F.reject ? 'true' : 'false') + '">Fail to reject the null</button></p>' : '');
       }
-      var model = F.reject ? 'χ² = ' + F.x2.toFixed(2) + ' is greater than ' + F.table.toFixed(2) + ' (df = ' + F.df + ', p = 0.05), so we reject H₀. The choices differ by more than chance: ' + esc(s.cats[F.O.indexOf(Math.max.apply(null, F.O))]) + ' had the most.'
-        : 'χ² = ' + F.x2.toFixed(2) + ' is not greater than ' + F.table.toFixed(2) + ' (df = ' + F.df + ', p = 0.05), so we accept H₀. The differences can be chance.';
-      return tip(['<b>Your numbers:</b> χ² = ' + F.x2.toFixed(2) + ', table value = ' + F.table.toFixed(2) + ', df = ' + F.df + ', p = 0.05.', '<b>Fill this frame:</b> χ² = ___ is (greater / not greater) than ___ (df = ___, p = ___), so we (reject / accept) H₀.', 'Then say what it means for the ' + (s.fixed ? 'grasshoppers' : 'isopods') + '.']) + '<p class="q">Write your result as one sentence: χ², table value, df, p, what you did with H₀' + (F.reject ? ', and which way the result points' : '') + '.</p><textarea data-said aria-label="Your result sentence"' + (done ? ' readonly' : '') + '>' + esc(S.said || '') + '</textarea>' +
+      var model = F.reject ? 'χ² = ' + F.x2.toFixed(2) + ' is greater than ' + F.table.toFixed(2) + ' (df = ' + F.df + ', p = 0.05), so p &lt; 0.05 and we reject H₀. The difference is statistically significant: ' + esc(s.cats[F.O.indexOf(Math.max.apply(null, F.O))]) + ' had the most.'
+        : 'χ² = ' + F.x2.toFixed(2) + ' is not greater than ' + F.table.toFixed(2) + ' (df = ' + F.df + ', p = 0.05), so p &gt; 0.05 and we fail to reject H₀. The difference is not statistically significant: chance alone could produce it.';
+      return tip(['<b>Your numbers:</b> χ² = ' + F.x2.toFixed(2) + ', table value = ' + F.table.toFixed(2) + ', df = ' + F.df + ', p = 0.05.', '<b>Fill this frame:</b> χ² = ___ is (greater / not greater) than ___ (df = ___, p = ___), so we (reject / fail to reject) H₀.', 'Then say what it means for the ' + (s.fixed ? 'grasshoppers' : 'isopods') + '.']) + '<p class="q">Write your result as one sentence: χ², table value, df, p, what you did with H₀' + (F.reject ? ', and which way the result points' : '') + '.</p><textarea data-said aria-label="Your result sentence"' + (done ? ' readonly' : '') + '>' + esc(S.said || '') + '</textarea>' +
         (done ? '<div class="key" role="status"><p><b>Compare with this one</b></p><p>' + model + '</p></div><p class="hint">' + (s.fixed ? 'Now do it with your class counts.' : 'Saved in My Sheet.') + '</p>' : '');
     }
 
     // one short thing to memorize on each screen
-    var MEMO = { read: 'Read it all first: the choices, the counts, what to decide.', setup: 'Columns, in order: O, E, O − E, (O − E)², (O − E)² ÷ E. Rows: one per choice.', null: 'H₀ = "no difference". Chi-square always tests H₀.', counts: 'O = Observed = what you counted.', total: 'Total = all the O numbers added.', exp: 'E = Total ÷ number of choices.', cat: 'For every choice: subtract, square, divide. (O − E)² ÷ E', sum: 'χ² = ∑ (O − E)² ÷ E', df: 'df = choices − 1', table: 'At p = 0.05: df 1 → 3.84, df 2 → 5.99, df 3 → 7.82.', decide: 'χ² > table: REJECT H₀. χ² < table: ACCEPT H₀. The open side faces the bigger number.', say: 'The moves: read, build the table, plug in, add (χ²), df, table value, compare.' };
+    var MEMO = { read: 'Read it all first: the choices, the counts, what to decide.', setup: 'Columns, in order: O, E, O − E, (O − E)², (O − E)² ÷ E. Rows: one per choice.', null: 'H₀ = "no difference". Chi-square always tests H₀.', counts: 'O = Observed = what you counted.', total: 'Total = all the O numbers added.', exp: 'E = Total ÷ number of choices.', cat: 'For every choice: subtract, square, divide. (O − E)² ÷ E', sum: 'χ² = ∑ (O − E)² ÷ E', df: 'df = choices − 1', table: 'At p = 0.05: df 1 → 3.84, df 2 → 5.99, df 3 → 7.82.', decide: 'χ² > table: reject H₀ (significant). χ² < table: fail to reject H₀ (not significant). Never "proved".', say: 'The moves: read, build the table, plug in, add (χ²), df, table value, compare.' };
     // BIOS101's row (shared/clear-work.js): All steps, Undo, Clear this step, Clear all N steps. Two taps to clear. Undo is never stored.
     var undo = null;
     function keysOf(s) { return ['cw' + s.id, 'c' + s.id].concat(s.fixed ? [] : s.cats.map(function (c, j) { return 'x' + s.id + '-' + j; })); }
@@ -213,6 +245,7 @@
         (S.d.setup && x.id !== 'setup' ? '<p><b>Your table</b></p>' + grid(s, S, x, COLS.length) : '') + '</div>';
       wire(s, S, list, x);
       wireTools(s, S, list, x);
+      if (x.id === 'counts' && !s.fixed) pooled(s);
       if (focus) { var f = el.querySelector(focus); if (f) f.focus(); }
       outer();
     }
@@ -262,7 +295,7 @@
           var F = figures(s), no = +b.dataset.rej;
           if (!!no !== F.reject) return say('Look again: is ' + F.x2.toFixed(2) + ' greater than ' + F.table.toFixed(2) + '?');
           if (!s.fixed) val['c' + s.id] = { v: counts(s).join(), x: F.x2.toFixed(2), no: no };
-          pass(F.reject ? 'Reject H₀.' : 'Accept H₀.');
+          pass(F.reject ? 'We reject H₀.' : 'We fail to reject H₀.');
         };
       });
       each('[data-count]', function (c) { c.oninput = function () { val['x' + s.id + '-' + c.dataset.count] = c.value.trim(); o.save(); }; });
@@ -294,6 +327,9 @@
         }
         if (x.id === 'say') {
           if (String(S.said || '').trim().split(/\s+/).length < 6) return say('Write a whole sentence first, in your own words.');
+          var words = String(S.said).toLowerCase();
+          if (/\bprov(e|ed|es|en)\b/.test(words)) return say('Take out "prove". A test can give evidence, never proof.');
+          if (/\baccept/.test(words)) return say('Say "fail to reject" in place of "accept".');
           S.d.say = 1; o.save(); return show('[data-next]');
         }
         var F = figures(s), w = wants(s, F, x), typed = [].slice.call(el.querySelectorAll('[data-n]'));
