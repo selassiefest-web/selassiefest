@@ -139,10 +139,10 @@ window.PRELAB1 = (function () {
         ['The loop', list(['Observe something and ask a question about it.', 'Propose a hypothesis: a possible explanation that could be shown wrong.', 'Predict: if the hypothesis is right, what should you see?', 'Test it. Change one thing, measure another, keep the rest the same.', 'Compare the results with the prediction. Support, reject or revise, and test again.'])]
       ],
       asks: [
-        ['m1', 'What makes a hypothesis scientific?', '~c04b3a625e'],
-        ['m2', 'You grow Pilobolus under red light and under blue light. Which is the independent variable, and which is the dependent variable?', '~933d3d697a'],
-        ['m3', 'What is a control for?', '~7dfeee0f39'],
-        ['m4', 'Your results match your prediction. Is the hypothesis proven?', '~17bfd42bb9']
+        ['m1', 'How can you tell whether a hypothesis is scientific?', '~fc523069a1'],
+        ['m2b', 'In lab, you grow Pilobolus in two dishes. One dish stays under constant light. The other is wrapped in foil, so it gets no light. What is the independent variable? What is the dependent variable?', '~fb3bceb715~36'],
+        ['m3', 'In the Pilobolus experiment, the dish under constant light is the control. Why does the experiment need a control?', '~52b74f8f25~36'],
+        ['m4', 'Your Pilobolus results match your prediction. Does this prove your hypothesis? Explain.', '~f0226715a3']
       ] },
     { key: 'preTrees', at: 'trees', label: 'Trees', title: 'Tree Thinking', parts: TREES,
       lead: 'Predict, answer, say how sure you are. From Novick, Catley and Schreiber, <i>An Introduction to Tree Thinking</i> (2012): read your course copy too.',

@@ -20,10 +20,10 @@
     var S = read('bios102v2.map', {});
     var name = function (n) { return 'Week ' + n + ': ' + WEEKS[n - 1].short; };
     var lit = LINKS.filter(function (l, i) { return S[i] && S[i].lit; }).length;
-    page('My Biology Map', 'A link lights up after you explain why, from memory. <b>' + lit + ' of ' + LINKS.length + ' lit.</b>', '<div class="tiles">' + LINKS.map(function (l, i) {
+    page('My Biology Map', 'From memory, explain how the two labs are connected. Then compare with the key, and the link lights up. <b>' + lit + ' of ' + LINKS.length + ' lit.</b>', '<div class="tiles">' + LINKS.map(function (l, i) {
       var d = S[i] || {};
       return tile((d.lit ? '✓ ' : '') + '<a href="/BIOS102/lab.html?w=' + l[0] + '">' + esc(name(l[0])) + '</a> ↔ <a href="/BIOS102/lab.html?w=' + l[1] + '">' + esc(name(l[1])) + '</a>',
-        '<textarea data-t="' + i + '" aria-label="How do they belong together?" placeholder="How do they belong together?">' + esc(d.text || '') + '</textarea>' +
+        '<textarea data-t="' + i + '" aria-label="How are these two labs connected?" placeholder="How are these two labs connected?">' + esc(d.text || '') + '</textarea>' +
         (d.lit ? '<p class="key">' + esc(l[2]) + '</p>' : '<p><button type="button" data-light="' + i + '">Compare with the key</button></p>'));
     }).join('') + '</div>');
     all('[data-t]', function (t) { t.oninput = function () { (S[t.dataset.t] = S[t.dataset.t] || {}).text = t.value; write('bios102v2.map', S); }; });

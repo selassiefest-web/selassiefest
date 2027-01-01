@@ -47,7 +47,7 @@
   // a specimen the student has sketched and compared comes back as its picture, without its name
   function photoCards(w) {
     var P = (window.PHOTOS || {})[w] || {};
-    return WEEKS[w - 1].stations.filter(function (s) { return P[s.code]; }).map(function (s) { return { w: w, id: 's.' + s.code, photo: P[s.code], q: 'What is this? Name one feature that tells you.', a: s.name }; });
+    return WEEKS[w - 1].stations.filter(function (s) { return P[s.code]; }).map(function (s) { return { w: w, id: 's.' + s.code, photo: P[s.code], q: 'What is this specimen? Name one feature that helped you identify it.', a: s.name }; });
   }
   // Review mixes the weeks, so look-alikes are not met one lab at a time
   var cards = REVIEW ? mix(WEEKS.reduce(function (a, x) { return a.concat(cardsFor(x.n, 'pre'), cardsFor(x.n, 'post'), benchCards(x.n), photoCards(x.n)); }, []).filter(isDue))
