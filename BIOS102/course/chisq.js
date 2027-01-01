@@ -11,25 +11,6 @@
   function r(v) { return String(+v.toFixed(3)); }
   function num(t) { var s = String(t).trim().replace(/−/g, '-').replace(/,/g, '.').replace(/^\+/, ''); return /^-?(\d+\.?\d*|\.\d+)$/.test(s) ? +s : NaN; }
   function near(t, v, tol) { return Math.abs(num(t) - v) <= tol + 1e-9; }
-  // the Calculate button: + - × ÷, brackets and ² on what the student typed (a minus sign belongs to its number, so -6² is 36)
-  function calc(text) {
-    var t = String(text).replace(/\s+/g, '').replace(/[−–]/g, '-').replace(/[×xX]/g, '*').replace(/÷/g, '/').replace(/²/g, '^2').replace(/,/g, '.'), i = 0;
-    function eat(c) { if (t.charAt(i) === c) { i++; return true; } return false; }
-    function sum() { var v = product(); for (;;) { if (eat('+')) v += product(); else if (eat('-')) v -= product(); else return v; } }
-    function product() { var v = power(); for (;;) { if (eat('*')) v *= power(); else if (eat('/')) v /= power(); else if (t.charAt(i) === '(') v *= power(); else return v; } }
-    function power() { var v = signed(); while (eat('^')) v = Math.pow(v, signed()); return v; }
-    function signed() {
-      if (eat('-')) return -signed();
-      if (eat('+')) return signed();
-      if (eat('(')) { var v = sum(); return eat(')') ? v : NaN; }
-      var m = /^(\d+\.?\d*|\.\d+)/.exec(t.slice(i));
-      if (!m) return NaN;
-      i += m[0].length;
-      return +m[0];
-    }
-    var v = sum();
-    return t && i === t.length && isFinite(v) ? v : NaN;
-  }
   function quote(t, page) { return '<blockquote class="manual">' + esc(t) + '</blockquote><p class="mpage">Lab manual p. ' + page + '</p>'; }
 
   window.ChiSteps = function (el, o) {
@@ -50,8 +31,8 @@
     }
     function figures(s) {
       var O = counts(s).map(Number), total = O.reduce(function (a, b) { return a + b; }, 0), k = O.length, E = total / k;
-      var parts = O.map(function (x) { var d = x - E; return { o: x, d: d, sq: d * d, q: E ? d * d / E : 0 }; });
-      var x2 = parts.reduce(function (a, p) { return a + p.q; }, 0), df = k - 1, table = TABLE[df - 1][1];
+      var e = +r(E), parts = O.map(function (x) { var d = +r(x - e), sq = +r(d * d); return { o: x, d: d, sq: sq, q: e ? +r(sq / e) : 0 }; });
+      var x2 = +r(parts.reduce(function (a, p) { return a + p.q; }, 0)), df = k - 1, table = TABLE[df - 1][1];
       return { O: O, total: total, k: k, E: E, parts: parts, x2: x2, df: df, table: table, reject: x2 > table };
     }
     function steps(s) {
@@ -60,25 +41,33 @@
         .concat([{ id: 'sum', name: 'Add them' }, { id: 'df', name: 'Degrees of freedom' }, { id: 'table', name: 'Table value' }, { id: 'decide', name: 'Decide' }, { id: 'say', name: 'Say it' }]);
     }
 
-    // a number to type: wrong twice, and the working is shown (they still type it)
-    function ask(S, id, label, i) {
-      return '<label class="line"><span>' + esc(label) + '</span><input type="text" autocomplete="off" data-n="' + i + '" value="' + esc((S.typed || {})[id + '.' + i] || '') + '"' + (S.d[id] ? ' readonly' : '') + '></label>';
-    }
-    // what each typed step wants: [label, value, allowed difference, hint, the working]
+    // what each calculation line wants: [label, value, allowed difference, hint, the numbers, the equation, what it means]
     function wants(s, F, x) {
-      var E = r(F.E);
-      if (x.id === 'total') return [['Total observed', F.total, 0, 'Add every observed number.', F.O.join(' + ') + ' = ' + F.total]];
-      if (x.id === 'exp') return [['Expected (E) for each choice', F.E, 0.01, 'If there is no preference, the total is shared equally between the ' + F.k + ' choices.', F.total + ' ÷ ' + F.k + ' = ' + E]];
+      var E = r(F.E), br = function (v) { return v < 0 ? '(' + r(v) + ')' : r(v); };
+      if (x.id === 'total') return [['Total observed', F.total, 0, 'Add every observed number.', F.O.join(' + '), 'Total = ' + s.cats.map(function (c) { return 'O (' + c + ')'; }).join(' + '), 'Add up everything that was counted.']];
+      if (x.id === 'exp') return [['Expected (E) for each choice', +r(F.E), 0.01, 'If there is no preference, the total is shared equally between the ' + F.k + ' choices.', F.total + ' ÷ ' + F.k, 'E = Total ÷ number of choices', 'No difference means every choice gets an equal share. The total is ' + F.total + ' and there are ' + F.k + ' choices.']];
       if (x.j !== undefined) {
         var p = F.parts[x.j];
-        return [['O − E', p.d, 0.02, 'Observed minus expected. Keep the minus sign.', p.o + ' − ' + E + ' = ' + r(p.d)],
-          ['(O − E)²', p.sq, Math.max(0.05, p.sq * 0.01), 'Multiply your O − E by itself. The answer is never negative.', r(p.d) + ' × ' + r(p.d) + ' = ' + r(p.sq)],
-          ['(O − E)² ÷ E', p.q, 0.02, 'Divide the square by the expected number, not the observed.', r(p.sq) + ' ÷ ' + E + ' = ' + r(p.q)]];
+        return [['O − E', p.d, 0.02, 'Observed minus expected. Keep the minus sign.', p.o + ' − ' + E, 'O − E', 'How far the count is from what was expected. Observed is ' + p.o + ', expected is ' + E + '. A minus answer means fewer than expected.'],
+          ['(O − E)²', p.sq, Math.max(0.05, p.sq * 0.01), 'Multiply your O − E by itself. The answer is never negative.', br(p.d) + ' × ' + br(p.d), '(O − E)² = (O − E) × (O − E)', 'Square it: multiply the last answer by itself. Two minus signs make a plus.'],
+          ['(O − E)² ÷ E', p.q, 0.02, 'Divide the square by the expected number, not the observed.', r(p.sq) + ' ÷ ' + E, '(O − E)² ÷ E', 'Divide the square by E. This is this choice\'s share of χ².']];
       }
-      if (x.id === 'sum') return [['χ²', F.x2, 0.05, 'Add the last column, one number from each choice.', F.parts.map(function (p) { return r(p.q); }).join(' + ') + ' = ' + r(F.x2)]];
-      if (x.id === 'df') return [['df', F.df, 0, 'Count the choices (categories), then take away one.', F.k + ' − 1 = ' + F.df]];
+      if (x.id === 'sum') return [['χ²', F.x2, 0.05, 'Add the last column, one number from each choice.', F.parts.map(function (p) { return r(p.q); }).join(' + '), 'χ² = ∑ (O − E)² ÷ E', '∑ means add them all up: one number from each choice.']];
+      if (x.id === 'df') return [['df', F.df, 0, 'Count the choices (categories), then take away one.', F.k + ' − 1', 'df = number of choices − 1', 'The choices are: ' + s.cats.join(', ') + '. That makes ' + F.k + '.']];
       return null;
     }
+    // one block per line of working: what it means, the equation, the numbers, Calculate, the answer. The next line waits for this one.
+    function lines(S, x, w) {
+      var upto = S.d[x.id] ? w.length : S.d['n:' + x.id] || 0;
+      return w.slice(0, upto + 1).map(function (q, i) {
+        var got = i < upto;
+        return '<div class="tut"><p class="why">' + (w.length > 1 ? '<b>Part ' + (i + 1) + ' of ' + w.length + '.</b> ' : '') + esc(q[6]) + '</p><p><span>Equation</span> <b>' + esc(q[5]) + '</b></p><p><span>Your numbers</span> <b class="nums">' + esc(q[4]) + (got ? ' = ' + r(q[1]) : ' = ?') + '</b></p>' +
+          '<label class="line"><span>' + esc(q[0]) + '</span><input type="text" autocomplete="off" data-n="' + i + '" value="' + esc(got ? r(q[1]) : (S.typed || {})[x.id + '.' + i] || '') + '"' + (got ? ' readonly' : '') + '></label>' +
+          (got ? '' : '<p><button type="button" class="go" data-calc="' + i + '">Calculate ' + esc(q[4]) + '</button></p>') + '</div>';
+      }).join('');
+    }
+    // the words for the steps that are not arithmetic
+    function tip(list) { return '<div class="tut">' + list.map(function (t) { return '<p>' + t + '</p>'; }).join('') + '</div>'; }
     function soFar(s, F, S) {
       var rows = s.cats.map(function (c, j) {
         var done = S.d['cat' + j], p = F.parts[j];
@@ -93,33 +82,37 @@
         var opts = [s.what.charAt(0).toUpperCase() + s.what.slice(1) + ': observed and expected do not differ', 'One choice will be picked much more than the others', 'The test will prove our hypothesis'];
         // the right one is not always first on the screen
         var order = [[1, 0, 2], [2, 1, 0], [1, 2, 0], [0, 2, 1]][sets.indexOf(s) % 4];
-        return (s.fixed ? '<p>The manual\'s example: 11 small females and 23 large females mated.</p>' : '') + '<p class="q">Which one is the null hypothesis (H₀)?</p><p class="wpick">' + order.map(function (k) { return '<button type="button" data-null="' + k + '" aria-pressed="' + (done && !k ? 'true' : 'false') + '">' + esc(opts[k]) + '</button>'; }).join('') + '</p>';
+        return (s.fixed ? '<p>The manual\'s example: 11 small females and 23 large females mated.</p>' : '') + tip(['<b>What is it?</b> Chi-square asks: is the difference we saw just chance, or is something causing it?', 'It always tests the <b>null hypothesis (H₀)</b>: the "no difference" statement.', '<b>The whole equation</b> (you will build it one line at a time): <b class="nums">χ² = ∑ (O − E)² ÷ E</b>', '<b>O</b> = observed (what was counted). <b>E</b> = expected (what "no difference" predicts). <b>∑</b> = add them all up.']) + '<p class="q">Which one is the null hypothesis (H₀)?</p><p class="wpick">' + order.map(function (k) { return '<button type="button" data-null="' + k + '" aria-pressed="' + (done && !k ? 'true' : 'false') + '">' + esc(opts[k]) + '</button>'; }).join('') + '</p>';
       }
       if (x.id === 'counts') {
-        if (s.fixed) return '<p class="q">Observed (O) is what was counted.</p><ul><li>Small females mated: <b>11</b></li><li>Large females mated: <b>23</b></li></ul>';
-        return '<p class="q">Type the class counts you observed.</p>' + s.cats.map(function (c, j) { return '<label class="line"><span>' + esc(c) + '</span><input type="text" inputmode="numeric" autocomplete="off" data-count="' + j + '" value="' + esc(counts(s)[j]) + '"></label>'; }).join('');
+        var how = tip(s.fixed ? ['<b>O = observed.</b> These are the real counts. Nothing is calculated yet.'] : ['<b>O = observed.</b> The real counts. Nothing is calculated yet.', 'Use the <b>class data</b>: add every group\'s isopods in the same chamber, then type that number here.']);
+        if (s.fixed) return how + '<p class="q">Observed (O) is what was counted.</p><ul><li>Small females mated: <b>11</b></li><li>Large females mated: <b>23</b></li></ul>';
+        return how + '<p class="q">Type the class counts you observed.</p>' + s.cats.map(function (c, j) { return '<label class="line"><span>' + esc(c) + '</span><input type="text" inputmode="numeric" autocomplete="off" data-count="' + j + '" value="' + esc(counts(s)[j]) + '"></label>'; }).join('');
       }
       var F = figures(s), w = wants(s, F, x);
       if (w) {
         var lead = { total: 'How many isopods were counted in all?', exp: 'If the null hypothesis is true, how many should be in each choice?', sum: 'χ² is the sum (∑) of the last column.', df: 'How many degrees of freedom?' }[x.id] || '<b>' + esc(x.name) + '</b>: observed ' + F.parts[x.j || 0].o + ', expected ' + r(F.E) + '.';
         if (s.fixed && x.id === 'total') lead = 'How many matings were counted in all?';
-        return (x.id === 'df' ? quote('Degrees of freedom can be calculated as the number of categories in the problem minus one.', 130) : '') + '<p class="q">' + lead + '</p>' + w.map(function (q, i) { return ask(S, x.id, q[0], i); }).join('') + (done ? '' : '<p class="hint">Type a number, or the working (like 8+5 or 9÷4) and tap Calculate.' + (x.j !== undefined ? ' Keep 3 decimals.' : '') + '</p>');
+        return (x.id === 'df' ? quote('Degrees of freedom can be calculated as the number of categories in the problem minus one.', 130) : '') + '<p class="q">' + lead + '</p>' + lines(S, x, w);
       }
       if (x.id === 'table') {
-        return '<p class="q">Tap the table value: df = ' + F.df + ', p = 0.05 (5% error).</p><div class="tblwrap"><table><tr><th>df</th><th>10%</th><th>5%</th><th>1%</th><th>0.1%</th></tr>' + TABLE.map(function (row, a) {
+        return tip(['The table value is the line χ² has to beat.', '<b>1.</b> Find the <b>row</b>: df = ' + F.df + '.', '<b>2.</b> Find the <b>column</b>: p = 0.05, which is <b>5%</b> (we accept a 5% chance of being wrong).', '<b>3.</b> Tap where that row and column cross.']) + '<p class="q">Tap the table value: df = ' + F.df + ', p = 0.05 (5% error).</p><div class="tblwrap"><table><tr><th>df</th><th>10%</th><th>5%</th><th>1%</th><th>0.1%</th></tr>' + TABLE.map(function (row, a) {
           return '<tr><th>' + (a + 1) + '</th>' + row.map(function (v, b) { return '<td><button type="button" data-cellv="' + a + '-' + b + '" aria-pressed="' + (done && a === F.df - 1 && b === 1 ? 'true' : 'false') + '">' + v.toFixed(2) + '</button></td>'; }).join('') + '</tr>';
         }).join('') + '</table></div><p class="mpage">Lab manual p. 130 (partial table)</p>';
       }
       if (x.id === 'decide') {
         return quote('If X² (calculated) is GREATER THAN X² (table), then we can REJECT the null hypothesis. If X² (calculated) is LESS THAN X² (table), then we ACCEPT the null hypothesis.', 130) +
+          tip(['<b>Your numbers</b>', 'χ² calculated = <b class="nums">' + F.x2.toFixed(2) + '</b>', 'χ² from the table = <b class="nums">' + F.table.toFixed(2) + '</b>', '<b>Compare:</b> is ' + F.x2.toFixed(2) + ' bigger than ' + F.table.toFixed(2) + '?', (done || S.d['n:decide'] ? '<b class="nums">' + F.x2.toFixed(2) + (F.reject ? ' &gt; ' : ' &lt; ') + F.table.toFixed(2) + '</b>: ' + (F.reject ? 'yes, it is bigger.' : 'no, it is smaller.') : '<button type="button" class="go" data-compare2>Compare ' + F.x2.toFixed(2) + ' with ' + F.table.toFixed(2) + '</button>')]) +
           '<p class="q">Your χ² is ' + F.x2.toFixed(2) + '. The table value is ' + F.table.toFixed(2) + '. What do you do with H₀?</p><p class="wpick"><button type="button" data-rej="1" aria-pressed="' + (done && F.reject ? 'true' : 'false') + '">Reject the null</button><button type="button" data-rej="0" aria-pressed="' + (done && !F.reject ? 'true' : 'false') + '">Accept the null</button></p>';
       }
       var model = F.reject ? 'χ² = ' + F.x2.toFixed(2) + ' is greater than ' + F.table.toFixed(2) + ' (df = ' + F.df + ', p = 0.05), so we reject H₀. The choices differ by more than chance: ' + esc(s.cats[F.O.indexOf(Math.max.apply(null, F.O))]) + ' had the most.'
         : 'χ² = ' + F.x2.toFixed(2) + ' is not greater than ' + F.table.toFixed(2) + ' (df = ' + F.df + ', p = 0.05), so we accept H₀. The differences can be chance.';
-      return '<p class="q">Write your result as one sentence: χ², table value, df, p, what you did with H₀' + (F.reject ? ', and which way the result points' : '') + '.</p><textarea data-said aria-label="Your result sentence"' + (done ? ' readonly' : '') + '>' + esc(S.said || '') + '</textarea>' +
+      return tip(['<b>Your numbers:</b> χ² = ' + F.x2.toFixed(2) + ', table value = ' + F.table.toFixed(2) + ', df = ' + F.df + ', p = 0.05.', '<b>Fill this frame:</b> χ² = ___ is (greater / not greater) than ___ (df = ___, p = ___), so we (reject / accept) H₀.', 'Then say what it means for the ' + (s.fixed ? 'grasshoppers' : 'isopods') + '.']) + '<p class="q">Write your result as one sentence: χ², table value, df, p, what you did with H₀' + (F.reject ? ', and which way the result points' : '') + '.</p><textarea data-said aria-label="Your result sentence"' + (done ? ' readonly' : '') + '>' + esc(S.said || '') + '</textarea>' +
         (done ? '<div class="key" role="status"><p><b>Compare with this one</b></p><p>' + model + '</p></div><p class="hint">' + (s.fixed ? 'Now do it with your class counts.' : 'Saved in My Sheet.') + '</p>' : '');
     }
 
+    // one short thing to memorize on each screen
+    var MEMO = { null: 'H₀ = "no difference". Chi-square always tests H₀.', counts: 'O = Observed = what you counted.', total: 'Total = all the O numbers added.', exp: 'E = Total ÷ number of choices.', cat: 'For every choice: subtract, square, divide. (O − E)² ÷ E', sum: 'χ² = ∑ (O − E)² ÷ E', df: 'df = choices − 1', table: 'At p = 0.05: df 1 → 3.84, df 2 → 5.99, df 3 → 7.82.', decide: 'Bigger than the table: REJECT H₀. Smaller: ACCEPT H₀.', say: 'The 6 moves: 1 expected, 2 (O − E)² ÷ E, 3 add, 4 df, 5 table, 6 compare.' };
     function show(focus) {
       var s = sets[cur], S = state(s), list = steps(s);
       // never past the first step that is not done
@@ -132,9 +125,8 @@
       el.innerHTML = '<div class="chisteps">' +
         '<p class="wpick" role="group" aria-label="Which test">' + sets.map(function (t, k) { var T = val['cw' + t.id]; return '<button type="button" data-set="' + k + '" aria-pressed="' + (k === cur) + '">' + esc(t.tab) + (T && T.d.say ? ' ✓' : '') + '</button>'; }).join('') + '</p>' +
         '<p class="where">' + esc(s.name) + ' · Step ' + (at + 1) + ' of ' + list.length + ': ' + esc(x.name) + '</p><div class="bar" aria-hidden="true">' + list.map(function (y, k) { return '<i class="' + (k === at ? 'now' : S.d[y.id] ? 'did' : '') + '"></i>'; }).join('') + '</div>' +
-        body(s, S, x) + '<div class="say hint" role="status">' + (done && x.id !== 'say' ? '✓ ' + esc(S.ok || 'Done.') : '') + '</div>' +
+        body(s, S, x) + '<p class="memo"><b>Memorize:</b> ' + esc(MEMO[x.j !== undefined ? 'cat' : x.id]) + '</p>' + '<div class="say hint" role="status">' + (done && x.id !== 'say' ? '✓ ' + esc(S.ok || 'Done.') : '') + '</div>' +
         '<p class="line">' + (at ? '<button type="button" data-prev>Back one step</button>' : '') +
-        (needsCheck && wants(s, figures(s), x) ? '<button type="button" class="go" data-calc>Calculate</button>' : '') +
         (needsCheck ? '<button type="button" class="go" data-check>' + esc(checkName) + '</button>' : done && nextName ? '<button type="button" class="go" data-next>' + esc(nextName) + '</button>' : '') + '</p>' +
         (whole(counts(s)) && S.d.counts ? soFar(s, figures(s), S) : '') + '</div>';
       wire(s, S, list, x);
@@ -178,17 +170,16 @@
       each('[data-count]', function (c) { c.oninput = function () { val['x' + s.id + '-' + c.dataset.count] = c.value.trim(); o.save(); }; });
       each('[data-n]', function (c) { c.oninput = function () { (S.typed = S.typed || {})[x.id + '.' + c.dataset.n] = c.value; o.save(); }; });
       if (q('[data-said]')) q('[data-said]').oninput = function () { S.said = this.value; o.save(); };
-      if (q('[data-calc]')) q('[data-calc]').onclick = function () {
-        var did = 0, bad = null;
-        each('[data-n]', function (c) {
-          if (!c.value.trim()) return;
-          var v = calc(c.value);
-          if (isNaN(v)) { bad = bad || c; return; }
-          c.value = r(v); c.oninput(); did++;
-        });
-        if (bad) { bad.focus(); return say('I cannot work that out. Use numbers with + − × ÷ and brackets.'); }
-        say(did ? 'Calculated. Now tap Check.' : 'Type the working in a box first, like 8+5.');
-      };
+      each('[data-calc]', function (b) {
+        b.onclick = function () {
+          var w = wants(s, figures(s), x), i = +b.dataset.calc;
+          S.d['n:' + x.id] = i + 1;
+          var msg = w[i][4] + ' = ' + r(w[i][1]);
+          if (i === w.length - 1) return pass(msg);
+          S.ok = ''; o.save(); show('[data-calc]'); say(msg + '. Now part ' + (i + 2) + '.');
+        };
+      });
+      if (q('[data-compare2]')) q('[data-compare2]').onclick = function () { S.d['n:decide'] = 1; o.save(); show('[data-rej]'); };
       var check = q('[data-check]');
       if (check) check.onclick = function () {
         if (x.id === 'counts') {
@@ -202,13 +193,14 @@
           S.d.say = 1; o.save(); return show('[data-next]');
         }
         var F = figures(s), w = wants(s, F, x), typed = [].slice.call(el.querySelectorAll('[data-n]'));
-        for (var i = 0; i < w.length; i++) {
+        for (var i = 0; i < typed.length; i++) {
           if (near(typed[i].value, w[i][1], w[i][2])) continue;
           typed[i].focus();
-          if (isNaN(num(typed[i].value))) return say(w[i][0] + ': type a number, or tap Calculate first.');
+          if (isNaN(num(typed[i].value))) return say(w[i][0] + ': type a number, or tap Calculate.');
           S.tries = (S.tries || 0) + 1; o.save();
-          return say(w[i][0] + ': not yet. ' + w[i][3] + (S.tries > 1 ? ' Worked: ' + w[i][4] + '.' : ''));
+          return say(w[i][0] + ': not yet. ' + w[i][3] + (S.tries > 1 ? ' Worked: ' + w[i][4] + ' = ' + r(w[i][1]) + '.' : ''));
         }
+        if (typed.length < w.length) { S.d['n:' + x.id] = typed.length; S.tries = 0; o.save(); show('[data-calc]'); return say('Right. Now part ' + (typed.length + 1) + '.'); }
         pass(w.length > 1 ? 'All three are right.' : 'Right: ' + r(w[0][1]) + '.');
       };
       each('input[type=text]', function (c) { c.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); var b = q('[data-check]') || q('[data-next]'); if (b) b.click(); } }; });
