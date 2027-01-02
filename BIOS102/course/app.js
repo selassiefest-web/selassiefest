@@ -374,13 +374,13 @@
         if (x.type === 'ask' && (f.sure || {})[x.id] === 2 && (f.had || {})[x.id] === 0) sure.push(s.name + ': ' + x.q);
       });
     });
-    var list = function (head, l) { return l.length ? '<p><b>' + head + '</b></p><ul>' + l.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : ''; };
-    var box = function (id, label) { return '<p><label>' + label + '<textarea data-val="' + id + '">' + esc(S.val[id] || '') + '</textarea></label></p>'; };
-    return '<section class="tile" id="lookback" style="grid-column:1/-1"><h2>Look back: what changed?</h2>' + W.goals.map(function (g, i) {
+    var list = function (head, l, none) { return '<div class="ask1"><p class="q">' + head + '</p>' + (l.length ? '<ul>' + l.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : '<p>' + none + '</p>') + '</div>'; };
+    var box = function (id, label) { return '<div class="ask1"><p><label>' + label + '<textarea data-val="' + id + '">' + esc(S.val[id] || '') + '</textarea></label></p></div>'; };
+    return '<section class="tile" id="lookback" style="grid-column:1/-1"><h2>Look back: what changed?</h2>' + list('You were sure, and the key did not match', sure, 'None so far. Answers you felt sure of and missed will show here.') + list('In lab, these surprised you', wrong, 'None so far.') + W.goals.map(function (g, i) {
       var was = S.val['goal' + i];
       return '<div class="ask1"><p class="q">' + esc(g) + (was === undefined ? '' : ' <small>Before lab you said: <b>' + rate[was] + '</b></small>') + '</p>' + picks('data-now', i, rate, S.val['now' + i]) + '</div>';
-    }).join('') + list('In lab, these surprised you', wrong) + list('You were sure, and the key did not match', sure) +
-      box('why', 'What do you understand now that you did not before? What did you see that changed it?') + box('next', 'One thing I will study again, and how') + '</section>';
+    }).join('') +
+      box('why', 'What do you understand now that you did not before? What did you see that changed it?') + box('explain', 'Pick one thing you missed or are unsure of. Explain it from memory, without looking.') + '</section>';
   }
   function myAnswers(S) {
     var k = 0, P = W.post.map(function (x) { var id = x[2] || 'r' + k++; return S.val['a.' + id] ? '<p><b>' + esc(x[0]) + '</b><br>' + esc(S.val['a.' + id]) + '</p>' : ''; }), c = P.filter(Boolean).length;
@@ -389,13 +389,13 @@
   function sheetScreen() {
     seenStep('postSheet');
     var S = store(n);
-    screen('post', 'postSheet', 'My Sheet', '<p class="pages">Your sketches, label ticks and answers from this device. <button type="button" id="print">Print or save as PDF</button></p><div class="tiles">' + lookBack(S) + W.stations.map(function (s) {
+    screen('post', 'postSheet', 'My Sheet', '<div class="tiles">' + lookBack(S) + W.stations.map(function (s) {
       var d = S.st[s.code] || {}, seen = d.seen || [], ticked = s.labels.filter(function (l, k) { return seen[k]; });
       if (s.noDraw) { var said = benchAnswers(s); return said ? '<section class="tile"><h2>' + esc(s.name) + '</h2>' + said + '</section>' : ''; }
       return '<section class="tile"><h2>' + esc(s.name) + '</h2><div class="shot" data-code="' + esc(s.code) + '">' +
         (drawn(s.code) || (d.pad && d.pad.base) ? (d.paper && d.paper.on ? '<p>Drawn on paper.</p>' : '') : '<p><a href="' + url(n, 'in', '&at=' + encodeURIComponent(s.code)) + '">Not drawn yet: sketch it</a></p>') +
         '</div><p>' + ticked.length + ' of ' + s.labels.length + ' labels ticked' + (ticked.length ? ': ' + ticked.map(esc).join(', ') : '') + '</p>' + benchAnswers(s) + '</section>';
-    }).join('') + myAnswers(S) + '</div>', link(url(n, 'post', '&at=study'), 'Next: Study'));
+    }).join('') + myAnswers(S) + '<section class="tile" style="grid-column:1/-1"><h2>Keep a copy</h2><p class="pages">Your sketches, label ticks and answers from this device. <button type="button" id="print">Print or save as PDF</button></p></section></div>', link(url(n, 'post', '&at=study'), 'Next: Study'));
     wire();
     taps('data-now', function (i, k) { S.val['now' + i] = k; save(n); });
     $('#print').onclick = function () { window.print(); };
