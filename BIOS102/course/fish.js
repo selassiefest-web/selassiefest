@@ -113,16 +113,32 @@
   function layout(rows) {
     var n = part;
     var cards = [], c = null;
-    function fresh() { c = { top: '', box: '', list: '', foot: '', text: false }; cards.push(c); }
+    function fresh() { c = { top: '', box: '', list: '', foot: '', text: false, pic: false, n: 0 }; cards.push(c); }
+    // one short screen at a time: a new box before the words pass this many
+    var MOST = 70;
+    function count(t) { return t.split(/\s+/).filter(Boolean).length; }
+    function room(w) { if ((c.pic && !c.text) || (c.text && c.n + w > MOST)) fresh(); c.n += w; c.text = true; }
+    // a long paragraph goes on over several boxes, cut only between sentences, so the narration still lines up
+    function pieces(t) {
+      var out = [], held = '', n = 0;
+      (sentences(t).match(/<span class="sent">[\s\S]*?<\/span>/g) || []).forEach(function (s) {
+        var w = count(s.replace(/<[^>]+>/g, ''));
+        if (held && n + w > MOST) { out.push([held, n]); held = ''; n = 0; }
+        held += s; n += w;
+      });
+      if (held) out.push([held, n]);
+      return out;
+    }
     rows.forEach(function (x) {
       if (!c || (x.k === 'date' && c.text) || (x.k === 'img' && c.text)) fresh();
+      if (x.k === 'head' && c.pic) fresh();
       if (x.k === 'title') c.top += '<h2 class="ho-title">' + esc(x.b) + '</h2>';
       else if (x.k === 'by') c.top += '<p class="ho-by">' + esc(x.b) + '</p>';
       else if (x.k === 'head') c.top += '<h3 class="ho-head">' + esc(x.b) + '</h3>';
       else if (x.k === 'date') c.box += '<p class="ho-date">' + esc(x.b) + '</p>';
-      else if (x.k === 'p') { c.box += block(x); c.text = true; }
-      else if (x.k === 'li') { c.list += '<li>' + sentences(x.b) + '</li>'; c.text = true; }
-      else if (x.k === 'img') { if (c.box || c.list) c.foot += block(x); else c.top += block(x); }
+      else if (x.k === 'p') pieces(x.b).forEach(function (p) { room(p[1]); c.box += '<p>' + p[0] + '</p>'; });
+      else if (x.k === 'li') { room(count(x.b)); c.list += '<li>' + sentences(x.b) + '</li>'; }
+      else if (x.k === 'img') { if (c.box || c.list) c.foot += block(x); else c.top += block(x); c.pic = true; }
       else c.foot += block(x);
     });
     return cards.map(function (d) {

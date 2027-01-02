@@ -291,14 +291,14 @@
   // Start Here: nothing to just read. Rate each goal, tap each word, open each specimen.
   function startTaps() {
     var S = store(n), rate = ['Not yet', 'A little', 'Yes'];
-    var box = function (h, inner) { return '<section class="tile"><h2>' + h + '</h2>' + inner + '</section>'; };
+    var box = function (h, inner, whole) { return '<section class="tile"' + (whole ? ' data-atom' : '') + '><h2>' + h + '</h2>' + inner + '</section>'; };
     screen('pre', 'preStart', 'Start Here', '<p class="pages">' + esc(W.title) + '. Lab manual pages ' + W.pages + '.</p><div class="tiles">' +
       box('Can you do this yet? Tap one', W.goals.map(function (g, i) {
         return '<div class="ask1"><p class="q">' + esc(g) + '</p><p class="wpick">' + rate.map(function (r, k) { return '<button type="button" data-rate="' + i + '" data-k="' + k + '" aria-pressed="' + (S.val['goal' + i] === k) + '">' + r + '</button>'; }).join(' ') + '</p></div>';
       }).join('')) +
-      box('Words: guess, then tap', W.words.map(function (w) { return '<details class="peek"><summary>' + esc(w[0]) + '</summary><p>' + esc(w[1]) + '</p></details>'; }).join('')) +
+      box('Words: guess, then tap', '<div class="peeks">' + W.words.map(function (w) { return '<details class="peek"><summary>' + esc(w[0]) + '</summary><p>' + esc(w[1]) + '</p></details>'; }).join('') + '</div>', true) +
       box('What you will do in lab', stepsOf('in').map(function (t) { return '<p><a class="btn" href="' + t.href + '">' + esc(t.label) + '</a></p>'; }).join('')) +
-      '</div><style>.peek summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700;border-bottom:1px solid #e3d9c8}[data-rate]{min-height:44px}[data-rate][aria-pressed=true]{background:#1b4d3e;color:#fff}</style>',
+      '</div><style>.peeks{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));column-gap:14px;align-items:start}.peek summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700;border-bottom:1px solid #e3d9c8}[data-rate]{min-height:44px}[data-rate][aria-pressed=true]{background:#1b4d3e;color:#fff}</style>',
       n === 1 ? link(url(1, 'pre', '&at=method'), 'Next: Method') : link(url(n, 'pre', '&at=lesson'), 'Next: Lesson'));
     all('[data-rate]', function (b) {
       b.onclick = function () {
@@ -446,7 +446,7 @@
     var next = a.at === 'method' ? link(url(1, 'pre', '&at=lesson'), 'Next: Lesson') : i < list.length - 1 ? link(url(1, 'pre', '&at=' + list[i + 1].at), 'Next: ' + list[i + 1].label) : link(url(1, 'pre', '&at=specimens'), 'Next: Specimens');
     var tiles = (a.tiles || []).map(function (t) { return tile(t[0], t[1]); }).join('') + (a.asks ? tile('From memory', a.asks.map(function (q) { return recall(q[0], q[1], q[2]); }).join('')) : '');
     // a step with a quiz: one question on the screen, the reference folded away under it
-    screen('pre', a.key, a.title, '<p class="pages">' + a.lead + '</p>' + (a.parts ? '<div id="vq"></div>' + (tiles ? '<details><summary><b>Look it up</b></summary><div class="tiles">' + tiles + '</div></details>' : '') : '<div class="tiles">' + tiles + '</div>'), next);
+    screen('pre', a.key, a.title, '<p class="pages">' + a.lead + '</p>' + (a.parts ? '<div data-atom><div id="vq"></div>' + (tiles ? '<details><summary><b>Look it up</b></summary><div class="tiles">' + tiles + '</div></details>' : '') + '</div>' : '<div class="tiles">' + tiles + '</div>'), next);
     if (a.parts) return window.VideoQuiz({ host: $('#vq'), parts: a.parts, saved: (store(1).vq || {})[a.key],
       keep: function (v) { var S = store(1); S.vq = S.vq || {}; S.vq[a.key] = v; save(1); }, done: function () { seenStep(a.key); } });
     wire(function () { if (!app.querySelector('[data-key-of][hidden]')) seenStep(a.key); });
