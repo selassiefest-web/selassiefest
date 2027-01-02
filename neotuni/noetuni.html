@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#03090c">
+<title>NOETUNI: uniquely you</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500&family=IBM+Plex+Mono:wght@500&family=Source+Sans+3:wght@600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<style>
+:root{--ink:#eefaf5;--dim:#9dbab2;--c:#2ceaa3}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#03090c;color:var(--ink);font-family:'Source Sans 3',system-ui,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+header{position:fixed;left:0;right:0;top:0;text-align:center;padding:10px 12px;pointer-events:none;text-shadow:0 0 18px #000,0 0 6px #000}
+header .name{font:500 .72rem 'IBM Plex Mono',monospace;letter-spacing:.42em;color:var(--c);text-shadow:0 0 12px var(--c)}
+h1{font:500 1.5rem/1.2 'Fraunces',Georgia,serif;margin-top:4px}
+h1 em{font-style:normal;color:var(--c);text-shadow:0 0 22px var(--c)}
+header p{color:var(--dim);font-size:.94rem;margin:2px auto 0;max-width:46rem}
+header p b{color:var(--ink)}
+header .move{display:block;color:var(--ink)}
+header .move b{color:#ff5f7e}
+header small{display:block;font-size:.8rem}
+.body{position:fixed;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;color:var(--ink);font:600 .86rem/1.05 'Source Sans 3',system-ui,sans-serif;text-align:center;text-shadow:0 0 6px #000,0 0 3px #000;cursor:pointer;transition:left .9s cubic-bezier(.25,1.45,.4,1),top .9s cubic-bezier(.25,1.45,.4,1),scale .25s;animation:drift 4.5s ease-in-out infinite alternate}
+.ic{display:grid;place-items:center;width:46px;height:46px;flex:none;border-radius:50%;font-size:1.25rem;text-shadow:none;color:var(--k);border:1px solid color-mix(in srgb,var(--k) 70%,transparent);background:radial-gradient(circle at 34% 30%,color-mix(in srgb,var(--k) 34%,#06141a),rgba(3,10,13,.92) 74%);box-shadow:0 0 16px color-mix(in srgb,var(--k) 45%,transparent),inset 0 0 12px color-mix(in srgb,var(--k) 30%,transparent);transition:box-shadow .3s,background .3s,color .3s}
+.body.in .ic{color:#04110d;border-color:#fff;background:radial-gradient(circle at 34% 30%,#fff,var(--k) 62%);box-shadow:0 0 12px var(--k),0 0 32px var(--k)}
+.body.in .word{color:#fff}
+.body.mini{flex-direction:row;gap:6px;text-align:left}
+.body.mini .ic{width:32px;height:32px;font-size:.9rem}
+.body:hover{scale:1.14}
+.body:focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:12px}
+@keyframes drift{from{margin-top:-4px;rotate:-2deg}to{margin-top:5px;rotate:2deg}}
+.title{position:fixed;transform:translate(-50%,-50%);font:500 .75rem 'IBM Plex Mono',monospace;letter-spacing:.22em;text-transform:uppercase;color:var(--k);text-shadow:0 0 10px var(--k);white-space:nowrap}
+footer{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;align-items:center;gap:14px;padding:10px}
+footer button{font:500 .86rem 'IBM Plex Mono',monospace;background:rgba(3,10,13,.7);border:1px solid rgba(255,255,255,.22);color:var(--ink);border-radius:999px;padding:10px 18px;cursor:pointer}
+footer button.go{border-color:#fff;background:var(--c);color:#04110d;box-shadow:0 0 22px var(--c)}
+footer button:disabled{opacity:.25;cursor:default}
+footer button[hidden],footer a[hidden]{display:none}
+footer a{font:500 .86rem 'IBM Plex Mono',monospace;text-decoration:none;border:1px solid #fff;background:#fff;color:#04110d;border-radius:999px;padding:10px 18px;box-shadow:0 0 22px var(--c)}
+footer span{display:flex;gap:6px}
+footer i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.18)}
+footer i.on{background:var(--c);box-shadow:0 0 10px var(--c)}
+@media (prefers-reduced-motion:reduce){.body{transition:none;animation:none}}
+</style>
+</head>
+<body>
+<canvas id="sea" aria-hidden="true"></canvas>
+<header><div class="name">NOETUNI</div><h1 id="q" aria-live="polite"></h1><p id="how"></p></header>
+<main id="field"></main>
+<footer><button type="button" id="back">back</button><span id="dots" aria-hidden="true"></span><button type="button" id="next" class="go"></button><a id="tocal" href="#" role="button" hidden>grow my four years →</a></footer>
+<script>
+(function () {
+  'use strict';
+  // Picks stay in this browser and are never sent anywhere.
+  var G = [
+    { q: 'What do you <em>like</em>?', name: 'I like', c: '#2ceaa3', items: ['People', 'Community', 'Art', 'Anatomy', 'Useful work', 'Puzzles', 'Labs', 'Music', 'Moving'] },
+    { q: 'What are you <em>good at</em>?', name: 'I am good at', c: '#ffb13d', items: ['Listening', 'Asking questions', 'Drawing', 'Noticing details', 'Staying calm', 'Caring for people', 'Finishing things', 'Making people laugh'] },
+    { q: 'What <em>scares</em> you?', name: 'scares me', c: '#ff5f7e', items: ['Not knowing the rules', 'Studying alone', 'Math', 'Chemistry', 'Physics', 'Timed tests', 'No time', 'Speaking up', 'Writing about myself', 'Sitting still', 'Getting started'] }
+  ];
+  var ICON = {
+    'People': 'user-group', 'Community': 'people-roof', 'Art': 'palette', 'Anatomy': 'heart-pulse', 'Useful work': 'screwdriver-wrench', 'Puzzles': 'puzzle-piece', 'Labs': 'flask', 'Music': 'music', 'Moving': 'person-running',
+    'Listening': 'ear-listen', 'Asking questions': 'circle-question', 'Drawing': 'pencil', 'Noticing details': 'magnifying-glass', 'Staying calm': 'water', 'Caring for people': 'hand-holding-heart', 'Finishing things': 'flag-checkered', 'Making people laugh': 'face-laugh-beam',
+    'Not knowing the rules': 'signs-post', 'Studying alone': 'user', 'Math': 'square-root-variable', 'Chemistry': 'flask-vial', 'Physics': 'atom', 'Timed tests': 'stopwatch', 'No time': 'hourglass-half', 'Speaking up': 'bullhorn', 'Writing about myself': 'pen-nib', 'Sitting still': 'chair', 'Getting started': 'rocket'
+  };
+  var at = -1, picked = [{}, {}, {}], bodies = [];
+  var $ = function (id) { return document.getElementById(id); };
+  var field = $('field'), cv = $('sea'), x = cv.getContext('2d');
+  var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var W = 0, H = 0, motes = [], sparks = [], waves = [], sprites = {};
+  var me = { x: 0, y: 0, on: false };
+  // three cells: one while you feed it, three when it divides
+  var cells = [0, 1, 2].map(function () { return { x: 0, y: 0, rx: 4, ry: 4, a: 0, c: '#2ceaa3', vx: 0, vy: 0, vrx: 0, vry: 0, to: { x: 0, y: 0, rx: 4, ry: 4, a: 0 } }; });
+
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+  function glow(c) {
+    if (sprites[c]) return sprites[c];
+    var s = document.createElement('canvas'); s.width = s.height = 64;
+    var g = s.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    r.addColorStop(0, '#ffffff'); r.addColorStop(0.16, c); r.addColorStop(0.42, c + '44'); r.addColorStop(1, c + '00');
+    g.fillStyle = r; g.fillRect(0, 0, 64, 64);
+    return (sprites[c] = s);
+  }
+  function dot(px, py, size, c, a) { x.globalAlpha = a; x.drawImage(glow(c), px - size, py - size, size * 2, size * 2); }
+
+  function size() {
+    var d = Math.min(2, devicePixelRatio || 1);
+    W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; x.setTransform(d, 0, 0, d, 0, 0);
+    motes = [];
+    for (var i = 0, n = Math.min(220, Math.round(W * H / 4200)); i < n; i++) motes.push({ x: rnd(0, W), y: rnd(0, H), z: rnd(0.15, 1), p: rnd(0, 7), vx: 0, vy: 0 });
+  }
+
+  function burst(px, py, c, n, power) {
+    if (still) return;
+    for (var i = 0; i < n; i++) { var a = rnd(0, 7), v = rnd(0.6, power); sparks.push({ x: px, y: py, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, c: c, s: rnd(3, 9) }); }
+    waves.push({ x: px, y: py, r: 6, life: 1, c: c });
+  }
+  function jolt(k) { cells.forEach(function (c) { c.vrx += rnd(0.6, 1) * k; c.vry += rnd(-1, -0.6) * k; }); }
+
+  function chosen(g) { return G[g].items.filter(function (t) { return picked[g][t]; }); }
+  function build() {
+    var end = at === 3, intro = at < 0;
+    field.innerHTML = ''; bodies = [];
+    if (!intro) (end ? [0, 1, 2] : [at]).forEach(function (g) {
+      if (end) { var t0 = document.createElement('div'); t0.className = 'title'; t0.textContent = G[g].name; t0.style.setProperty('--k', G[g].c); field.appendChild(t0); bodies.push({ el: t0, g: g, title: true }); }
+      (end ? chosen(g) : G[g].items).forEach(function (t) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'body' + (end ? ' mini' : '');
+        b.innerHTML = '<span class="ic"><i class="fa-solid fa-' + ICON[t] + '" aria-hidden="true"></i></span><span class="word">' + t + '</span>';
+        b.style.setProperty('--k', G[g].c);
+        b.style.animationDelay = (-Math.random() * 4) + 's';
+        b.style.left = cells[0].to.x + 'px'; b.style.top = cells[0].to.y + 'px';
+        b.onclick = function (e) {
+          if (end) { burst(e.clientX, e.clientY, G[g].c, 24, 4); if (g === 2) { $('how').innerHTML = reading(t); place(); } return; }
+          picked[g][t] = !picked[g][t];
+          var r = b.getBoundingClientRect();
+          burst(r.left + r.width / 2, r.top + r.height / 2, G[g].c, picked[g][t] ? 40 : 14, 5);
+          jolt(picked[g][t] ? 9 : -5); place();
+        };
+        field.appendChild(b); bodies.push({ el: b, g: g, t: t });
+      });
+    });
+    var col = intro || end ? '#2ceaa3' : G[at].c;
+    document.documentElement.style.setProperty('--c', col);
+    $('q').innerHTML = intro ? '<em>Uniquely</em> you.' : end ? 'What this says about <em>you</em>' : G[at].q;
+    if (end) $('how').innerHTML = reading();
+    else $('how').textContent = intro ? 'There is one of you. Wake your cell.' : 'Feed your cell. Tap again to take it back.';
+    $('back').hidden = intro;
+    $('tocal').hidden = !(intro && saved());
+    $('tocal').textContent = 'open my saved plan';
+    $('next').textContent = intro ? 'wake my cell' : end ? 'start again' : at === 2 ? 'divide' : 'next';
+    $('dots').innerHTML = intro ? '' : [0, 1, 2, 3].map(function (i) { return '<i' + (i <= at ? ' class="on"' : '') + '></i>'; }).join('');
+    requestAnimationFrame(place);
+  }
+
+  function rows(list, cols, x0, x1, y0, y1) {
+    var n = list.length, r = Math.ceil(n / cols), wmax = Math.min(at === 3 ? 180 : 120, (x1 - x0) / cols - 6);
+    list.forEach(function (b, i) {
+      var row = Math.floor(i / cols), inRow = row === r - 1 ? n - row * cols : cols, col = i - row * cols;
+      b.el.style.left = (x0 + (x1 - x0) * (col + 1) / (inRow + 1)) + 'px';
+      b.el.style.top = (y0 + (y1 - y0) * (row + 0.5) / r) + 'px';
+      b.el.style.maxWidth = Math.max(92, wmax) + 'px';
+    });
+  }
+  function aim(i, px, py, rx, ry, a, c) { var k = cells[i]; k.to = { x: px, y: py, rx: rx, ry: ry, a: a }; k.c = c; }
+
+  function place() {
+    var top = document.querySelector('header').offsetHeight + 4, bot = H - 64, my = (top + bot) / 2, wide = W > H;
+    if (at < 0) { var r0 = Math.min(W, H) * 0.24; [0, 1, 2].forEach(function (i) { aim(i, W / 2, my, r0, r0, i ? 0 : 1, '#2ceaa3'); }); return; }
+    if (at === 3) {
+      [0, 1, 2].forEach(function (g) {
+        var cw = wide ? W / 3 : W, ch = wide ? bot - top : (bot - top) / 3;
+        var cx = wide ? cw * (g + 0.5) : W / 2, cy = wide ? my : top + ch * (g + 0.5);
+        var rx = wide ? cw * 0.49 : Math.min(W * 0.47, 250), ry = wide ? Math.min(ch * 0.48, 270) : ch * 0.49;
+        aim(g, cx, cy, rx, ry, 1, G[g].c);
+        var mine = bodies.filter(function (b) { return b.g === g; }), title = mine.shift(), cols = wide ? (rx > 150 ? 2 : 1) : 3;
+        var h = Math.min(Math.ceil(mine.length / cols) * 46, ry * 1.5);
+        title.el.style.left = cx + 'px'; title.el.style.top = (cy - h / 2 - 16) + 'px';
+        rows(mine, cols, cx - rx * 0.9, cx + rx * 0.9, cy - h / 2, cy + h / 2);
+        mine.forEach(function (b) { b.el.classList.add('in'); });
+      });
+      return;
+    }
+    var inside = bodies.filter(function (b) { return picked[b.g][b.t]; }), outside = bodies.filter(function (b) { return !picked[b.g][b.t]; });
+    var grow = Math.min(1, inside.length / 9), half = Math.ceil(outside.length / 2), rx, ry;
+    if (wide) {
+      rx = Math.min(W * 0.22, 175 + 90 * grow); ry = Math.min((bot - top) / 2 - 8, 125 + 130 * grow);
+      var side = W / 2 - rx - 14;
+      rows(outside.slice(0, half), side > 280 ? 2 : 1, 0, side, top, bot);
+      rows(outside.slice(half), side > 280 ? 2 : 1, W - side, W, top, bot);
+      var k = inside.length > 4 ? 3 : 2, tall = Math.min(Math.ceil(inside.length / k) * 76, ry * 1.6);
+      rows(inside, k, W / 2 - rx, W / 2 + rx, my - tall / 2, my + tall / 2);
+    } else {
+      var band = Math.min(164, (bot - top) * 0.27);
+      rx = W * (0.33 + 0.13 * grow); ry = ((bot - top) / 2 - band) * (0.8 + 0.18 * grow);
+      rows(outside.slice(0, half), 3, 0, W, top, top + band);
+      rows(outside.slice(half), 3, 0, W, bot - band, bot);
+      var k2 = inside.length > 4 ? 3 : 2, t2 = Math.min(Math.ceil(inside.length / k2) * 74, ry * 1.7);
+      rows(inside, k2, W / 2 - rx, W / 2 + rx, my - t2 / 2, my + t2 / 2);
+    }
+    [0, 1, 2].forEach(function (i) { aim(i, W / 2, my, rx, ry, i ? 0 : 1, G[at].c); });
+    inside.forEach(function (b) { b.el.classList.add('in'); b.el.setAttribute('aria-pressed', 'true'); });
+    outside.forEach(function (b) { b.el.classList.remove('in'); b.el.setAttribute('aria-pressed', 'false'); });
+  }
+
+  function membrane(c, t, k, wob) {
+    var p = [], n = 22, i;
+    for (i = 0; i < n; i++) {
+      var a = i / n * Math.PI * 2, w = 1 + wob * Math.sin(a * 3 + t) + wob * 0.6 * Math.sin(a * 5 - t * 1.4);
+      p.push([c.x + Math.cos(a) * c.rx * k * w, c.y + Math.sin(a) * c.ry * k * w]);
+    }
+    x.beginPath(); x.moveTo((p[0][0] + p[n - 1][0]) / 2, (p[0][1] + p[n - 1][1]) / 2);
+    for (i = 0; i < n; i++) { var q = p[(i + 1) % n]; x.quadraticCurveTo(p[i][0], p[i][1], (p[i][0] + q[0]) / 2, (p[i][1] + q[1]) / 2); }
+    x.closePath();
+  }
+  // a eukaryotic cell, drawn faintly so your own words stay in front
+  function oval(px, py, a, b, rot, al, fill) {
+    x.beginPath(); x.ellipse(px, py, a, b, rot, 0, 7);
+    if (fill) { x.globalAlpha = al * fill; x.fill(); }
+    x.globalAlpha = al; x.stroke();
+  }
+  function organelles(c, t, beat, fed) {
+    var u = Math.min(c.rx, c.ry), nr = u * 0.25 * beat, A = c.a * (at === 3 ? 0.55 : 1), i, k;
+    var X = function (f) { return c.x + c.rx * f; }, Y = function (f) { return c.y + c.ry * f; };
+    x.strokeStyle = c.c; x.fillStyle = c.c; x.lineWidth = 1.2; x.lineCap = 'round';
+    // nucleus: double envelope, chromatin, nucleolus
+    dot(c.x, c.y, nr * 1.8, c.c, A * (at === 3 ? 0.12 : fed ? 0.14 : 0.4));
+    oval(c.x, c.y, nr, nr * 0.9, 0.3, A * 0.55, 0.14); oval(c.x, c.y, nr * 1.08, nr * 0.98, 0.3, A * 0.28);
+    for (i = 0; i < 5; i++) {
+      var h = i * 1.9 + t * 0.12;
+      x.globalAlpha = A * 0.3; x.beginPath(); x.moveTo(c.x + Math.cos(h) * nr * 0.65, c.y + Math.sin(h) * nr * 0.55);
+      x.bezierCurveTo(c.x + Math.cos(h + 1) * nr * 0.2, c.y, c.x, c.y + Math.sin(h + 2) * nr * 0.5, c.x + Math.cos(h + 2.6) * nr * 0.6, c.y + Math.sin(h + 2.6) * nr * 0.6); x.stroke();
+    }
+    dot(c.x + nr * 0.28, c.y - nr * 0.22, nr * 0.34, c.c, A * 0.55);
+    // rough endoplasmic reticulum, studded with ribosomes
+    for (k = 0; k < 3; k++) {
+      var rr = nr * (1.38 + k * 0.27);
+      x.globalAlpha = A * (0.36 - k * 0.07); x.beginPath();
+      for (i = 0; i <= 26; i++) {
+        var a = 2.1 + i / 26 * 2.5, w = rr + Math.sin(i * 1.1 + t * 0.9 + k) * nr * 0.07;
+        var px = c.x + Math.cos(a) * w, py = c.y + Math.sin(a) * w * 0.92;
+        if (i) x.lineTo(px, py); else x.moveTo(px, py);
+      }
+      x.stroke();
+      for (i = 1; i < 26; i += 3) { var b = 2.1 + i / 26 * 2.5; x.globalAlpha = A * 0.5; x.beginPath(); x.arc(c.x + Math.cos(b) * (rr + 4), c.y + Math.sin(b) * (rr + 4) * 0.92, 1.4, 0, 7); x.fill(); }
+    }
+    // Golgi: a stack of curved sacs with vesicles budding off
+    var gx = X(0.46), gy = Y(0.47);
+    for (i = 0; i < 5; i++) {
+      x.globalAlpha = A * 0.42; x.lineWidth = 2.6; x.beginPath();
+      x.arc(gx - u * 0.1, gy - u * 0.16, u * 0.14 + i * u * 0.032, 0.35 + i * 0.03, 1.45 - i * 0.03); x.stroke();
+    }
+    x.lineWidth = 1.2;
+    for (i = 0; i < 4; i++) oval(gx + Math.cos(t * 0.5 + i * 1.7) * u * 0.14, gy + Math.sin(t * 0.4 + i * 2.1) * u * 0.08, 2.5 + i % 3, 2.5 + i % 3, 0, A * 0.45, 0.4);
+    // mitochondria with their folded inner membrane
+    [[-0.52, -0.46, 0.7], [0.55, -0.4, -0.6], [-0.55, 0.48, -0.25], [0.04, 0.72, 0.08], [0.12, -0.72, -0.12]].forEach(function (m, j) {
+      var mx = X(m[0]) + Math.sin(t * 0.5 + j) * 3, my = Y(m[1]) + Math.cos(t * 0.45 + j * 2) * 3, L = u * 0.12, T = u * 0.055, rot = m[2] + Math.sin(t * 0.3 + j) * 0.1;
+      oval(mx, my, L, T, rot, A * 0.42, 0.12);
+      x.save(); x.translate(mx, my); x.rotate(rot); x.globalAlpha = A * 0.36; x.beginPath();
+      for (var s = 0; s <= 8; s++) { var sx = -L * 0.72 + s * L * 0.18, sy = (s % 2 ? 1 : -1) * T * 0.55; if (s) x.lineTo(sx, sy); else x.moveTo(sx, sy); }
+      x.stroke(); x.restore();
+    });
+    // lysosomes, and the pair of centrioles
+    [[0.66, 0.08], [-0.68, 0.04], [-0.24, 0.6]].forEach(function (l, j) { var lx = X(l[0]), ly = Y(l[1]) + Math.sin(t * 0.7 + j * 2) * 3; oval(lx, ly, u * 0.035, u * 0.035, 0, A * 0.38, 0.22); dot(lx + 2, ly - 1, 5, c.c, A * 0.4); });
+    var qx = X(0.3), qy = Y(-0.24), q = u * 0.055;
+    for (i = -1; i <= 1; i++) { x.globalAlpha = A * 0.46; x.beginPath(); x.moveTo(qx - q, qy + i * 3); x.lineTo(qx + q * 0.4, qy + i * 3); x.moveTo(qx + q * 0.9 + i * 3, qy - q * 0.5); x.lineTo(qx + q * 0.9 + i * 3, qy + q * 0.9); x.stroke(); }
+  }
+
+  function drawCell(c, t, fed, idx) {
+    if (c.a < 0.02) return;
+    var i, beat = 1 + 0.025 * Math.sin(t * 2.4);
+    // halo
+    var g = x.createRadialGradient(c.x, c.y, 0, c.x, c.y, Math.max(c.rx, c.ry) * 1.45);
+    g.addColorStop(0, c.c + '40'); g.addColorStop(0.55, c.c + '18'); g.addColorStop(1, c.c + '00');
+    x.globalAlpha = c.a; x.fillStyle = g; x.fillRect(0, 0, W, H);
+    // cilia, beating round the edge
+    x.strokeStyle = c.c; x.lineWidth = 1.4; x.globalAlpha = c.a * 0.6; x.beginPath();
+    var hairs = Math.round((c.rx + c.ry) / 5);
+    for (i = 0; i < hairs; i++) {
+      var a = i / hairs * Math.PI * 2, s = Math.sin(t * 3 + i * 0.55) * 0.07, len = 10 + 5 * Math.sin(i * 1.7 + t);
+      x.moveTo(c.x + Math.cos(a) * c.rx, c.y + Math.sin(a) * c.ry);
+      x.quadraticCurveTo(c.x + Math.cos(a + s) * (c.rx + len * 0.6), c.y + Math.sin(a + s) * (c.ry + len * 0.6), c.x + Math.cos(a - s) * (c.rx + len), c.y + Math.sin(a - s) * (c.ry + len));
+    }
+    x.stroke();
+    // membrane: a soft wide stroke under a bright thin one
+    membrane(c, t, 1, 0.028); x.globalAlpha = c.a * 0.09; x.fillStyle = c.c; x.fill();
+    x.globalAlpha = c.a * 0.16; x.lineWidth = 14; x.stroke(); x.globalAlpha = c.a * 0.95; x.lineWidth = 2.4; x.stroke();
+    membrane(c, -t * 0.7, 0.92, 0.022); x.globalAlpha = c.a * 0.35; x.lineWidth = 1; x.stroke();
+    // streaming cytoplasm
+    for (i = 0; i < 46; i++) {
+      var o = i * 2.39996 + t * (0.08 + (i % 5) * 0.025) * (i % 2 ? 1 : -1), d = 0.18 + ((i * 37) % 70) / 100;
+      dot(c.x + Math.cos(o) * c.rx * d, c.y + Math.sin(o) * c.ry * d, 2.2 + (i % 4), c.c, c.a * 0.4);
+    }
+    organelles(c, t, beat, fed);
+    // one organelle for everything you fed it, each its own colour
+    var own = [];
+    [0, 1, 2].forEach(function (gi) { if (at !== 3 || gi === idx) chosen(gi).forEach(function () { own.push(G[gi].c); }); });
+    own.forEach(function (col, j) {
+      var o = j * 2.39996 + t * 0.22, d = 0.5 + (j % 4) * 0.11, px = c.x + Math.cos(o) * c.rx * d, py = c.y + Math.sin(o) * c.ry * d;
+      dot(px, py, 13, col, c.a * 0.9);
+      x.globalAlpha = c.a * 0.7; x.strokeStyle = col; x.lineWidth = 1; x.beginPath(); x.ellipse(px, py, 11, 5.5, o + t, 0, 7); x.stroke();
+    });
+    x.strokeStyle = c.c;
+  }
+
+  function frame(ms) {
+    var t = ms / 1000;
+    cells.forEach(function (c) {
+      if (still) { c.x = c.to.x; c.y = c.to.y; c.rx = c.to.rx; c.ry = c.to.ry; c.a = c.to.a; return; }
+      ['x', 'y', 'rx', 'ry'].forEach(function (k) { c['v' + k] = (c['v' + k] + (c.to[k] - c[k]) * 0.018) * 0.87; c[k] += c['v' + k]; });
+      c.rx = Math.max(6, c.rx); c.ry = Math.max(6, c.ry); // a hard jolt must never turn the cell inside out
+      c.a += (c.to.a - c.a) * 0.07;
+    });
+    x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1;
+    var bg = x.createRadialGradient(W / 2, H * 0.55, 0, W / 2, H * 0.55, Math.max(W, H) * 0.75);
+    bg.addColorStop(0, '#0a2429'); bg.addColorStop(0.55, '#06141a'); bg.addColorStop(1, '#020608');
+    x.fillStyle = bg; x.fillRect(0, 0, W, H);
+    x.globalCompositeOperation = 'lighter';
+    var tint = cells[0].c;
+    var near = [];
+    motes.forEach(function (m) {
+      if (me.on) {
+        var dx = me.x - m.x, dy = me.y - m.y, d = Math.sqrt(dx * dx + dy * dy) || 1;
+        if (d < 210) {
+          var home = 38 + (m.p / 7) * 125, pull = (d - home) * 0.0022; // each star keeps its own distance from you
+          m.vx += dx / d * pull - dy / d * 0.035 * m.z; m.vy += dy / d * pull + dx / d * 0.035 * m.z;
+          near.push(m);
+        }
+      }
+      m.vx *= 0.9; m.vy *= 0.9; m.x += m.vx; m.y += m.vy;
+      if (!still) { m.y -= m.z * 0.22; m.x += Math.sin(t * 0.4 + m.p) * 0.14 * m.z; }
+      if (m.y < -10) { m.y = H + 10; m.x = rnd(0, W); }
+      dot(m.x, m.y, 1.5 + m.z * m.z * 7, m.p > 5 ? '#6fd6ff' : tint, 0.16 + 0.42 * m.z * (0.6 + 0.4 * Math.sin(t + m.p * 3)));
+    });
+    // the constellation around you
+    x.lineWidth = 1; x.strokeStyle = '#cffff0';
+    near.forEach(function (m, i) {
+      var d = Math.hypot(me.x - m.x, me.y - m.y);
+      x.globalAlpha = Math.max(0, 1 - d / 210) * 0.3; x.beginPath(); x.moveTo(me.x, me.y); x.lineTo(m.x, m.y); x.stroke();
+      for (var j = i + 1; j < near.length; j++) {
+        var n = near[j], e = Math.hypot(n.x - m.x, n.y - m.y);
+        if (e < 72) { x.globalAlpha = (1 - e / 72) * 0.5; x.beginPath(); x.moveTo(m.x, m.y); x.lineTo(n.x, n.y); x.stroke(); }
+      }
+    });
+    if (me.on) dot(me.x, me.y, 16, tint, 0.8);
+    // when it has divided, threads still join the three
+    if (at === 3) {
+      x.strokeStyle = '#bff7e4'; x.lineWidth = 1.2;
+      for (var s = 0; s < 5; s++) {
+        x.globalAlpha = 0.14; x.beginPath(); x.moveTo(cells[0].x, cells[0].y);
+        var off = (s - 2) * 34 + Math.sin(t * 1.3 + s) * 10, across = W > H;
+        x.bezierCurveTo(cells[1].x - (across ? 60 : -off), cells[1].y + (across ? off : -60), cells[1].x + (across ? 60 : off), cells[1].y + (across ? -off : 60), cells[2].x, cells[2].y);
+        x.stroke();
+      }
+    }
+    cells.forEach(function (c, i) { drawCell(c, t + i * 2, at >= 0 && bodies.some(function (b) { return !b.title && picked[b.g][b.t]; }), i); });
+    for (var i = waves.length - 1; i >= 0; i--) {
+      var w = waves[i]; w.r += 7; w.life -= 0.024;
+      if (w.life <= 0) { waves.splice(i, 1); continue; }
+      x.globalAlpha = w.life * 0.6; x.strokeStyle = w.c; x.lineWidth = 1 + w.life * 3; x.beginPath(); x.arc(w.x, w.y, w.r, 0, 7); x.stroke();
+    }
+    var nu = cells[0];
+    for (var j = sparks.length - 1; j >= 0; j--) {
+      var p = sparks[j];
+      p.vx = (p.vx + (nu.x - p.x) * 0.0009) * 0.965; p.vy = (p.vy + (nu.y - p.y) * 0.0009) * 0.965; p.x += p.vx; p.y += p.vy; p.life -= 0.013;
+      if (p.life <= 0) { sparks.splice(j, 1); continue; }
+      dot(p.x, p.y, p.s * (0.4 + p.life), p.c, p.life);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function saved() { try { return !!JSON.parse(localStorage.getItem('noetuni.map.v1')).track; } catch (e) { return false; } }
+  $('tocal').onclick = function (e) { e.preventDefault(); location.href = 'you.html#saved'; };
+  function go(to) {
+    at = to; build();
+    var c = at < 0 || at === 3 ? '#2ceaa3' : G[at].c;
+    requestAnimationFrame(function () { burst(W / 2, H / 2, c, at === 3 ? 160 : 60, at === 3 ? 13 : 8); jolt(at === 3 ? 16 : 10); });
+  }
+  $('next').onclick = function () {
+    if (at < 2) { go(at + 1); return; }
+    try { sessionStorage.setItem('noetuni.picks', JSON.stringify([0, 1, 2].map(chosen))); } catch (e) { /* storage is off */ }
+    location.href = 'you.html';
+  };
+  $('back').onclick = function () { go(at - 1); };
+  cv.onclick = function (e) { burst(e.clientX, e.clientY, cells[0].c, 20, 4); if (at < 0) go(0); };
+  function follow(e) { me.x = e.clientX; me.y = e.clientY; me.on = true; }
+  addEventListener('pointermove', follow); addEventListener('pointerdown', follow);
+  addEventListener('pointerup', function (e) { if (e.pointerType !== 'mouse') me.on = false; });
+  document.documentElement.addEventListener('pointerleave', function () { me.on = false; });
+  addEventListener('resize', function () { size(); place(); });
+  size();
+  // "back" from the next page returns to the third question with the picks still lit
+  if (location.hash === '#back') {
+    try { JSON.parse(sessionStorage.getItem('noetuni.picks')).forEach(function (l, g) { l.forEach(function (t) { picked[g][t] = true; }); }); at = 2; } catch (e) { /* start fresh */ }
+    history.replaceState(null, '', location.pathname);
+  }
+  build();
+  cells.forEach(function (c) { c.x = W / 2; c.y = H / 2; });
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
