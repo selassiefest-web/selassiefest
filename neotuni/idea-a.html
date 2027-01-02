@@ -245,6 +245,15 @@ footer i.on{background:var(--c);box-shadow:0 0 10px var(--c)}
     var g = x.createRadialGradient(c.x, c.y, 0, c.x, c.y, Math.max(c.rx, c.ry) * 1.45);
     g.addColorStop(0, c.c + '40'); g.addColorStop(0.55, c.c + '18'); g.addColorStop(1, c.c + '00');
     x.globalAlpha = c.a; x.fillStyle = g; x.fillRect(0, 0, W, H);
+    // cilia, beating round the edge
+    x.strokeStyle = c.c; x.lineWidth = 1.4; x.globalAlpha = c.a * 0.6; x.beginPath();
+    var hairs = Math.round((c.rx + c.ry) / 5);
+    for (i = 0; i < hairs; i++) {
+      var a = i / hairs * Math.PI * 2, s = Math.sin(t * 3 + i * 0.55) * 0.07, len = 10 + 5 * Math.sin(i * 1.7 + t);
+      x.moveTo(c.x + Math.cos(a) * c.rx, c.y + Math.sin(a) * c.ry);
+      x.quadraticCurveTo(c.x + Math.cos(a + s) * (c.rx + len * 0.6), c.y + Math.sin(a + s) * (c.ry + len * 0.6), c.x + Math.cos(a - s) * (c.rx + len), c.y + Math.sin(a - s) * (c.ry + len));
+    }
+    x.stroke();
     // membrane: a soft wide stroke under a bright thin one
     membrane(c, t, 1, 0.028); x.globalAlpha = c.a * 0.09; x.fillStyle = c.c; x.fill();
     x.globalAlpha = c.a * 0.16; x.lineWidth = 14; x.stroke(); x.globalAlpha = c.a * 0.95; x.lineWidth = 2.4; x.stroke();
