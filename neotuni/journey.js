@@ -43,7 +43,8 @@
     'Getting started': 'Do the first five minutes only. Then decide.'
   };
 
-  var root, S, picked, step = 0, sel = null;
+  var root, S, picked, step = 0, sel = null, grow = null;
+  var SEMS = ['F2026', 'S2027', 'F2027', 'S2028', 'F2028', 'S2029', 'F2029', 'S2030'];
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function ic(n) { return '<i class="fa-solid fa-' + n + '" aria-hidden="true"></i>'; }
   function label(k) { return ({ F: 'Fall ', S: 'Spring ', M: 'Summer ' })[k[0]] + k.slice(1); }
@@ -116,68 +117,65 @@
       return '<div class="ask"><b>' + q.q + '</b><div>' + q.opts.map(function (o) { return '<button type="button" class="chip' + (S.life[q.id] === o[0] ? ' on' : '') + '" data-life="' + q.id + ':' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div></div>';
     }).join('') + '</div></div>';
   }
-  function head(i) { var y = YEARS[i]; return '<p class="kick">' + ic(y.icon) + ' Year ' + (i + 1) + ' · ' + y.stage + '</p><h2>“' + y.say + '”</h2>'; }
-  function yearClasses(i) {
-    return '<div class="jc">' + head(i) + '<div class="terms">' + YEARS[i].terms.map(function (k) {
-      var h = hours(k), past = ORDER.indexOf(k) < ORDER.indexOf(NOW);
-      if (k[0] === 'M' && !S.plan[k].length) return '';
-      return '<section class="term' + (past ? ' past' : '') + '"><h3>' + label(k) + (k === NOW ? ' · now' : past ? ' · behind you' : '') + '<small>' + h.cr + ' credits' + (h.cr > 18 ? ' · too many' : '') + '</small></h3>' +
-        S.plan[k].map(function (code) {
-          var c = course(code), id = k + '|' + code, bad = !offered(c, k), soon = early(code, k);
-          return '<button type="button" class="course' + (sel === id ? ' on' : '') + (bad || soon.length ? ' bad' : '') + '" data-course="' + esc(id) + '"><b>' + esc(code) + '</b> ' + esc(c.title) + '</button>' +
-            (sel === id ? '<div class="detail"><p>' + c.cr + ' credits · offered: ' + esc(c.terms || 'see catalog') + (bad ? ' <b>(not offered this term)</b>' : '') + '</p>' + (soon.length ? '<p><b>Check the order:</b> ' + soon.join(', ') + ' should come first.</p>' : '') + (c.pre ? '<p>Needs first: ' + esc(c.pre) + '</p>' : '') +
-              (past ? '' : '<p><button type="button" class="chip" data-move="-1">← earlier</button> <button type="button" class="chip" data-move="1">later →</button></p>') + '</div>' : '');
-        }).join('') + (S.plan[k].length ? '' : '<p class="dim">' + (S.track === 'nurse' ? 'Courses to confirm with the nursing adviser.' : 'Open.') + '</p>') + '</section>';
-    }).join('') + '</div>' + (S.track === 'nurse' ? '<p class="dim">Nursing also needs a medical terminology course. General education is not all shown.</p>' : '') + '<p class="dim">Tap a course to see what it needs, or to move it.</p></div>';
+  function classes(k) {
+    var h = hours(k), past = ORDER.indexOf(k) < ORDER.indexOf(NOW);
+    return '<section class="term"><h3>' + label(k) + '<small>' + h.cr + ' credits' + (h.cr > 18 ? ' · too many' : '') + '</small></h3><div class="cl">' + S.plan[k].map(function (code) {
+      var c = course(code), id = k + '|' + code, bad = !offered(c, k), soon = early(code, k);
+      return '<button type="button" class="course' + (sel === id ? ' on' : '') + (bad || soon.length ? ' bad' : '') + '" data-course="' + esc(id) + '" title="' + esc(c.title) + '"><b>' + esc(code) + '</b></button>' +
+        (sel === id ? '<div class="detail"><p><b>' + esc(c.title) + '</b> · ' + c.cr + ' credits · offered: ' + esc(c.terms || 'see catalog') + (bad ? ' <b>(not offered this term)</b>' : '') + '</p>' + (soon.length ? '<p><b>Check the order:</b> ' + soon.join(', ') + ' should come first.</p>' : '') + (c.pre ? '<p>Needs first: ' + esc(c.pre) + '</p>' : '') +
+          (past ? '' : '<p><button type="button" class="chip" data-move="-1">← earlier</button> <button type="button" class="chip" data-move="1">later →</button></p>') + '</div>' : '');
+    }).join('') + (S.plan[k].length ? '' : '<p class="dim">Open.</p>') + '</div></section>';
   }
-  function yearLife(i) {
-    var who = sample(), t = TRACKS[S.track], k = YEARS[i].terms[i === 0 ? 1 : 0], h = hours(k), fear = picked[2][i % Math.max(1, picked[2].length)];
-    var school = h.cr * 3, sleep = 56, free = Math.max(0, 168 - sleep - h.week);
+  function week(k) {
+    var h = hours(k), school = h.cr * 3, sleep = 56, free = Math.max(0, 168 - sleep - h.week);
     var bar = function (n, c, name) { return n ? '<i style="flex:' + n + ';background:' + c + '" title="' + name + '">' + (n > 11 ? n : '') + '</i>' : ''; };
-    return '<div class="jc">' + head(i) + '<div class="cards">' +
-      '<section class="card"><h3>' + ic('compass') + ' Go after this</h3><p>' + esc(who.beyond[i]) + '</p></section>' +
-      '<section class="card"><h3>' + ic('mountain') + ' The likely hard part</h3><p>' + (fear ? '<b>' + esc(fear) + '.</b> ' + esc(STEP[fear]) : 'Science classes pile up. Start each week by picking the hardest one first.') + '</p></section>' +
-      (S.life.charge || S.life.style ? '<section class="card"><h3>' + ic('bolt') + ' How you work</h3><p>' + [
-        S.life.charge === 'people' ? 'Study with one or two others.' : S.life.charge === 'alone' ? 'Study on your own first, then check with one person.' : '',
-        S.life.style === 'set' ? 'Put your study times on the calendar now.' : S.life.style === 'room' ? 'Set two fixed study times and leave the rest open.' : ''].join(' ') + '</p></section>' : '') +
-      (i === 2 ? '<section class="card"><h3>' + ic('flag') + ' ' + esc(t.exam) + '</h3><p>' + esc(t.apply) + '</p></section>' : '') +
-      (i === 2 && S.life.plans === 'yes' ? '<section class="card"><h3>' + ic('people-arrows') + ' Plan it together</h3><p>Before you choose where to apply, talk it through with the people it affects.</p></section>' : '') +
-      '<section class="card wide"><h3>' + ic('clock') + ' A week in ' + label(k) + '</h3><div class="week">' + bar(sleep, '#5b6ee1', 'Sleep') + bar(school, '#2ceaa3', 'Class and study') + bar(h.other, '#ffb13d', 'Job, travel, care, team') + bar(free, '#ff5f7e', 'Yours') + '</div>' +
-      '<p class="key"><span style="--k:#5b6ee1">sleep ' + sleep + '</span><span style="--k:#2ceaa3">class and study ' + school + '</span>' + (h.other ? '<span style="--k:#ffb13d">job, travel, care, team ' + h.other + '</span>' : '') + '<span style="--k:#ff5f7e">yours ' + free + '</span></p>' +
-      '<p class="dim">' + (h.week > 65 ? '<b>That is a very full week.</b> Move a class to summer, or talk about fewer work hours.' : 'Hours a week, counting about 3 for each credit. A rule of thumb, not a promise.') + '</p></section></div></div>';
+    return '<section class="card"><div class="week">' + bar(sleep, '#5b6ee1', 'Sleep') + bar(school, '#2ceaa3', 'Class and study') + bar(h.other, '#ffb13d', 'Job, travel, care, team') + bar(free, '#ff5f7e', 'Yours') + '</div>' +
+      '<p class="key"><span style="--k:#5b6ee1">sleep</span><span style="--k:#2ceaa3">class and study</span>' + (h.other ? '<span style="--k:#ffb13d">job, travel, care, team</span>' : '') + '<span style="--k:#ff5f7e">yours ' + free + ' h</span></p>' +
+      (h.week > 65 ? '<p class="dim"><b>A very full week.</b> Move a class, or look at work hours.</p>' : '') + '</section>';
   }
-  function star(x, y, r) { return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#fff"/><circle cx="' + x + '" cy="' + y + '" r="' + r * 3 + '" fill="#2ceaa3" opacity=".25"/>'; }
+  function semester(i) {
+    var k = SEMS[i], yr = Math.floor(i / 2), y = YEARS[yr], m = window.Semesters(S.track, k), past = ORDER.indexOf(k) < ORDER.indexOf(NOW), summer = y.terms[2];
+    var fear = picked[2][yr % Math.max(1, picked[2].length)];
+    var extra = [];
+    if (i % 2 === 0) {
+      if (fear) extra.push(['mountain', 'Your hard part: ' + fear, STEP[fear]]);
+      if (S.life.charge || S.life.style) extra.push(['bolt', 'How you work', [S.life.charge === 'people' ? 'Study with one or two others.' : S.life.charge === 'alone' ? 'Study on your own first, then check with one person.' : '', S.life.style === 'set' ? 'Put your study times on the calendar now.' : S.life.style === 'room' ? 'Set two fixed study times and leave the rest open.' : ''].join(' ')]);
+    }
+    if (i === 5 && S.life.plans === 'yes') extra.push(['people-arrows', 'Plan it together', 'Before you choose where to apply, talk it through with the people it affects.']);
+    return '<div class="jc"><p class="kick">' + ic(y.icon) + ' Year ' + (yr + 1) + ' · ' + y.stage + (k === NOW ? ' · you are here' : past ? ' · behind you' : '') + '</p><h2>' + label(k) + ' <em>' + m.form + '</em></h2>' +
+      '<p class="think">“' + m.think + '”</p>' + classes(k) + (summer && i % 2 && S.plan[summer].length ? classes(summer) : '') +
+      '<div class="rows">' + m.rows.map(function (r) {
+        var id = S.track + '.' + k + '.' + r.id, done = !!(S.done && S.done[id]);
+        return '<button type="button" class="row' + (done ? ' done' : '') + '" data-done="' + id + '" aria-pressed="' + done + '"><span>' + ic(done ? 'check' : r.icon) + '</span><span><b>' + r.name + '</b>' + r.text + '</span></button>';
+      }).join('') + extra.map(function (e) { return '<div class="row note"><span>' + ic(e[0]) + '</span><span><b>' + esc(e[1]) + '</b>' + esc(e[2]) + '</span></div>'; }).join('') + '</div>' +
+      week(k) + '<p class="dim">Tap a line when you have done it: your form gains a light.</p></div>';
+  }
   function graduate() {
-    var t = TRACKS[S.track], pts = [[40, 250], [70, 150], [130, 80], [215, 50], [385, 50], [470, 80], [530, 150], [560, 250]];
-    var eight = ['F2026', 'S2027', 'F2027', 'S2028', 'F2028', 'S2029', 'F2029', 'S2030'];
-    var svg = '<svg viewBox="0 0 600 330" role="img" aria-label="A graduating student: your cell in a graduation cap, with your eight semesters as stars">' +
-      '<polyline points="' + pts.map(function (p) { return p.join(); }).join(' ') + '" fill="none" stroke="#cffff0" stroke-opacity=".45"/>' +
-      pts.map(function (p, i) { return star(p[0], p[1], 4) + '<text x="' + p[0] + '" y="' + (p[1] + 22) + '" text-anchor="middle" fill="#9dbab2" font-size="13">' + label(eight[i]).replace('20', '’') + '</text>'; }).join('') +
-      '<ellipse cx="300" cy="200" rx="104" ry="98" fill="#2ceaa3" fill-opacity=".16" stroke="#2ceaa3" stroke-width="3"/>' +
-      '<g stroke="#2ceaa3" stroke-width="2" fill="none">' + Array.apply(null, Array(34)).map(function (_, i) { var a = i / 34 * 6.283; return '<path d="M' + (300 + Math.cos(a) * 104) + ' ' + (200 + Math.sin(a) * 98) + ' q' + Math.cos(a) * 9 + ' ' + Math.sin(a) * 9 + ' ' + Math.cos(a + 0.12) * 14 + ' ' + Math.sin(a + 0.12) * 14 + '"/>'; }).join('') + '</g>' +
-      '<circle cx="272" cy="192" r="8" fill="#eefaf5"/><circle cx="328" cy="192" r="8" fill="#eefaf5"/><path d="M262 226 q38 34 76 0" stroke="#eefaf5" stroke-width="5" fill="none" stroke-linecap="round"/>' +
-      '<path d="M300 66 L398 106 L300 146 L202 106 Z" fill="#0d2b33" stroke="#fff" stroke-width="2"/><path d="M244 126 v24 q56 26 112 0 v-24" fill="#0d2b33" stroke="#fff" stroke-width="2"/>' +
-      '<path d="M300 106 L384 112 v44" stroke="#ffb13d" stroke-width="3" fill="none"/><circle cx="384" cy="160" r="7" fill="#ffb13d"/></svg>';
-    return '<div class="jc center"><p class="kick">' + ic('graduation-cap') + ' May 2030</p><h2>You, <em>graduating</em>.</h2>' + svg +
-      '<p>' + (S.track === 'nurse' ? 'A nursing degree from UW–Milwaukee, studied at UW–Parkside' : 'A Biological Sciences degree from UW–Parkside') + '. Next: <b>' + esc(t.after) + '</b>.</p></div>';
+    var t = TRACKS[S.track], lit = Object.keys(S.done || {}).filter(function (k) { return k.indexOf(S.track + '.') === 0; }).length;
+    var path = YEARS.map(function (y, i) { return '<li>' + ic(y.icon) + '<b>' + y.stage + '</b><span>' + y.say + '</span></li>'; }).join('');
+    return '<div class="jc center"><p class="kick">' + ic('graduation-cap') + ' May 2030</p><h2>You, <em>graduating</em>.</h2>' +
+      '<p>' + (S.track === 'nurse' ? 'A nursing degree from UW–Milwaukee, studied at UW–Parkside' : 'A Biological Sciences degree from UW–Parkside') + '. Next: <b>' + esc(t.after) + '</b>.</p>' +
+      '<ol class="arc">' + path + '</ol>' + (lit ? '<p class="dim">' + lit + ' lights earned so far.</p>' : '') + '</div>';
   }
   function whole() {
     return '<div class="jc"><h2>Your whole map</h2><div class="terms all">' + ORDER.filter(function (k) { return S.plan[k].length; }).map(function (k) {
       return '<section class="term"><h3>' + label(k) + '<small>' + hours(k).cr + ' credits</small></h3><p>' + S.plan[k].map(esc).join('<br>') + '</p></section>';
-    }).join('') + '</div><p class="dim">A possible plan, saved only on this device. Check it with the current catalog and your adviser before you register.</p>' +
+    }).join('') + '</div><p class="dim">A possible plan, saved only on this device. Check it against the current catalog before you register.</p>' +
       '<p class="acts"><button type="button" class="chip" data-print>Print or save as PDF</button> <a class="chip" href="/neotuni/path.html#cal">My calendar</a> <button type="button" class="chip" data-reset>Start my plan over</button></p></div>';
   }
 
-  var SCREENS = [reveal, tracks, life,
-    function () { return yearClasses(0); }, function () { return yearLife(0); }, function () { return yearClasses(1); }, function () { return yearLife(1); },
-    function () { return yearClasses(2); }, function () { return yearLife(2); }, function () { return yearClasses(3); }, function () { return yearLife(3); },
-    graduate, whole];
-  var NAMES = ['You', 'Direction', 'Life', 'Year 1', 'Year 1', 'Year 2', 'Year 2', 'Year 3', 'Year 3', 'Year 4', 'Year 4', 'Graduation', 'My map'];
+  var SCREENS = [reveal, tracks, life].concat(SEMS.map(function (k, i) { return function () { return semester(i); }; }), [graduate, whole]);
+  var NAMES = ['You', 'Direction', 'Life'].concat(SEMS.map(function (k, i) { return 'Year ' + (Math.floor(i / 2) + 1); }), ['Graduation', 'My map']);
+  // which form shows behind each screen
+  function formFor() { return step < 3 ? 0 : step < 11 ? step - 3 : 8; }
 
   function draw(keep) {
     var body = root.querySelector('.jbody'), y = body.scrollTop;
     body.innerHTML = SCREENS[step]();
     body.scrollTop = keep ? y : 0;
+    root.className = step === SCREENS.length - 1 ? 'map' : step >= 3 && step < 11 ? 'sem' : step === 11 ? 'grad' : 'open';
+    grow.sparks = Object.keys(S.done || {}).filter(function (k) { return k.indexOf(S.track + '.') === 0; }).length;
+    grow.to(formFor());
     root.querySelector('.jbar span').textContent = NAMES[step] + ' · ' + (step + 1) + ' of ' + SCREENS.length;
     root.querySelector('.jfill').style.width = (step + 1) / SCREENS.length * 100 + '%';
     root.querySelector('[data-next]').hidden = step === SCREENS.length - 1;
@@ -191,8 +189,8 @@
     S.plan[from] = S.plan[from].filter(function (x) { return x !== code; });
     S.plan[to].push(code);
     sel = to + '|' + code;
-    var year = YEARS.map(function (y) { return y.terms.indexOf(to) >= 0; }).indexOf(true);
-    if (year >= 0) step = 3 + year * 2;
+    var at = SEMS.indexOf(to[0] === 'M' ? 'S' + to.slice(1) : to);
+    if (at >= 0) step = 3 + at;
     save(); draw(true);
   }
   function click(e) {
@@ -202,8 +200,9 @@
     else if (d.life) { var p = d.life.split(':'); S.life[p[0]] = S.life[p[0]] === p[1] ? undefined : p[1]; save(); draw(true); }
     else if (d.course) { sel = sel === d.course ? null : d.course; draw(true); }
     else if (d.move) move(+d.move);
+    else if (d.done) { S.done = S.done || {}; if (S.done[d.done]) delete S.done[d.done]; else S.done[d.done] = 1; save(); draw(true); }
     else if ('next' in d) { step++; sel = null; draw(); }
-    else if ('prev' in d) { if (step) { step--; sel = null; draw(); } else { root.remove(); root = null; window.NOE.back(); } }
+    else if ('prev' in d) { if (step) { step--; sel = null; draw(); } else { grow.stop(); root.remove(); root = null; window.NOE.back(); } }
     else if ('print' in d) window.print();
     else if ('reset' in d) { try { localStorage.removeItem(KEY); } catch (x) { /* nothing saved */ } S = { life: {}, track: null, plan: null }; step = 1; draw(); }
   }
@@ -214,11 +213,13 @@
       try { old = JSON.parse(localStorage.getItem(KEY)); } catch (e) { old = null; }
       picked = chosen || (old && old.picked) || [[], [], []];
       S = old && old.S && old.S.track ? old.S : { life: {}, track: null, plan: null };
-      step = at || 0; sel = null;
+      sel = null;
       root = document.createElement('div'); root.id = 'journey';
-      root.innerHTML = '<div class="jbar"><span></span><div><b class="jfill"></b></div></div><div class="jbody"></div><nav><button type="button" data-prev>← back</button><button type="button" data-next class="go">next →</button></nav>';
+      root.innerHTML = '<div class="jbar"><span></span><div><b class="jfill"></b></div></div><div class="jmain"><canvas class="jform" aria-hidden="true"></canvas><div class="jbody"></div></div><nav><button type="button" data-prev>← back</button><button type="button" data-next class="go">next →</button></nav>';
       root.addEventListener('click', click);
       document.body.appendChild(root);
+      grow = window.Grow(root.querySelector('canvas'));
+      step = at ? SCREENS.length - 1 : 0;
       draw();
     },
     saved: function () { try { var o = JSON.parse(localStorage.getItem(KEY)); return !!(o && o.S && o.S.track); } catch (e) { return false; } }

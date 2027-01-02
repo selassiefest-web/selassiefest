@@ -1,4 +1,4 @@
-#journey{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;background:linear-gradient(180deg,rgba(3,10,13,.62),rgba(3,10,13,.86))}
+#journey{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;background:radial-gradient(1200px 800px at 25% 35%,#0a2430,#030a0d 70%)}
 .jbar{display:flex;align-items:center;gap:10px;padding:8px 14px;font:500 .74rem 'IBM Plex Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#2ceaa3}
 .jbar div{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.14)}
 .jfill{display:block;height:100%;border-radius:4px;background:#2ceaa3;box-shadow:0 0 10px #2ceaa3;transition:width .4s}
@@ -41,4 +41,30 @@
 #journey nav button.go{background:#2ceaa3;border-color:#fff;color:#04110d;box-shadow:0 0 22px #2ceaa3}
 #journey nav button:disabled{opacity:.3;box-shadow:none;cursor:default}
 #journey nav button[hidden]{display:none}
-@media print{html,body{overflow:visible!important;height:auto!important;background:#fff!important}canvas,header,#field,footer,.jbar,#journey nav,.acts{display:none!important}#journey{position:static;background:#fff;color:#000}.jbody{overflow:visible}.term{background:#fff;border-color:#999;box-shadow:none}.jc,.term h3,.jc .dim{color:#000}}
+.jmain{position:relative;flex:1;min-height:0;display:flex}
+.jform{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transition:left .6s,width .6s,height .6s,opacity .6s}
+.jbody{position:relative;min-width:0}
+#journey.open .jform{opacity:.55}
+#journey.map .jform{opacity:.16}
+#journey.sem .jform{width:44%}
+#journey.sem .jbody{margin-left:44%}
+#journey.grad .jform{height:66%}
+#journey.grad .jbody .jc{margin:auto auto 0}
+.think{font:italic 500 1.08rem/1.3 'Fraunces',Georgia,serif;color:#cffff0;margin:0 0 6px}
+.cl{display:flex;flex-wrap:wrap;gap:6px}
+.cl .course{width:auto;margin:0;padding:5px 10px}
+.cl .detail{order:9;flex-basis:100%}
+.sem .term{margin-bottom:7px}
+.rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:7px;margin-bottom:7px}
+.row{display:flex;gap:9px;align-items:flex-start;text-align:left;color:#eefaf5;font:400 .9rem/1.25 'Source Sans 3',sans-serif;background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(44,234,163,.04));border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:8px 10px;cursor:pointer;animation:rise .5s ease both}
+.row:nth-child(2){animation-delay:.06s}.row:nth-child(3){animation-delay:.12s}.row:nth-child(4){animation-delay:.18s}.row:nth-child(5){animation-delay:.24s}.row:nth-child(n+6){animation-delay:.3s}
+.row>span:first-child{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;color:#2ceaa3;border:1px solid rgba(44,234,163,.55);box-shadow:inset 0 0 10px rgba(44,234,163,.35),0 0 10px rgba(44,234,163,.25)}
+.row b{display:block;font:500 .72rem 'IBM Plex Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#2ceaa3;margin-bottom:2px}
+.row.done{border-color:#2ceaa3;box-shadow:0 0 14px rgba(44,234,163,.4)}
+.row.done>span:first-child{background:#2ceaa3;color:#04110d}
+.row.note{cursor:default;border-style:dashed}.row.note b{color:#ffb13d}.row.note>span:first-child{color:#ffb13d;border-color:rgba(255,177,61,.6);box-shadow:none}
+.arc{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:7px;padding:0;margin:8px 0}
+.arc li{border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:8px;background:rgba(3,10,13,.55);font-size:.86rem;line-height:1.25}
+.arc li i{color:#ffd66b}.arc li b{display:block;font:500 .74rem 'IBM Plex Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:#ffd66b}
+@media (max-width:700px){.jmain{flex-direction:column}#journey.sem .jform{width:100%;height:30%}#journey.sem .jbody{margin-left:0;margin-top:52%;}#journey.sem .jform{height:52vw}#journey.sem .jbody{margin-top:52vw}#journey.grad .jform{height:52%}}
+@media print{html,body{overflow:visible!important;height:auto!important;background:#fff!important}canvas,header,#field,footer,.jbar,.jform,#journey nav,.acts{display:none!important}#journey{position:static;background:#fff;color:#000}.jbody{overflow:visible}.term{background:#fff;border-color:#999;box-shadow:none}.jc,.term h3,.jc .dim{color:#000}}
