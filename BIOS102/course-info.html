@@ -8,7 +8,24 @@
 <title>Lab Safety and Course Guide | BIOS102</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,640&family=Source+Sans+3:wght@400;700&display=swap">
 <link rel="stylesheet" href="/BIOS102/course/course.css?v=2701011200">
-<style>.open-only[hidden]{display:none!important}</style>
+<style>.open-only[hidden]{display:none!important}
+/* a menu of topics, then one named topic per screen; printing gives the whole page */
+@media screen{
+.w101.topics{max-width:900px;padding:6px 12px}
+.topics h3{font-size:.95rem;margin:8px 0 3px}
+.tmenu{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:4px}
+.tmenu button,.tbar button{min-height:44px;padding:2px 10px;border:1px solid #1b4d3e;border-radius:8px;background:#fffcf6;color:#1b4d3e;font:700 .88rem/1.2 'Source Sans 3',system-ui,sans-serif;cursor:pointer}
+@media(pointer:fine){.tmenu button,.tbar button{min-height:34px}}
+.topics.one>:not(.tiles):not(.tbar){display:none}
+.topics.one .tiles{display:none}.topics.one .tiles.has{display:block;margin:4px 0}
+.topics.one .tile{display:none}.topics.one .tile.on{display:block}
+.topics.one .tile h2{font-size:1.15rem;outline:none}.topics.one .tile li{font-size:1rem;padding:2px 0}
+.tbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tbar b{margin-right:auto;font-size:.85rem;color:#5e6a62}
+.tbar button:disabled{opacity:.45;cursor:default}
+}
+@media print{.tmenu,.tbar{display:none}}
+</style>
 </head>
 <body class="course">
 <nav class="nav" aria-label="Course weeks"></nav>
@@ -133,12 +150,12 @@
       <li>The work you hand in must be your own.</li>
     </ul></section>
   </div>
-  <p><a class="btn go" href="/BIOS102/lab.html?w=1">Go to Week 1</a> <a class="btn" href="/BIOS102/my-grades.html" data-grades>My grades</a></p>
   <div class="tiles open-only" hidden><section class="tile"><h2>No sign-in</h2><ul>
     <li>You do not need to sign in. Your work stays on this device.</li>
     <li>Graded quizzes need a code: <a href="/BIOS102/code.html">get a code</a>.</li>
     <li>On a shared computer, open the ☰ menu and choose Clear my work from this device.</li>
   </ul></section></div>
+  <p><a class="btn go" href="/BIOS102/lab.html?w=1">Go to Week 1</a> <a class="btn" href="/BIOS102/my-grades.html" data-grades>My grades</a></p>
 </div>
 </main>
 <script src="/BIOS102/course/weeks-base.js?v=2701011800"></script>
@@ -159,6 +176,47 @@ if (window.BIOS102_OPEN) {
   document.querySelectorAll('.open-only').forEach(function (e) { e.hidden = false; });
   if (!localStorage.getItem('bios102_session')) document.querySelector('[data-grades]').remove();
 }</script>
-<script src="/BIOS102/course/deck.js?v=0101a"></script>
+<script>
+(function () {
+  var box = document.querySelector('.w101'), tiles = [], title = box.querySelector('.top');
+  box.classList.add('topics');
+  var bar = document.createElement('div'); bar.className = 'tbar'; bar.hidden = true;
+  bar.innerHTML = '<button type="button" data-t="menu">☰ All topics</button><b></b><button type="button" data-t="back">‹ Back</button><button type="button" data-t="next">Next ›</button>';
+  box.insertBefore(bar, box.firstChild);
+  [].forEach.call(box.querySelectorAll(':scope > .tiles'), function (group) {
+    if (group.hidden) return;
+    var menu = document.createElement('div'); menu.className = 'tmenu';
+    [].forEach.call(group.querySelectorAll(':scope > .tile'), function (t) {
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = t.querySelector('h2').textContent; b.dataset.t = tiles.length; tiles.push(t); menu.appendChild(b);
+    });
+    box.insertBefore(menu, group);
+  });
+  function at() { var m = /^#t=(\d+)$/.exec(location.hash); return m && tiles[m[1] - 1] ? m[1] - 1 : -1; }
+  function draw() {
+    var i = at(), one = i >= 0;
+    box.classList.toggle('one', one); bar.hidden = !one;
+    tiles.forEach(function (t, k) { t.classList.toggle('on', k === i); });
+    [].forEach.call(box.querySelectorAll(':scope > .tiles'), function (g) { g.classList.toggle('has', one && g.contains(tiles[i])); });
+    // on the menu a group of topics is its buttons; the text itself waits for a tap
+    [].forEach.call(box.querySelectorAll(':scope > .tiles'), function (g) { g.style.display = !one && g.previousElementSibling && g.previousElementSibling.className === 'tmenu' ? 'none' : ''; });
+    if (one) {
+      bar.querySelector('b').textContent = 'Topic ' + (i + 1) + ' of ' + tiles.length;
+      bar.querySelector('[data-t=back]').disabled = !i; bar.querySelector('[data-t=next]').disabled = i === tiles.length - 1;
+      var h = tiles[i].querySelector('h2'); h.tabIndex = -1; h.focus({ preventScroll: true }); window.scrollTo(0, 0);
+    }
+  }
+  box.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-t]'); if (!b) return;
+    var t = b.dataset.t, i = at();
+    if (t === 'menu') { history.pushState(null, '', location.pathname + location.search); draw(); }
+    else location.hash = 't=' + ((t === 'back' ? i - 1 : t === 'next' ? i + 1 : +t) + 1);
+  });
+  window.addEventListener('hashchange', draw); window.addEventListener('popstate', draw);
+  // printing: every group shows
+  window.addEventListener('beforeprint', function () { [].forEach.call(box.querySelectorAll(':scope > .tiles'), function (g) { g.style.display = ''; }); });
+  window.addEventListener('afterprint', draw);
+  draw();
+})();
+</script>
 </body>
 </html>
