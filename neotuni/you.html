@@ -222,6 +222,50 @@ canvas.grow{width:110px;height:80px;margin:0}
 .hrs input[type=range]::-moz-range-progress{height:10px;border-radius:9px;background:var(--k)}
 .hrs input[type=number]{width:3.6em;min-height:42px;border-radius:12px;border:1.5px solid var(--k);background:rgba(8,26,30,.9);color:#fff;font:700 17px 'Segoe UI',sans-serif;text-align:center}
 .hrs b{min-width:0}
+/* the week, one day at a time */
+.map.dayview{gap:10px}
+.days{display:flex;gap:6px;justify-content:center;flex:none;flex-wrap:wrap}
+.map .days button{min-width:64px}
+.map .days button[aria-pressed=true]{background:#2ceaa3;color:#041310}
+.nownext{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;width:100%;max-width:1100px;margin:0 auto;flex:none}
+.nownext .big{display:grid;grid-template-columns:auto 1fr;gap:0 14px;align-items:center;padding:12px 16px;border-radius:22px;background:rgba(14,38,42,.9);border:2px solid #2ceaa3;box-shadow:0 0 26px rgba(44,234,163,.35)}
+.nownext .big+.big{border-width:1px;box-shadow:none}
+.nownext .ic{grid-row:1/3;width:54px;height:54px;font-size:1.5rem}
+.nownext small{font:700 13px ui-monospace,Consolas,monospace;color:#9fc7bd}
+.nownext b{font:400 22px/1.2 Georgia,serif}
+.flow{list-style:none;margin:0 auto;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;width:100%;max-width:1100px;align-content:start;flex:none}
+.flow li{display:flex}
+.flow .slot,.map .flow button.slot{display:flex;gap:10px;align-items:center;width:100%;text-align:left;min-height:64px;padding:8px 12px;border-radius:18px;background:color-mix(in srgb,var(--k) 11%,rgba(8,26,30,.92));border:1.5px solid color-mix(in srgb,var(--k) 55%,transparent);color:#eafaf5;font:inherit}
+.map .flow button.slot{cursor:pointer;box-shadow:0 0 14px color-mix(in srgb,var(--k) 40%,transparent)}
+.flow li.now .slot{border-width:3px;border-color:var(--k)}
+.flow .txt{display:flex;flex-direction:column;min-width:0}
+.flow small{font:12px ui-monospace,Consolas,monospace;color:#b9d6ce}
+.flow b{font:600 15px/1.25 'Segoe UI',sans-serif}
+.flow em{font:normal 12px 'Segoe UI',sans-serif;color:var(--k)}
+.toms{display:flex;gap:5px;margin:3px 0}.toms i{width:13px;height:13px;border-radius:50%;background:#ff5f7e;box-shadow:0 0 9px #ff5f7e}
+.note{text-align:center;color:#9fc7bd;flex:none;padding-bottom:58px}
+#pomo,#sheet{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:40;width:min(460px,94vw);max-height:92vh;overflow:auto;background:#0b2226;border:1.5px solid #2ceaa3;border-radius:22px;padding:14px 18px;text-align:center;box-shadow:0 0 60px rgba(0,0,0,.8),0 0 30px rgba(44,234,163,.45)}
+#pomo h3,#sheet h3{margin:0 0 6px;font:400 20px Georgia,serif}
+#pomo .face{position:relative;height:210px;display:grid;place-items:center}
+#pomo .face b{position:relative;font:400 52px Georgia,serif;text-shadow:0 0 10px #000,0 0 4px #000}
+#pomo button,#sheet>button,#helpbar button{min-height:46px;margin:3px;padding:0 18px;border-radius:999px;border:1.5px solid #9fc7bd;background:rgba(8,26,30,.92);color:#eafaf5;font:700 15px 'Segoe UI',sans-serif;cursor:pointer}
+#pomo button.go{background:#2ceaa3;border-color:#2ceaa3;color:#041310}
+#sheet{text-align:left}
+#sheet details{border-bottom:1px solid rgba(234,250,245,.18)}
+#sheet summary{min-height:42px;display:flex;align-items:center;cursor:pointer;font-weight:700}
+#sheet p{margin:0 0 8px;font-size:15px;color:#cfe8e0}
+#sheet a,#card .links a,.moves a{color:#7fffdc}
+#helpbar{position:fixed;right:10px;bottom:10px;z-index:30;display:flex;gap:6px}
+#helpbar[hidden]{display:none}
+.map button.core{z-index:2;min-height:0;padding:0;width:110px;height:110px;border-radius:50%;border:1.5px solid rgba(234,250,245,.35);color:#fff;cursor:pointer}
+.map button.core.fig{width:170px;height:170px}
+.core.fig canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.95}
+.core b,.core span,.core em{position:relative}
+.core.fig{justify-content:flex-end!important}
+.core.fig b{font-size:16px}
+.core em{font:700 11px 'Segoe UI',sans-serif;color:#7fffdc;text-shadow:0 0 6px #000}
+.think li{display:flex;align-items:center;gap:6px}.think li label{flex:1}
+.think a.go-to{display:grid;place-items:center;width:40px;height:40px;flex:none;border-radius:50%;border:1.5px solid #7fffdc;color:#7fffdc;text-decoration:none;font-size:18px}
 </style>
 </head>
 <body>
@@ -235,7 +279,11 @@ canvas.grow{width:110px;height:80px;margin:0}
 <main id="stage"><svg aria-hidden="true"><path class="membrane"/><path class="membrane in"/><g></g></svg></main>
 <footer><button type="button" id="back">← Back</button><button type="button" id="next"></button></footer>
 <script src="cell.js?v=2"></script>
-<script src="map.js?v=3"></script>
+<script src="/BIOS102/week-plan.js?v=3"></script>
+<script src="figure.js?v=1"></script>
+<script src="help.js?v=1"></script>
+<script src="day.js?v=1"></script>
+<script src="map.js?v=5"></script>
 <script>
 /* A preview: nothing is saved and nothing is sent. The picks live only in this page. */
 (function () {

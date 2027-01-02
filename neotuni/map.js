@@ -36,19 +36,29 @@
   var back = el('button', '← Back', { type: 'button', id: 'goback', hidden: true, onclick: function () { history.back(); } });
   document.body.append(back);
   function mark(n) {
-    var key = n + (n === 'sky' ? view : n === 'journey' ? term : '');
-    back.hidden = false;
+    var key = n + (n === 'sky' ? view : n === 'journey' ? term : n === 'day' ? term + '.' + weekday : '');
+    back.hidden = false; window.NHELP.show(); window.NDAY.close();
     if (key === cur) return;
+    var sameDayScreen = n === 'day' && cur.indexOf('day') === 0;
     cur = key;
-    if (!restoring) history.pushState({ n: n, view: view, term: term }, '');
+    if (!restoring) history[sameDayScreen ? 'replaceState' : 'pushState']({ n: n, view: view, term: term, weekday: weekday }, '');
   }
   addEventListener('popstate', function (e) {
     var s = e.state;
     if (!s) { if (location.hash === '#saved') location.replace('noetuni.html'); else location.reload(); return; }
-    restoring = true; view = s.view; term = s.term;
-    ({ path: path, week: week, noetuni: noetuni, journey: journey, sky: sky, graduate: graduate })[s.n]();
+    restoring = true; view = s.view; term = s.term; weekday = s.weekday;
+    ({ path: path, week: week, noetuni: noetuni, journey: journey, sky: sky, graduate: graduate, day: day })[s.n]();
     restoring = false;
   });
+  var weekday = 1;
+  function openWeek(k) { term = k; weekday = 1; day(); }
+  function day() {
+    mark('day');
+    var codes = myPlan()[term].filter(function (c) { return c !== '+' && COURSE[c]; });
+    var box = screen(window.NDAY.names[weekday] + ', <em>' + (term % 2 ? 'Spring' : 'Fall') + ' of year ' + (Math.floor(term / 2) + 1) + '</em>', codes.join(' · ') || 'Electives');
+    box.classList.add('dayview');
+    window.NDAY.render({ box: box, codes: codes, courses: COURSE, week: S.week, day: weekday, pick: function (d) { weekday = d; day(); } });
+  }
   function path() {
     mark('path');
     var box = screen('Where are you <em>headed</em>?', 'Pick one. You can change it any time.');
@@ -215,10 +225,17 @@
         if (l.tip && k === 1) { g.fillStyle = '#fff'; g.beginPath(); g.arc(l.x2, l.y2, 1.6 + stageNo * .18, 0, 6.283); g.fill(); }
       });
       g.restore(); g.shadowBlur = 0;
+      var fig = stageNo < 9 && window.NFIG.has(stageNo);
       var core = R * [0, .56, .42, .36, .33, .31, .29, .28, .27, .26][stageNo];
       if (stageNo === 1) cell(0, 0, core, t, 0);
       else if (stageNo === 2) { var apart = core * (.75 + .12 * Math.sin(t / 900)); cell(-apart, 0, core, t, 1); cell(apart, 0, core, t, 4); }
-      else cell(0, 0, core, t, 2);
+      else cell(0, 0, fig ? R * .62 : core, t, 2);
+      if (fig) {
+        g.globalCompositeOperation = 'source-over';
+        var shade = g.createRadialGradient(0, 0, 0, 0, 0, R * .66); shade.addColorStop(0, 'rgba(3,14,16,.9)'); shade.addColorStop(.75, 'rgba(3,14,16,.82)'); shade.addColorStop(1, 'rgba(3,14,16,0)');
+        g.fillStyle = shade; g.beginPath(); g.arc(0, 0, R * .66, 0, 6.283); g.fill();
+        window.NFIG.draw(g, stageNo, 0, 0, R * .6, t / 1000); g.globalCompositeOperation = 'lighter';
+      }
       /* every experience becomes a moon with its own strand */
       g.globalCompositeOperation = 'source-over'; g.font = '600 12px "Segoe UI",sans-serif'; g.textAlign = 'center';
       moons.forEach(function (name, i) {
@@ -245,12 +262,14 @@
     s[2].forEach(function (what, j) {
       var key = term + '.' + j, li = el('li'), l = el('label'), c = el('input', '', { type: 'checkbox', checked: !!(((S.did || {})[S.track] || {})[key]) });
       c.onchange = function () { S.did = S.did || {}; S.did[S.track] = S.did[S.track] || {}; if (c.checked) S.did[S.track][key] = 1; else delete S.did[S.track][key]; save(); mature(cv, term + 1, moonsUpTo(term), litMoons()); };
-      l.append(c, el('span', what)); li.append(l); ul.append(li);
+      l.append(c, el('span', what)); li.append(l);
+      var to = window.NHELP.todo(what); if (to) li.append(el('a', '↗', { href: to, target: '_blank', rel: 'noopener', className: 'go-to', title: 'Where to go for this' }));
+      ul.append(li);
     });
     var codes = myPlan()[term].filter(function (c) { return c !== '+'; });
     text.append(ul, el('p', 'Classes: ' + (codes.join(' · ') || 'general education and electives'), { className: 'codes' }), el('p', '♥ ' + CARE[term], { className: 'care' }));
     var row = el('div', '', { className: 'row' });
-    row.append(btn('Change my plan', function () { view = year + 1; sky(); }),
+    row.append(btn('Change my plan', function () { view = year + 1; sky(); }), btn('My week', function () { openWeek(term); }),
       btn(term < 7 ? 'Next semester →' : 'Graduation 🎓', function () { if (term < 7) { term++; journey(); } else graduate(); }, 'go'));
     var stageBox = el('div', '', { className: 'stagebox' }); stageBox.append(cv, text);
     box.append(dots, stageBox, row, el('small', 'A possible path, not official advising.'));
@@ -284,7 +303,8 @@
     if (off || soon.length) shift.className = 'warn';
     var earlier = btn('← A term earlier', function () { move(code, at - 1); }), later = btn('A term later →', function () { move(code, at + 1); });
     earlier.disabled = at <= 0; later.disabled = at >= 7;
-    d.append(shift, earlier, later, el('br'), passed, btn('Close', function () { d.remove(); })); stage.append(d); passed.focus();
+    var more = el('p', '', { className: 'links' }); more.innerHTML = window.NHELP.course(code);
+    d.append(more, shift, earlier, later, el('br'), passed, btn('Close', function () { d.remove(); })); stage.append(d); passed.focus();
   }
   function star(code, x, y) {
     var c = code === '+' ? null : COURSE[code], b = btn('', c ? function () { card(code); } : null, 'star' + (S.done[code] ? ' done' : '') + (c ? '' : ' any'));
@@ -353,7 +373,10 @@
       var spots = flank(n, w, h);
       spots.forEach(function (p, i) { ray(svg, [cx, cy], p, S.done[t[1][i]] ? '#ffd479' : t[0] === 'Fall' ? '#f2a93b' : '#2ceaa3'); });
       var cr = t[1].reduce(function (a, c) { return a + (COURSE[c] ? COURSE[c][1] : 0); }, 0);
-      var sun = el('div', '', { className: 'core ' + t[0] }); sun.append(el('b', t[0]), el('span', cr + ' cr' + (t[1].indexOf('+') > -1 ? ' +' : '')));
+      var k = y * 2 + j, sun = btn('', function () { openWeek(k); }, 'core ' + t[0]), grown = window.NFIG.has(k + 1);
+      sun.setAttribute('aria-label', 'Open my ' + t[0] + ' week');
+      if (grown) { sun.classList.add('fig'); var pic = el('canvas', '', { width: 300, height: 300 }); sun.append(pic); (function draw(ms) { if (ms && !pic.isConnected) return; var g = pic.getContext('2d'); g.clearRect(0, 0, 300, 300); window.NFIG.draw(g, k + 1, 150, 122, 124, (ms || 0) / 1000); requestAnimationFrame(draw); })(0); }
+      sun.append(el('b', t[0]), el('span', cr + ' cr' + (t[1].indexOf('+') > -1 ? ' +' : '')), el('em', 'open my week'));
       var free = freeIn(t[1]), note = el('p', cr > 18 ? t[0] + ': ' + cr + ' credits is over 18. Move one.' : t[0] + ': about ' + free + ' hours free a week', { className: 'load' + (cr > 18 || free < 25 ? ' warn' : '') }); orbit.append(note);
       sun.style.left = cx + 'px'; sun.style.top = cy + 'px'; orbit.append(sun);
       spots.forEach(function (p, i) { orbit.append(star(t[1][i], p[0], p[1])); });
@@ -372,7 +395,7 @@
   function fears(box) {
     var list = read(FEARS, []), wrap = el('div', '', { className: 'moves' });
     if (!list.length) wrap.append(el('p', 'No fears picked. That is fine.'));
-    list.forEach(function (f) { var d = el('div'); d.append(el('b', f), el('span', MOVE[f] || 'Tell one person this week.')); wrap.append(d); });
+    list.forEach(function (f) { var d = el('div'), go = el('p'); go.innerHTML = window.NHELP.fear(f); d.append(el('b', f), el('span', MOVE[f] || 'Tell one person this week.'), go); wrap.append(d); });
     if (list.length) wrap.append(btn('Forget my fears on this device', function () { try { localStorage.removeItem(FEARS); } catch (e) { /* storage is off */ } sky(); }));
     box.append(wrap);
   }
