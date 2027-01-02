@@ -587,7 +587,8 @@
   }
 
   // laid out like a BIOS101 lab overview: title, three step lists, then the objectives. No filler photos.
-  function weekScreen() {
+  // only: one stage's list (its button in the top bar); without it, the whole week
+  function weekScreen(only) {
     var S = store(n), next = false;
     var col = function (s, title, verb) {
       return '<section class="sc" style="--c:' + Math.max(1, Math.min(3, Math.ceil(stepsOf(s).length / 3))) + '"><h2>' + title + ' <span>· ' + verb + '</span></h2><ol>' + stepsOf(s).map(function (t, k) {
@@ -596,6 +597,13 @@
           '<label><input type="checkbox" data-key="' + t.key + '"' + (t.done ? ' checked' : '') + ' aria-label="Done: ' + esc(t.label) + '"></label></li>';
       }).join('') + '</ol></section>';
     };
+    if (only) {
+      var C = { pre: ['Pre-Lab', 'Prime'], 'in': ['In-Lab', 'Perform'], post: ['Post-Lab', 'Reflect'] }[only];
+      drawNav(n, only);
+      app.innerHTML = '<div class="w101 wk one"><header class="wkhero"><div class="in"><div class="top"><h1>Week ' + n + ' · <em>' + C[0] + '</em></h1></div><div class="stages">' + col(only, C[0], C[1]) + '</div></div></header></div>';
+      all('[data-key]', function (c) { c.onchange = function () { S.tick[c.dataset.key] = c.checked ? 1 : 0; save(n); weekScreen(only); }; });
+      return;
+    }
     drawNav(n, 'week');
     app.innerHTML = '<div class="w101 wk"><header class="wkhero"><div class="in"><div class="top"><h1>Week ' + n + ' · <em>' + esc(W.title) + '</em></h1><button type="button" id="dark">◐<span> Dark mode</span></button><button type="button" id="undo"' + (undo.length ? '' : ' disabled') + '>↶ Undo</button><button type="button" id="clear">Clear my ticks</button></div>' +
       '<div class="stages">' + col('pre', 'Pre-Lab', 'Prime') + col('in', 'In-Lab', 'Perform') + col('post', 'Post-Lab', 'Reflect') + '</div></div></header><div class="in low">' +
@@ -610,6 +618,7 @@
 
 
   if (stage === 'week') weekScreen();
+  else if (!REVIEW && !q.get('at')) weekScreen(stage);
   else if (stage === 'in') {
     var asked = byCode(q.get('at'));
     station(asked >= 0 ? asked : Math.min(Math.max(+store(n).at || 0, 0), W.stations.length - 1));
@@ -623,7 +632,7 @@
       var open = cards.slice(from).map(function (c, i) { return learned(c) ? -1 : from + i; }).filter(function (i) { return i >= 0; })[0];
       cardScreen(open === undefined ? from : open);
     } else (which === 'specimens' ? specimenScreen : which === 'lesson' ? lessonScreen : startScreen)();
-    if (n === 2 && (!which || which === 'start')) { mustHost('later'); ladder('recite'); }
+    if (n === 2 && which === 'start') { mustHost('later'); ladder('recite'); }
   } else ({ questions: function () { cardScreen(); }, sheet: sheetScreen, study: studyScreen, idea: ideaScreen, think: ideaScreen, worksheet: window.SHEETS[n] ? worksheetScreen : rebuildScreen }[q.get('at')] || rebuildScreen)();
-  if (n === 1 && stage === 'post' && (!q.get('at') || q.get('at') === 'rebuild')) mustHost('post');
+  if (n === 1 && stage === 'post' && q.get('at') === 'rebuild') mustHost('post');
 })();
