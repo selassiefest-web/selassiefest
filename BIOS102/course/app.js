@@ -325,7 +325,8 @@
     var names = items.map(function (x) { return x.name; });
     names = mix(names.filter(function (v, i) { return names.indexOf(v) === i; }));
     screen('post', key, title, '<p class="pages">' + intro + '</p><div class="tiles">' + mix(items).map(function (x, i) {
-      return '<section class="tile">' + x.html + '<select data-ok="' + esc(x.ok.join('|')) + '" aria-label="Name of item ' + (i + 1) + '"><option value="">Choose the name</option>' + names.map(function (v) { return '<option>' + esc(v) + '</option>'; }).join('') + '</select><p class="mark" aria-live="polite"></p></section>';
+      var shot = x.html.indexOf('<img') >= 0; // a photo goes on the left, its name box on the right
+      return '<section class="tile' + (shot ? ' namecard' : '') + '">' + (shot ? '<div class="pic">' + x.html + '</div><div class="ans">' : x.html) + '<select data-ok="' + esc(x.ok.join('|')) + '" aria-label="Name of item ' + (i + 1) + '"><option value="">Choose the name</option>' + names.map(function (v) { return '<option>' + esc(v) + '</option>'; }).join('') + '</select><p class="mark" aria-live="polite"></p>' + (shot ? '</div>' : '') + '</section>';
     }).join('') + '</div><p class="tally"><b id="score" aria-live="polite"></b></p>', next);
     var mark = function () {
       var right = 0, list = app.querySelectorAll('select');
