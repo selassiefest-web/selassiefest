@@ -244,10 +244,17 @@
   }
 
   // the button on the last screen: story, then your questions, then the next part
+  function empty() { return [].filter.call(app.querySelectorAll('form [required]'), function (e) { return !e.validity.valid; })[0]; }
   function onward() {
-    var a = document.querySelector('.fishnext'); if (!a) return;
-    var names = ['', 'Part I', 'Part II', 'Part III'];
-    var to = mode === 'read' ? ['#go-answer', 'Next: your questions'] : !live && !done(part) ? ['#go-form', 'Answer and download to go on'] : part < F.parts.length && open(part + 1) ? ['#go-' + (part + 1), 'Next: ' + names[part + 1]] : ['/BIOS102/lab.html?w=1&s=pre&at=specimens', 'Next: Specimens'];
+    var a = document.querySelector('a[data-onward]'); if (!a) return;
+    var names = ['', 'Part I', 'Part II', 'Part III'], waiting = mode === 'answer' && !live && !done(part);
+    var understood = prep(F.parts[part - 1]).every(function (f) { return val(f[0], latest(part)).trim(); });
+    // every box filled but not downloaded yet: the Download button is the only way on
+    a.classList.toggle('fishnext', !waiting || !understood || !!empty());
+    var to = mode === 'read' ? ['#go-answer', 'Next: your questions']
+      : waiting && !understood ? ['#go-understood', 'Say what you understood']
+      : waiting ? ['#go-empty', 'Go to the empty answer']
+      : part < F.parts.length && open(part + 1) ? ['#go-' + (part + 1), 'Next: ' + names[part + 1]] : ['/BIOS102/lab.html?w=1&s=pre&at=specimens', 'Next: Specimens'];
     a.setAttribute('href', to[0]); a.textContent = to[1];
   }
   // go to what was asked for: the story itself, or the first question. The story may still be on its way.
@@ -260,24 +267,29 @@
     var a = e.target.closest('a[href^="#go-"]'); if (!a) return;
     e.preventDefault(); hush();
     var where = a.getAttribute('href').slice(4);
-    if (where === 'answer' || where === 'form') mode = 'answer'; else { part = +where; mode = 'read'; }
-    draw(); setTimeout(function () { show(10); }, 300);
+    if (where === 'empty') { var box = empty(); if (box) { if (window.Deck) window.Deck.to(box); box.focus(); } return; }
+    if (where === 'understood') mode = 'read'; else if (where === 'answer') mode = 'answer'; else { part = +where; mode = 'read'; }
+    draw();
+    setTimeout(function () {
+      var box = where === 'understood' && app.querySelector('[data-draft="prep' + part + 'first"]');
+      if (box && window.Deck) { window.Deck.to(box); box.focus(); } else show(10);
+    }, where === 'understood' ? 1500 : 300);
   });
   function draw() {
     var P = F.parts[part - 1];
-    onward();
     app.innerHTML = '<p class="tabs">' + F.parts.map(function (p) {
       var st = (latest(p.n) || {}).status;
       return '<button type="button" data-part="' + p.n + '" aria-pressed="' + (p.n === part) + '"' + (open(p.n) ? '' : ' disabled') + '>' + p.title + (st ? ' (' + st + ')' : open(p.n) ? '' : ' (locked)') + '</button>';
     }).join(' ') + '</p><p class="tabs"><button type="button" data-mode="read" aria-pressed="' + (mode === 'read') + '">1. Read</button> <button type="button" data-mode="answer" aria-pressed="' + (mode === 'answer') + '">2. Show what you know</button></p>' +
       (mode === 'read' ? reading(P) : answering(P));
     story(P.n);
+    onward();
     all('[data-part]', function (b) { b.onclick = function () { part = +b.dataset.part; mode = 'read'; draw(); }; });
     all('[data-mode]', function (b) { b.onclick = function () {
       mode = b.dataset.mode; draw(); setTimeout(function () { show(10); }, 300);
     }; });
     all('[data-show]', function (b) { b.onclick = function () { picture(b); }; });
-    all('[data-draft]', function (c) { c.oninput = function () { localStorage.setItem(draftKey(c.dataset.draft), c.value); }; });
+    all('[data-draft]', function (c) { c.oninput = function () { localStorage.setItem(draftKey(c.dataset.draft), c.value); onward(); }; });
     var form = app.querySelector('form');
     // a box left empty may be on another screen: go to the first one
     var told = false;
