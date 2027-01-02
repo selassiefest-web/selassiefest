@@ -16,3 +16,14 @@ window.SHEETS = Object.assign(window.SHEETS || {}, {
   ['Animal behavior write-up notes (p. 131)', '20 points. Due by the beginning of your lab period next week. Write it here, then be ready to talk about it in lab. Your data are in My Sheet. Late submissions will be deducted two points/24 hours after the due date for up to 48 hours (max -4 pts). Late submissions will not be accepted after the 48 hours unless under extenuating circumstances with documentation provided to instructor.', ['Introduction', 'Methods', 'Results', 'Discussion', 'Chi-square for habitat, pH and light: calculated value, table value, degrees of freedom, p, null hypothesis rejected or not', 'Biological reasons for each result, with a source', 'My own test: what happened, and what I would do differently', 'Reference']]
  ]
 });
+
+/* Teach me something: ideas a student can choose to explain, each with where to check it. Course materials only. */
+window.TEACH = Object.assign(window.TEACH || {}, {
+ 10: [
+  { t: 'Centipede versus millipede legs', href: '/BIOS102/lab.html?w=10&s=pre&at=lesson' },
+  { t: 'How isopods manage to live on land', href: '/BIOS102/lab.html?w=10&s=pre&at=lesson' },
+  { t: 'What a null hypothesis says about isopod preference', href: '/BIOS102/lab.html?w=10&s=pre&at=lesson' },
+  { t: 'When a chi-square result rejects the null hypothesis', href: '/BIOS102/lab.html?w=10&s=pre&at=lesson' },
+  { t: 'What makes an arthropod an arthropod', href: '/BIOS102/lab.html?w=10&s=pre&at=lesson' }
+ ]
+});

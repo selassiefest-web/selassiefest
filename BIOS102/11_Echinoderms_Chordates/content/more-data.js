@@ -11,3 +11,14 @@ window.IDEA = Object.assign(window.IDEA || {}, {
 window.VIDEOS = Object.assign(window.VIDEOS || {}, {
  11: [['/BIOS102/video-quiz.html?w=11&v=echino', 'Video quiz: Echinoderms (14 min)'], ['/BIOS102/video-quiz.html?w=11&v=chordates', 'Video quiz: Chordates (16 min)'], ['/BIOS102/video-quiz.html?w=11&v=frogout', 'Video quiz: Frog dissection, part 1 (9 min)'], ['/BIOS102/video-quiz.html?w=11&v=frogin', 'Video quiz: Frog dissection, part 2 (24 min)']]
 });
+
+/* Teach me something: ideas a student can choose to explain, each with where to check it. Course materials only. */
+window.TEACH = Object.assign(window.TEACH || {}, {
+ 11: [
+  { t: 'The clues that echinoderms and chordates share an ancestor', href: '/BIOS102/lab.html?w=11&s=pre&at=lesson' },
+  { t: 'How the water vascular system works the tube feet', href: '/BIOS102/lab.html?w=11&s=pre&at=lesson' },
+  { t: 'The four features every chordate has, at least as an embryo', href: '/BIOS102/lab.html?w=11&s=pre&at=lesson' },
+  { t: 'Bilateral larva versus five-part adult', href: '/BIOS102/lab.html?w=11&s=pre&at=lesson' },
+  { t: 'My own mnemonic for the five echinoderm classes', ask: 'Make up your own mnemonic for the five classes of echinoderms. Then teach it to me.', href: '/BIOS102/lab.html?w=11&s=pre&at=lesson' }
+ ]
+});

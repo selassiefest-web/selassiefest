@@ -9,3 +9,14 @@ window.IDEA = Object.assign(window.IDEA || {}, {
 window.VIDEOS = Object.assign(window.VIDEOS || {}, {
  6: [['/BIOS102/video-quiz.html?w=6&v=vascular', 'Video quiz: Plant reproduction (10 min)'], ['/BIOS102/video-quiz.html?w=6&v=flower', 'Video quiz: Flowering plant life cycle (13 min)']]
 });
+
+/* Teach me something: ideas a student can choose to explain, each with where to check it. Course materials only. */
+window.TEACH = Object.assign(window.TEACH || {}, {
+ 6: [
+  { t: 'Gymnosperm versus angiosperm seeds', href: '/BIOS102/lab.html?w=6&s=pre&at=lesson' },
+  { t: 'How pine sperm reaches the egg without water', href: '/BIOS102/lab.html?w=6&s=pre&at=lesson' },
+  { t: 'Double fertilization and what each product is', href: '/BIOS102/lab.html?w=6&s=pre&at=lesson' },
+  { t: 'What the ovule and the ovary become', href: '/BIOS102/lab.html?w=6&s=pre&at=lesson' },
+  { t: 'My own mnemonic for the parts of a flower', ask: 'Make up your own mnemonic for the parts of the stamen and the pistil. Then teach it to me.', href: '/BIOS102/lab.html?w=6&s=pre&at=lesson' }
+ ]
+});

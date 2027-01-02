@@ -16,3 +16,14 @@ window.SHEETS = Object.assign(window.SHEETS || {}, {
   ['Write-up notes (p. 40)', '15 points. Due by the beginning of your lab period next week. Write it here, then be ready to talk about it in lab. Your tables are in My Sheet. Late submissions will be deducted two points/24 hours after the due date for up to 48 hours (max -4 pts). Late submissions will not be accepted after the 48 hours unless under extenuating circumstances with documentation provided to instructor.', ['What we tested and why', 'What we did', 'What we found', 'What it means for the hypothesis', 'Was each prediction supported? Mycelium, developing sporangiophores, developed sporangiophores, sporangia shot', 'Biological reasons for the results, with a source', 'Reference']]
  ]
 });
+
+/* Teach me something: ideas a student can choose to explain, each with where to check it. Course materials only. */
+window.TEACH = Object.assign(window.TEACH || {}, {
+ 3: [
+  { t: 'What sets fungi apart', href: '/BIOS102/lab.html?w=3&s=pre&at=lesson' },
+  { t: 'Why a mushroom is only part of the fungus', href: '/BIOS102/lab.html?w=3&s=pre&at=lesson' },
+  { t: 'Who lives together in a lichen', href: '/BIOS102/lab.html?w=3&s=pre&at=lesson' },
+  { t: 'How Pilobolus gets its spores into the next animal', href: '/BIOS102/lab.html?w=3&s=pre&at=lesson' },
+  { t: 'Control versus test dish in the Pilobolus experiment', href: '/BIOS102/lab.html?w=3&s=pre&at=lesson' }
+ ]
+});

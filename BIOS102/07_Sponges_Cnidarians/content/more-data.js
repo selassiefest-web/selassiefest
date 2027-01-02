@@ -9,3 +9,14 @@ window.IDEA = Object.assign(window.IDEA || {}, {
 window.VIDEOS = Object.assign(window.VIDEOS || {}, {
  7: [['/BIOS102/video-quiz.html?w=7&v=animals', 'Video quiz: Animals (8 min)'], ['/BIOS102/video-quiz.html?w=7&v=sponges', 'Video quiz: Sponges (14 min)'], ['/BIOS102/cnidaria-video-quiz.html', 'Video quiz: Cnidarians (15 min, graded)'], ['/BIOS102/video-quiz.html?w=7&v=spongerepro', 'Video quiz: How sponges reproduce (20 seconds)']]
 });
+
+/* Teach me something: ideas a student can choose to explain, each with where to check it. Course materials only. */
+window.TEACH = Object.assign(window.TEACH || {}, {
+ 7: [
+  { t: 'How a sponge feeds with no true tissues', href: '/BIOS102/lab.html?w=7&s=pre&at=lesson' },
+  { t: 'Polyp versus medusa', href: '/BIOS102/lab.html?w=7&s=pre&at=lesson' },
+  { t: 'How cnidarians sting and what supports their bodies', href: '/BIOS102/lab.html?w=7&s=pre&at=lesson' },
+  { t: 'The three cnidarian classes with one example of each', href: '/BIOS102/lab.html?w=7&s=pre&at=lesson' },
+  { t: 'How sponges are sorted into classes by their skeletons', href: '/BIOS102/lab.html?w=7&s=pre&at=lesson' }
+ ]
+});

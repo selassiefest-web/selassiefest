@@ -9,3 +9,14 @@ window.IDEA = Object.assign(window.IDEA || {}, {
 window.VIDEOS = Object.assign(window.VIDEOS || {}, {
  8: [['/BIOS102/video-quiz.html?w=8&v=flat', 'Video quiz: Flatworms (10 min)'], ['/BIOS102/video-quiz.html?w=8&v=nema', 'Video quiz: Nematoda (4 min)'], ['/BIOS102/video-quiz.html?w=8&v=annelids', 'Video quiz: Annelids (14 min)'], ['/BIOS102/video-quiz.html?w=8&v=wormrepro', 'Video quiz: Earthworm reproduction (5 min)'], ['/BIOS102/video-quiz.html?w=8&v=wormdemo', 'Video quiz: Earthworm dissection (two videos, 21 min each)']]
 });
+
+/* Teach me something: ideas a student can choose to explain, each with where to check it. Course materials only. */
+window.TEACH = Object.assign(window.TEACH || {}, {
+ 8: [
+  { t: 'Acoelomate, pseudocoelomate and coelomate', href: '/BIOS102/lab.html?w=8&s=pre&at=lesson' },
+  { t: 'How a tapeworm lives with no gut', href: '/BIOS102/lab.html?w=8&s=pre&at=lesson' },
+  { t: 'Incomplete versus complete gut', href: '/BIOS102/lab.html?w=8&s=pre&at=lesson' },
+  { t: 'The path of food through an earthworm', href: '/BIOS102/lab.html?w=8&s=pre&at=lesson' },
+  { t: 'My own mnemonic for the earthworm gut', ask: 'Make up your own mnemonic for the path of food from mouth to anus in an earthworm. Then teach it to me.', href: '/BIOS102/lab.html?w=8&s=pre&at=lesson' }
+ ]
+});

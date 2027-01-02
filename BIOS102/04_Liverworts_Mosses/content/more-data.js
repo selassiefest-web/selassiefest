@@ -9,3 +9,14 @@ window.IDEA = Object.assign(window.IDEA || {}, {
 window.VIDEOS = Object.assign(window.VIDEOS || {}, {
  4: [['/BIOS102/video-quiz.html?w=4&v=altgen', 'Video quiz: Alternation of generations (10 min)'], ['/BIOS102/video-quiz.html?w=4&v=bryo', 'Video quiz: Nonvascular plants (3 min)']]
 });
+
+/* Teach me something: ideas a student can choose to explain, each with where to check it. Course materials only. */
+window.TEACH = Object.assign(window.TEACH || {}, {
+ 4: [
+  { t: 'Why bryophytes stay small', href: '/BIOS102/lab.html?w=4&s=pre&at=lesson' },
+  { t: 'Gametophyte versus sporophyte', href: '/BIOS102/lab.html?w=4&s=pre&at=lesson' },
+  { t: 'How Marchantia reproduces with and without sex', href: '/BIOS102/lab.html?w=4&s=pre&at=lesson' },
+  { t: 'From a moss spore to a new sporophyte', href: '/BIOS102/lab.html?w=4&s=pre&at=lesson' },
+  { t: 'My own mnemonic for alternation of generations', ask: 'Make up your own mnemonic for the order of alternation of generations, starting with a spore. Then teach it to me.', href: '/BIOS102/lab.html?w=4&s=pre&at=lesson' }
+ ]
+});

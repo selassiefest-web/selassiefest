@@ -9,3 +9,14 @@ window.IDEA = Object.assign(window.IDEA || {}, {
 window.VIDEOS = Object.assign(window.VIDEOS || {}, {
  9: [['/BIOS102/video-quiz.html?w=9&v=molluscs', 'Video quiz: Molluscs (15 min)'], ['/BIOS102/video-quiz.html?w=9&v=clam', 'Video quiz: Clam dissection (18 min)']]
 });
+
+/* Teach me something: ideas a student can choose to explain, each with where to check it. Course materials only. */
+window.TEACH = Object.assign(window.TEACH || {}, {
+ 9: [
+  { t: 'The three basic parts of a mollusc body', href: '/BIOS102/lab.html?w=9&s=pre&at=lesson' },
+  { t: 'How a clam feeds, using both siphons', href: '/BIOS102/lab.html?w=9&s=pre&at=lesson' },
+  { t: 'What the mantle does', href: '/BIOS102/lab.html?w=9&s=pre&at=lesson' },
+  { t: 'Bivalve versus cephalopod', href: '/BIOS102/lab.html?w=9&s=pre&at=lesson' },
+  { t: 'My own mnemonic for the five mollusc classes', ask: 'Make up your own mnemonic for the five classes of molluscs. Then teach it to me.', href: '/BIOS102/lab.html?w=9&s=pre&at=lesson' }
+ ]
+});
