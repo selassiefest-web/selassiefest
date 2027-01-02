@@ -82,16 +82,16 @@ window.PRELAB1 = (function () {
     '<style>.tik{width:100%;height:auto;border-radius:10px}.tikbox button{min-height:44px}.tikbox .on{background:#1b4d3e;color:#fff}.peek summary{min-height:44px;cursor:pointer;font-weight:700}' +
     '.tik .lift{animation:tiklift 4s ease-in-out infinite}.tik .arm{animation:tikarm 4s ease-in-out infinite;transform-origin:170px 270px}.tik .tail{animation:tiktail 1.6s ease-in-out infinite;transform-origin:495px 214px}.tik .wave{animation:tikwave 5s linear infinite}.tik .gill{animation:tikgill 2s ease-in-out infinite}' +
     '@keyframes tiklift{0%,100%{transform:translateY(12px)}50%{transform:translateY(-22px)}}@keyframes tikarm{0%,100%{transform:scaleY(.77)}50%{transform:scaleY(1.45)}}@keyframes tiktail{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}@keyframes tikwave{to{transform:translateX(60px)}}@keyframes tikgill{50%{opacity:.45}}' +
-    '.tik.still *{animation-play-state:paused}.tik[data-on] .p{opacity:.25;animation:none}' +
-    TIKS.map(function (t) { return '.tik[data-on=' + t[0] + '] .p-' + t[0] + '{opacity:1;filter:drop-shadow(0 0 5px #EDBB2E) drop-shadow(0 0 3px #D2292D)}'; }).join('') +
+    '.tik.still *{animation-play-state:paused}.tik[data-lit] .p{opacity:.25;animation:none}' +
+    TIKS.map(function (t) { return '.tik[data-lit=' + t[0] + '] .p-' + t[0] + '{opacity:1;filter:drop-shadow(0 0 5px #EDBB2E) drop-shadow(0 0 3px #D2292D)}'; }).join('') +
     '@media (prefers-reduced-motion:reduce){.tik *{animation:none!important}}</style>';
   if (typeof document !== 'undefined') document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('.tikbox button'); if (!b) return;
     var box = b.closest('.tikbox'), svg = box.querySelector('.tik'), say = box.querySelector('.tiksay');
     if (b.hasAttribute('data-tikmove')) { var off = svg.classList.toggle('still'); b.textContent = off ? '▶ Play the motion' : '⏸ Pause the motion'; return; }
-    var t = TIKS.filter(function (x) { return x[0] === (b.dataset.tik || svg.getAttribute('data-on')); })[0]; if (!t) return;
+    var t = TIKS.filter(function (x) { return x[0] === (b.dataset.tik || svg.getAttribute('data-lit')); })[0]; if (!t) return;
     if (b.dataset.tik) {
-      svg.setAttribute('data-on', t[0]); box.querySelectorAll('[data-tik]').forEach(function (x) { x.classList.toggle('on', x === b); });
+      svg.setAttribute('data-lit', t[0]); box.querySelectorAll('[data-tik]').forEach(function (x) { x.classList.toggle('on', x === b); });
       box.querySelector('.tikask').hidden = false; say.textContent = t[1] + ': fish or tetrapod?';
     } else say.textContent = (b.dataset.kind === t[2] ? '✔ Yes. ' : '✘ Not quite. ') + t[1] + ' is ' + (t[2] === 'fish' ? 'like a fish.' : 'like a tetrapod (four-legged animal).');
   });

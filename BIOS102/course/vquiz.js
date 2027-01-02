@@ -252,7 +252,7 @@
 
     function practise(count) {
       // the practice rounds show answers, so they open only once the part is passed
-      if (!passCheck(parts[p])) { var el = $('.vq-when'); if (el) el.textContent = 'From memory opens once every answer is right and the video is finished.'; return; }
+      if (!passCheck(parts[p])) { var el = $('.vq-locked'), row = $('.vq-again'); if (!el && row) { el = document.createElement('span'); el.className = 'vq-locked'; el.setAttribute('role', 'status'); row.appendChild(el); } if (el) el.textContent = ' Opens once every answer is right' + (film(parts[p]) ? ' and the video is finished.' : '.'); return; }
       var P = parts[p], all = P.items.map(function (x, i) { return i; });
       var miss = mix(missed(P)), rest = mix(all.filter(function (i) { return miss.indexOf(i) < 0; }));
       round = { list: miss.concat(rest).slice(0, count || all.length), at: 0, fixed: 0 }; stopped = false;
