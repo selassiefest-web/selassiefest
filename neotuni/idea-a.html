@@ -17,7 +17,11 @@ header{position:fixed;left:0;right:0;top:0;text-align:center;padding:10px 12px;p
 header .name{font:500 .72rem 'IBM Plex Mono',monospace;letter-spacing:.42em;color:var(--c);text-shadow:0 0 12px var(--c)}
 h1{font:500 1.5rem/1.2 'Fraunces',Georgia,serif;margin-top:4px}
 h1 em{font-style:normal;color:var(--c);text-shadow:0 0 22px var(--c)}
-header p{color:var(--dim);font-size:.94rem;margin-top:2px}
+header p{color:var(--dim);font-size:.94rem;margin:2px auto 0;max-width:46rem}
+header p b{color:var(--ink)}
+header .move{display:block;color:var(--ink)}
+header .move b{color:#ff5f7e}
+header small{display:block;font-size:.8rem}
 .body{position:fixed;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;color:var(--ink);font:600 .86rem/1.05 'Source Sans 3',system-ui,sans-serif;text-align:center;text-shadow:0 0 6px #000,0 0 3px #000;cursor:pointer;transition:left .9s cubic-bezier(.25,1.45,.4,1),top .9s cubic-bezier(.25,1.45,.4,1),scale .25s;animation:drift 4.5s ease-in-out infinite alternate}
 .ic{display:grid;place-items:center;width:46px;height:46px;flex:none;border-radius:50%;font-size:1.25rem;text-shadow:none;color:var(--k);border:1px solid color-mix(in srgb,var(--k) 70%,transparent);background:radial-gradient(circle at 34% 30%,color-mix(in srgb,var(--k) 34%,#06141a),rgba(3,10,13,.92) 74%);box-shadow:0 0 16px color-mix(in srgb,var(--k) 45%,transparent),inset 0 0 12px color-mix(in srgb,var(--k) 30%,transparent);transition:box-shadow .3s,background .3s,color .3s}
 .body.in .ic{color:#04110d;border-color:#fff;background:radial-gradient(circle at 34% 30%,#fff,var(--k) 62%);box-shadow:0 0 12px var(--k),0 0 32px var(--k)}
@@ -50,7 +54,7 @@ footer i.on{background:var(--c);box-shadow:0 0 10px var(--c)}
 <script src="/BIOS102/students.js"></script>
 <script src="grow.js?v=4"></script>
 <script src="semesters.js?v=1"></script>
-<script src="journey.js?v=7"></script>
+<script src="journey.js?v=8"></script>
 <script>
 (function () {
   'use strict';
@@ -100,6 +104,18 @@ footer i.on{background:var(--c);box-shadow:0 0 10px var(--c)}
   function jolt(k) { cells.forEach(function (c) { c.vrx += rnd(0.6, 1) * k; c.vry += rnd(-1, -0.6) * k; }); }
 
   function chosen(g) { return G[g].items.filter(function (t) { return picked[g][t]; }); }
+  // after it divides: say their own picks back, and one first move for a fear
+  function said(g) {
+    var l = chosen(g).map(function (t) { return t.toLowerCase(); });
+    return l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1];
+  }
+  function reading(fear) {
+    var fears = chosen(2), f = fear || fears[0], out = [];
+    if (said(0)) out.push('You like <b>' + said(0) + '</b>.');
+    if (said(1)) out.push('You are good at <b>' + said(1) + '</b>.');
+    if (f) out.push('<span class="move"><b>First move for ' + f.toLowerCase() + ':</b> ' + window.Journey.steps[f] + '</span>' + (fears.length > 1 ? '<small>Tap another fear below for its move.</small>' : ''));
+    return out.length ? out.join(' ') : 'You fed it nothing yet. Go back and tap what is true for you.';
+  }
   function build() {
     var end = at === 3, intro = at < 0;
     field.innerHTML = ''; bodies = [];
@@ -113,7 +129,7 @@ footer i.on{background:var(--c);box-shadow:0 0 10px var(--c)}
         b.style.animationDelay = (-Math.random() * 4) + 's';
         b.style.left = cells[0].to.x + 'px'; b.style.top = cells[0].to.y + 'px';
         b.onclick = function (e) {
-          if (end) { burst(e.clientX, e.clientY, G[g].c, 24, 4); return; }
+          if (end) { burst(e.clientX, e.clientY, G[g].c, 24, 4); if (g === 2) { $('how').innerHTML = reading(t); place(); } return; }
           picked[g][t] = !picked[g][t];
           var r = b.getBoundingClientRect();
           burst(r.left + r.width / 2, r.top + r.height / 2, G[g].c, picked[g][t] ? 40 : 14, 5);
@@ -124,8 +140,9 @@ footer i.on{background:var(--c);box-shadow:0 0 10px var(--c)}
     });
     var col = intro || end ? '#2ceaa3' : G[at].c;
     document.documentElement.style.setProperty('--c', col);
-    $('q').innerHTML = intro ? '<em>Uniquely</em> you.' : end ? 'No one else grows this <em>cell</em>.' : G[at].q;
-    $('how').textContent = intro ? 'There is one of you. Wake your cell.' : end ? 'Your cell, today. It never leaves this device.' : 'Feed your cell. Tap again to take it back.';
+    $('q').innerHTML = intro ? '<em>Uniquely</em> you.' : end ? 'What this says about <em>you</em>' : G[at].q;
+    if (end) $('how').innerHTML = reading();
+    else $('how').textContent = intro ? 'There is one of you. Wake your cell.' : 'Feed your cell. Tap again to take it back.';
     $('back').hidden = intro;
     $('tocal').hidden = !(end || (intro && window.Journey.saved()));
     $('tocal').textContent = intro ? 'open my saved plan' : 'grow my four years →';

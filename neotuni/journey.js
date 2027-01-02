@@ -209,6 +209,7 @@
   }
 
   window.Journey = {
+    steps: STEP,
     start: function (chosen, at) {
       var old = null;
       try { old = JSON.parse(localStorage.getItem(KEY)); } catch (e) { old = null; }
