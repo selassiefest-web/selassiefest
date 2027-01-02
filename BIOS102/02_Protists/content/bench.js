@@ -7,16 +7,18 @@
       a: [['Make a wet mount', 'Make a wet mount of Chlamydomonas.', 'My wet mount is ready'], ['Find one that stays put', 'Find a cell that is staying in one place and observe with the 40X lens. The flagella are difficult to see at this magnification so consult the textbook for a TEM (Transmission Electron Microscope) picture of their location on each cell.', 'I have a cell in focus']],
       d: 'Find a cell that is staying in one place and observe with the 40X lens.', l: ['Cell wall', 'Flagella (may not be visible)'],
       t: [] }]],
-    ['Green colonies', [
+    ['Scenedesmus', [
       { c: '1.2a', n: 'Scenedesmus', p: 24, g: ['Before you look: will this colony swim?'],
         a: [['Make a wet mount', 'Make a wet mount of Scenedesmus. This small non-motile colony is usually formed by four cells stacked together with spines extending from each end.', 'My wet mount is ready']],
         d: 'Sketch below using 400X magnification.', dh: 'Sketch at 400X', l: ['Spines (visible on end cells)', 'Individual cell'],
-        t: [] },
-      { c: '1.2b', n: 'Eudorina', p: 25, g: ['Before you look: how many cells will your colony have?', ['4 to 16', '17 to 64', 'More than 64']],
+        t: [] }]],
+      ['Eudorina', [
+        { c: '1.2b', n: 'Eudorina', p: 25, g: ['Before you look: how many cells will your colony have?', ['4 to 16', '17 to 64', 'More than 64']],
         a: [['Make a wet mount', 'Prepare a wet mount.', 'My wet mount is ready'], ['Lower the light', 'These small spherical colonies can vary in size having anywhere between 4 and 64 cells. Reduce the light intensity to be able to see the clear gelatinous envelope that surrounds all the cells of the colony.', 'I see the envelope'], ['Choose a slow one', 'Observe how they move; choose a slow colony to sketch below using the 40X lens.', 'I have a slow colony']],
         d: 'Choose a slow colony to sketch below using the 40X lens.', dh: 'Sketch at 40X', l: ['Outer envelope of colony (add dotted line if you don’t see a membrane)', 'Individual cells'],
-        q: [['Count them', 'Individual cells (how many are present?)']] },
-      { c: '1.2c', n: 'Volvox', p: 25, g: ['Before you look: will every cell in a Volvox colony do the same job?'],
+        q: [['Count them', 'Individual cells (how many are present?)']] }]],
+      ['Volvox', [
+        { c: '1.2c', n: 'Volvox', p: 25, g: ['Before you look: will every cell in a Volvox colony do the same job?'],
         a: [['Go to the demonstration microscope', 'The instructor will prepare a wet mount of these organisms on a depression slide since they are large. Locate the slide on the demonstration microscope and sketch below.', 'I am looking at it']],
         d: 'Locate the slide on the demonstration microscope and sketch below.', l: ['Outer envelope of mother colony', 'Daughter colonies'],
         q: [['Movement', 'Describe the movement of Volvox (if possible):']] }]],
