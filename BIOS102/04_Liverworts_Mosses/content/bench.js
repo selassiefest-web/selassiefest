@@ -32,7 +32,7 @@
         ['Where are the rhizoids of a liverwort located?', '~9d382692ec', 44], ['What is the function of liverwort rhizoids?', '~1931263526', 44, 'r2b'],
         ['Where is the pore of a liverwort thallus located?', '~ad8dbd8bf1', "45 and 47"], ['What is the function of the pore in a liverwort thallus? (similar to stoma in higher plants)', '~c56691cdb8', "45 and 47", 'r3b'],
         ['Is the gemmae cup a sexual or asexual reproductive structure?', '~28c8064f55', 44], ['Are gemmae haploid or diploid?', '~3e55db2171', '44 and 45'],
-        ['When rain splashes the gemmae out of the cup, what do they grow into?', '~e2a78e9c44'],
+        ['When rain splashes the gemmae out of the cup, what do they grow into?', ''],
         ['Are archegonia and antheridia sexual or asexual reproductive structures?', '~33f3615661', 45],
         ['Are the gametes (eggs and sperm) of these plants formed by mitosis or meiosis?', '~89a73adaed', '51 and 52'],
         ['Following fertilization to form a zygote, what does the embryo become?', '~12ffb02448', 45],

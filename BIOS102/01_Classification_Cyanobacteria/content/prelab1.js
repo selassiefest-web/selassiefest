@@ -136,9 +136,9 @@ window.PRELAB1 = (function () {
         ['m1', 'How can you tell whether a hypothesis is scientific?', '~fc523069a1'],
         ['m2b', 'In lab, you grow Pilobolus in two dishes. One dish stays under constant light. The other is wrapped in foil, so it gets no light. What is the independent variable?', '~793a1eb1c6~36'],
         ['m2c', 'In the two-dish Pilobolus experiment, what is the dependent variable?', '~528c98d3ae~36'],
-        ['m3', 'In the Pilobolus experiment, the dish under constant light is the control. Why does the experiment need a control?', '~52b74f8f25~36'],
-        ['m4', 'Your Pilobolus results match your prediction. Does this prove your hypothesis?', '~dc60cd1ca7'],
-        ['m4b', 'Why can a matching result not prove a hypothesis?', '~0d06704177']
+        ['m3', 'In the Pilobolus experiment, the dish under constant light is the control. Why does the experiment need a control?', ''],
+        ['m4', 'Your Pilobolus results match your prediction. Does this prove your hypothesis?', ''],
+        ['m4b', 'Why can a matching result not prove a hypothesis?', '']
       ] },
     { key: 'preTrees', at: 'trees', label: 'Trees', title: 'Tree Thinking', parts: TREES,
       lead: 'Predict, answer, say how sure you are. From Novick, Catley and Schreiber, <i>An Introduction to Tree Thinking</i> (2012): read your course copy too.',

@@ -13,6 +13,6 @@ window.VIDEOS = Object.assign(window.VIDEOS || {}, {
    part = [heading, note, [writing lines], table: [column names, row names] or nothing] */
 window.SHEETS = Object.assign(window.SHEETS || {}, {
  3: [
-  ['Write-up notes (p. 40)', '15 points. Due by the beginning of your lab period next week. Write it here, then hand it in at the end of this page. Your tables are in My Sheet. Late submissions will be deducted two points/24 hours after the due date for up to 48 hours (max -4 pts).', ['What we tested and why', 'What we did', 'What we found', 'What it means for the hypothesis', 'Was each prediction supported? Mycelium, developing sporangiophores, developed sporangiophores, sporangia shot', 'Biological reasons for the results, with a source', 'Reference']]
+  ['Write-up notes (p. 40)', '15 points. Due by the beginning of your lab period next week. Write it here, then be ready to talk about it in lab. Your tables are in My Sheet. Late submissions will be deducted two points/24 hours after the due date for up to 48 hours (max -4 pts). Late submissions will not be accepted after the 48 hours unless under extenuating circumstances with documentation provided to instructor.', ['What we tested and why', 'What we did', 'What we found', 'What it means for the hypothesis', 'Was each prediction supported? Mycelium, developing sporangiophores, developed sporangiophores, sporangia shot', 'Biological reasons for the results, with a source', 'Reference']]
  ]
 });

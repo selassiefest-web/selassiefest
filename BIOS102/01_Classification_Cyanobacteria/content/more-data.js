@@ -13,6 +13,6 @@ window.VIDEOS = Object.assign(window.VIDEOS || {}, {
    part = [heading, note, [writing lines], table: [column names, row names] or nothing] */
 window.SHEETS = Object.assign(window.SHEETS || {}, {
  1: [
-  ['Pilobolus hypothesis (manual p. 38)', 'Extra credit, up to 2 points. Due by the beginning of your lab period next week. Write it here, then hand it in at the end of this page.', ['My hypothesis', 'My prediction: constant light (control)', 'My prediction: no light (foil)']]
+  ['Pilobolus hypothesis (manual p. 38)', 'Extra credit, up to 2 points. Due by the beginning of your lab period next week. Write it here first. Be ready to talk about it in lab.', ['My hypothesis', 'My prediction: constant light (control)', 'My prediction: no light (foil)']]
  ]
 });
