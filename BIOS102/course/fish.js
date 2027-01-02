@@ -9,8 +9,6 @@
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function rpc(fn, args) { args = args || {}; args.p_session = session.sessionToken; return window.sfSupabase.bios102Rpc(fn, args); }
-  // genus and species names are set in italics
-  function sci(h) { return h.replace(/\b(Latimeria|chalumnae|menadoensis|Eusthenopteron)\b/g, '<i>$1</i>'); }
   function all(s, fn) { app.querySelectorAll(s).forEach(fn); }
   function draftKey(id) { return 'bios102fish.' + who + '.' + id; }
   // newest submission of a part: rows come oldest first
@@ -44,7 +42,7 @@
   function sentences(t) {
     var safe = t.replace(/\b(Capt|Dr|Ms|Mr|Mrs|[A-Z])\./g, '$1\u0001');
     return (safe.match(/[^.!?\u2026]+(?:[.!?\u2026]+["\u201d\u2019)]*\s*|$)/g) || [safe]).map(function (x) {
-      return '<span class="sent">' + sci(esc(x.replace(/\u0001/g, '.'))) + '</span>';
+      return '<span class="sent">' + esc(x.replace(/\u0001/g, '.')) + '</span>';
     }).join('');
   }
   var voice = window.speechSynthesis, reading_on = null, sound = {}, player = null;
@@ -170,8 +168,8 @@
         '<p class="key" role="status">' + (got === undefined ? '' : right ? 'Yes. ' + esc(x.say) : x.tap ? 'Not that word. Look again.' : 'Not quite. ' + esc(x.say)) + '</p>' +
         (got !== undefined && (right || !x.tap) && at < c.items.length - 1 ? '<p><button type="button" class="btn" data-more="' + i + '">Next question \u203a</button></p>' : '');
       var q = card.querySelector('.quote'), a = card.querySelector('.clue');
-      if (q.dataset.was !== quote) { q.dataset.was = quote; q.innerHTML = sci(quote); }
-      if (a.dataset.was !== ask) { a.dataset.was = ask; a.innerHTML = sci(ask); }
+      if (q.dataset.was !== quote) { q.dataset.was = quote; q.innerHTML = quote; }
+      if (a.dataset.was !== ask) { a.dataset.was = ask; a.innerHTML = ask; }
     });
   }
   function story(n) {

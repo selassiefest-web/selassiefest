@@ -44,3 +44,6 @@ window.BIOS102_OPEN = true;
   // logged out in another tab
   window.addEventListener('storage', function (e) { if (e.key === 'bios102_session') check(); });
 })();
+
+// every page: genus and species names in italics
+(function () { var s = document.createElement('script'); s.src = '/BIOS102/course/sci.js?v=1'; document.head.appendChild(s); })();
