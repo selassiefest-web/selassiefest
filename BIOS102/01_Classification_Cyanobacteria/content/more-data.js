@@ -23,6 +23,7 @@ window.TEACH = Object.assign(window.TEACH || {}, {
   { t: 'Independent and dependent variables in the Pilobolus experiment', href: '/BIOS102/lab.html?w=1&s=pre&at=method' },
   { t: 'The chain of cells and the heterocyst in Anabaena', href: '/BIOS102/lab.html?w=1&s=in&at=II%20B' },
   { t: 'Prokaryote versus eukaryote', href: '/BIOS102/lab.html?w=1&s=pre&at=lesson' },
+  { t: 'How cyanobacteria make oxygen without chloroplasts', href: '/BIOS102/lab.html?w=1&s=pre&at=lesson' },
   { t: 'My own mnemonic for phylogeny', ask: 'Make up your own mnemonic for the order of the taxa, from most inclusive to least inclusive. Then teach it to me.', href: '/BIOS102/lab.html?w=1&s=post&at=idea' }
  ]
 });
