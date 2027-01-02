@@ -273,13 +273,13 @@ footer i.on{background:var(--c);box-shadow:0 0 10px var(--c)}
     motes.forEach(function (m) {
       if (me.on) {
         var dx = me.x - m.x, dy = me.y - m.y, d = Math.sqrt(dx * dx + dy * dy) || 1;
-        if (d < 190) {
-          var pull = (1 - d / 190) * 0.22 * m.z, away = d < 34 ? -3 : 1; // gather round, but leave a clear spot
-          m.vx += dx / d * pull * away - dy / d * pull * 0.5; m.vy += dy / d * pull * away + dx / d * pull * 0.5;
+        if (d < 210) {
+          var home = 38 + (m.p / 7) * 125, pull = (d - home) * 0.0022; // each star keeps its own distance from you
+          m.vx += dx / d * pull - dy / d * 0.035 * m.z; m.vy += dy / d * pull + dx / d * 0.035 * m.z;
           near.push(m);
         }
       }
-      m.vx *= 0.93; m.vy *= 0.93; m.x += m.vx; m.y += m.vy;
+      m.vx *= 0.9; m.vy *= 0.9; m.x += m.vx; m.y += m.vy;
       if (!still) { m.y -= m.z * 0.22; m.x += Math.sin(t * 0.4 + m.p) * 0.14 * m.z; }
       if (m.y < -10) { m.y = H + 10; m.x = rnd(0, W); }
       dot(m.x, m.y, 1.5 + m.z * m.z * 7, m.p > 5 ? '#6fd6ff' : tint, 0.16 + 0.42 * m.z * (0.6 + 0.4 * Math.sin(t + m.p * 3)));
@@ -288,10 +288,10 @@ footer i.on{background:var(--c);box-shadow:0 0 10px var(--c)}
     x.lineWidth = 1; x.strokeStyle = '#cffff0';
     near.forEach(function (m, i) {
       var d = Math.hypot(me.x - m.x, me.y - m.y);
-      x.globalAlpha = Math.max(0, 1 - d / 190) * 0.55; x.beginPath(); x.moveTo(me.x, me.y); x.lineTo(m.x, m.y); x.stroke();
+      x.globalAlpha = Math.max(0, 1 - d / 210) * 0.3; x.beginPath(); x.moveTo(me.x, me.y); x.lineTo(m.x, m.y); x.stroke();
       for (var j = i + 1; j < near.length; j++) {
         var n = near[j], e = Math.hypot(n.x - m.x, n.y - m.y);
-        if (e < 78) { x.globalAlpha = (1 - e / 78) * 0.6; x.beginPath(); x.moveTo(m.x, m.y); x.lineTo(n.x, n.y); x.stroke(); }
+        if (e < 72) { x.globalAlpha = (1 - e / 72) * 0.5; x.beginPath(); x.moveTo(m.x, m.y); x.lineTo(n.x, n.y); x.stroke(); }
       }
     });
     if (me.on) dot(me.x, me.y, 16, tint, 0.8);
