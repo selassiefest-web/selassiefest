@@ -125,10 +125,12 @@ window.PRELAB1 = (function () {
       I("The coelacanth's paired fins move like walking legs. If that shared build comes from a common ancestor with four-legged animals, what is it called?", ["Analogy","Binary fission","Homology","Nitrogen fixation"], 172, 139),
       I("What is special about its tail?", ["It has no fin", "It has three lobes", "It is one long whip", "It is split like a tuna’s"], 178, 165),
       I("Besides looking at body structure, what can biologists compare to judge how closely a coelacanth is related to us?", ["DNA and protein sequences","Only their color","Only their size","Only where they live"], 179, 165)] },
-    { id: 'x', label: 'Never extinct', yt: 'LhyQ5z5f-m8', file: '/BIOS102/course/video/extinction.mp4', key: '~5a74045671', items: [
+    { id: 'x', label: 'Never extinct', yt: 'LhyQ5z5f-m8', file: '/BIOS102/course/video/extinction.mp4', key: '~6d4c44485e', items: [
       I("What is a Lazarus taxon?", ["A group thought to be extinct that turns up again", "A species found in Biblical times", "A species killed by a catastrophe", "A species only recently found as fossils"], 52, 22),
       I("Which fossil wonderland did Charles Walcott discover?", ["Badlands National Park", "Burgess Shale", "Draa Valley", "Hagerman Fossil Beds"], 120, 89),
+      I("Animals that show up in the Cambrian include sponges, arthropods and chordates. In your manual's classification, what rank are these groups?", ["Family","Genus","Phylum","Species"], 185, 158),
       I("Animals thought to have died out in the Cambrian were later found as fossils from the ___ Period.", ["Carboniferous", "Devonian", "Ordovician", "Silurian"], 278, 231),
+      I("The redwood Metasequoia is named in the film. In binomial nomenclature, what is the word Metasequoia?", ["The common name of a family","The genus name","The kingdom name","The specific epithet"], 300, 277),
       I("Why is the coelacanth a Lazarus taxon?", ["It lives where fossils rarely form, so it seemed to be extinct", "It survived the asteroid that ended the dinosaurs", "Its limbs decay easily on land", "Its limbs were only recently understood"], 326, 300)] }
   ];
 
