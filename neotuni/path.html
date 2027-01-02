@@ -732,6 +732,7 @@ label.stack input,label.stack textarea{display:block;width:100%;box-sizing:borde
   // coming back later opens where I left off, never on a help screen
   while (S.trail.length && /^(help|behind|failed|anxious|careers)$/.test(S.at)) S.at = S.trail.pop();
   draw();
+  if (location.hash === '#cal' && S.at !== 'cal') go('cal'); // a link straight to the calendar
 })();
 </script>
 <script src="/BIOS102/course/sync.js"></script>
