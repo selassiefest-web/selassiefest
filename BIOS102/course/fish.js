@@ -13,7 +13,9 @@
   function draftKey(id) { return 'bios102fish.' + who + '.' + id; }
   // newest submission of a part: rows come oldest first
   function latest(n) { return work.filter(function (w) { return w.part === n; }).pop(); }
-  function open(n) { return n === 1 || !live || (latest(n - 1) || {}).status === 'approved'; }
+  // the next part opens when this one is answered: signed in, when the instructor approves it; otherwise when it is downloaded
+  function done(n) { return !!localStorage.getItem(draftKey('done' + n)); }
+  function open(n) { return n === 1 || (live ? (latest(n - 1) || {}).status === 'approved' : done(n - 1)); }
   function words(a) { return '<p class="ans">' + esc(a.text) + '</p>' + (a.source ? '<p><small>Source: ' + esc(a.source) + '</small></p>' : ''); }
   // a saved draft, or what was last sent (so a returned part is not blank on another device)
   function val(id, last, src) {
@@ -227,7 +229,7 @@
   function onward() {
     var a = document.querySelector('.fishnext'); if (!a) return;
     var names = ['', 'Part I', 'Part II', 'Part III'];
-    var to = mode === 'read' ? ['#go-answer', 'Next: your questions'] : part < F.parts.length && open(part + 1) ? ['#go-' + (part + 1), 'Next: ' + names[part + 1]] : ['/BIOS102/lab.html?w=1&s=pre&at=specimens', 'Next: Specimens'];
+    var to = mode === 'read' ? ['#go-answer', 'Next: your questions'] : !live && !done(part) ? ['#go-form', 'Answer and download to go on'] : part < F.parts.length && open(part + 1) ? ['#go-' + (part + 1), 'Next: ' + names[part + 1]] : ['/BIOS102/lab.html?w=1&s=pre&at=specimens', 'Next: Specimens'];
     a.setAttribute('href', to[0]); a.textContent = to[1];
   }
   // go to what was asked for: the story itself, or the first question. The story may still be on its way.
@@ -240,7 +242,7 @@
     var a = e.target.closest('a[href^="#go-"]'); if (!a) return;
     e.preventDefault(); hush();
     var where = a.getAttribute('href').slice(4);
-    if (where === 'answer') mode = 'answer'; else { part = +where; mode = 'read'; }
+    if (where === 'answer' || where === 'form') mode = 'answer'; else { part = +where; mode = 'read'; }
     draw(); setTimeout(function () { show(10); }, 300);
   });
   function draw() {
@@ -258,6 +260,9 @@
     }; });
     all('[data-draft]', function (c) { c.oninput = function () { localStorage.setItem(draftKey(c.dataset.draft), c.value); }; });
     var form = app.querySelector('form');
+    // a box left empty may be on another screen: go to the first one
+    var told = false;
+    if (form) form.addEventListener('invalid', function (e) { if (told) return; told = true; if (window.Deck) window.Deck.to(e.target); setTimeout(function () { told = false; e.target.focus(); e.target.reportValidity(); }, 200); }, true);
     if (form) form.onsubmit = function (e) {
       e.preventDefault();
       var answers = {}, button = form.querySelector('button.go');
@@ -266,7 +271,12 @@
       var missing = boxes.some(function (f) { return !val(f[0], latest(P.n)).trim(); });
       if (missing) { say.textContent = 'Not yet. First say what you understood, on the “Read” screen.'; return; }
       boxes.forEach(function (f, i) { answers[f[0]] = { label: f[1], order: i + 1, text: val(f[0], latest(P.n)).trim(), source: '' }; });
-      if (!live) { download(P, answers); say.textContent = 'Downloaded. Be ready to talk about it in lab.'; return; }
+      if (!live) {
+        download(P, answers); localStorage.setItem(draftKey('done' + P.n), '1');
+        var after = app.querySelector('[data-part="' + (P.n + 1) + '"]');
+        if (after) { after.disabled = false; after.textContent = F.parts[P.n].title; }
+        onward(); say.textContent = 'Downloaded. ' + (after ? 'The next part is open.' : 'Be ready to talk about it in lab.'); return;
+      }
       button.disabled = true;
       rpc('bios102_fish_submit', { p_part: P.n, p_answers: answers }).then(load).catch(function () {
         button.disabled = false;
