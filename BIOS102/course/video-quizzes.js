@@ -19,9 +19,12 @@ window.VIDEO_QUIZZES = (function () {
       I("New evidence changes part of a strong theory. What does that usually do?", ["Ends all research on it", "Proves it was useless", "Shows more precisely how it works", "Turns it into a hypothesis"], 364, 345),
       I("A scientist fakes results and they are published. How are they found out over time?", ["Others cannot replicate them", "The journal closes", "They always look fake", "They are never found out"], 460, 440)] },
     { id: 'methodsteps', label: 'Scientific method: steps and terms', yt: 'BVfI1wat2y8',
-      read: '<p>One thing to know before you watch. The video says an experiment can “prove” a hypothesis. Scientists say <b>supported</b>, not proven: a later test could still show it is wrong.</p>', key: '~9196078ec2', items: [
+      read: '<p>One thing to know before you watch. The video says an experiment can “prove” a hypothesis. Scientists say <b>supported</b>, not proven: a later test could still show it is wrong.</p>', key: '~f95010970a', items: [
       I("What is a hypothesis?", ["A list of supplies", "A possible answer to the question", "The final conclusion", "The results"], 70, 54),
+      I("In your Pilobolus investigation, one dish is covered in foil and one gets constant light. What is the independent variable?", ["Light","Mycelium growth","Number of sporangia","The kind of dung"], 82, 55),
+      I("In that experiment, which is a dependent variable?", ["The incubation temperature","The number of developed sporangiophores","The size of the agar cube","Whether the dish has foil"], 96, 82),
       I("How are observations made?", ["By guessing", "By reading the conclusion", "Only with a microscope", "With the senses or scientific equipment"], 100, 85),
+      I("Which Pilobolus dish is the control?", ["Neither dish","The class average","The dish under constant fluorescent light","The foil-covered dish"], 108, 82),
       I("What is compared during data analysis?", ["The results and the prediction", "The title and the conclusion", "Two different questions", "Two scientists"], 118, 102),
       I("What does the conclusion say?", ["How long it took", "What to buy next", "Whether the hypothesis was supported", "Who did the experiment"], 131, 116),
       I("Do the steps always happen in the same order?", ["No", "Yes"], 152, 132),
