@@ -35,6 +35,6 @@
     ['Paramecium', [
       { c: '3.2', n: 'Paramecium', p: 29, g: ['Before you look: how many nuclei does one Paramecium have?', ['One', 'Two kinds', 'None']],
         a: [['Get the slide', 'Find the prepared slide of this organism and sketch below.', 'It is in focus']],
-        d: 'Find the prepared slide of this organism and sketch below.', l: ['Macronucleus', 'Micronucleus', 'Cilia'] }]]
+        d: 'Sketch below.', l: ['Macronucleus', 'Micronucleus', 'Cilia'] }]]
   ]);
 })();
