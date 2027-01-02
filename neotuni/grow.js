@@ -15,16 +15,17 @@
     }
   }
   // flat drawings, sampled into points with a little depth
-  function sample(n, draw) {
+  function sample(n, draw, edge) {
     var c = document.createElement('canvas'), S = 260; c.width = c.height = S;
     var x = c.getContext('2d', { willReadFrequently: true });
     x.translate(S / 2, S / 2); x.scale(S / 2.3, S / 2.3); x.strokeStyle = x.fillStyle = '#fff'; x.lineCap = x.lineJoin = 'round';
     draw(x);
-    var d = x.getImageData(0, 0, S, S).data, on = [], out = [], i;
-    for (i = 3; i < d.length; i += 4) if (d[i] > 120) on.push((i - 3) / 4);
+    var d = x.getImageData(0, 0, S, S).data, on = [], rim = [], out = [], i;
+    for (i = 3; i < d.length; i += 4) if (d[i] > 120) { on.push((i - 3) / 4); if (edge && (d[i - 8] < 120 || d[i + 8] < 120 || d[i - S * 8] < 120 || d[i + S * 8] < 120)) rim.push((i - 3) / 4); }
+    var lined = edge ? Math.floor(n * edge) : 0;
     for (i = 0; i < n; i++) {
-      var p = on[Math.floor((i + Math.random()) * on.length / n) % on.length];
-      out.push([((p % S) - S / 2) / (S / 2.3), (Math.floor(p / S) - S / 2) / (S / 2.3), rnd(-0.07, 0.07), 0]);
+      var list = i < lined ? rim : on, many = i < lined ? lined : n - lined, p = list[Math.floor(((i < lined ? i : i - lined) + Math.random()) * list.length / many) % list.length];
+      out.push([((p % S) - S / 2) / (S / 2.3), (Math.floor(p / S) - S / 2) / (S / 2.3), rnd(-0.07, 0.07) * (i < lined ? 0.2 : 1), 0]);
     }
     return out;
   }
@@ -90,7 +91,7 @@
       line(x, 0.1, [0.16, 0.48, 0.22, 0.68, 0.34, 0.82]);
     }); },
     function (n) { return sample(n, person); },
-    function (n) { return sample(n, graduate); }
+    function (n) { return sample(n, graduate, 0.65); }
   ];
 
   function Grow(canvas) {
