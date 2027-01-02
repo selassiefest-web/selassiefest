@@ -155,8 +155,8 @@
   function clueCard(c, i, total) {
     return '<div class="card ho" data-atom data-clue="' + i + '"><p><small>Sentence ' + (i + 1) + ' of ' + total + ' \u00b7 ' + esc(c.title) + '</small></p><div class="quote"></div><div class="clue"></div></div>';
   }
-  function picks() { try { return JSON.parse(localStorage.getItem(draftKey('look' + part))) || {}; } catch (e) { return {}; } }
-  function keep(key, val) { var P = picks(); P[key] = val; localStorage.setItem(draftKey('look' + part), JSON.stringify(P)); }
+  function picks() { try { return JSON.parse(localStorage.getItem(draftKey('see' + part))) || {}; } catch (e) { return {}; } }
+  function keep(key, val) { var P = picks(); P[key] = val; localStorage.setItem(draftKey('see' + part), JSON.stringify(P)); }
   function bare(w) { return w.toLowerCase().replace(/[^a-z0-9]/g, ''); }
   // the word positions of a phrase in a sentence, so a whole phrase lights and any word of it counts
   function spot(el, phrase) {
