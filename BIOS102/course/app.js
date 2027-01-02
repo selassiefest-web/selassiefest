@@ -315,7 +315,7 @@
     seenStep('preSpec');
     screen('pre', 'preSpec', 'Specimens', '<p class="pages">Look at each one before lab: its name and the parts you will label.</p><div class="tiles">' + sketchable().map(function (s) {
       var p = photo(s);
-      return '<section class="tile">' + '<h2><a href="' + url(n, 'in', '&at=' + encodeURIComponent(s.code)) + '">' + esc(s.name) + '</a></h2>' + shots(p).map(function (x) { return '<div>' + img(x, s.name) + credit(x) + '</div>'; }).join('') + '<p><b>Label:</b> ' + s.labels.map(esc).join(' · ') + '</p></section>';
+      return '<section class="tile spec" data-atom>' + '<h2><a href="' + url(n, 'in', '&at=' + encodeURIComponent(s.code)) + '">' + esc(s.name) + '</a></h2><div class="pics">' + shots(p).map(function (x) { return '<div>' + img(x, s.name) + credit(x) + '</div>'; }).join('') + '</div><p class="lbl"><b>Label:</b></p><ul class="lbl">' + s.labels.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul></section>';
     }).join('') + '</div>', link(url(n, 'pre', '&at=words'), 'Next: Words'));
   }
   // pick the right name for each item; all right ticks the step
@@ -417,7 +417,8 @@
   }
   function wordsScreen() {
     var list = cards.slice(0, W.words.length);
-    screen('pre', 'pre0', 'Words', '<div id="words"></div>', link(url(n, 'pre', '&at=questions'), 'Next: Questions'));
+    var done = list.every(function (c) { return !!store(c.w).done[c.id]; });
+    screen('pre', 'pre0', 'Words', '<div id="words"></div>', done ? link(url(n, 'pre', '&at=questions'), 'Next: Questions') : '');
     window.WordStudy({ host: $('#words'), cards: list, done: function (c) { return !!store(c.w).done[c.id]; }, got: got, missed: missed, next: link(url(n, 'pre', '&at=questions'), 'Next: Questions') });
     if (n === 1) mustHost('pre');
   }
