@@ -166,7 +166,7 @@
       var found = [].concat.apply([], c.items.map(function (y, j) { var w = [].concat(y.tap || []); return j <= at && w.indexOf(P[i + '.' + j]) > -1 ? w : []; }));
       var quote = c.s.map(function (k) {
         if (!text[k]) return '';
-        return '<p class="diary">' + (!x.tap ? esc(text[k].textContent) : text[k].textContent.trim().split(/\s+/).map(function (w) {
+        return '<p class="diary">' + (!x.tap ? text[k].textContent.trim().split(/\s+/).map(function (w) { return found.indexOf(bare(w)) > -1 ? '<span class="word" aria-pressed="true">' + esc(w) + '</span>' : esc(w); }).join(' ') : text[k].textContent.trim().split(/\s+/).map(function (w) {
           return '<button type="button" class="word" data-word="' + i + '.' + esc(bare(w)) + '"' + (found.indexOf(bare(w)) > -1 ? ' aria-pressed="true"' : '') + '>' + esc(w) + '</button>';
         }).join(' ')) + '</p>';
       }).join('');
