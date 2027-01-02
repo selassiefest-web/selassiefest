@@ -112,7 +112,7 @@
       for (i = 0; i < 3; i++) color[i] += (goal[i] - color[i]) * 0.04;
       glow();
       var R = Math.min(W, H) * 0.46, cx = W / 2, cy = H / 2, rgb = color.map(Math.round).join(',');
-      var turn = shape === 3 ? t * 0.7 : shape < 3 ? t * 0.22 : Math.sin(t * 0.5) * 0.32, cs = Math.cos(turn), sn = Math.sin(turn), breathe = 1 + Math.sin(t * 1.4) * 0.018;
+      var turn = shape === 3 ? t * 0.7 : Math.sin(t * 0.45) * (shape === 0 ? 1.2 : 0.3), cs = Math.cos(turn), sn = Math.sin(turn), breathe = 1 + Math.sin(t * 1.4) * 0.018;
       var halo = x.createRadialGradient(cx, cy, 0, cx, cy, R * 1.25);
       halo.addColorStop(0, 'rgba(' + rgb + ',.2)'); halo.addColorStop(1, 'rgba(' + rgb + ',0)');
       x.fillStyle = halo; x.fillRect(0, 0, W, H);
