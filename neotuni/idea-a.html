@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b1215">
+<title>NOETUNI, idea A: the living cell</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500&family=IBM+Plex+Mono:wght@500&family=Source+Sans+3:wght@600&display=swap">
+<style>
+:root{--ink:#e8f3ee;--dim:#8fa7a0;--cyan:#2ceaa3;--amber:#f2a93b;--coral:#e85d4a;--c:var(--cyan)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#0b1215;color:var(--ink);font-family:'Source Sans 3',system-ui,sans-serif}
+body{background:radial-gradient(ellipse at 50% 52%,#12282a 0,#0b1215 68%)}
+svg{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.grid{stroke:rgba(255,255,255,.05);stroke-width:1}
+#membrane{fill:var(--c);fill-opacity:.07;stroke:var(--c);stroke-width:2.5;filter:drop-shadow(0 0 14px var(--c))}
+#inner{fill:none;stroke:var(--c);stroke-opacity:.35;stroke-width:1}
+header{position:fixed;left:0;right:0;top:0;text-align:center;padding:10px 12px}
+header .name{font:500 .72rem 'IBM Plex Mono',monospace;letter-spacing:.34em;color:var(--dim)}
+h1{font:500 1.35rem/1.2 'Fraunces',Georgia,serif;margin-top:4px}
+h1 em{font-style:normal;color:var(--c)}
+header p{color:var(--dim);font-size:.92rem;margin-top:2px}
+.body{position:fixed;transform:translate(-50%,-50%);max-width:132px;min-height:38px;padding:5px 12px;border-radius:46% 54% 52% 48%/58% 50% 50% 42%;border:1px solid color-mix(in srgb,var(--k) 60%,transparent);background:rgba(11,18,21,.82);color:var(--ink);font:600 .92rem/1.1 'Source Sans 3',system-ui,sans-serif;cursor:pointer;transition:left .7s cubic-bezier(.3,1.3,.5,1),top .7s cubic-bezier(.3,1.3,.5,1),background .3s;animation:drift 5s ease-in-out infinite alternate}
+.body.in{background:color-mix(in srgb,var(--k) 88%,#0b1215);color:#071012;border-color:var(--k);box-shadow:0 0 16px color-mix(in srgb,var(--k) 55%,transparent)}
+.body:hover,.body:focus-visible{border-color:var(--k);outline:2px solid var(--k);outline-offset:2px}
+@keyframes drift{from{margin-top:-2px}to{margin-top:3px}}
+footer{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;align-items:center;gap:14px;padding:10px}
+footer button{font:500 .84rem 'IBM Plex Mono',monospace;background:none;border:1px solid rgba(255,255,255,.2);color:var(--ink);border-radius:999px;padding:9px 16px;cursor:pointer}
+footer button.go{border-color:var(--c);background:var(--c);color:#071012}
+footer button:disabled{opacity:.3;cursor:default}
+footer span{display:flex;gap:6px}
+footer i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.18)}
+footer i.on{background:var(--c);box-shadow:0 0 8px var(--c)}
+@media (prefers-reduced-motion:reduce){.body{transition:none;animation:none}}
+</style>
+</head>
+<body>
+<svg id="bg" aria-hidden="true"><g id="lines"></g><path id="membrane"/><path id="inner"/></svg>
+<header><div class="name">NOETUNI · UNIQUELY YOU</div><h1 id="q" aria-live="polite"></h1><p id="how"></p></header>
+<main id="field"></main>
+<footer><button type="button" id="back">back</button><span id="dots" aria-hidden="true"></span><button type="button" id="next" class="go"></button></footer>
+<script>
+(function () {
+  'use strict';
+  // A preview: choices live only in this open page. Nothing is saved or sent.
+  var G = [
+    { q: 'What do you <em>like</em>?', c: '#2ceaa3', items: ['People', 'Community', 'Art', 'Anatomy', 'Useful work', 'Puzzles', 'Labs', 'Music', 'Moving'] },
+    { q: 'What are you <em>good at</em>?', c: '#f2a93b', items: ['Listening', 'Asking questions', 'Drawing', 'Noticing details', 'Staying calm', 'Caring for people', 'Finishing things', 'Making people laugh'] },
+    { q: 'What <em>scares</em> you?', c: '#e85d4a', items: ['Not knowing the rules', 'Studying alone', 'Math', 'Timed tests', 'No time', 'Speaking up', 'Writing about myself', 'Sitting still', 'Getting started'] }
+  ];
+  var at = 0, picked = [{}, {}, {}], bodies = [], cell = { x: 0, y: 0, rx: 100, ry: 100 }, want = cell;
+  var $ = function (id) { return document.getElementById(id); };
+  var field = $('field'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function chosen(g) { return G[g].items.filter(function (t) { return picked[g][t]; }); }
+  function build() {
+    var end = at === 3;
+    field.innerHTML = ''; bodies = [];
+    (end ? [0, 1, 2] : [at]).forEach(function (g) {
+      (end ? chosen(g) : G[g].items).forEach(function (t) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'body'; b.textContent = t;
+        b.style.setProperty('--k', G[g].c);
+        b.style.animationDelay = (-Math.random() * 5) + 's';
+        b.onclick = function () {
+          if (end) return;
+          picked[g][t] = !picked[g][t]; place();
+        };
+        field.appendChild(b); bodies.push({ el: b, g: g, t: t });
+      });
+    });
+    var c = end ? '#2ceaa3' : G[at].c;
+    document.documentElement.style.setProperty('--c', c);
+    $('q').innerHTML = end ? 'This is your cell, <em>today</em>.' : G[at].q;
+    $('how').textContent = end ? (bodies.length ? 'It is only yours. Nothing here is saved or sent.' : 'It is empty. Go back and feed it.') : 'Tap one to take it into your cell. Tap again to let it go.';
+    $('back').disabled = at === 0;
+    $('next').textContent = end ? 'start again' : at === 2 ? 'see my cell' : 'next';
+    $('dots').innerHTML = [0, 1, 2, 3].map(function (i) { return '<i' + (i <= at ? ' class="on"' : '') + '></i>'; }).join('');
+    place();
+  }
+
+  // spread n things in rows of `cols` between two heights
+  function rows(list, cols, x0, x1, y0, y1, put) {
+    var n = list.length, r = Math.ceil(n / cols);
+    list.forEach(function (b, i) {
+      var row = Math.floor(i / cols), inRow = row === r - 1 ? n - row * cols : cols, col = i - row * cols;
+      put(b, x0 + (x1 - x0) * (col + 1) / (inRow + 1), y0 + (y1 - y0) * (row + 0.5) / r);
+    });
+  }
+  function move(b, x, y) { b.el.style.left = x + 'px'; b.el.style.top = y + 'px'; b.el.style.maxWidth = Math.min(132, innerWidth / 3 - 8) + 'px'; }
+
+  function place() {
+    var W = innerWidth, H = innerHeight, top = document.querySelector('header').offsetHeight, bot = H - 64;
+    var wide = W > H, end = at === 3;
+    var inside = bodies.filter(function (b) { return end || picked[b.g][b.t]; });
+    var outside = bodies.filter(function (b) { return !end && !picked[b.g][b.t]; });
+    var my = (top + bot) / 2, grow = Math.min(1, inside.length / 9);
+    if (end) {
+      want = { x: W / 2, y: my, rx: Math.min(W * 0.48, 460), ry: (bot - top) / 2 - 4 };
+      var cols = wide ? 4 : 3, span = Math.min(want.rx * 1.85, W), h = Math.min(Math.ceil(inside.length / cols) * 52, want.ry * 1.6);
+      rows(inside, cols, W / 2 - span / 2, W / 2 + span / 2, my - h / 2, my + h / 2, move);
+    } else if (wide) {
+      want = { x: W / 2, y: my, rx: Math.min(W * 0.22, 190 + 70 * grow), ry: Math.min((bot - top) / 2 - 4, 140 + 90 * grow) };
+      var half = Math.ceil(outside.length / 2), side = W / 2 - want.rx - 10;
+      rows(outside.slice(0, half), side > 270 ? 2 : 1, 0, side, top, bot, move);
+      rows(outside.slice(half), side > 270 ? 2 : 1, W - side, W, top, bot, move);
+      rows(inside, 2, W / 2 - want.rx, W / 2 + want.rx, my - inside.length * 12, my + inside.length * 12, move);
+    } else {
+      var band = Math.min(150, (bot - top) * 0.24), half2 = Math.ceil(outside.length / 2);
+      want = { x: W / 2, y: my, rx: W * (0.38 + 0.09 * grow), ry: (bot - top) / 2 - band - 2 };
+      rows(outside.slice(0, half2), 3, 0, W, top, top + band, move);
+      rows(outside.slice(half2), 3, 0, W, bot - band, bot, move);
+      var tall = Math.min(Math.ceil(inside.length / 2) * 50, want.ry * 1.7);
+      rows(inside, 2, W / 2 - want.rx, W / 2 + want.rx, my - tall / 2, my + tall / 2, move);
+    }
+    inside.forEach(function (b) { b.el.classList.add('in'); b.el.setAttribute('aria-pressed', 'true'); });
+    outside.forEach(function (b) { b.el.classList.remove('in'); b.el.setAttribute('aria-pressed', 'false'); });
+    if (still) { cell = want; paint(0); }
+  }
+
+  // the membrane: a ring of points that never quite holds still
+  function ring(t, k, wob) {
+    var p = [], n = 14, i;
+    for (i = 0; i < n; i++) {
+      var a = i / n * Math.PI * 2, w = 1 + wob * Math.sin(a * 3 + t) + wob * 0.6 * Math.sin(a * 5 - t * 1.4);
+      p.push([cell.x + Math.cos(a) * cell.rx * k * w, cell.y + Math.sin(a) * cell.ry * k * w]);
+    }
+    var d = 'M' + (p[0][0] + p[n - 1][0]) / 2 + ',' + (p[0][1] + p[n - 1][1]) / 2;
+    for (i = 0; i < n; i++) { var q = p[(i + 1) % n]; d += ' Q' + p[i][0] + ',' + p[i][1] + ' ' + (p[i][0] + q[0]) / 2 + ',' + (p[i][1] + q[1]) / 2; }
+    return d + 'Z';
+  }
+  function paint(t) {
+    $('membrane').setAttribute('d', ring(t, 1, 0.025));
+    $('inner').setAttribute('d', ring(-t * 0.7, 0.9, 0.02));
+  }
+  function tick(ms) {
+    ['x', 'y', 'rx', 'ry'].forEach(function (k) { cell[k] += (want[k] - cell[k]) * 0.07; });
+    paint(ms / 900);
+    requestAnimationFrame(tick);
+  }
+  function slide() {
+    var h = '', x, y;
+    for (x = 0; x < innerWidth; x += 48) h += '<line class="grid" x1="' + x + '" y1="0" x2="' + x + '" y2="' + innerHeight + '"/>';
+    for (y = 0; y < innerHeight; y += 48) h += '<line class="grid" x1="0" y1="' + y + '" x2="' + innerWidth + '" y2="' + y + '"/>';
+    $('lines').innerHTML = h;
+  }
+
+  $('next').onclick = function () { if (at === 3) { picked = [{}, {}, {}]; at = 0; } else at++; build(); };
+  $('back').onclick = function () { if (at) { at--; build(); } };
+  addEventListener('resize', function () { slide(); place(); });
+  cell = { x: innerWidth / 2, y: innerHeight / 2, rx: 20, ry: 20 };
+  slide(); build();
+  if (!still) requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
