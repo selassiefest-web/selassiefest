@@ -64,7 +64,7 @@ const first = run(1), total = first.w.WEEKS.length, labs = [];
 for (let n = 1; n <= total; n++) {
   const { w, html } = n === 1 ? first : run(n);
   const week = w.WEEKS[n - 1];
-  const cols = [...html.matchAll(/<section class="sc"><h2>[\s\S]*?<ol>([\s\S]*?)<\/ol>/g)].map(m =>
+  const cols = [...html.matchAll(/<section class="sc"[^>]*><h2>[\s\S]*?<ol>([\s\S]*?)<\/ol>/g)].map(m =>
     [...m[1].matchAll(/<a href="([^"]+)"><span>\d+<\/span><i>([\s\S]*?)<\/i>/g)].map(a => ({ label: text(a[2]), href: a[1].replace(/^\/BIOS102\//, '') })));
   if (cols.length !== 3 || cols.some(c => !c.length)) throw new Error('week ' + n + ': could not read the three step lists');
   if (!w.WEEK_DATES[n] || !FOLDERS[n] || !BLURB[n]) throw new Error('week ' + n + ': missing date, folder or blurb');
