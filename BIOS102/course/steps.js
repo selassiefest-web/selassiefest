@@ -2,7 +2,7 @@
    Each step: [name, [station codes from weeks-*.js]]. Week number = the key. */
 window.STEPS = {
   1: [['Oscillatoria', ['II A']], ['Anabaena', ['II B']]],
-  2: [['Chlamydomonas', ['1.1']], ['Green colonies', ['1.2a', '1.2b', '1.2c']], ['Spirogyra', ['1.2d']], ['Trypanosoma', ['2.1']], ['Plasmodium', ['3.1']], ['Paramecium', ['3.2']]],
+  2: [['Chlamydomonas', ['1.1']], ['Scenedesmus', ['1.2a']], ['Eudorina', ['1.2b']], ['Volvox', ['1.2c']], ['Spirogyra', ['1.2d']], ['Trypanosoma', ['2.1']], ['Plasmodium', ['3.1']], ['Paramecium', ['3.2']]],
   3: [['Peziza', ['1a', '1b']], ['Mushroom', ['2']], ['Lichens', ['3A', '3B']], ['Pilobolus', ['II']]],
   4: [['Life cycle', ['Start']], ['Marchantia', ['A1a', 'A1b']], ['Gemmae cups', ['A1c', 'A1d']], ['Liverwort sex organs', ['A1e', 'A1f', 'A1g', 'A1h']], ['Mosses', ['B1a', 'B1b', 'B1c']], ['Polytrichum', ['B1d', 'B1e']]],
   5: [['Psilotum', ['A1a', 'A1b', 'A1d']], ['Lycopodium', ['B1a', 'B1b']], ['Selaginella', ['B2a', 'B2b']], ['Ferns', ['C1', 'C1a', 'C1b', 'C1c', 'C1d']]],
