@@ -253,7 +253,7 @@ window.VIDEO_QUIZZES = (function () {
       I("What kind of circulatory system does it have?", ["Closed", "Half open", "None", "Open"], 1001, 984),
       I("What do the seminal vesicles store?", ["Another worm’s sperm", "Eggs", "Soil", "The worm’s own sperm"], 1105, 1073),
       I("Which round structures in front of the seminal vesicles receive another worm's sperm?", ["Nephridia","Ovaries","Seminal receptacles","Testes"], 1110, 1092),
-      I("What comes out of the cocoon?", ["Eggs with shells", "Larvae that swim", "Little worms that look like adults", "Pupae"], 1197, 1182)] }],
+      I("What comes out of the cocoon?", ["Eggs with shells", "Larvae that swim", "Little worms that look like adults", "Pupae"], 1185, 1165)] }],
     9: [{ id: 'molluscs', label: 'Molluscs: The Survival Game', vimeo: 37325960, key: '~3450b40f3c', items: [
       I("By your manual, what are the three basic parts of a mollusc's body?", ["Head, foot and visceral mass","Head, thorax and abdomen","Mouth, tentacles and basal disc","Scolex, neck and segments"], 90, 63),
       I("What does the muscular foot do for an abalone?", ["Filters its food", "Makes its shell", "Moves it", "Pumps its blood"], 100, 90),
@@ -385,7 +385,7 @@ window.VIDEO_QUIZZES = (function () {
       I("Where are the vomerine and maxillary teeth?", ["Both in the esophagus","Both on the tongue","Vomerine on the lower jaw, maxillary on the tongue","Vomerine on the roof of the mouth, maxillary along the edge of the upper jaw"], 360, 300),
       I("What do the Eustachian tubes do?", ["Balance the pressure in the ear", "Carry blood", "Carry food", "Make sound"], 385, 363),
       I("What does the glottis lead to?", ["The ear", "The heart", "The lungs", "The stomach"], 406, 384),
-      I("In an injected frog, what color are the arteries?", ["Blue", "Green", "Red", "Yellow"], 528, 505)] },
+      I("In an injected frog, what color are the arteries?", ["Blue", "Green", "Red", "Yellow"], 500, 470)] },
     { id: 'frogin', label: 'Frog, part 2: inside', yt: '5XU9KEIghCw',
       read: '<p>In lab, follow your manual and your instructor, not the video, wherever they differ.</p>', key: '~20941e8c3d', items: [
       I("On the frog skin slide, where do you find the poison glands and mucus glands?", ["In the dermis, with the larger poison glands deeper","In the epidermis, poison glands on top","In the muscle layer","In the pigment cells"], 66, 33),

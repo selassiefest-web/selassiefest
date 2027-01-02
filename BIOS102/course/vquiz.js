@@ -203,7 +203,7 @@
     function grade() {
       var P = parts[p], x = P.items[open], at = open, pick = $('[data-opt][aria-pressed="true"]'), sureB = $('[data-sure][aria-pressed="true"]'); if (!pick || !sureB) return;
       var k = +pick.dataset.opt, sure = +sureB.dataset.sure, id = key(P, at), go = $('[data-do="submit"]');
-      if (!round && film(P) && player && S.passed[P.id] !== P.items.length && Math.max(S.w[P.id] || 0, S.t[P.id] || 0) < x.at - 3) { $('.vq-when').textContent = 'Watch up to ' + clock(x.at) + ' first, then answer.'; return; }
+      if (!round && film(P) && player && S.passed[P.id] !== P.items.length && !S.end[P.id] && Math.max(S.w[P.id] || 0, S.t[P.id] || 0) < x.at - 3) { $('.vq-when').textContent = 'Watch up to ' + clock(x.at) + ' first, then answer.'; return; }
       go.disabled = true;
       need(P).then(function () {
         if (parts[p] !== P || open !== at || !go.isConnected) return;
