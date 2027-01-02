@@ -87,7 +87,16 @@
   app.addEventListener('click', function (e) {
     var b = e.target.closest('[data-listen]'); if (b) return listen(b);
     var p = e.target.closest('[data-pick]'), w = e.target.closest('[data-word]'), m = e.target.closest('[data-more]');
-    if (p) { var x = p.dataset.pick.split('.'); keep(x[0] + '.' + cur[part + '.' + x[0]], +x[1]); showPicks(); }
+    if (p) {
+      var x = p.dataset.pick.split('.'), k = cur[part + '.' + x[0]], film = clues[part][+x[0]];
+      keep(x[0] + '.' + k, +x[1]);
+      // a right answer in a film moves on, and the film plays again
+      if (film.video && +x[1] === film.items[k].a) {
+        if (k < film.items.length - 1) cur[part + '.' + x[0]] = k + 1;
+        var holder = p.closest('[data-clue]'); if (k < film.items.length - 1 && holder.play) holder.play();
+      }
+      showPicks();
+    }
     if (w) {
       var y = w.dataset.word.split('.'), n = cur[part + '.' + y[0]], c = clues[part][+y[0]];
       var src = app.querySelectorAll('#story .sent')[c.s[0]];
@@ -124,7 +133,45 @@
   // take it apart: one sentence to a screen, one question at a time. The student decides first, then reads why.
   var clues = {}, cur = {};
   function clueCard(c, i, total) {
-    return '<div class="card ho" data-atom data-clue="' + i + '"><p><small>Sentence ' + (i + 1) + ' of ' + total + ' \u00b7 ' + esc(c.title) + '</small></p><div class="quote"></div><div class="clue"></div></div>';
+    return '<div class="card ho" data-atom data-clue="' + i + '"><p><small>Sentence ' + (i + 1) + ' of ' + total + ' \u00b7 ' + esc(c.title) + '</small></p>' + (c.video ? '<div class="clip"></div>' : '') + '<div class="quote"></div><div class="clue"></div></div>';
+  }
+  // a piece of a film that stops at each question: nobody just watches. The film plays from YouTube, as the video quizzes do.
+  var tube, seen = {};
+  function youtube() {
+    return tube || (tube = new Promise(function (ok, no) {
+      if (window.YT && window.YT.Player) return ok();
+      var before = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = function () { if (before) before(); ok(); };
+      var s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = function () { tube = null; no(); }; document.head.appendChild(s);
+    }));
+  }
+  function clip(card, c, id) {
+    var box = card.querySelector('.clip'), player;
+    if (box.firstChild) return;
+    box.innerHTML = '<div class="screen"><div></div></div><p><button type="button" class="btn">\u25b6 Play the film</button></p>';
+    var button = box.querySelector('button');
+    // the next question not yet reached: the film may not pass it
+    function wall() { var j = seen[id] || 0; return j < c.items.length ? c.items[j].stop : null; }
+    button.onclick = function () {
+      if (player && player.playVideo) { if (player.getPlayerState() === 1) player.pauseVideo(); else player.playVideo(); return; }
+      button.disabled = true;
+      youtube().then(function () {
+        player = new window.YT.Player(box.querySelector('.screen > div'), {
+          videoId: c.video, width: '100%', height: '100%',
+          playerVars: { start: c.from, controls: 0, disablekb: 1, rel: 0, playsinline: 1, autoplay: 1 },
+          events: { onReady: function () { button.disabled = false; player.playVideo(); } }
+        });
+        card.play = function () { if (player.playVideo) player.playVideo(); };
+        var tick = setInterval(function () {
+          if (!card.isConnected) return clearInterval(tick);
+          if (!player.getCurrentTime) return;
+          var playing = player.getPlayerState() === 1, t = player.getCurrentTime(), stop = wall();
+          button.textContent = playing ? '\u275a\u275a Pause' : '\u25b6 Play the film';
+          if (playing && !card.offsetParent) player.pauseVideo();
+          if (stop !== null && t >= stop) { player.pauseVideo(); if (t > stop + 1) player.seekTo(stop, true); seen[id] = (seen[id] || 0) + 1; showPicks(); }
+        }, 250);
+      }, function () { button.disabled = false; button.textContent = 'The film did not load. Try again.'; });
+    };
   }
   function picks() { try { return JSON.parse(localStorage.getItem(draftKey('see' + part))) || {}; } catch (e) { return {}; } }
   function keep(key, val) { var P = picks(); P[key] = val; localStorage.setItem(draftKey('see' + part), JSON.stringify(P)); }
@@ -148,7 +195,7 @@
       var x = c.items[at], key = i + '.' + at, got = P[key];
       var right = got !== undefined && solved(c, i, at, P);
       var found = [].concat.apply([], c.items.map(function (y, j) { return y.tap && j <= at && text[c.s[0]] && solved(c, i, j, P) ? spot(text[c.s[0]], y.tap) : []; }));
-      var quote = c.s.map(function (k) {
+      var quote = c.video ? '' : c.s.map(function (k) {
         if (!text[k]) return '';
         return '<p class="diary">' + (!x.tap ? text[k].textContent.trim().split(/\s+/).map(function (w, at) { return found.indexOf(at) > -1 ? '<span class="word" aria-pressed="true">' + esc(w) + '</span>' : esc(w); }).join(' ') : text[k].textContent.trim().split(/\s+/).map(function (w, at) {
           return '<button type="button" class="word" data-word="' + i + '.' + at + '"' + (found.indexOf(at) > -1 ? ' aria-pressed="true"' : '') + '>' + esc(w) + '</button>';
@@ -167,6 +214,13 @@
         }).join(' ') + '</p>') +
         '<p class="key" role="status">' + (got === undefined ? '' : right ? 'Yes. ' + esc(x.say) : x.tap ? 'Not that word. Look again.' : 'Not quite. ' + esc(x.say)) + '</p>' +
         (got !== undefined && (right || !x.tap) && at < c.items.length - 1 ? '<p><button type="button" class="btn" data-more="' + i + '">Next question \u203a</button></p>' : '');
+      if (c.video) {
+        var id = part + '.' + i;
+        // answers kept from before count as reached
+        if (seen[id] === undefined) { seen[id] = 0; while (seen[id] < c.items.length && P[i + '.' + seen[id]] !== undefined) seen[id]++; }
+        clip(card, c, id);
+        if (seen[id] <= at) ask = '<p>The film stops at each question. Play it.</p>';
+      }
       var q = card.querySelector('.quote'), a = card.querySelector('.clue');
       if (q.dataset.was !== quote) { q.dataset.was = quote; q.innerHTML = quote; }
       if (a.dataset.was !== ask) { a.dataset.was = ask; a.innerHTML = ask; }
