@@ -93,6 +93,6 @@ for (const lab of picked) {
     write(st[1] + '/' + st[2], page(lab, 'Week ' + n + ' ' + st[3], st[0],
       '<div class="wf solo"><div class="top"><h1>Week ' + n + ' · ' + esc(lab.title) + '</h1>' +
       '<p class="pages"><a href="' + home + '">‹ Week ' + n + '</a>' + (next ? '<a href="' + here(next) + '">' + next[3] + ' ›</a>' : '') + '</p></div>\n' +
-      card(lab, st, '<a href="' + here(st) + '">' + st[3] + '</a>') + '\n</div>'));
+      card(lab, st, st[3]) + '\n</div>'));
   });
 }

@@ -78,7 +78,7 @@
   }
   function fail(e) { $('say').textContent = /Instructor only/.test(e.message) ? 'This page is for instructors. Sign in with your instructor account.' : 'Could not load the write-ups: ' + e.message; }
   function load() { return rpc('bios102_writeup_list', {}).then(function (d) { rows = d || []; draw(); }, fail); }
-  if (!me || !me.sessionToken) { $('say').textContent = 'Sign in with your instructor account.'; return; }
+  if (!me || !me.sessionToken) { $('say').textContent = 'Sign in with your instructor account.'; $('reload').hidden = true; return; }
   $('reload').onclick = load;
   load();
 })();

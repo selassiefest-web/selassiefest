@@ -548,7 +548,7 @@
       document.getElementById('add-col-btn').addEventListener('click', () => {
         const input = document.getElementById('custom-col-input');
         const label = input.value.trim();
-        if (!label) return;
+        if (!label) { document.getElementById('save-msg').textContent = 'Type a column name first.'; input.focus(); return; }
         const key = 'custom_' + Date.now();
         columns.push({ key, label });
         input.value = '';
