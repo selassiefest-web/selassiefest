@@ -118,6 +118,9 @@
     if (p) { var x = p.dataset.pick.split('.'); keep(x[0] + '.' + cur[part + '.' + x[0]], +x[1]); showPicks(); }
     if (w) {
       var y = w.dataset.word.split('.'), n = cur[part + '.' + y[0]], c = clues[part][+y[0]];
+      var src = app.querySelectorAll('#story .sent')[c.s[0]];
+      // a word already found is not a wrong answer to the next question
+      if (w.getAttribute('aria-pressed') === 'true' && spot(src, c.items[n].tap || '').indexOf(+y[1]) < 0) return;
       keep(y[0] + '.' + n, +y[1]);
       if (solved(c, +y[0], n, picks()) && n < c.items.length - 1) cur[part + '.' + y[0]] = n + 1;   // stay on the card: the next question comes up under what was found
       showPicks();
