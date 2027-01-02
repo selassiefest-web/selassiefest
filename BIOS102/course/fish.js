@@ -114,6 +114,8 @@
   app.addEventListener('click', function (e) {
     var b = e.target.closest('[data-listen]'); if (b) return listen(b);
     var s = e.target.closest('#story .sent'); if (s) tap(s);
+    var p = e.target.closest('[data-pick]');
+    if (p) { var at = p.dataset.pick.split('.'), P = picks(); P[at[0] + '.' + at[1]] = +at[2]; localStorage.setItem(draftKey('clue' + part), JSON.stringify(P)); showPicks(); }
   });
   app.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.sent')) { e.preventDefault(); tap(e.target); } });
   document.addEventListener('click', function (e) { if (e.target.closest('#deck, [data-part], [data-mode]')) hush(); }, true);
@@ -138,19 +140,49 @@
         (d.box ? '<div class="diary">' + d.box + '</div>' : '') + (d.list ? '<ul class="diary">' + d.list + '</ul>' : '') + d.foot + '</div>';
     });
   }
+  // take it apart: the sentences that carry the evidence, one to a screen. The student decides first, then reads why.
+  var clues = {};
+  function clueCard(c, i, total) {
+    return '<div class="card ho" data-atom data-clue="' + i + '"><p><small>Take it apart: ' + (i + 1) + ' of ' + total + '</small></p><h3>' + esc(c.title) + '</h3><div class="quote"></div>' +
+      c.items.map(function (x, j) {
+        return '<div class="clue"><p><b>' + esc(x.q) + '</b></p><p class="tabs">' + x.c.map(function (o, k) { return '<button type="button" data-pick="' + i + '.' + j + '.' + k + '">' + esc(o) + '</button>'; }).join(' ') +
+          '</p><p class="key" role="status" data-say="' + i + '.' + j + '"></p></div>';
+      }).join('') + '</div>';
+  }
+  function picks() { try { return JSON.parse(localStorage.getItem(draftKey('clue' + part))) || {}; } catch (e) { return {}; } }
+  function showPicks() {
+    var P = picks(), C = clues[part] || [], text = app.querySelectorAll('#story .sent');
+    C.forEach(function (c, i) {
+      var card = app.querySelector('#story [data-clue="' + i + '"]'); if (!card) return;
+      var q = card.querySelector('.quote'), h = c.s.map(function (k) { return text[k] ? '<p class="diary">' + esc(text[k].textContent) + '</p>' : ''; }).join('');
+      if (q.innerHTML !== h) q.innerHTML = h;
+      c.items.forEach(function (x, j) {
+        var got = P[i + '.' + j], say = card.querySelector('[data-say="' + i + '.' + j + '"]');
+        card.querySelectorAll('[data-pick^="' + i + '.' + j + '."]').forEach(function (b, k) {
+          b.setAttribute('aria-pressed', got === k);
+          b.textContent = (got !== undefined && k === x.a ? '\u2714 ' : got === k ? '\u2718 ' : '') + x.c[k];
+        });
+        var words = got === undefined ? '' : (got === x.a ? 'Yes. ' : 'Not quite. ') + x.say;
+        if (say.textContent !== words) say.textContent = words;
+      });
+    });
+  }
   function story(n) {
     var el = app.querySelector('#story');
     if (!el) return;
-    if (stories[n]) { el.innerHTML = stories[n]; paint(); return; }
+    if (stories[n]) { el.innerHTML = stories[n]; paint(); showPicks(); return; }
     var token = window.Anon && window.Anon.token(), signed = session && session.sessionToken;
     if (!window.sfSupabase || (!token && !signed)) { el.innerHTML = locked(); return; }
     window.sfSupabase.bios102Rpc('bios102_reading', { p_doc: 'strange-fish', p_part: n, p_token: token || null, p_session: signed || null }).then(function (rows) {
       (rows || []).forEach(function (x) { if (x.k === 'audio') sound[n] = JSON.parse(x.b); });
-      var shown = part; part = n; var out = layout((rows || []).filter(function (x) { return x.k !== 'audio'; })); part = shown;
+      var shown = part; part = n; var out = layout((rows || []).filter(function (x) { return x.k !== 'audio' && x.k !== 'step'; })); part = shown;
+      var steps = (rows || []).filter(function (x) { return x.k === 'step'; }).map(function (x) { return JSON.parse(x.b); });
+      clues[n] = steps;
+      steps.forEach(function (c, i) { out.push(clueCard(c, i, steps.length)); });
       stories[n] = out.length ? out.join('') +
         '<div class="card" data-atom><h3>What you marked</h3><div id="mine"></div><p><b>Which one matters most, and why? Say it out loud.</b></p></div>' : '<p>The story is not loaded yet. Ask your instructor.</p>';
       var now = app.querySelector('#story');
-      if (now && part === n) { now.innerHTML = stories[n]; paint(); }
+      if (now && part === n) { now.innerHTML = stories[n]; paint(); showPicks(); }
     }, function () { var now = app.querySelector('#story'); if (now) now.innerHTML = locked(); });
   }
 
