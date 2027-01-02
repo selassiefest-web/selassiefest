@@ -239,6 +239,8 @@
         // a step that names a Post-Lab card (r5, p2) sends that card back; any other step sends its own
         miss: function (id) { missed({ w: n, id: /^[wpr]\d+$/.test(id) ? id : 'b.' + s.code + '.' + id }); }, finish: function () { navStations(i); } });
     }
+    // safety lines show at the bench, on the step they apply to (the words are in the week's content)
+    if (W.safety && W.safety.at === s.code) app.insertAdjacentHTML('afterbegin', '<div class="w101"><section class="safe" aria-label="Safety"><b>Before you start</b><ul>' + W.safety.say.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></section></div>');
     all('[data-val]', function (c) { c.oninput = function () { S.val[c.dataset.val] = c.value; save(n); chi(); }; });
     chi();
   }
@@ -606,8 +608,8 @@
     $('#undo').onclick = function () { S.tick = JSON.parse(undo.pop()); save(n); weekScreen(); };
   }
 
-  // Week 1: the Pre-Lab button opens the list with the check marks, as in BIOS101
-  if (stage === 'week' || (stage === 'pre' && n === 1 && !q.get('at'))) weekScreen();
+
+  if (stage === 'week') weekScreen();
   else if (stage === 'in') {
     var asked = byCode(q.get('at'));
     station(asked >= 0 ? asked : Math.min(Math.max(+store(n).at || 0, 0), W.stations.length - 1));

@@ -14,7 +14,7 @@
   var ATOM = 'form,dialog,figure,svg,canvas,video,iframe,fieldset,.one,.q,.mq-q,.fn,.qcard,.morph-card,.term-card,.organism-card,[data-atom]';
   // what differs from page to page
   var PAGES = {
-    lab: { root: '#app', keep: '.top,.tally,.about', ctx: '.allwords', atom: '.sc,.more,#vq,#words .card,.onlylab,.must,.flow,.card:has(#ans)', own: '.more', next: '.top>a.btn', start: '.sc li.next', off: function (q) { var s = q.get('s'); return s === 'in' || (s !== 'pre' && s !== 'post') || (s === 'pre' && (q.get('w') || '1') === '1' && !q.get('at')); } },   // the week page is one whole screen, as in BIOS101 (Stephen, Jan 1, 2027)
+    lab: { root: '#app', keep: '.top,.tally,.about', ctx: '.allwords', atom: '.sc,.more,#vq,#words .card,.onlylab,.must,.flow,.card:has(#ans)', own: '.more', next: '.top>a.btn', start: '.sc li.next', off: function (q) { var s = q.get('s'); return s === 'in' || (s !== 'pre' && s !== 'post'); } },   // the week page is one whole screen, as in BIOS101 (Stephen, Jan 1, 2027)
     review: { root: '#app', keep: '.top,.about', atom: '.card' },
     plan: { root: '#app', keep: '.top' }, map: { root: '#app', keep: '.top' }, slides: { root: '#app', keep: '.top' }, keep: { root: '#app', keep: '.top' },
     'mock-exam-3': { root: '#app', keep: '.top' },
