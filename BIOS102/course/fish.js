@@ -118,8 +118,8 @@
     if (p) { var x = p.dataset.pick.split('.'); keep(x[0] + '.' + cur[part + '.' + x[0]], +x[1]); showPicks(); }
     if (w) {
       var y = w.dataset.word.split('.'), n = cur[part + '.' + y[0]], c = clues[part][+y[0]];
-      keep(y[0] + '.' + n, y[1]);
-      if ([].concat(c.items[n].tap || []).indexOf(y[1]) > -1 && n < c.items.length - 1) cur[part + '.' + y[0]] = n + 1;   // stay on the card: the next question comes up under what was found
+      keep(y[0] + '.' + n, +y[1]);
+      if (solved(c, +y[0], n, picks()) && n < c.items.length - 1) cur[part + '.' + y[0]] = n + 1;   // stay on the card: the next question comes up under what was found
       showPicks();
     }
     if (m) { cur[part + '.' + m.dataset.more]++; showPicks(); }
@@ -154,28 +154,38 @@
   }
   function picks() { try { return JSON.parse(localStorage.getItem(draftKey('look' + part))) || {}; } catch (e) { return {}; } }
   function keep(key, val) { var P = picks(); P[key] = val; localStorage.setItem(draftKey('look' + part), JSON.stringify(P)); }
-  function bare(w) { return w.toLowerCase().replace(/[^a-z]/g, ''); }
+  function bare(w) { return w.toLowerCase().replace(/[^a-z0-9]/g, ''); }
+  // the word positions of a phrase in a sentence, so a whole phrase lights and any word of it counts
+  function spot(el, phrase) {
+    var w = el.textContent.trim().split(/\s+/).map(bare), p = phrase.split(/\s+/).map(bare);
+    for (var i = 0; i + p.length <= w.length; i++) if (p.every(function (x, k) { return w[i + k] === x; })) return p.map(function (x, k) { return i + k; });
+    return [];
+  }
+  function solved(c, i, j, P) {
+    var x = c.items[j], got = P[i + '.' + j], el = app.querySelectorAll('#story .sent')[c.s[0]];
+    return x.tap ? !!el && spot(el, x.tap).indexOf(got) > -1 : got === x.a;
+  }
   function showPicks() {
     var P = picks(), C = clues[part] || [], text = app.querySelectorAll('#story .sent');
     C.forEach(function (c, i) {
       var card = app.querySelector('#story [data-clue="' + i + '"]'); if (!card) return;
       var at = cur[part + '.' + i];
-      if (at === undefined) { at = 0; while (at < c.items.length - 1 && (c.items[at].tap ? [].concat(c.items[at].tap).indexOf(P[i + '.' + at]) > -1 : P[i + '.' + at] !== undefined)) at++; cur[part + '.' + i] = at; }
+      if (at === undefined) { at = 0; while (at < c.items.length - 1 && (c.items[at].tap ? solved(c, i, at, P) : P[i + '.' + at] !== undefined)) at++; cur[part + '.' + i] = at; }
       var x = c.items[at], key = i + '.' + at, got = P[key];
-      var right = got !== undefined && (x.tap ? [].concat(x.tap).indexOf(got) > -1 : got === x.a);
-      var found = [].concat.apply([], c.items.map(function (y, j) { var w = [].concat(y.tap || []); return j <= at && w.indexOf(P[i + '.' + j]) > -1 ? w : []; }));
+      var right = got !== undefined && solved(c, i, at, P);
+      var found = [].concat.apply([], c.items.map(function (y, j) { return y.tap && j <= at && text[c.s[0]] && solved(c, i, j, P) ? spot(text[c.s[0]], y.tap) : []; }));
       var quote = c.s.map(function (k) {
         if (!text[k]) return '';
-        return '<p class="diary">' + (!x.tap ? text[k].textContent.trim().split(/\s+/).map(function (w) { return found.indexOf(bare(w)) > -1 ? '<span class="word" aria-pressed="true">' + esc(w) + '</span>' : esc(w); }).join(' ') : text[k].textContent.trim().split(/\s+/).map(function (w) {
-          return '<button type="button" class="word" data-word="' + i + '.' + esc(bare(w)) + '"' + (found.indexOf(bare(w)) > -1 ? ' aria-pressed="true"' : '') + '>' + esc(w) + '</button>';
+        return '<p class="diary">' + (!x.tap ? text[k].textContent.trim().split(/\s+/).map(function (w, at) { return found.indexOf(at) > -1 ? '<span class="word" aria-pressed="true">' + esc(w) + '</span>' : esc(w); }).join(' ') : text[k].textContent.trim().split(/\s+/).map(function (w, at) {
+          return '<button type="button" class="word" data-word="' + i + '.' + at + '"' + (found.indexOf(at) > -1 ? ' aria-pressed="true"' : '') + '>' + esc(w) + '</button>';
         }).join(' ')) + '</p>';
       }).join('');
       // what has been found stays on the card, named
       var named = {};   // a later answer with the same name adds detail to the earlier one
-      c.items.forEach(function (y, j) { if (y.tag && [].concat(y.tap || []).indexOf(P[i + '.' + j]) > -1) named[y.tag] = y.shows; });
+      c.items.forEach(function (y, j) { if (y.tag && y.tap && solved(c, i, j, P)) named[y.tag] = y.shows; });
       var shown = Object.keys(named).map(function (t) { return '<b>' + esc(t) + ':</b> ' + esc(named[t]); }).join('<br>');
       // and why each word belongs there
-      var why = c.items.map(function (y, j) { return y.note && [].concat(y.tap || []).indexOf(P[i + '.' + j]) > -1 ? '<b>' + esc(y.label || y.tap) + '</b>: ' + esc(y.note) : ''; }).filter(Boolean).join('<br>');
+      var why = c.items.map(function (y, j) { return y.note && y.tap && solved(c, i, j, P) ? '<b>' + esc(y.label || y.tap) + '</b>: ' + esc(y.note) : ''; }).filter(Boolean).join('<br>');
       if (why) shown += '<br><small>' + why + '</small>';
       var ask = (shown ? '<p class="found">' + shown + '</p>' : '') + '<p>' + (c.items.length > 1 ? '<small>' + (at + 1) + ' of ' + c.items.length + '</small><br>' : '') + '<b>' + esc(x.q) + '</b></p>' +
         (x.tap ? '' : '<p class="tabs">' + x.c.map(function (o, k) {
