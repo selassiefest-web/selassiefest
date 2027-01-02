@@ -44,12 +44,62 @@
   function block(x, k) {
     if (x.k === 'img') { var i = x.b.indexOf('|'); return '<figure><img alt="' + esc(x.b.slice(0, i)) + '" src="' + esc(x.b.slice(i + 1)) + '" style="max-width:100%"><figcaption>' + esc(x.b.slice(0, i)) + '</figcaption></figure>'; }
     if (x.k === 'note') return '<p data-atom><small>' + esc(x.b) + '</small></p>';
-    return '<p>' + esc(x.b) + '</p>';
+    return '<p>' + sentences(x.b) + '</p>';
   }
+  // the reading method: hear it, decide sentence by sentence what matters, then see it all together. Marks stay on this device.
+  function sentences(t) {
+    var safe = t.replace(/\b(Capt|Dr|Ms|Mr|Mrs|[A-Z])\./g, '$1\u0001');
+    return (safe.match(/[^.!?\u2026]+(?:[.!?\u2026]+["\u201d\u2019)]*\s*|$)/g) || [safe]).map(function (x) {
+      return '<span class="sent" role="button" tabindex="0">' + esc(x.replace(/\u0001/g, '.')) + '</span>';
+    }).join('');
+  }
+  function kinds() { return part === 1 ? ['', 'Seen', 'Felt or guessed'] : ['', 'Matters']; }
+  function marks() { try { return JSON.parse(localStorage.getItem(draftKey('mark' + part))) || {}; } catch (e) { return {}; } }
+  function paint() {
+    var m = marks(), k = kinds(), list = [];
+    app.querySelectorAll('#story .sent').forEach(function (s, i) {
+      var v = m[i] || 0;
+      if (v) { s.setAttribute('data-mark', v); list.push('<li data-mark="' + v + '"><b>' + k[v] + ':</b> ' + esc(s.textContent) + '</li>'); } else s.removeAttribute('data-mark');
+      s.setAttribute('aria-label', s.textContent + (v ? ' Marked: ' + k[v] : ''));
+    });
+    var mine = app.querySelector('#mine'), h = list.length ? '<ul>' + list.join('') + '</ul>' : '<p>Nothing marked yet. Go back and tap a sentence.</p>';
+    if (mine && mine.innerHTML !== h) mine.innerHTML = h;
+  }
+  function tap(s) {
+    var all = [].slice.call(app.querySelectorAll('#story .sent')), i = all.indexOf(s), m = marks();
+    m[i] = ((m[i] || 0) + 1) % kinds().length;
+    if (!m[i]) delete m[i];
+    localStorage.setItem(draftKey('mark' + part), JSON.stringify(m));
+    paint();
+  }
+  var voice = window.speechSynthesis, reading_on = null;
+  function hush() {
+    if (voice) voice.cancel();
+    app.querySelectorAll('.sent[data-now-read]').forEach(function (s) { s.removeAttribute('data-now-read'); });
+    if (reading_on) { reading_on.textContent = '\u25b6 Listen'; reading_on = null; }
+  }
+  function listen(b) {
+    if (reading_on === b) return hush();
+    hush(); reading_on = b; b.textContent = '\u25a0 Stop';
+    var list = [].slice.call(b.closest('.card').querySelectorAll('.sent'));
+    (function next(i) {
+      if (reading_on !== b) return;
+      if (i >= list.length) return hush();
+      list.forEach(function (s, k) { s.toggleAttribute('data-now-read', k === i); });
+      var u = new SpeechSynthesisUtterance(list[i].textContent); u.lang = 'en-US'; u.rate = 0.9;
+      u.onend = function () { next(i + 1); }; voice.speak(u);
+    })(0);
+  }
+  app.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-listen]'); if (b) return listen(b);
+    var s = e.target.closest('#story .sent'); if (s) tap(s);
+  });
+  app.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.sent')) { e.preventDefault(); tap(e.target); } });
+  document.addEventListener('click', function (e) { if (e.target.closest('#deck, [data-part], [data-mode]')) hush(); }, true);
   function story(n) {
     var el = app.querySelector('#story');
     if (!el) return;
-    if (stories[n]) { el.innerHTML = stories[n]; return; }
+    if (stories[n]) { el.innerHTML = stories[n]; paint(); return; }
     var token = window.Anon && window.Anon.token(), signed = session && session.sessionToken;
     if (!window.sfSupabase || (!token && !signed)) { el.innerHTML = locked(); return; }
     window.sfSupabase.bios102Rpc('bios102_reading', { p_doc: 'strange-fish', p_part: n, p_token: token || null, p_session: signed || null }).then(function (rows) {
@@ -57,11 +107,14 @@
       var out = [], held = '';
       (rows || []).forEach(function (x, k) {
         if (x.k === 'date') { held += '<h3>' + esc(x.b) + '</h3>'; return; }
-        out.push('<div class="card" data-atom>' + held + block(x, k) + '</div>'); held = '';
+        var say = (x.k === 'p' || x.k === 'li') && voice ? '<p><button type="button" data-listen>\u25b6 Listen</button> <small>Computer voice. Tap a sentence to mark it.</small></p>' : '';
+        out.push('<div class="card" data-atom>' + held + say + block(x, k) + '</div>'); held = '';
       });
-      stories[n] = out.join('') || '<p>The story is not loaded yet. Ask your instructor.</p>';
+      var how = n === 1 ? 'Tap once for <b data-mark="1">Seen</b>, twice for <b data-mark="2">Felt or guessed</b>. A third tap clears it.' : 'Tap a sentence that <b data-mark="1">Matters</b>. Tap again to clear it.';
+      stories[n] = out.length ? '<div class="card" data-atom><p><b>Listen, then mark what matters.</b></p><p>' + how + '</p></div>' + out.join('') +
+        '<div class="card" data-atom><h3>What you marked</h3><div id="mine"></div><p><b>Which one matters most, and why? Say it out loud.</b></p></div>' : '<p>The story is not loaded yet. Ask your instructor.</p>';
       var now = app.querySelector('#story');
-      if (now && part === n) now.innerHTML = stories[n];
+      if (now && part === n) { now.innerHTML = stories[n]; paint(); }
     }, function () { var now = app.querySelector('#story'); if (now) now.innerHTML = locked(); });
   }
 
