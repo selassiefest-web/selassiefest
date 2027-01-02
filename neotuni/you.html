@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 <title>NOETUNI: this is uniquely you</title>
 <style>
 *{box-sizing:border-box}
@@ -186,6 +187,41 @@ button.tip[aria-pressed=true]{background:var(--k);color:#14060a}
 .key b{margin:0 7px}
 #hint .move{display:block;color:#fff}
 @media (max-height:620px){#hint{display:block}}
+/* the living look, carried through */
+#goback{position:fixed;left:10px;top:10px;z-index:30;min-height:46px;padding:0 18px;border-radius:999px;border:1.5px solid #2ceaa3;background:rgba(8,26,30,.92);color:#fff;font:700 15px 'Segoe UI',sans-serif;cursor:pointer;box-shadow:0 0 18px rgba(44,234,163,.5)}
+#goback[hidden]{display:none}
+.cellbg{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+.ic{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:50%;font-size:1.1rem;color:var(--k,#2ceaa3);border:1px solid var(--k,#2ceaa3);background:radial-gradient(circle at 34% 30%,color-mix(in srgb,var(--k,#2ceaa3) 36%,#06141a),#030b0e 74%);box-shadow:0 0 16px color-mix(in srgb,var(--k,#2ceaa3) 55%,transparent);text-shadow:none}
+.map button.path{position:relative;display:flex;align-items:center;gap:14px;justify-content:flex-start}
+.map button.path[aria-pressed=true] .ic{background:#06141a}
+.field{flex:1 0 auto;align-items:stretch;row-gap:8px;padding-bottom:22px}
+.orbit{min-height:340px;max-width:760px}
+.orbit svg{z-index:1}
+.core{z-index:2;background:radial-gradient(circle,rgba(6,20,26,.85),rgba(6,20,26,.1) 72%)!important;box-shadow:none!important;width:92px;height:92px;font:700 20px Georgia,serif}
+.map button.star{z-index:3;width:132px;gap:3px;border:0;background:none;box-shadow:none;text-shadow:0 0 6px #000,0 0 3px #000}
+.map button.star .ic{width:46px;height:46px}
+.map button.star span.ic{display:grid;color:var(--k)}
+.map button.star.early .ic{border-color:#ff5f7e;box-shadow:0 0 22px #ff5f7e}
+.map button.star.done{background:none;color:#ffd479;box-shadow:none}
+.map button.star.done .ic{background:#ffd479;color:#1c1300;box-shadow:0 0 26px #ffd479}
+.star.done span{color:#ffd479}
+.load{bottom:0;z-index:2}
+.life{display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:center;align-items:center}
+canvas.grow{width:110px;height:80px;margin:0}
+.ringbox{position:relative;width:min(92vw,62vh,520px);height:min(92vw,62vh,520px);flex:none}
+.ringbox svg.ring{position:absolute;inset:0;width:100%;height:100%}
+.ring .life-cell{display:none}
+.hrs{min-width:min(94vw,420px);gap:2px}
+.hrs div{min-height:48px;gap:10px}
+.hrs span{flex:0 0 7.2em}
+.hrs i{box-shadow:0 0 10px var(--k)}
+.hrs input[type=range]{flex:1;min-width:90px;height:34px;margin:0;appearance:none;background:transparent;cursor:pointer}
+.hrs input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:9px;background:linear-gradient(90deg,var(--k) var(--p),rgba(234,250,245,.14) var(--p));box-shadow:0 0 12px color-mix(in srgb,var(--k) 45%,transparent)}
+.hrs input[type=range]::-webkit-slider-thumb{appearance:none;width:24px;height:24px;margin-top:-7px;border-radius:50%;border:3px solid #fff;background:var(--k);box-shadow:0 0 14px var(--k)}
+.hrs input[type=range]::-moz-range-track{height:10px;border-radius:9px;background:rgba(234,250,245,.14)}
+.hrs input[type=range]::-moz-range-progress{height:10px;border-radius:9px;background:var(--k)}
+.hrs input[type=number]{width:3.6em;min-height:42px;border-radius:12px;border:1.5px solid var(--k);background:rgba(8,26,30,.9);color:#fff;font:700 17px 'Segoe UI',sans-serif;text-align:center}
+.hrs b{min-width:0}
 </style>
 </head>
 <body>
@@ -198,7 +234,8 @@ button.tip[aria-pressed=true]{background:var(--k);color:#14060a}
 </header>
 <main id="stage"><svg aria-hidden="true"><path class="membrane"/><path class="membrane in"/><g></g></svg></main>
 <footer><button type="button" id="back">← Back</button><button type="button" id="next"></button></footer>
-<script src="map.js?v=1"></script>
+<script src="cell.js?v=2"></script>
+<script src="map.js?v=3"></script>
 <script>
 /* A preview: nothing is saved and nothing is sent. The picks live only in this page. */
 (function () {

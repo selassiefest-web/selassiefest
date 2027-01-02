@@ -17,8 +17,10 @@
   var S, view = 1, open = false;
   function read(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }
   function write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage is off */ } }
-  function load() { S = read(KEY, {}); S.week = S.week || { job: 0, travel: 5, family: 0, sleep: 8, team: 0, play: 20 }; S.done = S.done || {}; }
+  function load() { S = read(KEY, {}); S.week = S.week || { job: 0, travel: 5, family: 0, sleep: 8, team: 0, play: 20 }; if (S.week.cls === undefined) { S.week.cls = 15; S.week.study = 30; } S.done = S.done || {}; }
   function save() { write(KEY, S); }
+  function ic(n) { var s = document.createElement('span'); s.className = 'ic'; var i = document.createElement('i'); i.className = 'fa-solid fa-' + n; i.setAttribute('aria-hidden', 'true'); s.append(i); return s; }
+  var SUBJECT = { MATH: ['square-root-variable', '#ffb13d'], CHEM: ['flask-vial', '#ff5f7e'], BIOS: ['dna', '#2ceaa3'], PHYS: ['atom', '#7fd4ff'], PSYC: ['brain', '#c58bff'], ENGL: ['pen-nib', '#ffd479'], SOCA: ['people-group', '#ff9a6b'], NURS: ['user-nurse', '#7fffdc'] };
   function el(tag, text, at) { var e = document.createElement(tag); if (text) e.textContent = text; return Object.assign(e, at || {}); }
   function btn(text, go, cls) { return el('button', text, { type: 'button', onclick: go, className: cls || '' }); }
   function screen(title, sub) {
@@ -29,16 +31,38 @@
     var wrap = el('div', '', { className: 'map' }); stage.append(wrap); return wrap;
   }
 
+  /* every screen is a step in the browser history, so Back (ours or the browser's) goes one step */
+  var cur = '', restoring = false;
+  var back = el('button', '← Back', { type: 'button', id: 'goback', hidden: true, onclick: function () { history.back(); } });
+  document.body.append(back);
+  function mark(n) {
+    var key = n + (n === 'sky' ? view : n === 'journey' ? term : '');
+    back.hidden = false;
+    if (key === cur) return;
+    cur = key;
+    if (!restoring) history.pushState({ n: n, view: view, term: term }, '');
+  }
+  addEventListener('popstate', function (e) {
+    var s = e.state;
+    if (!s) { if (location.hash === '#saved') location.replace('noetuni.html'); else location.reload(); return; }
+    restoring = true; view = s.view; term = s.term;
+    ({ path: path, week: week, noetuni: noetuni, journey: journey, sky: sky, graduate: graduate })[s.n]();
+    restoring = false;
+  });
   function path() {
+    mark('path');
     var box = screen('Where are you <em>headed</em>?', 'Pick one. You can change it any time.');
     box.classList.add('paths');
-    Object.keys(TRACKS).forEach(function (k) { var b = btn(TRACKS[k].name, function () { S.track = k; save(); week(); }, 'path'); b.setAttribute('aria-pressed', String(S.track === k)); box.append(b); });
+    Object.keys(TRACKS).forEach(function (k) { var b = btn(TRACKS[k].name, function () { S.track = k; save(); week(); }, 'path'); b.prepend(ic({ med: 'stethoscope', pa: 'user-doctor', dent: 'tooth', nurs: 'user-nurse', pharm: 'capsules' }[k])); b.setAttribute('aria-pressed', String(S.track === k)); box.append(b); });
+    NCELL.on(box, function (W, H) { return [{ x: W / 2, y: H / 2, rx: Math.min(W * .44, 380), ry: H * .45, c: '#2ceaa3', dim: .6 }]; });
   }
   var SLICE = [['sleep', 'Sleep', '#5f7f9e'], ['job', 'Job', '#f2a93b'], ['play', 'Team', '#c58bff'], ['travel', 'Travel', '#7fd4ff'], ['family', 'Family', '#ff7a68']];
-  function hours(k) { var W = S.week; return k === 'sleep' ? W.sleep * 7 : k === 'play' ? (W.team ? +W.play : 0) : +W[k]; }
+  function hours(k) { var W = S.week; return k === 'class' ? +W.cls : k === 'study' ? +W.study : k === 'sleep' ? Math.round(W.sleep * 7) : k === 'play' ? (W.team ? +W.play : 0) : +W[k]; }
   function setHours(k, h) {
     var W = S.week; h = Math.max(0, Math.round(h));
-    if (k === 'sleep') W.sleep = Math.min(10, Math.max(3, Math.round(h / 3.5) / 2));
+    if (k === 'class') W.cls = Math.min(70, h);
+    else if (k === 'study') W.study = Math.min(70, h);
+    else if (k === 'sleep') W.sleep = Math.min(70, Math.max(21, h)) / 7;
     else if (k === 'play') { W.team = h > 0 ? 1 : 0; if (h) W.play = Math.min(45, h); }
     else W[k] = Math.min(70, h);
   }
@@ -46,31 +70,32 @@
   function arc(from, to, r) { if (to - from >= 168) to = from + 167.9; var p = xy(from, r), q = xy(to, r); return 'M' + p + 'A' + r + ' ' + r + ' 0 ' + (to - from > 84 ? 1 : 0) + ' 1 ' + q; }
   function node(tag, at) { var n = document.createElementNS(NS, tag); Object.keys(at).forEach(function (k) { n.setAttribute(k, at[k]); }); return n; }
   function week() {
-    var box = screen('Your real <em>week</em>', 'Grab a glowing dot and stretch it. Watch what it costs. All optional.');
+    mark('week');
+    var box = screen('Your real <em>week</em>', 'Type your hours, drag a bar, or stretch a dot on the ring. Watch your cell.');
     var svg = node('svg', { viewBox: '0 0 400 400', 'class': 'ring' }), list = el('div', '', { className: 'hrs' }), say = el('p', '', { className: 'say' }), holding = null;
     var track = node('circle', { cx: 200, cy: 200, r: 160, 'class': 'track' }), arcs = node('g', {}), cell = node('circle', { cx: 200, cy: 200, 'class': 'life-cell' });
     var big = node('text', { x: 200, y: 198, 'class': 'big' }), small = node('text', { x: 200, y: 226, 'class': 'small' }), knobs = node('g', {});
     svg.append(track, arcs, cell, big, small, knobs);
     var parts = [['class', 'Class and lab', '#5aa9ff'], ['study', 'Study', '#2ceaa3']].concat(SLICE);
-    var rows = {}, paths = {}, dots = {};
+    var rows = {}, paths = {}, dots = {}, life = { r: 90, c: '#2ceaa3' };
     parts.forEach(function (p) { paths[p[0]] = node('path', { 'class': 'slice', stroke: p[2] }); arcs.append(paths[p[0]]); });
-    function start(k) { var from = 0; for (var i = 0; i < parts.length; i++) { if (parts[i][0] === k) return from; from += parts[i][0] === 'class' ? 15 : parts[i][0] === 'study' ? 30 : hours(parts[i][0]); } return from; }
+    function start(k) { var from = 0; for (var i = 0; i < parts.length; i++) { if (parts[i][0] === k) return from; from += hours(parts[i][0]); } return from; }
     function show() {
       var from = 0;
       parts.forEach(function (p) {
-        var k = p[0], h = k === 'class' ? 15 : k === 'study' ? 30 : hours(k), to = Math.min(168, from + h);
+        var k = p[0], h = hours(k), to = Math.min(168, from + h);
         paths[k].setAttribute('d', to > from ? arc(from, to, 160) : '');
         if (dots[k]) { var at = xy(Math.min(167, from + h), 160); dots[k].setAttribute('transform', 'translate(' + at + ')'); dots[k].setAttribute('aria-valuenow', h); dots[k].setAttribute('aria-valuetext', h + ' hours'); dots[k].style.display = h ? '' : 'none'; /* zero hours: no dot to pile on the next one */ }
-        if (rows[k]) rows[k].textContent = h + ' h';
+        if (rows[k]) rows[k].forEach(function (f) { if (f.type === 'range' || document.activeElement !== f) f.value = h; if (f.type === 'range') f.style.setProperty('--p', h / 70 * 100 + '%'); });
         from += h;
       });
       var free = 168 - from;
-      cell.setAttribute('r', Math.max(16, Math.min(128, free * 1.6))); cell.classList.toggle('over', free < 25);
+      life = { r: Math.max(34, Math.min(128, free * 1.6)), c: free < 25 ? '#ff5f7e' : '#2ceaa3' };
       big.textContent = free; small.textContent = free < 0 ? 'hours too many' : 'hours free';
       say.textContent = free < 0 ? 'That is more than a week holds. Shrink something, or plan a lighter term.' : free < 25 ? 'Tight: eating, errands and rest have to fit in here. Plan a lighter term.' : 'Room to eat, rest, see people and recover.';
       if (S.week.team) say.textContent += ' On a team: ask your athletics advisor about the credit minimum and game days.';
     }
-    function step(k, by) { setHours(k, hours(k) + by * (k === 'sleep' ? 3.5 : 1)); save(); show(); }
+    function step(k, by) { setHours(k, hours(k) + by); save(); show(); }
     SLICE.forEach(function (p) {
       var k = p[0], d = node('g', { 'class': 'knob', tabindex: 0, role: 'slider', 'aria-label': p[1] + ' hours a week', 'aria-valuemin': 0, 'aria-valuemax': 70 });
       d.append(node('circle', { r: 17, fill: 'transparent' }), node('circle', { r: 11, fill: p[2] })); dots[k] = d; knobs.append(d);
@@ -78,10 +103,13 @@
       d.onkeydown = function (e) { var by = /ArrowUp|ArrowRight/.test(e.key) ? 1 : /ArrowDown|ArrowLeft/.test(e.key) ? -1 : 0; if (by) { step(k, by); e.preventDefault(); } };
     });
     parts.forEach(function (p) {
-      var k = p[0], line = el('div'), dot = el('i'); dot.style.background = p[2]; rows[k] = el('b');
-      line.append(dot, el('span', p[1]), rows[k]);
-      if (k !== 'class' && k !== 'study') { var less = btn('−', function () { step(k, -1); }), more = btn('+', function () { step(k, 1); }); less.setAttribute('aria-label', 'Less ' + p[1]); more.setAttribute('aria-label', 'More ' + p[1]); line.append(less, more); }
-      list.append(line);
+      var k = p[0], line = el('div'), dot = el('i'); dot.style.background = p[2]; line.style.setProperty('--k', p[2]);
+      var bar = el('input', '', { type: 'range', min: 0, max: 70, step: 1 }), num = el('input', '', { type: 'number', min: 0, max: 70, step: 1, inputMode: 'numeric' });
+      bar.setAttribute('aria-label', p[1] + ' hours a week, slider'); num.setAttribute('aria-label', p[1] + ' hours a week');
+      bar.oninput = function () { setHours(k, +bar.value); save(); show(); };
+      num.onchange = function () { setHours(k, +num.value || 0); save(); num.blur(); show(); };
+      num.onfocus = function () { num.select(); };
+      rows[k] = [bar, num]; line.append(dot, el('span', p[1]), bar, num, el('b', 'h')); list.append(line);
     });
     /* the pointer's place on the ring, in hours from the top; the slice's start is taken off */
     svg.onpointermove = function (e) {
@@ -91,11 +119,13 @@
     };
     svg.onpointerup = svg.onpointercancel = function () { if (holding) save(); holding = null; };
     var wrap = el('div', '', { className: 'weekwrap' }), row = el('div', '', { className: 'row' });
-    wrap.append(svg, list); row.append(btn('← Path', path), btn('Walk my four years →', function () { term = 0; journey(); }, 'go'));
+    var ringbox = el('div', '', { className: 'ringbox' }); ringbox.append(svg);
+    NCELL.on(ringbox, function (W) { var r = life.r * W / 400; return [{ x: W / 2, y: W / 2, rx: r, ry: r, c: life.c, dim: .7 }]; });
+    wrap.append(ringbox, list); row.append(btn('Walk my four years →', function () { term = 0; journey(); }, 'go'));
     box.append(wrap, say, row); show();
   }
   function flank(n, w, h) {
-    var out = [], rows = Math.ceil(n / 2), dx = Math.min(w / 2 - 60, 180);
+    var out = [], rows = Math.ceil(n / 2), dx = Math.min(w / 2 - 66, 240);
     for (var i = 0; i < n; i++) { var row = Math.floor(i / 2), bow = rows > 2 && (row === 0 || row === rows - 1) ? -12 : 0; out.push([w / 2 + (i % 2 ? 1 : -1) * (dx + bow), h * (row + .5) / rows]); }
     return out;
   }
@@ -117,6 +147,7 @@
   function move(code, to) { S.moved = S.moved || {}; S.moved[S.track] = S.moved[S.track] || {}; S.moved[S.track][code] = to; save(); view = Math.floor(to / 2) + 1; sky(); card(code); }
   function grow(cv, depth) { window.NOETUNI_GROW(cv, [S.like || [], S.good || [], read(FEARS, [])].map(function (l) { var o = {}; l.forEach(function (w) { o[w] = 1; }); return o; }), depth); }
   function noetuni() {
+    mark('noetuni');
     var box = screen('You are <em>Noetuni</em>', 'Noetic and unique. This grew from your own choices.');
     box.classList.add('paths');
     var cv = el('canvas', '', { className: 'me' }); cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', 'Your organism, grown from your picks');
@@ -169,12 +200,7 @@
         if (d) for (var k = -1; k <= 1; k += 2) limb(x2, y2, dir + k * (.35 + rnd() * .4), l * .68, d - 1, colour, born + 1);
       })(0, 0, turn + a / arms * 6.283 + (rnd() - .5) * .25, len * (.85 + rnd() * .3), deep, HUE[a % 3], 0);
     })();
-    function cell(x, y, r, now, phase) {
-      g.beginPath();
-      for (var i = 0; i <= 48; i++) { var a = i / 48 * 6.283, w = 1 + .05 * Math.sin(3 * a + now / 700 + phase) + .03 * Math.sin(5 * a - now / 500); g[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * r * w, y + Math.sin(a) * r * w); }
-      var f = g.createRadialGradient(x - r * .3, y - r * .35, r * .1, x, y, r * 1.1); f.addColorStop(0, '#eafff7'); f.addColorStop(.3, stageNo === 9 ? '#ffd479' : '#2ceaa3'); f.addColorStop(1, 'rgba(8,60,48,.55)');
-      g.fillStyle = f; g.shadowColor = stageNo === 9 ? '#ffd479' : '#2ceaa3'; g.shadowBlur = 24; g.fill(); g.shadowBlur = 0; g.lineWidth = 1.5; g.strokeStyle = 'rgba(255,255,255,.6)'; g.stroke();
-    }
+    function cell(x, y, r, now, phase) { NCELL.draw(g, { x: x, y: y, rx: r * 1.15, ry: r * 1.15, a: 1, dim: .9, c: stageNo === 9 ? '#ffd479' : '#2ceaa3' }, now / 1000 + phase); }
     (function frame(now) {
       if (!cv.isConnected) return;
       var age = still ? 99 : (now - start) / 330, t = still ? 0 : now;
@@ -189,7 +215,7 @@
         if (l.tip && k === 1) { g.fillStyle = '#fff'; g.beginPath(); g.arc(l.x2, l.y2, 1.6 + stageNo * .18, 0, 6.283); g.fill(); }
       });
       g.restore(); g.shadowBlur = 0;
-      var core = R * [0, .30, .22, .17, .17, .18, .19, .20, .21, .23][stageNo];
+      var core = R * [0, .56, .42, .36, .33, .31, .29, .28, .27, .26][stageNo];
       if (stageNo === 1) cell(0, 0, core, t, 0);
       else if (stageNo === 2) { var apart = core * (.75 + .12 * Math.sin(t / 900)); cell(-apart, 0, core, t, 1); cell(apart, 0, core, t, 4); }
       else cell(0, 0, core, t, 2);
@@ -207,6 +233,7 @@
   function moonsUpTo(k) { var p = PATHS[S.track] || MED, out = []; for (var i = 0; i <= k; i++) out = out.concat(p[i][3]); return out; }
   function litMoons() { var p = PATHS[S.track] || MED, did = (S.did || {})[S.track] || {}, out = {}; p.forEach(function (s, i) { if (s[2].some(function (_, j) { return did[i + '.' + j]; })) s[3].forEach(function (n) { out[n] = 1; }); }); return out; }
   function journey() {
+    mark('journey');
     var tr = TRACKS[S.track] || TRACKS.med, s = (PATHS[S.track] || MED)[term], year = Math.floor(term / 2), season = term % 2 ? 'Spring' : 'Fall';
     var box = screen('Year ' + (year + 1) + ' ' + season + ': <em>' + NAMEOF[term] + '</em>', STAGE[year][0] + ' · ' + tr.name);
     box.classList.add('journey');
@@ -223,7 +250,7 @@
     var codes = myPlan()[term].filter(function (c) { return c !== '+'; });
     text.append(ul, el('p', 'Classes: ' + (codes.join(' · ') || 'general education and electives'), { className: 'codes' }), el('p', '♥ ' + CARE[term], { className: 'care' }));
     var row = el('div', '', { className: 'row' });
-    row.append(btn('← Back', function () { if (term) { term--; journey(); } else noetuni(); }), btn('Change my plan', function () { view = year + 1; sky(); }),
+    row.append(btn('Change my plan', function () { view = year + 1; sky(); }),
       btn(term < 7 ? 'Next semester →' : 'Graduation 🎓', function () { if (term < 7) { term++; journey(); } else graduate(); }, 'go'));
     var stageBox = el('div', '', { className: 'stagebox' }); stageBox.append(cv, text);
     box.append(dots, stageBox, row, el('small', 'A possible path, not official advising.'));
@@ -231,6 +258,7 @@
   }
   var AFTER = { med: 'Next: medical school, if you are admitted.', pa: 'Next: PA school, if you are admitted.', dent: 'Next: dental school, if you are admitted.', nurs: 'Next: your licensing exam, then your first job as a nurse.', pharm: 'Next: pharmacy school, if you are admitted.' };
   function graduate() {
+    mark('graduate');
     var tr = TRACKS[S.track] || TRACKS.med;
     var box = screen('Graduation <em>day</em>', 'Four years. The same you, grown.');
     box.classList.add('paths', 'grad');
@@ -261,7 +289,8 @@
   function star(code, x, y) {
     var c = code === '+' ? null : COURSE[code], b = btn('', c ? function () { card(code); } : null, 'star' + (S.done[code] ? ' done' : '') + (c ? '' : ' any'));
     var bad = c && early(code, myPlan()).length;
-    b.append(el('b', (bad ? '⚠ ' : '') + (c ? code : '+')), el('span', c ? c[0] : 'Gen ed and electives'));
+    var look = (c && SUBJECT[code.split(' ')[0]]) || ['book-open', '#9dbab2']; b.style.setProperty('--k', look[1]);
+    b.append(ic(look[0]), el('b', (bad ? '⚠ ' : '') + (c ? code : '+')), el('span', c ? c[0] : 'Gen ed and electives'));
     if (bad) b.classList.add('early');
     if (c) grab(b, code);
     b.style.left = x + 'px'; b.style.top = y + 'px'; return b;
@@ -292,6 +321,7 @@
     t.append(btn('▶ My semesters', function () { journey(); }), btn('🎓 Graduation', graduate), btn('⚙ Path and week', path), cal('📅 My calendar')); box.append(t);
   }
   function sky() {
+    mark('sky');
     var tr = TRACKS[S.track] || TRACKS.med, plan = myPlan();
     var box = screen(view === 'Fears' ? 'Each fear, <em>one move</em>' : view === 'Whole sky' ? 'Your <em>four years</em>' : 'Year ' + view + ': <em>' + STAGE[view - 1][0] + '</em>', view === 'Fears' ? 'Kept on this device only. Never sent anywhere.' : view === 'Whole sky' ? 'A possible plan. You can do it, and you can change it. ' + tr.note : STAGE[view - 1][1]);
     tabs(box);
@@ -313,10 +343,11 @@
       return;
     }
     var y = view - 1, terms = [['Fall', plan[y * 2]], ['Spring', plan[y * 2 + 1]]];
-    var orbits = terms.map(function (t) { var o = el('div', '', { className: 'orbit' }); o.style.minHeight = Math.max(250, Math.ceil(t[1].length / 2) * 66 + 20) + 'px'; field.append(o); return o; });
+    var orbits = terms.map(function (t) { var o = el('div', '', { className: 'orbit' }); o.style.minHeight = Math.max(340, Math.ceil(t[1].length / 2) * 118 + 60) + 'px'; field.append(o); return o; });
     terms.forEach(function (t, j) {
       orbits[j].dataset.term = y * 2 + j;
       var n = t[1].length, orbit = orbits[j], svg = document.createElementNS(NS, 'svg');
+      NCELL.on(orbit, function (W, H) { return [{ x: W / 2, y: H * .47, rx: Math.min(W * .455, 350), ry: H * .41, c: t[0] === 'Fall' ? '#ffb13d' : '#2ceaa3', dim: .75 }]; });
       var w = orbit.clientWidth, h = orbit.clientHeight, cx = w / 2, cy = h / 2;
       orbit.append(svg);
       var spots = flank(n, w, h);
