@@ -175,7 +175,7 @@
       c.items.forEach(function (y, j) { if (y.tag && [].concat(y.tap || []).indexOf(P[i + '.' + j]) > -1) named[y.tag] = y.shows; });
       var shown = Object.keys(named).map(function (t) { return '<b>' + esc(t) + ':</b> ' + esc(named[t]); }).join('<br>');
       // and why each word belongs there
-      var why = c.items.map(function (y, j) { return y.note && [].concat(y.tap || []).indexOf(P[i + '.' + j]) > -1 ? '<b>' + esc(y.tap) + '</b>: ' + esc(y.note) : ''; }).filter(Boolean).join('<br>');
+      var why = c.items.map(function (y, j) { return y.note && [].concat(y.tap || []).indexOf(P[i + '.' + j]) > -1 ? '<b>' + esc(y.label || y.tap) + '</b>: ' + esc(y.note) : ''; }).filter(Boolean).join('<br>');
       if (why) shown += '<br><small>' + why + '</small>';
       var ask = (shown ? '<p class="found">' + shown + '</p>' : '') + '<p>' + (c.items.length > 1 ? '<small>' + (at + 1) + ' of ' + c.items.length + '</small><br>' : '') + '<b>' + esc(x.q) + '</b></p>' +
         (x.tap ? '' : '<p class="tabs">' + x.c.map(function (o, k) {
