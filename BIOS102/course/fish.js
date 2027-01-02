@@ -36,11 +36,40 @@
       (f[2] ? '<input data-draft="' + f[0] + '.s" aria-label="' + f[2] + '" placeholder="' + f[2] + '" value="' + esc(val(f[0], last, true)) + '">' : '') + '</div>';
   }
 
+  // the story itself: kept in the database, shown to a class code or a course sign-in, never in these files
+  var stories = {};
+  function locked() {
+    return '<div class="card" data-atom><p><b>Enter your class code to read the story here.</b></p><p><a class="btn" href="/BIOS102/code.html?back=/BIOS102/fish.html">Enter class code</a></p></div>';
+  }
+  function block(x, k) {
+    if (x.k === 'img') { var i = x.b.indexOf('|'); return '<figure><img alt="' + esc(x.b.slice(0, i)) + '" src="' + esc(x.b.slice(i + 1)) + '" style="max-width:100%"><figcaption>' + esc(x.b.slice(0, i)) + '</figcaption></figure>'; }
+    if (x.k === 'note') return '<p data-atom><small>' + esc(x.b) + '</small></p>';
+    return '<p>' + esc(x.b) + '</p>';
+  }
+  function story(n) {
+    var el = app.querySelector('#story');
+    if (!el) return;
+    if (stories[n]) { el.innerHTML = stories[n]; return; }
+    var token = window.Anon && window.Anon.token(), signed = session && session.sessionToken;
+    if (!window.sfSupabase || (!token && !signed)) { el.innerHTML = locked(); return; }
+    window.sfSupabase.bios102Rpc('bios102_reading', { p_doc: 'strange-fish', p_part: n, p_token: token || null, p_session: signed || null }).then(function (rows) {
+      // a date stays on the same screen as its entry
+      var out = [], held = '';
+      (rows || []).forEach(function (x, k) {
+        if (x.k === 'date') { held += '<h3>' + esc(x.b) + '</h3>'; return; }
+        out.push('<div class="card" data-atom>' + held + block(x, k) + '</div>'); held = '';
+      });
+      stories[n] = out.join('') || '<p>The story is not loaded yet. Ask your instructor.</p>';
+      var now = app.querySelector('#story');
+      if (now && part === n) now.innerHTML = stories[n];
+    }, function () { var now = app.querySelector('#story'); if (now) now.innerHTML = locked(); });
+  }
+
   function reading(P) {
     var names = ['Plain English', 'Scientific', 'Why it matters'], last = latest(P.n), boxes = prep(P);
     var h = '<p><b>' + P.instructions + '</b></p>' + P.big.map(function (b) { return '<div class="card"><b>' + b[0] + '.</b> ' + b[1] + '</div>'; }).join('');
     if (!P.read.length) return h + '<p class="rule">No AI and no new reading in this part. Use your own work from Parts 1 and 2.</p>';
-    h += '<h2>Step 1: Read it yourself</h2><p>Use your course copies.</p><ul>' + P.read.map(function (r) { return '<li><b>' + r[0] + '</b> · ' + r[1] + '</li>'; }).join('') + '</ul>' +
+    h += '<h2>Step 1: Read it here</h2><div id="story"><p>Opening the story…</p></div>' +
       P.video.map(function (v) { return '<p><a class="btn" href="/BIOS102/lab.html?w=1&s=pre&at=evolution&v=' + v[2] + '">Video quiz: ' + v[0] + '</a></p>'; }).join('') +
       box(boxes[0], last) +
       '<h2>Step 2: Choose how to get help</h2><p>Both ways have the same questions and the same grading. You do not have to explain your choice.</p><p class="tabs">' +
@@ -95,6 +124,7 @@
       return '<button type="button" data-part="' + p.n + '" aria-pressed="' + (p.n === part) + '"' + (open(p.n) ? '' : ' disabled') + '>' + p.title + (st ? ' (' + st + ')' : open(p.n) ? '' : ' (locked)') + '</button>';
     }).join(' ') + '</p><p class="tabs"><button type="button" data-mode="read" aria-pressed="' + (mode === 'read') + '">1. Read</button> <button type="button" data-mode="answer" aria-pressed="' + (mode === 'answer') + '">2. Show what you know</button></p>' +
       (mode === 'read' ? reading(P) : answering(P));
+    story(P.n);
     all('[data-part]', function (b) { b.onclick = function () { part = +b.dataset.part; mode = 'read'; draw(); }; });
     all('[data-mode]', function (b) { b.onclick = function () { mode = b.dataset.mode; draw(); }; });
     all('[data-level]', function (b) { b.onclick = function () { level = +b.dataset.level; draw(); }; });
