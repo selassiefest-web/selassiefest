@@ -43,9 +43,9 @@
     function chosen(x, r) { return x.opts.indexOf(r.t !== undefined ? r.t : x.old[r.k]); }
     function no(e) { var el = $('.vq-fb') || $('.vq-side'); if (el) el.textContent = e.message; }
     function key(P, i) { return P.id + i; }
-    function isRight(P, i) { return !!(S.a[key(P, i)] || {}).ok; }
+    function isRight(P, i) { var r = S.a[key(P, i)]; return !!(r && r.ok && (r.t === undefined || P.items[i].opts.indexOf(r.t) >= 0)); }
     function answered(P) { return P.items.filter(function (x, i) { return isRight(P, i); }).length; }
-    function passCheck(P) { if (!S.passed[P.id] && answered(P) === P.items.length && (!film(P) || S.end[P.id])) { S.passed[P.id] = 1; save(); } return !!S.passed[P.id]; }
+    function passCheck(P) { if (S.passed[P.id] !== P.items.length && answered(P) === P.items.length && (!film(P) || S.end[P.id])) { S.passed[P.id] = P.items.length; save(); } return S.passed[P.id] === P.items.length; }
     function right(P) { return P.items.filter(function (x, i) { return (S.a[key(P, i)] || {}).ok; }).length; }
     function missed(P) { return P.items.map(function (x, i) { return i; }).filter(function (i) { return S.first[key(P, i)] === 0; }); }
     function save() { cfg.keep(S); }
@@ -139,7 +139,7 @@
       // hearing one passage again: stop where it ends
       if (clipEnd) { if (now() >= clipEnd) { clipEnd = 0; player.pauseVideo(); if (retry !== null) { var again = retry; retry = null; stopped = true; return ask(again); } var said = $('.vq-heard'); if (said) said.textContent = 'That was the part with the answer. Play it again, or go on.'; } return; }
       var id = parts[p].id, seen = Math.max(S.w[id] || 0, S.t[id] || 0);
-      if (!S.passed[id]) {
+      if (S.passed[id] !== parts[p].items.length) {
         if (now() > seen + 3) { player.seekTo(seen, true); var when = $('.vq-when'); if (when) when.textContent = 'First viewing: no skipping ahead. Answer every question, then watch as you like.'; return; }
         if (now() > (S.w[id] || 0)) S.w[id] = now();
       }
@@ -148,12 +148,12 @@
       if (round || stopped) return;
       var t = now(), i = due(t);
       if (Math.abs(t - (S.t[parts[p].id] || 0)) > 5) { S.t[parts[p].id] = t; save(); }
-      if (i >= 0 && !(S.passed[id] && t - parts[p].items[i].at > 3)) { player.pauseVideo(); stopped = true; if (open !== i || !$('[data-opt]:not([disabled])')) ask(i); else note(); }
+      if (i >= 0 && !(S.passed[id] === parts[p].items.length && t - parts[p].items[i].at > 3)) { player.pauseVideo(); stopped = true; if (open !== i || !$('[data-opt]:not([disabled])')) ask(i); else note(); }
     }
     function ended() {
       var P = parts[p], left = P.items.map(function (x, i) { return i; }).filter(function (i) { return !isRight(P, i); });
       // an end reached by dragging past what was played does not count
-      if (!S.passed[P.id] && !P.end && player && now() > (S.w[P.id] || 0) + 5) return player.seekTo(S.w[P.id] || 0, true);
+      if (S.passed[P.id] !== P.items.length && !P.end && player && now() > (S.w[P.id] || 0) + 5) return player.seekTo(S.w[P.id] || 0, true);
       S.end[P.id] = 1; S.t[P.id] = 0; save(); if (left.length) { stopped = true; ask(left[0]); } else finish();
     }
 
@@ -203,7 +203,7 @@
     function grade() {
       var P = parts[p], x = P.items[open], at = open, pick = $('[data-opt][aria-pressed="true"]'), sureB = $('[data-sure][aria-pressed="true"]'); if (!pick || !sureB) return;
       var k = +pick.dataset.opt, sure = +sureB.dataset.sure, id = key(P, at), go = $('[data-do="submit"]');
-      if (!round && film(P) && player && !S.passed[P.id] && Math.max(S.w[P.id] || 0, S.t[P.id] || 0) < x.at - 3) { $('.vq-when').textContent = 'Watch up to ' + clock(x.at) + ' first, then answer.'; return; }
+      if (!round && film(P) && player && S.passed[P.id] !== P.items.length && Math.max(S.w[P.id] || 0, S.t[P.id] || 0) < x.at - 3) { $('.vq-when').textContent = 'Watch up to ' + clock(x.at) + ' first, then answer.'; return; }
       go.disabled = true;
       need(P).then(function () {
         if (parts[p] !== P || open !== at || !go.isConnected) return;
