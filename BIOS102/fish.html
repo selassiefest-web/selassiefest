@@ -26,7 +26,14 @@
   /* taking a sentence apart: nothing on the screen but the sentence and one question */
   body:has([data-clue][data-on]) h1,body:has([data-clue][data-on]) #app>h2,body:has([data-clue][data-on]) p.tabs:has([data-part]),body:has([data-clue][data-on]) p.tabs:has([data-mode]){display:none}
   .found{border-left:4px solid #EDBB2E;padding-left:10px;line-height:1.8}
-  [data-clue] .diary{font-size:1.3rem;line-height:1.8}
+  /* no white space around a sentence being taken apart */
+  body:has([data-clue][data-on]) main{padding-top:4px}
+  .card[data-clue]{padding:6px 12px 10px;margin:0}
+  [data-clue]>p:first-child{margin:0 0 4px}
+  [data-clue] .quote .diary{margin:0 0 6px;padding:8px 12px;line-height:1.55}
+  [data-clue] .clue p{margin:6px 0}
+  [data-clue] .found{margin:0 0 6px;line-height:1.45}
+  [data-clue] .diary{font-size:1.3rem}
   .word{font:inherit;color:inherit;background:none;border:0;border-bottom:2px dotted var(--line,#b9b39f);padding:0 1px;cursor:pointer}
   .word:hover,.word:focus-visible{background:#fde9a6}
   .word[aria-pressed="true"]{background:#fde9a6;color:#17241f;border-bottom-style:solid}
