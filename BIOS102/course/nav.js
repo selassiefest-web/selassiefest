@@ -60,7 +60,11 @@
     var nav = document.querySelector('nav.nav'), W = week && WEEKS[week - 1], review = stage === 'review', S = STAGE[stage];
     if (review) W = null;
     var onHome = !week && !stage, s = session(), open = !!window.BIOS102_OPEN;
-    var h = '<div class="bar1"><a class="home" href="' + BASE + '" aria-label="BIOS102 home">' + (onHome ? 'BIOS102' : '← <span class="long">BIOS</span>102') + '</a>';
+    // a page opened from a week (a reading, a quiz) leads back to that week, not to the course home
+    var from = null;
+    if (!week && !onHome) try { var r = new URL(document.referrer), w = +r.searchParams.get('w'); if (r.origin === location.origin && /^\/BIOS102\/lab(\.html)?$/.test(r.pathname) && WEEKS[w - 1]) from = { href: r.pathname + r.search, n: w }; } catch (e) { /* opened directly */ }
+    var h = '<div class="bar1">' + (from ? '<a class="home back" href="' + esc(from.href) + '">← Back to Week ' + from.n + '</a>' :
+      '<a class="home" href="' + BASE + '" aria-label="BIOS102 home">' + (onHome ? 'BIOS102' : '← <span class="long">BIOS</span>102') + '</a>');
     if (W) {
       h += '<a class="wkname' + (S ? '' : ' now') + '" href="' + BASE + 'lab.html?w=' + week + '" title="' + esc(W.title) + '"><b>Week ' + week + '</b><small>' + (weekDates(week) || W.short) + '</small></a>' +
         Object.keys(STAGE).map(function (k) {
