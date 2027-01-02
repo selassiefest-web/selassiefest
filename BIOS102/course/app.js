@@ -584,6 +584,33 @@
       '<section class="card more"><h2>More practice</h2><p>' + list.map(function (x) { return '<a class="btn" href="/BIOS102/' + x[0] + '">' + x[1] + '</a>'; }).join('') + '</p></section>';
   }
 
+  // drifting volvox behind the three step lists, as on the BIOS101 lab pages (still when reduced motion is asked for)
+  var dots = null;
+  function cells(cv) {
+    var cx = cv && cv.getContext('2d'); if (!cx) return;
+    var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches, wide, high;
+    function size() {
+      wide = cv.width = cv.offsetWidth; high = cv.height = cv.offsetHeight;
+      var want = Math.round(wide * high / 26000);
+      if (dots && dots.length === want) return;
+      dots = [];
+      for (var i = 0; i < want; i++) dots.push({ x: Math.random() * wide, y: Math.random() * high, r: 6 + Math.random() * 26, vx: (Math.random() - .5) * .25, vy: (Math.random() - .5) * .25, g: Math.random() < .18 });
+    }
+    function draw() {
+      if (!cv.isConnected) return;
+      if (cv.offsetWidth !== wide || cv.offsetHeight !== high) size();
+      cx.clearRect(0, 0, wide, high);
+      dots.forEach(function (p) {
+        p.x += p.vx; p.y += p.vy; if (p.x < -40) p.x = wide + 40; if (p.x > wide + 40) p.x = -40; if (p.y < -40) p.y = high + 40; if (p.y > high + 40) p.y = -40;
+        cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 6.283); cx.fillStyle = p.g ? 'rgba(255,209,0,.10)' : 'rgba(255,255,255,.05)'; cx.fill();
+        cx.lineWidth = 1.5; cx.strokeStyle = p.g ? 'rgba(255,209,0,.28)' : 'rgba(255,255,255,.14)'; cx.stroke();
+        cx.beginPath(); cx.arc(p.x + p.r * .25, p.y - p.r * .2, p.r * .32, 0, 6.283); cx.stroke();
+      });
+      if (!still) requestAnimationFrame(draw);
+    }
+    size(); draw();
+  }
+
   // laid out like a BIOS101 lab overview: title, three step lists, then the objectives. No filler photos.
   function weekScreen() {
     var S = store(n), next = false;
@@ -595,9 +622,12 @@
       }).join('') + '</ol></section>';
     };
     drawNav(n, 'week');
-    app.innerHTML = '<div class="w101"><div class="top"><h1>Week ' + n + ' · <em>' + esc(W.title) + '</em></h1><button type="button" id="undo"' + (undo.length ? '' : ' disabled') + '>Undo</button><button type="button" id="clear">Clear my ticks</button></div>' +
-      '<div class="stages">' + col('pre', 'Pre-Lab', 'Prime') + col('in', 'In-Lab', 'Perform') + col('post', 'Post-Lab', 'Reflect') + '</div>' +
-      '<h3>Your objectives this week</h3><div class="obj">' + W.goals.map(function (g) { return '<p>' + esc(g) + '</p>'; }).join('') + '</div><p class="pages">Lab manual pages ' + W.pages + '.</p>' + practice(n) + '</div>';
+    app.innerHTML = '<div class="w101 wk"><header class="wkhero"><canvas class="cells" aria-hidden="true"></canvas><div class="in"><div class="top"><h1>Week ' + n + ' · <em>' + esc(W.title) + '</em></h1><button type="button" id="dark">◐<span> Dark mode</span></button><button type="button" id="undo"' + (undo.length ? '' : ' disabled') + '>↶ Undo</button><button type="button" id="clear">Clear my ticks</button></div>' +
+      '<div class="stages">' + col('pre', 'Pre-Lab', 'Prime') + col('in', 'In-Lab', 'Perform') + col('post', 'Post-Lab', 'Reflect') + '</div></div></header><div class="in low">' +
+      '<h3>Your Objectives This Week</h3><div class="obj">' + W.goals.map(function (g) { return '<p>' + esc(g) + '</p>'; }).join('') + '</div><p class="pages">Lab manual pages ' + W.pages + '.</p>' + practice(n) + '</div></div>';
+    cells($('.wkhero .cells'));
+    $('#dark').onclick = function () { var d = document.documentElement.toggleAttribute('data-wkdark'); try { localStorage.setItem('bios102_theme', d ? 'dark' : 'light'); } catch (e) { /* private window */ } };
+    try { document.documentElement.toggleAttribute('data-wkdark', localStorage.getItem('bios102_theme') === 'dark'); } catch (e) { /* private window */ }
     var change = function (fn) { undo.push(JSON.stringify(S.tick)); fn(); save(n); weekScreen(); };
     all('[data-key]', function (c) { c.onchange = function () { change(function () { S.tick[c.dataset.key] = c.checked ? 1 : 0; }); }; });
     $('#clear').onclick = function () { change(function () { ['pre', 'in', 'post'].forEach(function (s) { stepsOf(s).forEach(function (t) { S.tick[t.key] = 0; }); }); }); };

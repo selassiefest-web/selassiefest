@@ -40,7 +40,7 @@ No plain answer key for a written answer goes in a course file. Files hold a mar
 
 ## Rules
 
-- One idea per screen (students have ADHD). Pages load `course/deck.js`.
+- One idea per screen (students have ADHD). Pages load `course/deck.js`. Exception: the week page (`lab.html?w=<n>`) is never split. It looks like a BIOS101 lab landing, whole: title, three step lists, objectives (Jan 1, 2027).
 - Drawings are never graded. Drawing is for the student: predict, build, blank, compare, fix, rate.
 - Private answers stay on the student's device. Nothing personal reaches an instructor unless the student shares it. Saved work uses `bios102v2.*` keys in the browser, and those keys follow a signed-in student's account, so a private item must not use that prefix.
 
