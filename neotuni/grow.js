@@ -35,15 +35,25 @@
     line(x, w, [px, py, (px + nx) / 2 - Math.sin(a) * len * 0.18, (py + ny) / 2 + Math.cos(a) * len * 0.18, nx, ny]);
     if (depth) { branch(x, nx, ny, a - 0.55, len * 0.72, w * 0.68, depth - 1); branch(x, nx, ny, a + 0.5, len * 0.68, w * 0.68, depth - 1); } else disc(x, nx, ny, w * 1.5);
   }
-  function person(x, grad) {
+  function person(x) {
     disc(x, 0, -0.5, 0.17);
     x.beginPath(); x.moveTo(-0.27, -0.24); x.quadraticCurveTo(0, -0.34, 0.27, -0.24); x.quadraticCurveTo(0.2, 0.08, 0.15, 0.32); x.lineTo(-0.15, 0.32); x.quadraticCurveTo(-0.2, 0.08, -0.27, -0.24); x.fill();
     line(x, 0.1, [-0.24, -0.2, -0.52, -0.2, -0.66, -0.6]); line(x, 0.1, [0.24, -0.2, 0.52, -0.2, 0.66, -0.6]);
     line(x, 0.13, [-0.09, 0.3, -0.16, 0.6, -0.2, 0.94]); line(x, 0.13, [0.09, 0.3, 0.16, 0.6, 0.2, 0.94]);
-    if (grad) {
-      x.beginPath(); x.moveTo(0, -0.95); x.lineTo(0.4, -0.78); x.lineTo(0, -0.62); x.lineTo(-0.4, -0.78); x.closePath(); x.fill();
-      line(x, 0.03, [0, -0.79, 0.3, -0.78, 0.33, -0.52]); disc(x, 0.33, -0.48, 0.055);
-    }
+  }
+  // the graduate: gown with its folds left dark, hood, cap, tassel and a rolled diploma
+  function graduate(x) {
+    disc(x, 0, -0.47, 0.16);
+    x.beginPath(); x.moveTo(-0.14, -0.28); x.bezierCurveTo(-0.36, -0.24, -0.42, -0.04, -0.46, 0.2); x.lineTo(-0.56, 0.82); x.quadraticCurveTo(0, 0.96, 0.56, 0.82); x.lineTo(0.46, 0.2); x.bezierCurveTo(0.42, -0.04, 0.36, -0.24, 0.14, -0.28); x.quadraticCurveTo(0, -0.18, -0.14, -0.28); x.fill();
+    line(x, 0.17, [-0.3, -0.14, -0.6, -0.02, -0.6, 0.3]); line(x, 0.17, [0.3, -0.14, 0.58, -0.22, 0.66, -0.5]);
+    disc(x, -0.6, 0.38, 0.07); disc(x, 0.68, -0.58, 0.07);
+    x.save(); x.translate(0.7, -0.64); x.rotate(-0.5); x.fillRect(-0.2, -0.045, 0.4, 0.09); x.restore();
+    x.beginPath(); x.moveTo(0, -0.9); x.lineTo(0.38, -0.73); x.lineTo(0, -0.58); x.lineTo(-0.38, -0.73); x.closePath(); x.fill();
+    x.globalCompositeOperation = 'destination-out';
+    line(x, 0.035, [-0.1, -0.22, -0.06, 0.1, 0, 0.18]); line(x, 0.035, [0.1, -0.22, 0.06, 0.1, 0, 0.18]); line(x, 0.028, [0, 0.18, 0.01, 0.5, 0, 0.9]);
+    line(x, 0.026, [-0.22, 0.16, -0.27, 0.5, -0.34, 0.86]); line(x, 0.026, [0.22, 0.16, 0.27, 0.5, 0.34, 0.86]);
+    x.globalCompositeOperation = 'source-over';
+    line(x, 0.028, [0, -0.74, -0.28, -0.72, -0.31, -0.46]); disc(x, -0.31, -0.42, 0.05);
   }
   var SHAPES = [
     function (n) { // one cell, with its cilia
@@ -79,8 +89,8 @@
       [[-0.74, -0.05, -0.46, -0.26, -0.56, 0.06], [-0.4, -0.42, -0.1, -0.22, -0.34, -0.06], [-0.14, -0.66, 0.06, -0.48, -0.08, -0.34], [0.18, -0.62, 0.42, -0.36, 0.14, -0.22], [0.5, -0.46, 0.46, -0.14, 0.72, -0.18], [-0.52, 0.22, -0.2, 0.02, 0.04, 0.2], [0.04, 0.0, 0.34, -0.1, 0.34, 0.16], [0.42, 0.24, 0.6, 0.02, 0.8, 0.2]].forEach(function (p) { line(x, 0.045, p); });
       line(x, 0.1, [0.16, 0.48, 0.22, 0.68, 0.34, 0.82]);
     }); },
-    function (n) { return sample(n, function (x) { person(x, false); }); },
-    function (n) { return sample(n, function (x) { person(x, true); }); }
+    function (n) { return sample(n, person); },
+    function (n) { return sample(n, graduate); }
   ];
 
   function Grow(canvas) {
@@ -88,6 +98,18 @@
     spark.width = spark.height = 32;
     for (var i = 0; i < N; i++) P.push({ x: rnd(-1.6, 1.6), y: rnd(-1.6, 1.6), z: 0, vx: 0, vy: 0, vz: 0, t: [0, 0, 0, 0], s: rnd(0.6, 1.5), ph: rnd(0, TAU) });
     api.sparks = 0;
+    var past = null;
+    function history(W, H, t) {
+      if (!past) past = SHAPES.slice(0, 8).map(function (f) { return f(240); });
+      var wide = W > H * 1.15, r = Math.min(W * 0.065, H * 0.115), i, j;
+      for (i = 0; i < 8; i++) {
+        var left = i < 4, k = left ? i : i - 4, hx = W / 2 + (left ? -1 : 1) * (wide ? Math.min(W * 0.36, H * 0.95) : W * 0.39), hy = H * (left ? 0.86 - k * 0.235 : 0.155 + k * 0.235);
+        var c = COLORS[i].match(/\w\w/g).map(function (h) { return parseInt(h, 16); });
+        x.fillStyle = 'rgb(' + c.join(',') + ')'; x.globalAlpha = 0.9;
+        for (j = 0; j < past[i].length; j++) x.fillRect(hx + past[i][j][0] * r, hy + past[i][j][1] * r, 1.5, 1.5);
+        x.globalAlpha = 0.35 + 0.25 * Math.sin(t * 2 - i * 0.7); x.strokeStyle = x.fillStyle; x.lineWidth = 1; x.beginPath(); x.arc(hx, hy, r * 1.12, 0, TAU); x.stroke();
+      }
+    }
     api.to = function (k) {
       if (k === shape) return;
       shape = k;
@@ -112,7 +134,7 @@
       for (i = 0; i < 3; i++) color[i] += (goal[i] - color[i]) * 0.04;
       glow();
       var R = Math.min(W, H) * 0.46, cx = W / 2, cy = H / 2, rgb = color.map(Math.round).join(',');
-      var turn = shape === 3 ? t * 0.7 : Math.sin(t * 0.45) * (shape === 0 ? 1.2 : 0.3), cs = Math.cos(turn), sn = Math.sin(turn), breathe = 1 + Math.sin(t * 1.4) * 0.018;
+      var turn = shape === 8 ? Math.sin(t * 0.45) * 0.12 : shape === 3 ? t * 0.7 : Math.sin(t * 0.45) * (shape === 0 ? 1.2 : 0.3), cs = Math.cos(turn), sn = Math.sin(turn), breathe = 1 + Math.sin(t * 1.4) * 0.018;
       var halo = x.createRadialGradient(cx, cy, 0, cx, cy, R * 1.25);
       halo.addColorStop(0, 'rgba(' + rgb + ',.2)'); halo.addColorStop(1, 'rgba(' + rgb + ',0)');
       x.fillStyle = halo; x.fillRect(0, 0, W, H);
@@ -137,6 +159,7 @@
         if (dx * dx + dy * dy < r2) { x.moveTo(nodes[i][0], nodes[i][1]); x.lineTo(nodes[j][0], nodes[j][1]); }
       }
       x.stroke();
+      if (shape === 8) history(W, H, t);
       // one bright companion in orbit for everything ticked done
       for (i = 0; i < api.sparks; i++) {
         var a = t * (0.25 + (i % 5) * 0.06) + i * 2.4, orx = R * (0.86 + (i % 4) * 0.07), ory = orx * (0.32 + (i % 3) * 0.16), tilt = (i % 6) * 0.52;
