@@ -557,7 +557,7 @@
         return '<tr><th>' + esc(r) + '</th>' + p[3][0].map(function (c, b) { return '<td>' + field('ws' + i + '-' + a + '-' + b, r + ', ' + c) + '</td>'; }).join('') + '</tr>';
       }).join('') + '</table></div>';
       return tile(esc(p[0]), h);
-    }).join('') + '<section class="tile" data-atom style="grid-column:1/-1"><h2>Hand it in</h2><div id="handin"></div></section></div>', afterPost('postWork'));
+    }).join('') + '<section class="tile" data-atom style="grid-column:1/-1"><h2>' + (signedIn() ? 'Hand it in' : 'Be ready to talk in lab') + '</h2><div id="handin"></div></section></div>', afterPost('postWork'));
     wire();
     window.HandIn({ host: $('#handin'), week: n, collect: writeUp });
     all('[data-val]', function (c) { c.addEventListener('input', function () { seenStep('postWork'); }); });
