@@ -431,14 +431,14 @@
   }
   function lessonTiles() {
     return '<div class="tiles">' + LESSONS[n].map(function (x) {
-      return tile(esc(x[0]), '<ul>' + x[2].map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul><p class="pages">Manual pages ' + x[1] + '</p>');
+      return tile(esc(x[0]), '<ul>' + x[2].map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul><p class="pages">' + (x[3] || 'Manual pages ' + x[1]) + '</p>');
     }).join('') + '</div>';
   }
   function lessonScreen() {
     seenStep('preLesson');
     if (n === 1) { screen('pre', 'preLesson', 'Phylogeny', '', link(url(n, 'pre', '&at=trees'), 'Next: Trees')); ladder(); app.insertAdjacentHTML('beforeend', '<div class="w101">' + lessonTiles() + '</div>'); return; }
     screen('pre', 'preLesson', 'Lesson', '<div class="tiles">' + LESSONS[n].map(function (x) {
-      return tile(esc(x[0]), '<ul>' + x[2].map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul><p class="pages">Manual pages ' + x[1] + '</p>');
+      return tile(esc(x[0]), '<ul>' + x[2].map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul><p class="pages">' + (x[3] || 'Manual pages ' + x[1]) + '</p>');
     }).join('') + '</div>', link(url(n, 'pre', '&at=specimens'), 'Next: Specimens'));
   }
   // Week 1's online activities (prelab1.js): read or watch, then answer from memory. All keys opened ticks the step.
