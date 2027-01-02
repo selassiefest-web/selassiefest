@@ -6,9 +6,35 @@
   var S;
   try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { S = {}; }
   S.v = S.v || {}; S.chi = S.chi || {}; S.timers = S.timers || {}; S.seen = S.seen || {};
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private window: kept until the page closes */ } }
+  function save() { try { S.sheet = sheet(); localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private window: kept until the page closes */ } }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function val(k) { return S.v[k] || ''; }
+
+  // the student's own test: up to four choices, whatever they named them
+  function own() {
+    var idx = [0, 1, 2, 3].filter(function (j) { return val('own.name' + j).trim() || val('g.own.' + j); });
+    if (!idx.length) idx = [0, 1];
+    return { id: 'own', name: 'Own test', idx: idx, cats: idx.map(function (j) { return val('own.name' + j).trim() || 'Choice ' + (j + 1); }) };
+  }
+  var FIELDS = [['Null hypothesis', 'h0.'], ['Hypothesis', 'h1.'], ['Prediction', 'pr.'], ['Independent variable', 'iv.'], ['Dependent variable', 'dv.'], ['Kept the same', 'same.']];
+  var AFTER = [['In my graph I see', 'see.'], ['Supported?', 'sup.'], ['Why', 'why.'], ['Change next time', 'change.']];
+  // "label: answer" lines for the fields that have something in them
+  function said_(fields, id) { return fields.filter(function (f) { return String(val(f[1] + id)).trim(); }).map(function (f) { return f[0] + ': ' + val(f[1] + id); }); }
+  function countLine(label, t, who) {
+    var n = counts(t, who);
+    return n.some(function (x) { return x !== null; }) ? [label + ': ' + t.cats.map(function (c, j) { return c + ' ' + (n[j] === null ? '-' : n[j]); }).join(', ')] : [];
+  }
+  function chiLine(t) {
+    var i = T.indexOf(t), c = S.chi['c' + i];
+    if (!c || c.v !== counts(t, 'class').join()) return [];
+    return ['χ² = ' + c.x + ', table value ' + t.table.toFixed(2) + ', df = ' + (t.cats.length - 1) + ', p = 0.05: ' + (c.no ? 'reject' : 'accept (fail to reject)') + ' the null hypothesis'];
+  }
+  function sheet() {
+    var out = [{ h: 'Observation', lines: said_([['I noticed', 'notice'], ['I wondered', 'wonder'], ['The wondering I picked', 'pick']], '') }];
+    T.forEach(function (t) { out.push({ h: t.title, lines: said_(FIELDS, t.id).concat(countLine('Our group', t, 'group'), countLine('Class', t, 'class'), chiLine(t), said_(AFTER, t.id)) }); });
+    out.push({ h: 'Investigation 4: my own test', lines: said_([['What I tested', 'own.desc']], '').concat(said_(FIELDS.slice(1), 'own'), countLine('Our group', own(), 'group'), said_(AFTER, 'own')) });
+    return out.filter(function (x) { return x.lines.length; });
+  }
 
   // ---------- the pieces of a screen ----------
   // the manual's words, marked as such
@@ -61,6 +87,7 @@
     return h + '</svg>';
   }
   function testTray(t) {
+    if (t.id === 'own') { var l = [0, 1, 2, 3].map(function (j) { return val('own.name' + j).trim().slice(0, 16) || ('Choice ' + (j + 1)); }); return tray(l, { alt: 'Tray with your own choices in the side chambers' }); }
     if (t.id === 'hab') return tray(t.cats, { cls: ['sand', 'bark', 'moss', 'pine'], alt: 'Tray with sand, bark mulch, moss and pine shavings in the four side chambers' });
     if (t.id === 'ph') return tray(t.cats.concat(['tape']), { tape: 3, cls: ['water', 'juice', 'ammo', 'off'], alt: 'Tray with water, grapefruit juice and ammonia in three side chambers and tape in front of the fourth' });
     return tray([null, 'Visible light', null, 'No light'], { two: true, cls: ['', 'lit', '', 'dim'], alt: 'Two chamber tray: no light on one side, visible light on the other' });
@@ -109,7 +136,7 @@
   // ---------- graphs of the student's own numbers ----------
   function counts(t, who) {
     var ti = T.indexOf(t);
-    return t.cats.map(function (c, j) { var v = who === 'class' ? S.chi['x' + ti + '-' + j] : S.v['g.' + t.id + '.' + j]; return /^\d+$/.test(String(v)) ? +v : null; });
+    return t.cats.map(function (c, j) { var v = who === 'class' ? S.chi['x' + ti + '-' + j] : S.v['g.' + t.id + '.' + (t.idx ? t.idx[j] : j)]; return /^\d+$/.test(String(v)) ? +v : null; });
   }
   function graph(t, who, small) {
     var n = counts(t, who);
@@ -133,8 +160,8 @@
   var STAGES = ['Start', 'Observe', 'Hypothesis', 'Design', 'Do it', 'Results', 'Conclusion', 'Questions'];
 
   screen(0, 'start', '', function () {
-    return '<div class="land"><div><p class="kicker">Week 10 · Animal behavior lab · manual pages 123–131</p><h1>Where Would You Hide?</h1><p class="sub">Three preference tests with isopods: habitat, pH and light.</p>' +
-      '<p><button type="button" class="go big" data-to="1">' + (S.at ? 'Start from the beginning' : 'Begin') + '</button>' + (S.at ? ' <button type="button" class="big" data-to="' + S.at + '">Carry on where I was</button>' : '') + '</p></div>' +
+    return '<div class="land"><div><p class="kicker">Week 10 · Animal behavior lab · manual pages 123–131</p><h1>Where Would You Hide?</h1><p class="sub">Preference tests with isopods: habitat, pH, light and one of your own.</p>' +
+      '<p><button type="button" class="go big" data-to="1">' + (find(S.at) ? 'Start from the beginning' : 'Begin') + '</button>' + (find(S.at) ? ' <button type="button" class="big" data-to="' + find(S.at) + '">Carry on where I was</button>' : '') + '</p></div>' +
       '<figure>' + tray(['', '', '', ''], { cls: ['sand', 'bark', 'moss', 'pine'], alt: 'Drawing of isopods walking between the chambers of a choice tray' }) + '<figcaption>A drawing of the tray. It is not data.</figcaption></figure></div>';
   }, function () { walk(app.querySelector('.tray'), 11, [0, 1, 2, 3]); });
 
@@ -159,7 +186,12 @@
         box('h0.' + t.id, 'Null Hypothesis (H0):') + box('h1.' + t.id, 'Hypothesis (H1):') + box('pr.' + t.id, 'Prediction:') + help('<p>A prediction can be tested if you can picture the count that would show you were wrong.</p>'));
     }, function () { walk(app.querySelector('.tray'), 6, openOf(t)); });
   });
-  function openOf(t) { return t.id === 'hab' ? [0, 1, 2, 3] : t.id === 'ph' ? [0, 1, 2] : [1, 3]; }
+  function openOf(t) { return t.id === 'hab' || t.id === 'own' ? [0, 1, 2, 3] : t.id === 'ph' ? [0, 1, 2] : [1, 3]; }
+
+  var OWN4 = '<figure class="man"><blockquote>' + esc(M.own4[1]) + '<br>' + esc(M.ownDesc[1]) + '<br>' + esc(M.ownNoNull[1]) + '</blockquote><figcaption>Lab manual p. 126</figcaption></figure>';
+  screen(2, 'h-own', 'Investigation 4: your own test', function () {
+    return two(man(M.own) + OWN4, box('own.desc', M.ownDesc[1]) + box('h1.own', 'Hypothesis:') + box('pr.own', 'Prediction:'));
+  });
 
   // design
   screen(3, 'materials', 'Materials', function () {
@@ -176,6 +208,12 @@
       return two(method(t) + testTray(t),
         box('iv.' + t.id, 'What is the independent variable?') + box('dv.' + t.id, 'What is the dependent variable?') + help('<p>Independent: what changes from chamber to chamber. Dependent: what you measure.</p>') + box('same.' + t.id, 'What stays the same? (course helper)', 'Everything you will not change'));
     });
+  });
+
+  screen(3, 'd-own', 'Your own test: design', function () {
+    var names = [0, 1, 2, 3].map(function (j) { return '<label class="row"><span>Choice ' + (j + 1) + '</span><input type="text" maxlength="40" autocomplete="off" data-v="own.name' + j + '" value="' + esc(val('own.name' + j)) + '" aria-label="What goes in chamber ' + (j + 1) + '"></label>'; }).join('');
+    return two(OWN4 + '<div class="sheet"><p><b>What goes in each side chamber?</b> (leave extras empty)</p>' + names + '</div>',
+      box('iv.own', 'What is the independent variable?') + box('dv.own', 'What is the dependent variable?') + box('same.own', 'What stays the same? (course helper)'));
   });
 
   // do it
@@ -211,22 +249,31 @@
   }
   function totals() {
     app.querySelectorAll('[data-total]').forEach(function (e) {
-      var t = T.filter(function (x) { return x.id === e.dataset.total; })[0], n = counts(t, 'group');
+      var t = e.dataset.total === 'own' ? own() : T.filter(function (x) { return x.id === e.dataset.total; })[0], n = counts(t, 'group');
       var sum = n.reduce(function (a, b) { return a + (b || 0); }, 0);
       e.textContent = n.some(function (x) { return x !== null; }) ? sum : '';
     });
   }
   T.forEach(function (t, i) {
     var of = t.name + ' test (' + (i + 1) + ' of 3) · ';
-    screen(4, 'load-' + t.id, of + 'Load', function () { return two(method(t) + man(M.load), testTray(t)); });
+    screen(4, 'load-' + t.id, of + 'Load', function () { return two(method(t) + man(M.guidelines) + man(M.load), testTray(t)); });
     screen(4, 'move-' + t.id, of + 'Move the isopods', function () { return two(man(M.move) + man(M.cover), testTray(t)); }, function () { walk(app.querySelector('.tray'), 8, openOf(t)); var b = app.querySelectorAll('.tray .iso'); b.forEach(function (g, k) { var x = t.id === 'light' ? (k % 2 ? 296 : 60) + (k % 3) * 20 : 178 + (k % 3) * 22; g.setAttribute('transform', 'translate(' + x + ' ' + (150 + Math.floor(k / 3) * 20) + ') rotate(' + k * 70 + ')'); }); walking++; });
     screen(4, 'dark-' + t.id, of + 'Two minutes dark', function () { return two(man(M.dark), timer('dark-' + t.id, 2, '2 minutes')); });
     screen(4, 'run-' + t.id, of + 'Run 15 minutes', function () { return two(man(M.run) + man(M.quiet), timer('run-' + t.id, 15, '15 minutes')); });
     screen(4, 'count-' + t.id, of + 'Record', function () { return two(man(M.record) + testTray(t), recordForm(t)); }, totals);
     screen(4, 'rest-' + t.id, of + 'Rest', function () { return two(man(M.rest), timer('rest-' + t.id, 5, '5 minutes')); });
   });
-  screen(4, 'after', 'After the three tests', function () {
-    return two(man(M.own) + help('<p><a href="/BIOS102/lab.html?w=10&amp;s=in&amp;at=II">Record your own test on the In-Lab isopod page</a></p>'), man(M.finished));
+  screen(4, 'load-own', 'Your own test · Load and move', function () {
+    return two(man(M.own) + man(M.load) + man(M.move) + man(M.cover), testTray(own()));
+  });
+  screen(4, 'dark-own', 'Your own test · Two minutes dark', function () { return two(man(M.dark), timer('dark-own', 2, '2 minutes')); });
+  screen(4, 'run-own', 'Your own test · Run 15 minutes', function () { return two(man(M.run) + man(M.quiet), timer('run-own', 15, '15 minutes')); });
+  screen(4, 'count-own', 'Your own test · Record', function () {
+    var rows = [0, 1, 2, 3].map(function (j) { return '<label class="row"><span>' + esc(val('own.name' + j) || 'Choice ' + (j + 1)) + '</span><input type="text" inputmode="numeric" autocomplete="off" data-v="g.own.' + j + '" value="' + esc(val('g.own.' + j)) + '" aria-label="Isopods in choice ' + (j + 1) + '"></label>'; }).join('');
+    return two(man(M.record) + man(M.ownSheet), '<div class="sheet"><p>Number of Isopods (your Group), Observed #</p>' + rows + '<p class="row total"><span>TOTAL</span><b data-total="own"></b></p><p class="mpage">Lab manual p. 128</p></div>');
+  }, totals);
+  screen(4, 'after', 'When you are finished', function () {
+    return two(man(M.finished), help('<p>The same tests are also on the <a href="/BIOS102/lab.html?w=10&amp;s=in&amp;at=II">In-Lab isopod page</a>.</p>'));
   });
 
   // results
@@ -235,9 +282,32 @@
       return two(graph(t, 'group'), said('Your prediction:', 'pr.' + t.id) + help('<p>Which bar is tallest? Is that what you predicted?</p>') + box('see.' + t.id, 'In my graph I see…'));
     });
   });
+  screen(5, 'r-own', 'Your own test: results', function () {
+    return two(graph(own(), 'group'), said('Your prediction:', 'pr.own') + man(M.ownSheet) + box('see.own', 'In my results I see…'));
+  });
+  function grid(rows) { return '<div class="tblwrap"><table>' + rows.map(function (r, i) { return '<tr>' + r.map(function (c, j) { var h = !i || !j ? 'th' : 'td'; return '<' + h + '>' + esc(c) + '</' + h + '>'; }).join('') + '</tr>'; }).join('') + '</table></div>'; }
+  D.guide.forEach(function (g) {
+    screen(5, 'g-' + g.id, g.title, function () {
+      return '<figure class="man wide"><blockquote>' + g.text.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + (g.table ? grid(g.table) : '') + (g.after || []).map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + '</blockquote><figcaption>Lab manual p. ' + g.page + '</figcaption></figure>';
+    });
+  });
   screen(5, 'chi', 'Chi-square on the class data', function () {
     return '<div class="chiwrap"><div class="flow" id="chi"></div><button type="button" hidden></button></div>';
   }, function () { window.ChiSteps(app.querySelector('#chi'), { tests: T.map(function (t) { return [t.name, t.cats, t.table]; }), val: S.chi, save: save }); });
+  // teach it: why "accept" and "fail to reject" are said for the same result
+  screen(5, 'accept', '“Accept” or “fail to reject”?', function () {
+    return two(man(M.acceptRule), help('<p>Both words mean χ² came out below the table value. “Accept” can sound like you showed there is no preference. You did not: you only failed to show one. That is why statisticians say <b>“fail to reject”</b>.</p><p>Think of a verdict of “not guilty”: the evidence was not enough. It is not proof of innocence.</p>'));
+  });
+  screen(5, 'accept-why', 'Same split, more isopods', function () {
+    var t = function (a, b, x, no) { return '<div class="sheet"><p><b>' + (a + b) + ' isopods: ' + a + ' and ' + b + '</b></p><p>Expected ' + (a + b) / 2 + ' each. χ² = ' + x + '. Table value (df 1) = 3.84.</p><p><b>' + no + '</b></p></div>'; };
+    return two(t(9, 6, '0.6', 'Fail to reject (the manual: accept)') + t(90, 60, '6.0', 'Reject'), help('<p>Made-up numbers. Both groups split 60 to 40. With 15 isopods the test cannot tell that from chance. With 150 it can.</p><p>So a small χ² does not prove “no preference”. There may be one that too few isopods could not show.</p><p>In your write-up you can put both: “we accept (fail to reject) H0”.</p>'));
+  });
+  var CHECK = [['The isopods have no preference.', 'Not quite. The test did not show that. A preference may be there that these counts could not show.'], ['These counts do not show a preference.', 'Yes. That is all a χ² below the table value says.'], ['We proved the null hypothesis.', 'No. A test never proves a hypothesis.']];
+  screen(5, 'accept-check', 'Check yourself', function () {
+    return two(help('<p><b>Your χ² is below the table value. Which sentence is safe to write?</b></p><p class="wpick">' + CHECK.map(function (c, k) { return '<button type="button" data-check-accept="' + k + '">' + c[0] + '</button>'; }).join('') + '</p><p data-said role="status"></p>'), box('teach.accept', 'Now teach it: why is “not rejected” different from “proved”?'));
+  }, function () {
+    app.querySelectorAll('[data-check-accept]').forEach(function (b) { b.onclick = function () { app.querySelector('[data-said]').textContent = CHECK[+b.dataset.checkAccept][1]; app.querySelectorAll('[data-check-accept]').forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); }; });
+  });
   screen(5, 'class', 'Class data, graphed', function () {
     return '<div class="three">' + T.map(function (t) { return '<div>' + graph(t, 'class', true) + '</div>'; }).join('') + '</div><figure class="man"><blockquote>' + T.map(function (t) { return esc(t.name + ': ' + t.note); }).join('<br>') + '</blockquote><figcaption>Lab manual pp. 127–128</figcaption></figure>';
   });
@@ -256,9 +326,84 @@
         box('why.' + t.id, 'What in the numbers makes you say so?') + box('change.' + t.id, 'What would you change next time?'));
     });
   });
-  screen(6, 'writeup', 'The write-up', function () {
-    return two(man(M.writeup), help('<p>Your work stays on this device. Download it to have it beside you when you write.</p><p><button type="button" class="go" data-download>Download my work</button></p><p data-saved role="status"></p>'));
+  screen(6, 'c-own', 'Your own test: conclusion', function () {
+    var picks = ['Supported', 'Not supported', 'I cannot tell yet'];
+    return two(said('Hypothesis:', 'h1.own') + said('Prediction:', 'pr.own') + graph(own(), 'group'),
+      '<p><b>Was your hypothesis supported?</b></p><p class="wpick">' + picks.map(function (p) { return '<button type="button" data-pick="own" data-is="' + p + '" aria-pressed="' + (val('sup.own') === p) + '">' + p + '</button>'; }).join('') + '</p>' +
+      box('why.own', 'Summarize your results in words') + box('change.own', 'What would you do differently?'));
   });
+  screen(6, 'reasons', 'Reasons and sources', function () {
+    return two(help('<p>Your write-up notes ask for a biological reason for each result, with a source. Write them here, in your own words.</p>'), box('bio', 'Biological reasons for each result') + box('ref', 'Reference'));
+  });
+  screen(6, 'writeup', 'The write-up', function () {
+    return two(man(M.writeup), help('<p>Next screen: your answers, ready for Canvas. Read them over and turn your notes into your own sentences.</p>'));
+  });
+  screen(6, 'canvas', 'Take it to Canvas', function () {
+    return two('<label class="ans"><span>Your text (you can edit it here)</span><textarea class="export" data-export>' + esc(doc()) + '</textarea></label>',
+      help('<p><b>Way 1, paste:</b> press Copy, open the assignment in Canvas, and paste into the text box.</p><p><button type="button" class="go" data-copy>Copy all of it</button></p>' +
+        '<p><b>Way 2, upload:</b> download the file, then use the upload option in Canvas.</p><p><button type="button" class="go" data-docx>Download Word file</button> <button type="button" data-txt>Download plain text</button></p>' +
+        '<p data-saved role="status"></p><p>After submitting, open your submission in Canvas and check that it all arrived.</p>'));
+  });
+
+  // the student's own words, under the headings of the write-up notes; their Worksheet page entries come first
+  function doc() {
+    var sheetVal = {};
+    try { sheetVal = (JSON.parse(localStorage.getItem('bios102v2.w10')) || {}).val || {}; } catch (e) { sheetVal = {}; }
+    var out = ['Animal Behavior Lab Write-Up: Isopods'];
+    var four = T.concat([own()]);
+    function part(head, j, lines) {
+      var mine = String(sheetVal['ws0-' + j] || '').trim();
+      out.push('', head);
+      if (mine) out.push(mine);
+      lines.forEach(function (l) { out.push(l); });
+      if (!mine && !lines.length) out.push('(not written yet)');
+    }
+    function each(fn) { var l = []; four.forEach(function (t) { var x = fn(t); if (x.length) l = l.concat([(t.id === 'own' ? 'My own test' : t.name + ' test') + ':'], x.map(function (y) { return '  ' + y; })); }); return l; }
+    part('Introduction', 0, said_([['I noticed', 'notice'], ['I wondered', 'wonder']], '').concat(each(function (t) { return said_(FIELDS.slice(0, 3), t.id); })));
+    part('Methods', 1, said_([['My own test', 'own.desc']], '').concat(each(function (t) { return said_(FIELDS.slice(3), t.id); })));
+    part('Results', 2, each(function (t) { return countLine('Our group', t, 'group').concat(t.id === 'own' ? [] : countLine('Class', t, 'class')); }));
+    part('Discussion', 3, each(function (t) { return said_(AFTER, t.id); }));
+    part('Chi-square', 4, each(function (t) { return t.id === 'own' ? [] : chiLine(t); }));
+    part('Biological reasons for each result, with a source', 5, said_([['Reasons', 'bio']], ''));
+    part('My own test: what happened, and what I would do differently', 6, said_([['What happened', 'why.own'], ['Differently', 'change.own']], ''));
+    part('Reference', 7, val('ref').trim() ? [val('ref')] : []);
+    return out.join('\n');
+  }
+  function give(blob, name) {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
+  }
+  // a real .docx is a zip of three small XML files, stored without compression
+  function crc(b) { var c, i, k, x = -1; for (i = 0; i < b.length; i++) { c = (x ^ b[i]) & 255; for (k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; x = (x >>> 8) ^ c; } return (x ^ -1) >>> 0; }
+  function zip(files) {
+    var enc = new TextEncoder(), parts = [], dir = [], off = 0;
+    function bytes(list) { var out = []; list.forEach(function (p) { for (var i = 0; i < p[1]; i++) out.push((p[0] >>> (8 * i)) & 255); }); return new Uint8Array(out); }
+    files.forEach(function (f) {
+      var name = enc.encode(f[0]), data = enc.encode(f[1]), sum = crc(data);
+      var head = bytes([[0x04034b50, 4], [20, 2], [0, 2], [0, 2], [0, 2], [0x21, 2], [sum, 4], [data.length, 4], [data.length, 4], [name.length, 2], [0, 2]]);
+      dir.push(bytes([[0x02014b50, 4], [20, 2], [20, 2], [0, 2], [0, 2], [0, 2], [0x21, 2], [sum, 4], [data.length, 4], [data.length, 4], [name.length, 2], [0, 2], [0, 2], [0, 2], [0, 2], [0, 4], [off, 4]]), name);
+      parts.push(head, name, data); off += head.length + name.length + data.length;
+    });
+    var size = dir.reduce(function (a, d) { return a + d.length; }, 0);
+    return new Blob(parts.concat(dir, [bytes([[0x06054b50, 4], [0, 2], [0, 2], [files.length, 2], [files.length, 2], [size, 4], [off, 4], [0, 2]])]), { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+  }
+  var HEADS = /^(Animal Behavior Lab Write-Up: Isopods|Introduction|Methods|Results|Discussion|Chi-square|Biological reasons for each result, with a source|My own test: what happened, and what I would do differently|Reference)$/;
+  function docx(text) {
+    var x = function (t) { return t.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
+    var body = text.split(/\r?\n/).map(function (l) { return '<w:p><w:r>' + (HEADS.test(l) ? '<w:rPr><w:b/></w:rPr>' : '') + '<w:t xml:space="preserve">' + x(l) + '</w:t></w:r></w:p>'; }).join('');
+    var X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+    return zip([
+      ['[Content_Types].xml', X + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'],
+      ['_rels/.rels', X + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'],
+      ['word/document.xml', X + '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' + body + '</w:body></w:document>']
+    ]);
+  }
+  function copy(area, done) {
+    function old() { area.focus(); area.select(); done(document.execCommand('copy')); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(area.value).then(function () { done(true); }, old); else old();
+  }
 
   // questions: the manual's own, answers only after a real try
   var QS = [];
@@ -291,24 +436,6 @@
     });
   });
 
-  function download() {
-    var out = ['Where Would You Hide? BIOS102 Week 10', 'Downloaded ' + new Date().toLocaleString(), '', 'I noticed: ' + val('notice'), 'I wondered: ' + val('wonder')];
-    T.forEach(function (t, i) {
-      out.push('', t.title);
-      [['H0', 'h0.'], ['H1', 'h1.'], ['Prediction', 'pr.'], ['Independent variable', 'iv.'], ['Dependent variable', 'dv.'], ['Kept the same', 'same.']].forEach(function (f) { out.push(f[0] + ': ' + val(f[1] + t.id)); });
-      out.push('Our group: ' + t.cats.map(function (c, j) { return c + ' ' + val('g.' + t.id + '.' + j); }).join(', '));
-      out.push('Class: ' + t.cats.map(function (c, j) { return c + ' ' + (S.chi['x' + i + '-' + j] || ''); }).join(', '));
-      var c = S.chi['c' + i];
-      if (c) out.push('Chi-square ' + c.x + ', ' + (c.no ? 'reject' : 'fail to reject') + ' H0');
-      [['I see', 'see.'], ['Supported?', 'sup.'], ['Why', 'why.'], ['Change next time', 'change.']].forEach(function (f) { out.push(f[0] + ': ' + val(f[1] + t.id)); });
-    });
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([out.join('\r\n')], { type: 'text/plain' }));
-    a.download = 'bios102-isopods.txt';
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
-  }
-
   // ---------- moving through ----------
   var at = 0;
   function find(id) { for (var i = 0; i < screens.length; i++) if (screens[i].id === id) return i; return 0; }
@@ -328,7 +455,7 @@
   }
   function go(i, push) {
     at = Math.max(0, Math.min(i, screens.length - 1));
-    if (at) { S.at = at; save(); }
+    if (at) { S.at = screens[at].id; save(); }
     var hash = at ? '#' + screens[at].id : location.pathname;
     if (push) history.pushState(null, '', hash);
     draw();
@@ -341,7 +468,10 @@
     if (b) return go(+b.dataset.to, true);
     var p = e.target.closest('[data-pick]');
     if (p) { S.v['sup.' + p.dataset.pick] = p.dataset.is; save(); p.parentElement.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === p); }); return; }
-    if (e.target.closest('[data-download]')) { download(); app.querySelector('[data-saved]').textContent = 'Saved to your Downloads folder.'; }
+    var area = app.querySelector('[data-export]'), told = function (t) { app.querySelector('[data-saved]').textContent = t; };
+    if (e.target.closest('[data-copy]')) return copy(area, function (ok) { told(ok ? 'Copied. Paste it into Canvas.' : 'Could not copy. Select the text and copy it yourself.'); });
+    if (e.target.closest('[data-docx]')) { give(docx(area.value), 'bios102-isopod-writeup.docx'); return told('Word file saved to your Downloads folder.'); }
+    if (e.target.closest('[data-txt]')) { give(new Blob([area.value.replace(/\r?\n/g, '\r\n')], { type: 'text/plain' }), 'bios102-isopod-writeup.txt'); return told('Text file saved to your Downloads folder.'); }
   });
   app.addEventListener('input', function (e) {
     var f = e.target.closest('[data-v]');
@@ -351,5 +481,6 @@
   });
   function fromHash() { at = location.hash ? find(location.hash.slice(1)) : 0; draw(); }
   window.addEventListener('popstate', fromHash);
+  if (Object.keys(S.v).length) save();
   fromHash();
 })();

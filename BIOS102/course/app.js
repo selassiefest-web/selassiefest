@@ -387,6 +387,17 @@
     var k = 0, P = W.post.map(function (x) { var id = x[2] || 'r' + k++; return S.val['a.' + id] ? '<p><b>' + esc(x[0]) + '</b><br>' + esc(S.val['a.' + id]) + '</p>' : ''; }), c = P.filter(Boolean).length;
     return '<section class="tile" id="myanswers" style="grid-column:1/-1"><h2>My review answers</h2>' + P.join('') + '<p class="pages">' + c + ' of ' + P.length + ' answered. <a href="' + url(n, 'post', '&at=questions') + '">Go to the questions</a></p></section>';
   }
+  // a week's experiment journey keeps its answers on this device only; My Sheet shows them, and nothing is sent
+  function journey() {
+    var j = { 10: ['bios102isopods', 'isopods.html', 'Where Would You Hide?'] }[n], d;
+    if (!j) return '';
+    try { d = JSON.parse(localStorage.getItem(j[0])); } catch (e) { d = null; }
+    var parts = (d && d.sheet) || [], link = '<a href="/BIOS102/' + j[1] + '">' + (parts.length ? 'Open it again' : 'Start it') + '</a>';
+    if (!parts.length) return '<section class="tile" style="grid-column:1/-1"><h2>' + j[2] + '</h2><p class="pages">Nothing written yet. ' + link + '</p></section>';
+    return parts.map(function (p, k) {
+      return '<section class="tile"><h2>' + esc(p.h) + '</h2><p>' + p.lines.map(esc).join('<br>') + '</p>' + (k ? '' : '<p class="pages">From ' + j[2] + ', on this device only. ' + link + '</p>') + '</section>';
+    }).join('');
+  }
   function sheetScreen() {
     seenStep('postSheet');
     var S = store(n);
@@ -396,7 +407,7 @@
       return '<section class="tile"><h2>' + esc(s.name) + '</h2><div class="shot" data-code="' + esc(s.code) + '">' +
         (drawn(s.code) || (d.pad && d.pad.base) ? (d.paper && d.paper.on ? '<p>Drawn on paper.</p>' : '') : '<p><a href="' + url(n, 'in', '&at=' + encodeURIComponent(s.code)) + '">Not drawn yet: sketch it</a></p>') +
         '</div><p>' + ticked.length + ' of ' + s.labels.length + ' labels ticked' + (ticked.length ? ': ' + ticked.map(esc).join(', ') : '') + '</p>' + benchAnswers(s) + '</section>';
-    }).join('') + myAnswers(S) + '<section class="tile" style="grid-column:1/-1"><h2>Keep a copy</h2><p class="pages">Your sketches, label ticks and answers from this device. <button type="button" id="print">Print or save as PDF</button></p></section></div>', link(url(n, 'post', '&at=study'), 'Next: Study'));
+    }).join('') + journey() + myAnswers(S) + '<section class="tile" style="grid-column:1/-1"><h2>Keep a copy</h2><p class="pages">Your sketches, label ticks and answers from this device. <button type="button" id="print">Print or save as PDF</button></p></section></div>', link(url(n, 'post', '&at=study'), 'Next: Study'));
     wire();
     taps('data-now', function (i, k) { S.val['now' + i] = k; save(n); });
     $('#print').onclick = function () { window.print(); };
@@ -615,7 +626,7 @@
       7: [['porifera-cnidaria.html', 'Sponges vs. Stingers'], ['follow-the-sperm.html', 'Follow the Sperm'], ['cnidaria-video-quiz.html', 'Cnidaria video'], ['mock-exam-2.html', 'Exam 2 mock'], ['exam-3-study-guide.html', 'Exam 3 study guide']],
       8:[['mock-exam-2.html', 'Exam 2 mock'], ['worm-lab-makeup.html', 'Worm lab make-up'], ['files/BIOS102_Mock_Lab_Exam_2_Practice.pdf', 'Exam 2 mock (printable)'], ['exercise.html?exam=2', 'Exam 2 review table'], ['game.html?exam=2', 'Exam 2 practice quiz'], ['swipe.html?exam=2', 'Exam 2 photo swipe'], ['exam-3-study-guide.html', 'Exam 3 study guide']],
       9: [['exam-3-study-guide.html', 'Exam 3 study guide'], ['mock-exam-3.html', 'Exam 3 mock']],
-      10: [['exam-3-study-guide.html', 'Exam 3 study guide'], ['mock-exam-3.html', 'Exam 3 mock']],
+      10: [['isopods.html', 'Where Would You Hide?'], ['exam-3-study-guide.html', 'Exam 3 study guide'], ['mock-exam-3.html', 'Exam 3 mock']],
       11: [['exam-3-study-guide.html', 'Exam 3 study guide'], ['mock-exam-3.html', 'Exam 3 mock'], ['exercise.html?exam=3', 'Exam 3 review table'], ['game.html?exam=3', 'Exam 3 practice quiz'], ['swipe.html?exam=3', 'Exam 3 photo swipe']]
     };
     var list = [['game.html?ex=' + w, 'Practice quiz'], ['swipe.html?ex=' + w, 'Photo swipe'], ['exercise.html?ex=' + w, 'Comparison table']].concat(more[w] || []);
