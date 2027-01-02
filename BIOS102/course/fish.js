@@ -216,7 +216,14 @@
       (mode === 'read' ? reading(P) : answering(P));
     story(P.n);
     all('[data-part]', function (b) { b.onclick = function () { part = +b.dataset.part; mode = 'read'; draw(); }; });
-    all('[data-mode]', function (b) { b.onclick = function () { mode = b.dataset.mode; draw(); }; });
+    all('[data-mode]', function (b) { b.onclick = function () {
+      mode = b.dataset.mode; draw();
+      // go to what was asked for: the story itself, or the first question
+      setTimeout(function () {
+        var to = app.querySelector(mode === 'read' ? '#story .card' : 'form, #app > .note, #app > p:not(.tabs)');
+        if (to && window.Deck) { window.Deck.to(to); to.scrollIntoView({ block: 'start' }); window.scrollBy(0, -60); }
+      }, 300);
+    }; });
     all('[data-level]', function (b) { b.onclick = function () { level = +b.dataset.level; draw(); }; });
     all('[data-path]', function (b) { b.onclick = function () { path = b.dataset.path; localStorage.setItem(draftKey('path'), path); draw(); }; });
     all('[data-copy]', function (b) { b.onclick = function () {
