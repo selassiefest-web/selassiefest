@@ -80,7 +80,7 @@
       { key: 'post0', label: 'Questions', href: url(n, 'post', '&at=questions'), auto: all(cardsFor(n, 'post')) },
       { key: 'postSheet', label: 'My Sheet', href: url(n, 'post', '&at=sheet'), auto: been('postSheet') },
       { key: 'postStudy', label: 'Study', href: url(n, 'post', '&at=study'), auto: been('postStudy') }
-    ].concat((window.SHEETS || {})[n] ? [{ key: 'postWork', label: 'Worksheet', href: url(n, 'post', '&at=worksheet'), auto: been('postWork') }] : []).concat((window.TEACH || {})[n] ? [{ key: 'postTeach', label: 'Teach me', href: url(n, 'post', '&at=teach'), auto: been('postTeach') }] : []).concat(MOCK[n] ? [{ key: 'postMock', label: 'Mock quiz', href: '/BIOS102/mock-quiz-' + MOCK[n] + '.html' }] : [])
+    ].concat((window.SHEETS || {})[n] ? [{ key: 'postWork', label: 'Worksheet', href: url(n, 'post', '&at=worksheet'), auto: been('postWork') }] : []).concat((window.TEACH || {})[n] ? [{ key: 'postTeach', label: 'Teach me', href: url(n, 'post', '&at=teach'), auto: been('postTeach') }] : []).concat(n === 2 ? [{ key: 'postTable', label: 'Organism table', href: '/BIOS102/organisms.html?w=2' }] : []).concat(MOCK[n] ? [{ key: 'postMock', label: 'Mock quiz', href: '/BIOS102/mock-quiz-' + MOCK[n] + '.html' }] : [])
       : STEPS[n].map(function (g) { return { label: g[0], codes: g[1], href: stationUrl(byCode(g[1][0])), auto: g[1].every(stationDone) }; });
     // Week 1 only: the online activities before Lab 1, the method first and the rest around the lesson
     if (s === 'pre' && n === 1) {

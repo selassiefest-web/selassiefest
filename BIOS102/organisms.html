@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><script src="/BIOS102/gate.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1b4d3e">
+<title>Organism table | BIOS102</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,640&family=Source+Sans+3:wght@400;700&display=swap">
+<link rel="stylesheet" href="/BIOS102/course/course.css?v=2702022800">
+<style>
+.ot{width:100%;border-collapse:collapse;font-size:.9rem;table-layout:fixed;background:#fffcf6;color:#1d2721}
+.ot th,.ot td{border:1px solid #d8cfbb;padding:2px;vertical-align:middle;overflow-wrap:anywhere}
+.ot thead th:first-child{width:17%}
+.ot thead th{background:#1b4d3e;color:#fff;padding:4px;font-size:.82rem}
+.ot tbody th{text-align:left;padding:2px 4px;font-size:.86rem;font-style:italic}
+.ot button{display:block;width:100%;min-height:42px;border:1px dashed #9a927e;border-radius:6px;background:transparent;color:inherit;font:600 .84rem/1.15 'Source Sans 3',system-ui,sans-serif;cursor:pointer;padding:2px}
+.ot button.full{border-style:solid;border-color:#1b4d3e}
+.ot button.on{outline:3px solid #a5522f}
+.ot button.ok{background:#dcefd9;border:2px solid #2e7d32;color:#14421a}
+.ot button.no{background:#f8ddd5;border:2px solid #a32d12;color:#6d1c09}
+.ot button small{display:block;font-weight:400;font-size:.74rem}
+.ot td.na{background:#e9e4d6;text-align:center;color:#6b6555}
+.otbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+.otbar p{margin:0}
+.pick{position:sticky;bottom:0;background:#fffcf6;border:2px solid #1b4d3e;border-radius:10px;padding:8px 10px;margin-top:8px;color:#1d2721}
+.pick p{margin:0 0 6px;font-weight:700}
+.pick div{display:flex;flex-wrap:wrap;gap:6px}
+.pick button{min-height:42px;padding:2px 12px;border:1px solid #1b4d3e;border-radius:8px;background:#fff;color:#1b4d3e;font:700 .9rem 'Source Sans 3',system-ui,sans-serif;cursor:pointer}
+.pick button.sel{background:#1b4d3e;color:#fff}
+/* a phone: each organism is its own small block */
+@media (max-width:640px){
+.ot,.ot tbody,.ot tr,.ot th,.ot td{display:block}
+.ot thead{display:none}
+.ot tr{display:grid;grid-template-columns:1fr 1fr;border:1px solid #1b4d3e;border-radius:8px;margin-bottom:8px;overflow:hidden}
+.ot tbody th{grid-column:1/-1;background:#1b4d3e;color:#fff}
+.ot td::before{content:attr(data-h);display:block;font-size:.72rem;color:#5e6a62;padding-left:3px}
+.ot td:last-child{grid-column:1/-1}
+}
+</style>
+</head>
+<body class="course">
+<nav class="nav" aria-label="Course weeks"></nav>
+<main><div class="w101" style="max-width:1100px">
+  <div class="top"><h1>Organism <em>table</em></h1><a class="btn go" id="back" href="/BIOS102/">Back</a></div>
+  <p class="pages" id="say"></p>
+  <div id="ot"></div>
+</div></main>
+<script src="/BIOS102/course/weeks-base.js?v=2701011800"></script>
+<script src="/BIOS102/01_Classification_Cyanobacteria/content/week.js?v=820ad0f0ca"></script>
+<script src="/BIOS102/02_Protists/content/week.js?v=2ed7c1dc69"></script>
+<script src="/BIOS102/03_Fungi/content/week.js?v=ec84d8232f"></script>
+<script src="/BIOS102/04_Liverworts_Mosses/content/week.js?v=357f13232c"></script>
+<script src="/BIOS102/05_Seedless_Vascular/content/week.js?v=50b636c2fb"></script>
+<script src="/BIOS102/06_Seed_Plants/content/week.js?v=b147df9220"></script>
+<script src="/BIOS102/07_Sponges_Cnidarians/content/week.js?v=549612efeb"></script>
+<script src="/BIOS102/08_Worms/content/week.js?v=c1a5bde46f"></script>
+<script src="/BIOS102/09_Molluscs/content/week.js?v=1947b7b457"></script>
+<script src="/BIOS102/10_Arthropods/content/week.js?v=2f189a024d"></script>
+<script src="/BIOS102/11_Echinoderms_Chordates/content/week.js?v=06fe69ed42"></script>
+<script src="/BIOS102/course/nav.js?v=2702022600"></script>
+<script src="/BIOS102/course/keys.js?v=0101q"></script>
+<script src="/BIOS102/course/organisms.js?v=2702030300"></script>
+<script>
+(function () {
+  'use strict';
+  var n = parseInt(new URLSearchParams(location.search).get('w'), 10);
+  if (!window.ORGANISMS[n]) n = 2;
+  var T = window.ORGANISMS[n], SURE = ['Guessing', 'Think so', 'Sure'];
+  // private: this name is not bios102v2.*, so it stays on this device and never follows a sign-in
+  var STORE = 'bios102_orgtable_w' + n, S = {};
+  try { S = JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { S = {}; }
+  S.c = S.c || {};   // cell "row-col": { v: choice, s: how sure, ok: true or false once checked }
+  var key = null, open = null, note = '';
+  var host = document.getElementById('ot');
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function save() { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) { /* storage is full or blocked */ } }
+  var cells = [];
+  T.rows.forEach(function (r, i) { r[1].forEach(function (f, k) { if (f) cells.push(i + '-' + k); }); });
+  function full(id) { var c = S.c[id]; return !!(c && c.v && c.s !== undefined); }
+  function count(test) { return cells.filter(function (id) { return S.c[id] && test(S.c[id], id); }).length; }
+
+  function draw() {
+    var filled = cells.filter(full).length, right = count(function (c) { return c.ok === true; });
+    var wrong = count(function (c) { return c.ok === false; }), sure = count(function (c) { return c.ok === false && c.s === 2; });
+    var fresh = cells.filter(function (id) { return full(id) && S.c[id].ok === undefined; }).length;
+    var h = '<div class="otbar"><p aria-live="polite"><b>' + filled + ' of ' + cells.length + '</b> filled' + (right + wrong ? ' · <b>' + right + '</b> right' : '') + (wrong ? ' · <b>' + wrong + '</b> to fix' : '') + (sure ? ' (' + sure + ' you were sure about)' : '') + (note ? ' · ' + esc(note) : '') + '</p>' +
+      '<button type="button" class="btn go" data-do="check"' + (fresh ? '' : ' disabled') + '>Check my table</button>' +
+      (wrong ? '<button type="button" class="btn" data-do="fix">Fix the misses from memory</button>' : '') +
+      (filled ? '<button type="button" class="btn" data-do="clear">Start over</button>' : '') + '</div>';
+    if (right === cells.length) h += '<section class="tile"><h2>All ' + cells.length + ' right</h2><p>Tomorrow, press Start over and fill it again from memory.</p></section>';
+    h += '<table class="ot"><thead><tr><th>Organism</th>' + T.cols.map(function (c) { return '<th>' + esc(c[0]) + '</th>'; }).join('') + '</tr></thead><tbody>' + T.rows.map(function (r, i) {
+      return '<tr><th scope="row">' + esc(r[0]) + '</th>' + r[1].map(function (f, k) {
+        var head = T.cols[k][0];
+        if (!f) return '<td class="na" data-h="' + esc(head) + '" title="The lab manual does not say">not in manual</td>';
+        var id = i + '-' + k, c = S.c[id] || {};
+        var cls = (full(id) ? 'full ' : '') + (c.ok === true ? 'ok' : c.ok === false ? 'no' : '') + (open === id ? ' on' : '');
+        var tag = c.ok === true ? '✓ right' : c.ok === false ? (c.s === 2 ? '✗ you were sure' : '✗ not yet') : full(id) ? SURE[c.s] : '';
+        return '<td data-h="' + esc(head) + '"><button type="button" data-cell="' + id + '" class="' + cls + '" aria-label="' + esc(r[0] + ', ' + head + (c.v ? ': ' + c.v : ': empty')) + '">' + (c.v ? esc(c.v) : '?') + (tag ? '<small>' + tag + '</small>' : '') + '</button></td>';
+      }).join('') + '</tr>';
+    }).join('') + '</tbody></table>';
+    if (open) {
+      var at = open.split('-'), c = S.c[open] || {};
+      h += '<div class="pick"><p><i>' + esc(T.rows[+at[0]][0]) + '</i> · ' + esc(T.cols[+at[1]][0]) + '</p><div>' + T.cols[+at[1]][1].map(function (o) {
+        return '<button type="button" data-v="' + esc(o) + '"' + (c.v === o ? ' class="sel" aria-pressed="true"' : '') + '>' + esc(o) + '</button>';
+      }).join('') + '</div>' + (c.v ? '<p style="margin-top:8px">How sure are you?</p><div>' + SURE.map(function (s, k) { return '<button type="button" data-s="' + k + '">' + s + '</button>'; }).join('') + '</div>' : '') + '</div>';
+    }
+    host.innerHTML = h;
+  }
+  // the next empty cell, along the row and then down
+  function after(id) { var from = cells.indexOf(id); for (var k = 1; k < cells.length; k++) { var x = cells[(from + k) % cells.length]; if (!full(x)) return x; } return null; }
+  function check() {
+    note = '';
+    (key ? Promise.resolve(key) : window.openKey(T.key, 'answered')).then(function (K) {
+      key = K; open = null;
+      cells.forEach(function (id) { if (!full(id)) return; var at = id.split('-'); S.c[id].ok = S.c[id].v === K.rows[+at[0]][+at[1]]; });
+      save(); draw();
+    }).catch(function (e) { note = (e && e.message) || 'Could not check. Try again.'; draw(); });
+  }
+  host.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    var d = b.dataset; note = '';
+    if (d.cell) { var c = S.c[d.cell]; if (c && c.ok === true) return; open = d.cell; }
+    else if (d.v !== undefined) { S.c[open] = { v: d.v }; save(); }
+    else if (d.s !== undefined) { S.c[open].s = +d.s; save(); open = after(open); }
+    else if (d.do === 'check') return check();
+    else if (d.do === 'fix') { cells.forEach(function (id) { if (S.c[id] && S.c[id].ok === false) delete S.c[id]; }); open = cells.filter(function (id) { return !full(id); })[0] || null; save(); }
+    else if (d.do === 'clear') { if (!window.confirm('Empty the whole table and fill it again?')) return; S.c = {}; open = null; save(); }
+    draw();
+    var on = host.querySelector('.pick'); if (on && d.do !== 'check') on.scrollIntoView({ block: 'nearest' });
+  });
+  drawNav(n, 'post');
+  document.getElementById('back').href = '/BIOS102/lab.html?w=' + n + '&s=post';
+  document.getElementById('back').textContent = 'Back to Week ' + n;
+  document.getElementById('say').textContent = 'Week ' + n + ' · lab manual pages ' + T.pages + '. Fill it from memory: tap a box, choose, say how sure you are. Then check. Stays on this device.';
+  draw();
+})();
+</script>
+<script src="/assets/js/supabase-client.js"></script>
+</body>
+</html>
