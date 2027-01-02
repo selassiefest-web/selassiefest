@@ -114,8 +114,10 @@
   app.addEventListener('click', function (e) {
     var b = e.target.closest('[data-listen]'); if (b) return listen(b);
     var s = e.target.closest('#story .sent'); if (s) tap(s);
-    var p = e.target.closest('[data-pick]');
-    if (p) { var at = p.dataset.pick.split('.'), P = picks(); P[at[0] + '.' + at[1]] = +at[2]; localStorage.setItem(draftKey('clue' + part), JSON.stringify(P)); showPicks(); }
+    var p = e.target.closest('[data-pick]'), w = e.target.closest('[data-word]'), m = e.target.closest('[data-more]');
+    if (p) { var x = p.dataset.pick.split('.'); keep(x[0] + '.' + cur[part + '.' + x[0]], +x[1]); showPicks(); }
+    if (w) { var y = w.dataset.word.split('.'); keep(y[0] + '.' + cur[part + '.' + y[0]], y[1]); showPicks(); }
+    if (m) { cur[part + '.' + m.dataset.more]++; showPicks(); }
   });
   app.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.sent')) { e.preventDefault(); tap(e.target); } });
   document.addEventListener('click', function (e) { if (e.target.closest('#deck, [data-part], [data-mode]')) hush(); }, true);
@@ -140,31 +142,38 @@
         (d.box ? '<div class="diary">' + d.box + '</div>' : '') + (d.list ? '<ul class="diary">' + d.list + '</ul>' : '') + d.foot + '</div>';
     });
   }
-  // take it apart: the sentences that carry the evidence, one to a screen. The student decides first, then reads why.
-  var clues = {};
+  // take it apart: one sentence to a screen, one question at a time. The student decides first, then reads why.
+  var clues = {}, cur = {};
   function clueCard(c, i, total) {
-    return '<div class="card ho" data-atom data-clue="' + i + '"><p><small>Take it apart: ' + (i + 1) + ' of ' + total + '</small></p><h3>' + esc(c.title) + '</h3><div class="quote"></div>' +
-      c.items.map(function (x, j) {
-        return '<div class="clue"><p><b>' + esc(x.q) + '</b></p><p class="tabs">' + x.c.map(function (o, k) { return '<button type="button" data-pick="' + i + '.' + j + '.' + k + '">' + esc(o) + '</button>'; }).join(' ') +
-          '</p><p class="key" role="status" data-say="' + i + '.' + j + '"></p></div>';
-      }).join('') + '</div>';
+    return '<div class="card ho" data-atom data-clue="' + i + '"><p><small>Sentence ' + (i + 1) + ' of ' + total + ' \u00b7 ' + esc(c.title) + '</small></p><div class="quote"></div><div class="clue"></div></div>';
   }
-  function picks() { try { return JSON.parse(localStorage.getItem(draftKey('clue' + part))) || {}; } catch (e) { return {}; } }
+  function picks() { try { return JSON.parse(localStorage.getItem(draftKey('look' + part))) || {}; } catch (e) { return {}; } }
+  function keep(key, val) { var P = picks(); P[key] = val; localStorage.setItem(draftKey('look' + part), JSON.stringify(P)); }
+  function bare(w) { return w.toLowerCase().replace(/[^a-z]/g, ''); }
   function showPicks() {
     var P = picks(), C = clues[part] || [], text = app.querySelectorAll('#story .sent');
     C.forEach(function (c, i) {
       var card = app.querySelector('#story [data-clue="' + i + '"]'); if (!card) return;
-      var q = card.querySelector('.quote'), h = c.s.map(function (k) { return text[k] ? '<p class="diary">' + esc(text[k].textContent) + '</p>' : ''; }).join('');
-      if (q.innerHTML !== h) q.innerHTML = h;
-      c.items.forEach(function (x, j) {
-        var got = P[i + '.' + j], say = card.querySelector('[data-say="' + i + '.' + j + '"]');
-        card.querySelectorAll('[data-pick^="' + i + '.' + j + '."]').forEach(function (b, k) {
-          b.setAttribute('aria-pressed', got === k);
-          b.textContent = (got !== undefined && k === x.a ? '\u2714 ' : got === k ? '\u2718 ' : '') + x.c[k];
-        });
-        var words = got === undefined ? '' : (got === x.a ? 'Yes. ' : 'Not quite. ') + x.say;
-        if (say.textContent !== words) say.textContent = words;
-      });
+      var at = cur[part + '.' + i];
+      if (at === undefined) { at = 0; while (at < c.items.length - 1 && P[i + '.' + at] !== undefined) at++; cur[part + '.' + i] = at; }
+      var x = c.items[at], key = i + '.' + at, got = P[key];
+      var right = got !== undefined && (x.tap ? got === x.tap : got === x.a);
+      var found = c.items.map(function (y, j) { return y.tap && j <= at && P[i + '.' + j] === y.tap ? y.tap : ''; });
+      var quote = c.s.map(function (k) {
+        if (!text[k]) return '';
+        return '<p class="diary">' + (!x.tap ? esc(text[k].textContent) : text[k].textContent.trim().split(/\s+/).map(function (w) {
+          return '<button type="button" class="word" data-word="' + i + '.' + esc(bare(w)) + '"' + (found.indexOf(bare(w)) > -1 ? ' aria-pressed="true"' : '') + '>' + esc(w) + '</button>';
+        }).join(' ')) + '</p>';
+      }).join('');
+      var ask = '<p>' + (c.items.length > 1 ? '<small>' + (at + 1) + ' of ' + c.items.length + '</small><br>' : '') + '<b>' + esc(x.q) + '</b></p>' +
+        (x.tap ? '' : '<p class="tabs">' + x.c.map(function (o, k) {
+          return '<button type="button" data-pick="' + i + '.' + k + '" aria-pressed="' + (got === k) + '">' + (got !== undefined && k === x.a ? '\u2714 ' : got === k ? '\u2718 ' : '') + esc(o) + '</button>';
+        }).join(' ') + '</p>') +
+        '<p class="key" role="status">' + (got === undefined ? '' : right ? 'Yes. ' + esc(x.say) : x.tap ? 'Not that word. Look again.' : 'Not quite. ' + esc(x.say)) + '</p>' +
+        (got !== undefined && (right || !x.tap) && at < c.items.length - 1 ? '<p><button type="button" class="btn" data-more="' + i + '">Next question \u203a</button></p>' : '');
+      var q = card.querySelector('.quote'), a = card.querySelector('.clue');
+      if (q.dataset.was !== quote) { q.dataset.was = quote; q.innerHTML = quote; }
+      if (a.dataset.was !== ask) { a.dataset.was = ask; a.innerHTML = ask; }
     });
   }
   function story(n) {
