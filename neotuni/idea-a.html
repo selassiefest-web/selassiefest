@@ -4,40 +4,39 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#0b1215">
+<meta name="theme-color" content="#03090c">
 <title>NOETUNI, idea A: the living cell</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500&family=IBM+Plex+Mono:wght@500&family=Source+Sans+3:wght@600&display=swap">
 <style>
-:root{--ink:#e8f3ee;--dim:#8fa7a0;--cyan:#2ceaa3;--amber:#f2a93b;--coral:#e85d4a;--c:var(--cyan)}
+:root{--ink:#eefaf5;--dim:#9dbab2;--c:#2ceaa3}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;overflow:hidden;background:#0b1215;color:var(--ink);font-family:'Source Sans 3',system-ui,sans-serif}
-body{background:radial-gradient(ellipse at 50% 52%,#12282a 0,#0b1215 68%)}
-svg{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
-.grid{stroke:rgba(255,255,255,.05);stroke-width:1}
-#membrane{fill:var(--c);fill-opacity:.07;stroke:var(--c);stroke-width:2.5;filter:drop-shadow(0 0 14px var(--c))}
-#inner{fill:none;stroke:var(--c);stroke-opacity:.35;stroke-width:1}
-header{position:fixed;left:0;right:0;top:0;text-align:center;padding:10px 12px}
-header .name{font:500 .72rem 'IBM Plex Mono',monospace;letter-spacing:.34em;color:var(--dim)}
-h1{font:500 1.35rem/1.2 'Fraunces',Georgia,serif;margin-top:4px}
-h1 em{font-style:normal;color:var(--c)}
-header p{color:var(--dim);font-size:.92rem;margin-top:2px}
-.body{position:fixed;transform:translate(-50%,-50%);max-width:132px;min-height:38px;padding:5px 12px;border-radius:46% 54% 52% 48%/58% 50% 50% 42%;border:1px solid color-mix(in srgb,var(--k) 60%,transparent);background:rgba(11,18,21,.82);color:var(--ink);font:600 .92rem/1.1 'Source Sans 3',system-ui,sans-serif;cursor:pointer;transition:left .7s cubic-bezier(.3,1.3,.5,1),top .7s cubic-bezier(.3,1.3,.5,1),background .3s;animation:drift 5s ease-in-out infinite alternate}
-.body.in{background:color-mix(in srgb,var(--k) 88%,#0b1215);color:#071012;border-color:var(--k);box-shadow:0 0 16px color-mix(in srgb,var(--k) 55%,transparent)}
-.body:hover,.body:focus-visible{border-color:var(--k);outline:2px solid var(--k);outline-offset:2px}
-@keyframes drift{from{margin-top:-2px}to{margin-top:3px}}
+html,body{height:100%;overflow:hidden;background:#03090c;color:var(--ink);font-family:'Source Sans 3',system-ui,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
+header{position:fixed;left:0;right:0;top:0;text-align:center;padding:10px 12px;pointer-events:none;text-shadow:0 0 18px #000,0 0 6px #000}
+header .name{font:500 .72rem 'IBM Plex Mono',monospace;letter-spacing:.42em;color:var(--c);text-shadow:0 0 12px var(--c)}
+h1{font:500 1.5rem/1.2 'Fraunces',Georgia,serif;margin-top:4px}
+h1 em{font-style:normal;color:var(--c);text-shadow:0 0 22px var(--c)}
+header p{color:var(--dim);font-size:.94rem;margin-top:2px}
+.body{position:fixed;transform:translate(-50%,-50%);min-height:38px;padding:6px 13px;border-radius:46% 54% 52% 48%/58% 50% 50% 42%;border:1px solid color-mix(in srgb,var(--k) 75%,transparent);background:radial-gradient(circle at 32% 28%,color-mix(in srgb,var(--k) 38%,#06141a),rgba(3,10,13,.9) 72%);color:var(--ink);font:600 .93rem/1.08 'Source Sans 3',system-ui,sans-serif;cursor:pointer;box-shadow:0 0 14px color-mix(in srgb,var(--k) 40%,transparent),inset 0 0 12px color-mix(in srgb,var(--k) 35%,transparent);transition:left .9s cubic-bezier(.25,1.45,.4,1),top .9s cubic-bezier(.25,1.45,.4,1),box-shadow .3s,scale .25s;animation:drift 4.5s ease-in-out infinite alternate}
+.body.in{background:radial-gradient(circle at 32% 28%,#fff,var(--k) 58%,color-mix(in srgb,var(--k) 70%,#02120c));color:#04110d;border-color:#fff;box-shadow:0 0 12px var(--k),0 0 34px var(--k)}
+.body:hover{scale:1.1}
+.body:focus-visible{outline:2px solid #fff;outline-offset:3px}
+@keyframes drift{from{margin-top:-4px;rotate:-2deg}to{margin-top:5px;rotate:2deg}}
+.title{position:fixed;transform:translate(-50%,-50%);font:500 .75rem 'IBM Plex Mono',monospace;letter-spacing:.22em;text-transform:uppercase;color:var(--k);text-shadow:0 0 10px var(--k);white-space:nowrap}
 footer{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;align-items:center;gap:14px;padding:10px}
-footer button{font:500 .84rem 'IBM Plex Mono',monospace;background:none;border:1px solid rgba(255,255,255,.2);color:var(--ink);border-radius:999px;padding:9px 16px;cursor:pointer}
-footer button.go{border-color:var(--c);background:var(--c);color:#071012}
-footer button:disabled{opacity:.3;cursor:default}
+footer button{font:500 .86rem 'IBM Plex Mono',monospace;background:rgba(3,10,13,.7);border:1px solid rgba(255,255,255,.22);color:var(--ink);border-radius:999px;padding:10px 18px;cursor:pointer}
+footer button.go{border-color:#fff;background:var(--c);color:#04110d;box-shadow:0 0 22px var(--c)}
+footer button:disabled{opacity:.25;cursor:default}
+footer button[hidden]{display:none}
 footer span{display:flex;gap:6px}
 footer i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.18)}
-footer i.on{background:var(--c);box-shadow:0 0 8px var(--c)}
+footer i.on{background:var(--c);box-shadow:0 0 10px var(--c)}
 @media (prefers-reduced-motion:reduce){.body{transition:none;animation:none}}
 </style>
 </head>
 <body>
-<svg id="bg" aria-hidden="true"><g id="lines"></g><path id="membrane"/><path id="inner"/></svg>
-<header><div class="name">NOETUNI · UNIQUELY YOU</div><h1 id="q" aria-live="polite"></h1><p id="how"></p></header>
+<canvas id="sea" aria-hidden="true"></canvas>
+<header><div class="name">NOETUNI</div><h1 id="q" aria-live="polite"></h1><p id="how"></p></header>
 <main id="field"></main>
 <footer><button type="button" id="back">back</button><span id="dots" aria-hidden="true"></span><button type="button" id="next" class="go"></button></footer>
 <script>
@@ -45,113 +44,231 @@ footer i.on{background:var(--c);box-shadow:0 0 8px var(--c)}
   'use strict';
   // A preview: choices live only in this open page. Nothing is saved or sent.
   var G = [
-    { q: 'What do you <em>like</em>?', c: '#2ceaa3', items: ['People', 'Community', 'Art', 'Anatomy', 'Useful work', 'Puzzles', 'Labs', 'Music', 'Moving'] },
-    { q: 'What are you <em>good at</em>?', c: '#f2a93b', items: ['Listening', 'Asking questions', 'Drawing', 'Noticing details', 'Staying calm', 'Caring for people', 'Finishing things', 'Making people laugh'] },
-    { q: 'What <em>scares</em> you?', c: '#e85d4a', items: ['Not knowing the rules', 'Studying alone', 'Math', 'Timed tests', 'No time', 'Speaking up', 'Writing about myself', 'Sitting still', 'Getting started'] }
+    { q: 'What do you <em>like</em>?', name: 'I like', c: '#2ceaa3', items: ['People', 'Community', 'Art', 'Anatomy', 'Useful work', 'Puzzles', 'Labs', 'Music', 'Moving'] },
+    { q: 'What are you <em>good at</em>?', name: 'I am good at', c: '#ffb13d', items: ['Listening', 'Asking questions', 'Drawing', 'Noticing details', 'Staying calm', 'Caring for people', 'Finishing things', 'Making people laugh'] },
+    { q: 'What <em>scares</em> you?', name: 'scares me', c: '#ff5f7e', items: ['Not knowing the rules', 'Studying alone', 'Math', 'Timed tests', 'No time', 'Speaking up', 'Writing about myself', 'Sitting still', 'Getting started'] }
   ];
-  var at = 0, picked = [{}, {}, {}], bodies = [], cell = { x: 0, y: 0, rx: 100, ry: 100 }, want = cell;
+  var at = -1, picked = [{}, {}, {}], bodies = [];
   var $ = function (id) { return document.getElementById(id); };
-  var field = $('field'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var field = $('field'), cv = $('sea'), x = cv.getContext('2d');
+  var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var W = 0, H = 0, motes = [], sparks = [], waves = [], sprites = {};
+  // three cells: one while you feed it, three when it divides
+  var cells = [0, 1, 2].map(function () { return { x: 0, y: 0, rx: 4, ry: 4, a: 0, c: '#2ceaa3', vx: 0, vy: 0, vrx: 0, vry: 0, to: { x: 0, y: 0, rx: 4, ry: 4, a: 0 } }; });
+
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+  function glow(c) {
+    if (sprites[c]) return sprites[c];
+    var s = document.createElement('canvas'); s.width = s.height = 64;
+    var g = s.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    r.addColorStop(0, '#ffffff'); r.addColorStop(0.16, c); r.addColorStop(0.42, c + '44'); r.addColorStop(1, c + '00');
+    g.fillStyle = r; g.fillRect(0, 0, 64, 64);
+    return (sprites[c] = s);
+  }
+  function dot(px, py, size, c, a) { x.globalAlpha = a; x.drawImage(glow(c), px - size, py - size, size * 2, size * 2); }
+
+  function size() {
+    var d = Math.min(2, devicePixelRatio || 1);
+    W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; x.setTransform(d, 0, 0, d, 0, 0);
+    motes = [];
+    for (var i = 0, n = Math.min(220, Math.round(W * H / 4200)); i < n; i++) motes.push({ x: rnd(0, W), y: rnd(0, H), z: rnd(0.15, 1), p: rnd(0, 7) });
+  }
+
+  function burst(px, py, c, n, power) {
+    if (still) return;
+    for (var i = 0; i < n; i++) { var a = rnd(0, 7), v = rnd(0.6, power); sparks.push({ x: px, y: py, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, c: c, s: rnd(3, 9) }); }
+    waves.push({ x: px, y: py, r: 6, life: 1, c: c });
+  }
+  function jolt(k) { cells.forEach(function (c) { c.vrx += rnd(0.6, 1) * k; c.vry += rnd(-1, -0.6) * k; }); }
 
   function chosen(g) { return G[g].items.filter(function (t) { return picked[g][t]; }); }
   function build() {
-    var end = at === 3;
+    var end = at === 3, intro = at < 0;
     field.innerHTML = ''; bodies = [];
-    (end ? [0, 1, 2] : [at]).forEach(function (g) {
+    if (!intro) (end ? [0, 1, 2] : [at]).forEach(function (g) {
+      if (end) { var t0 = document.createElement('div'); t0.className = 'title'; t0.textContent = G[g].name; t0.style.setProperty('--k', G[g].c); field.appendChild(t0); bodies.push({ el: t0, g: g, title: true }); }
       (end ? chosen(g) : G[g].items).forEach(function (t) {
         var b = document.createElement('button');
         b.type = 'button'; b.className = 'body'; b.textContent = t;
         b.style.setProperty('--k', G[g].c);
-        b.style.animationDelay = (-Math.random() * 5) + 's';
-        b.onclick = function () {
-          if (end) return;
-          picked[g][t] = !picked[g][t]; place();
+        b.style.animationDelay = (-Math.random() * 4) + 's';
+        b.style.left = cells[0].to.x + 'px'; b.style.top = cells[0].to.y + 'px';
+        b.onclick = function (e) {
+          if (end) { burst(e.clientX, e.clientY, G[g].c, 24, 4); return; }
+          picked[g][t] = !picked[g][t];
+          var r = b.getBoundingClientRect();
+          burst(r.left + r.width / 2, r.top + r.height / 2, G[g].c, picked[g][t] ? 40 : 14, 5);
+          jolt(picked[g][t] ? 9 : -5); place();
         };
         field.appendChild(b); bodies.push({ el: b, g: g, t: t });
       });
     });
-    var c = end ? '#2ceaa3' : G[at].c;
-    document.documentElement.style.setProperty('--c', c);
-    $('q').innerHTML = end ? 'This is your cell, <em>today</em>.' : G[at].q;
-    $('how').textContent = end ? (bodies.length ? 'It is only yours. Nothing here is saved or sent.' : 'It is empty. Go back and feed it.') : 'Tap one to take it into your cell. Tap again to let it go.';
-    $('back').disabled = at === 0;
-    $('next').textContent = end ? 'start again' : at === 2 ? 'see my cell' : 'next';
-    $('dots').innerHTML = [0, 1, 2, 3].map(function (i) { return '<i' + (i <= at ? ' class="on"' : '') + '></i>'; }).join('');
-    place();
+    var col = intro || end ? '#2ceaa3' : G[at].c;
+    document.documentElement.style.setProperty('--c', col);
+    $('q').innerHTML = intro ? '<em>Uniquely</em> you.' : end ? 'No one else grows this <em>cell</em>.' : G[at].q;
+    $('how').textContent = intro ? 'There is one of you. Wake your cell.' : end ? 'Your cell, today. Nothing here is saved or sent.' : 'Feed your cell. Tap again to take it back.';
+    $('back').hidden = intro;
+    $('next').textContent = intro ? 'wake my cell' : end ? 'start again' : at === 2 ? 'divide' : 'next';
+    $('dots').innerHTML = intro ? '' : [0, 1, 2, 3].map(function (i) { return '<i' + (i <= at ? ' class="on"' : '') + '></i>'; }).join('');
+    requestAnimationFrame(place);
   }
 
-  // spread n things in rows of `cols` between two heights
-  function rows(list, cols, x0, x1, y0, y1, put) {
-    var n = list.length, r = Math.ceil(n / cols);
+  function rows(list, cols, x0, x1, y0, y1) {
+    var n = list.length, r = Math.ceil(n / cols), wmax = Math.min(140, (x1 - x0) / cols - 8);
     list.forEach(function (b, i) {
       var row = Math.floor(i / cols), inRow = row === r - 1 ? n - row * cols : cols, col = i - row * cols;
-      put(b, x0 + (x1 - x0) * (col + 1) / (inRow + 1), y0 + (y1 - y0) * (row + 0.5) / r);
+      b.el.style.left = (x0 + (x1 - x0) * (col + 1) / (inRow + 1)) + 'px';
+      b.el.style.top = (y0 + (y1 - y0) * (row + 0.5) / r) + 'px';
+      b.el.style.maxWidth = Math.max(92, wmax) + 'px';
     });
   }
-  function move(b, x, y) { b.el.style.left = x + 'px'; b.el.style.top = y + 'px'; b.el.style.maxWidth = Math.min(132, innerWidth / 3 - 8) + 'px'; }
+  function aim(i, px, py, rx, ry, a, c) { var k = cells[i]; k.to = { x: px, y: py, rx: rx, ry: ry, a: a }; k.c = c; }
 
   function place() {
-    var W = innerWidth, H = innerHeight, top = document.querySelector('header').offsetHeight, bot = H - 64;
-    var wide = W > H, end = at === 3;
-    var inside = bodies.filter(function (b) { return end || picked[b.g][b.t]; });
-    var outside = bodies.filter(function (b) { return !end && !picked[b.g][b.t]; });
-    var my = (top + bot) / 2, grow = Math.min(1, inside.length / 9);
-    if (end) {
-      want = { x: W / 2, y: my, rx: Math.min(W * 0.48, 460), ry: (bot - top) / 2 - 4 };
-      var cols = wide ? 4 : 3, span = Math.min(want.rx * 1.85, W), h = Math.min(Math.ceil(inside.length / cols) * 52, want.ry * 1.6);
-      rows(inside, cols, W / 2 - span / 2, W / 2 + span / 2, my - h / 2, my + h / 2, move);
-    } else if (wide) {
-      want = { x: W / 2, y: my, rx: Math.min(W * 0.22, 190 + 70 * grow), ry: Math.min((bot - top) / 2 - 4, 140 + 90 * grow) };
-      var half = Math.ceil(outside.length / 2), side = W / 2 - want.rx - 10;
-      rows(outside.slice(0, half), side > 270 ? 2 : 1, 0, side, top, bot, move);
-      rows(outside.slice(half), side > 270 ? 2 : 1, W - side, W, top, bot, move);
-      rows(inside, 2, W / 2 - want.rx, W / 2 + want.rx, my - inside.length * 12, my + inside.length * 12, move);
-    } else {
-      var band = Math.min(150, (bot - top) * 0.24), half2 = Math.ceil(outside.length / 2);
-      want = { x: W / 2, y: my, rx: W * (0.38 + 0.09 * grow), ry: (bot - top) / 2 - band - 2 };
-      rows(outside.slice(0, half2), 3, 0, W, top, top + band, move);
-      rows(outside.slice(half2), 3, 0, W, bot - band, bot, move);
-      var tall = Math.min(Math.ceil(inside.length / 2) * 50, want.ry * 1.7);
-      rows(inside, 2, W / 2 - want.rx, W / 2 + want.rx, my - tall / 2, my + tall / 2, move);
+    var top = document.querySelector('header').offsetHeight + 4, bot = H - 64, my = (top + bot) / 2, wide = W > H;
+    if (at < 0) { var r0 = Math.min(W, H) * 0.24; [0, 1, 2].forEach(function (i) { aim(i, W / 2, my, r0, r0, i ? 0 : 1, '#2ceaa3'); }); return; }
+    if (at === 3) {
+      [0, 1, 2].forEach(function (g) {
+        var cw = wide ? W / 3 : W, ch = wide ? bot - top : (bot - top) / 3;
+        var cx = wide ? cw * (g + 0.5) : W / 2, cy = wide ? my : top + ch * (g + 0.5);
+        var rx = wide ? cw * 0.49 : Math.min(W * 0.47, 250), ry = wide ? Math.min(ch * 0.48, 270) : ch * 0.49;
+        aim(g, cx, cy, rx, ry, 1, G[g].c);
+        var mine = bodies.filter(function (b) { return b.g === g; }), title = mine.shift(), cols = wide ? (rx > 150 ? 2 : 1) : 3;
+        var h = Math.min(Math.ceil(mine.length / cols) * 46, ry * 1.5);
+        title.el.style.left = cx + 'px'; title.el.style.top = (cy - h / 2 - 16) + 'px';
+        rows(mine, cols, cx - rx * 0.9, cx + rx * 0.9, cy - h / 2, cy + h / 2);
+        mine.forEach(function (b) { b.el.classList.add('in'); });
+      });
+      return;
     }
+    var inside = bodies.filter(function (b) { return picked[b.g][b.t]; }), outside = bodies.filter(function (b) { return !picked[b.g][b.t]; });
+    var grow = Math.min(1, inside.length / 9), half = Math.ceil(outside.length / 2), rx, ry;
+    if (wide) {
+      rx = Math.min(W * 0.22, 175 + 90 * grow); ry = Math.min((bot - top) / 2 - 8, 125 + 130 * grow);
+      var side = W / 2 - rx - 14;
+      rows(outside.slice(0, half), side > 280 ? 2 : 1, 0, side, top, bot);
+      rows(outside.slice(half), side > 280 ? 2 : 1, W - side, W, top, bot);
+      var tall = Math.min(Math.ceil(inside.length / 2) * 48, ry * 1.6);
+      rows(inside, 2, W / 2 - rx, W / 2 + rx, my - tall / 2, my + tall / 2);
+    } else {
+      var band = Math.min(150, (bot - top) * 0.24);
+      rx = W * (0.33 + 0.13 * grow); ry = ((bot - top) / 2 - band) * (0.8 + 0.18 * grow);
+      rows(outside.slice(0, half), 3, 0, W, top, top + band);
+      rows(outside.slice(half), 3, 0, W, bot - band, bot);
+      var t2 = Math.min(Math.ceil(inside.length / 2) * 48, ry * 1.7);
+      rows(inside, 2, W / 2 - rx, W / 2 + rx, my - t2 / 2, my + t2 / 2);
+    }
+    [0, 1, 2].forEach(function (i) { aim(i, W / 2, my, rx, ry, i ? 0 : 1, G[at].c); });
     inside.forEach(function (b) { b.el.classList.add('in'); b.el.setAttribute('aria-pressed', 'true'); });
     outside.forEach(function (b) { b.el.classList.remove('in'); b.el.setAttribute('aria-pressed', 'false'); });
-    if (still) { cell = want; paint(0); }
   }
 
-  // the membrane: a ring of points that never quite holds still
-  function ring(t, k, wob) {
-    var p = [], n = 14, i;
+  function membrane(c, t, k, wob) {
+    var p = [], n = 22, i;
     for (i = 0; i < n; i++) {
       var a = i / n * Math.PI * 2, w = 1 + wob * Math.sin(a * 3 + t) + wob * 0.6 * Math.sin(a * 5 - t * 1.4);
-      p.push([cell.x + Math.cos(a) * cell.rx * k * w, cell.y + Math.sin(a) * cell.ry * k * w]);
+      p.push([c.x + Math.cos(a) * c.rx * k * w, c.y + Math.sin(a) * c.ry * k * w]);
     }
-    var d = 'M' + (p[0][0] + p[n - 1][0]) / 2 + ',' + (p[0][1] + p[n - 1][1]) / 2;
-    for (i = 0; i < n; i++) { var q = p[(i + 1) % n]; d += ' Q' + p[i][0] + ',' + p[i][1] + ' ' + (p[i][0] + q[0]) / 2 + ',' + (p[i][1] + q[1]) / 2; }
-    return d + 'Z';
+    x.beginPath(); x.moveTo((p[0][0] + p[n - 1][0]) / 2, (p[0][1] + p[n - 1][1]) / 2);
+    for (i = 0; i < n; i++) { var q = p[(i + 1) % n]; x.quadraticCurveTo(p[i][0], p[i][1], (p[i][0] + q[0]) / 2, (p[i][1] + q[1]) / 2); }
+    x.closePath();
   }
-  function paint(t) {
-    $('membrane').setAttribute('d', ring(t, 1, 0.025));
-    $('inner').setAttribute('d', ring(-t * 0.7, 0.9, 0.02));
-  }
-  function tick(ms) {
-    ['x', 'y', 'rx', 'ry'].forEach(function (k) { cell[k] += (want[k] - cell[k]) * 0.07; });
-    paint(ms / 900);
-    requestAnimationFrame(tick);
-  }
-  function slide() {
-    var h = '', x, y;
-    for (x = 0; x < innerWidth; x += 48) h += '<line class="grid" x1="' + x + '" y1="0" x2="' + x + '" y2="' + innerHeight + '"/>';
-    for (y = 0; y < innerHeight; y += 48) h += '<line class="grid" x1="0" y1="' + y + '" x2="' + innerWidth + '" y2="' + y + '"/>';
-    $('lines').innerHTML = h;
+  function drawCell(c, t, fed, idx) {
+    if (c.a < 0.02) return;
+    var i, beat = 1 + 0.025 * Math.sin(t * 2.4);
+    // halo
+    var g = x.createRadialGradient(c.x, c.y, 0, c.x, c.y, Math.max(c.rx, c.ry) * 1.45);
+    g.addColorStop(0, c.c + '40'); g.addColorStop(0.55, c.c + '18'); g.addColorStop(1, c.c + '00');
+    x.globalAlpha = c.a; x.fillStyle = g; x.fillRect(c.x - c.rx * 1.6, c.y - c.ry * 1.6, c.rx * 3.2, c.ry * 3.2);
+    // cilia
+    x.strokeStyle = c.c; x.lineWidth = 1.4; x.globalAlpha = c.a * 0.55; x.beginPath();
+    var hairs = Math.round((c.rx + c.ry) / 5);
+    for (i = 0; i < hairs; i++) {
+      var a = i / hairs * Math.PI * 2, s = Math.sin(t * 3 + i * 0.55) * 0.07, len = 10 + 5 * Math.sin(i * 1.7 + t);
+      var bx = c.x + Math.cos(a) * c.rx, by = c.y + Math.sin(a) * c.ry;
+      x.moveTo(bx, by);
+      x.quadraticCurveTo(c.x + Math.cos(a + s) * (c.rx + len * 0.6), c.y + Math.sin(a + s) * (c.ry + len * 0.6), c.x + Math.cos(a - s) * (c.rx + len), c.y + Math.sin(a - s) * (c.ry + len));
+    }
+    x.stroke();
+    // membrane: a soft wide stroke under a bright thin one
+    membrane(c, t, 1, 0.028); x.globalAlpha = c.a * 0.09; x.fillStyle = c.c; x.fill();
+    x.globalAlpha = c.a * 0.16; x.lineWidth = 14; x.stroke(); x.globalAlpha = c.a * 0.95; x.lineWidth = 2.4; x.stroke();
+    membrane(c, -t * 0.7, 0.92, 0.022); x.globalAlpha = c.a * 0.35; x.lineWidth = 1; x.stroke();
+    // streaming cytoplasm
+    for (i = 0; i < 46; i++) {
+      var o = i * 2.39996 + t * (0.08 + (i % 5) * 0.025) * (i % 2 ? 1 : -1), d = 0.18 + ((i * 37) % 70) / 100;
+      dot(c.x + Math.cos(o) * c.rx * d, c.y + Math.sin(o) * c.ry * d, 2.2 + (i % 4), c.c, c.a * 0.4);
+    }
+    // the nucleus beats
+    var nr = Math.min(c.rx, c.ry) * 0.26 * beat;
+    dot(c.x, c.y, nr * 2.1, c.c, c.a * (at === 3 ? 0.18 : fed ? 0.22 : 0.75));
+    x.globalAlpha = c.a * 0.5; x.lineWidth = 1.2; x.beginPath(); x.ellipse(c.x, c.y, nr, nr * 0.86, t * 0.25, 0, 7); x.stroke();
+    // one organelle for everything you fed it, each its own colour
+    var own = [];
+    [0, 1, 2].forEach(function (gi) { if (at !== 3 || gi === idx) chosen(gi).forEach(function () { own.push(G[gi].c); }); });
+    own.forEach(function (col, j) {
+      var o = j * 2.39996 + t * 0.22, d = 0.5 + (j % 4) * 0.11, px = c.x + Math.cos(o) * c.rx * d, py = c.y + Math.sin(o) * c.ry * d;
+      dot(px, py, 13, col, c.a * 0.9);
+      x.globalAlpha = c.a * 0.7; x.strokeStyle = col; x.lineWidth = 1; x.beginPath(); x.ellipse(px, py, 11, 5.5, o + t, 0, 7); x.stroke();
+    });
+    x.strokeStyle = c.c;
   }
 
-  $('next').onclick = function () { if (at === 3) { picked = [{}, {}, {}]; at = 0; } else at++; build(); };
-  $('back').onclick = function () { if (at) { at--; build(); } };
-  addEventListener('resize', function () { slide(); place(); });
-  cell = { x: innerWidth / 2, y: innerHeight / 2, rx: 20, ry: 20 };
-  slide(); build();
-  if (!still) requestAnimationFrame(tick);
+  function frame(ms) {
+    var t = ms / 1000;
+    cells.forEach(function (c) {
+      if (still) { c.x = c.to.x; c.y = c.to.y; c.rx = c.to.rx; c.ry = c.to.ry; c.a = c.to.a; return; }
+      ['x', 'y', 'rx', 'ry'].forEach(function (k) { c['v' + k] = (c['v' + k] + (c.to[k] - c[k]) * 0.018) * 0.87; c[k] += c['v' + k]; });
+      c.a += (c.to.a - c.a) * 0.07;
+    });
+    x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1;
+    var bg = x.createRadialGradient(W / 2, H * 0.55, 0, W / 2, H * 0.55, Math.max(W, H) * 0.75);
+    bg.addColorStop(0, '#0a2429'); bg.addColorStop(0.55, '#06141a'); bg.addColorStop(1, '#020608');
+    x.fillStyle = bg; x.fillRect(0, 0, W, H);
+    x.globalCompositeOperation = 'lighter';
+    var tint = cells[0].c;
+    motes.forEach(function (m) {
+      if (!still) { m.y -= m.z * 0.22; m.x += Math.sin(t * 0.4 + m.p) * 0.14 * m.z; if (m.y < -10) { m.y = H + 10; m.x = rnd(0, W); } }
+      dot(m.x, m.y, 1.5 + m.z * m.z * 7, m.p > 5 ? '#6fd6ff' : tint, 0.1 + 0.35 * m.z * (0.6 + 0.4 * Math.sin(t + m.p * 3)));
+    });
+    // when it has divided, threads still join the three
+    if (at === 3) {
+      x.strokeStyle = '#bff7e4'; x.lineWidth = 1.2;
+      for (var s = 0; s < 5; s++) {
+        x.globalAlpha = 0.14; x.beginPath(); x.moveTo(cells[0].x, cells[0].y);
+        var off = (s - 2) * 34 + Math.sin(t * 1.3 + s) * 10, across = W > H;
+        x.bezierCurveTo(cells[1].x - (across ? 60 : -off), cells[1].y + (across ? off : -60), cells[1].x + (across ? 60 : off), cells[1].y + (across ? -off : 60), cells[2].x, cells[2].y);
+        x.stroke();
+      }
+    }
+    cells.forEach(function (c, i) { drawCell(c, t + i * 2, at >= 0 && bodies.some(function (b) { return !b.title && picked[b.g][b.t]; }), i); });
+    for (var i = waves.length - 1; i >= 0; i--) {
+      var w = waves[i]; w.r += 7; w.life -= 0.024;
+      if (w.life <= 0) { waves.splice(i, 1); continue; }
+      x.globalAlpha = w.life * 0.6; x.strokeStyle = w.c; x.lineWidth = 1 + w.life * 3; x.beginPath(); x.arc(w.x, w.y, w.r, 0, 7); x.stroke();
+    }
+    var nu = cells[0];
+    for (var j = sparks.length - 1; j >= 0; j--) {
+      var p = sparks[j];
+      p.vx = (p.vx + (nu.x - p.x) * 0.0009) * 0.965; p.vy = (p.vy + (nu.y - p.y) * 0.0009) * 0.965; p.x += p.vx; p.y += p.vy; p.life -= 0.013;
+      if (p.life <= 0) { sparks.splice(j, 1); continue; }
+      dot(p.x, p.y, p.s * (0.4 + p.life), p.c, p.life);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function go(to) {
+    at = to; build();
+    var c = at < 0 || at === 3 ? '#2ceaa3' : G[at].c;
+    requestAnimationFrame(function () { burst(W / 2, H / 2, c, at === 3 ? 160 : 60, at === 3 ? 13 : 8); jolt(at === 3 ? 16 : 10); });
+  }
+  $('next').onclick = function () { if (at === 3) { picked = [{}, {}, {}]; go(-1); } else go(at + 1); };
+  $('back').onclick = function () { go(at - 1); };
+  cv.onclick = function (e) { burst(e.clientX, e.clientY, cells[0].c, 20, 4); if (at < 0) go(0); };
+  addEventListener('resize', function () { size(); place(); });
+  size(); build();
+  cells.forEach(function (c) { c.x = W / 2; c.y = H / 2; });
+  requestAnimationFrame(frame);
 })();
 </script>
 </body>
