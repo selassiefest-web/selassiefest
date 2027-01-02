@@ -135,7 +135,7 @@
     box.append(wrap, say, row); show();
   }
   function flank(n, w, h) {
-    var out = [], rows = Math.ceil(n / 2), dx = Math.min(w / 2 - 66, 240);
+    var out = [], rows = Math.ceil(n / 2), dx = Math.min(w / 2 - (w < 480 ? 74 : 66), 240);
     for (var i = 0; i < n; i++) { var row = Math.floor(i / 2), bow = rows > 2 && (row === 0 || row === rows - 1) ? -12 : 0; out.push([w / 2 + (i % 2 ? 1 : -1) * (dx + bow), h * (row + .5) / rows]); }
     return out;
   }
