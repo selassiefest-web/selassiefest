@@ -116,7 +116,12 @@
     var s = e.target.closest('#story .sent'); if (s) tap(s);
     var p = e.target.closest('[data-pick]'), w = e.target.closest('[data-word]'), m = e.target.closest('[data-more]');
     if (p) { var x = p.dataset.pick.split('.'); keep(x[0] + '.' + cur[part + '.' + x[0]], +x[1]); showPicks(); }
-    if (w) { var y = w.dataset.word.split('.'); keep(y[0] + '.' + cur[part + '.' + y[0]], y[1]); showPicks(); }
+    if (w) {
+      var y = w.dataset.word.split('.'), n = cur[part + '.' + y[0]], c = clues[part][+y[0]];
+      keep(y[0] + '.' + n, y[1]);
+      if ([].concat(c.items[n].tap || []).indexOf(y[1]) > -1 && n < c.items.length - 1) cur[part + '.' + y[0]] = n + 1;   // stay on the card: the next question comes up under what was found
+      showPicks();
+    }
     if (m) { cur[part + '.' + m.dataset.more]++; showPicks(); }
   });
   app.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.sent')) { e.preventDefault(); tap(e.target); } });
@@ -155,7 +160,7 @@
     C.forEach(function (c, i) {
       var card = app.querySelector('#story [data-clue="' + i + '"]'); if (!card) return;
       var at = cur[part + '.' + i];
-      if (at === undefined) { at = 0; while (at < c.items.length - 1 && P[i + '.' + at] !== undefined) at++; cur[part + '.' + i] = at; }
+      if (at === undefined) { at = 0; while (at < c.items.length - 1 && (c.items[at].tap ? [].concat(c.items[at].tap).indexOf(P[i + '.' + at]) > -1 : P[i + '.' + at] !== undefined)) at++; cur[part + '.' + i] = at; }
       var x = c.items[at], key = i + '.' + at, got = P[key];
       var right = got !== undefined && (x.tap ? [].concat(x.tap).indexOf(got) > -1 : got === x.a);
       var found = [].concat.apply([], c.items.map(function (y, j) { var w = [].concat(y.tap || []); return j <= at && w.indexOf(P[i + '.' + j]) > -1 ? w : []; }));
@@ -165,7 +170,11 @@
           return '<button type="button" class="word" data-word="' + i + '.' + esc(bare(w)) + '"' + (found.indexOf(bare(w)) > -1 ? ' aria-pressed="true"' : '') + '>' + esc(w) + '</button>';
         }).join(' ')) + '</p>';
       }).join('');
-      var ask = '<p>' + (c.items.length > 1 ? '<small>' + (at + 1) + ' of ' + c.items.length + '</small><br>' : '') + '<b>' + esc(x.q) + '</b></p>' +
+      // what has been found stays on the card, named
+      var shown = c.items.map(function (y, j) {
+        return y.tag && [].concat(y.tap || []).indexOf(P[i + '.' + j]) > -1 ? '<b>' + esc(y.tag) + ':</b> ' + esc(y.shows) : '';
+      }).filter(Boolean).join('<br>');
+      var ask = (shown ? '<p class="found">' + shown + '</p>' : '') + '<p>' + (c.items.length > 1 ? '<small>' + (at + 1) + ' of ' + c.items.length + '</small><br>' : '') + '<b>' + esc(x.q) + '</b></p>' +
         (x.tap ? '' : '<p class="tabs">' + x.c.map(function (o, k) {
           return '<button type="button" data-pick="' + i + '.' + k + '" aria-pressed="' + (got === k) + '">' + (got !== undefined && k === x.a ? '\u2714 ' : got === k ? '\u2718 ' : '') + esc(o) + '</button>';
         }).join(' ') + '</p>') +
