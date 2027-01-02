@@ -134,7 +134,7 @@
       else c.foot += block(x);
     });
     return cards.map(function (d) {
-      return '<div class="card ho" data-atom>' + d.top + (d.text && (sound[n] || voice) ? '<p><button type="button" data-listen>\u25b6 Listen</button> <small>' + (sound[n] ? 'AI-narrated voice.' : 'Computer voice.') + ' Tap a sentence to mark it.</small></p>' : '') +
+      return '<div class="card ho" data-atom>' + d.top + (d.text && (sound[n] || voice) ? '<p><button type="button" data-listen>\u25b6 Listen</button> <small>' + (sound[n] ? 'AI-narrated voice.' : 'Computer voice.') + (part === 1 ? ' Tap a sentence once for <b data-mark="1">Seen</b>, twice for <b data-mark="2">Felt or guessed</b>.' : ' Tap a sentence that <b data-mark="1">Matters</b>.') + '</small></p>' : '') +
         (d.box ? '<div class="diary">' + d.box + '</div>' : '') + (d.list ? '<ul class="diary">' + d.list + '</ul>' : '') + d.foot + '</div>';
     });
   }
@@ -147,8 +147,7 @@
     window.sfSupabase.bios102Rpc('bios102_reading', { p_doc: 'strange-fish', p_part: n, p_token: token || null, p_session: signed || null }).then(function (rows) {
       (rows || []).forEach(function (x) { if (x.k === 'audio') sound[n] = JSON.parse(x.b); });
       var shown = part; part = n; var out = layout((rows || []).filter(function (x) { return x.k !== 'audio'; })); part = shown;
-      var how = n === 1 ? 'Tap once for <b data-mark="1">Seen</b>, twice for <b data-mark="2">Felt or guessed</b>. A third tap clears it.' : 'Tap a sentence that <b data-mark="1">Matters</b>. Tap again to clear it.';
-      stories[n] = out.length ? '<div class="card" data-atom><p><b>Listen, then mark what matters.</b></p><p>' + how + '</p></div>' + out.join('') +
+      stories[n] = out.length ? out.join('') +
         '<div class="card" data-atom><h3>What you marked</h3><div id="mine"></div><p><b>Which one matters most, and why? Say it out loud.</b></p></div>' : '<p>The story is not loaded yet. Ask your instructor.</p>';
       var now = app.querySelector('#story');
       if (now && part === n) { now.innerHTML = stories[n]; paint(); }
@@ -220,7 +219,7 @@
       mode = b.dataset.mode; draw();
       // go to what was asked for: the story itself, or the first question
       setTimeout(function () {
-        var to = app.querySelector(mode === 'read' ? '#story .card' : 'form, #app > .note, #app > p:not(.tabs)');
+        var to = app.querySelector(mode === 'read' ? '#story [data-listen], #story .diary' : 'form, #app > .note, #app > p:not(.tabs)');
         if (to && window.Deck) { window.Deck.to(to); to.scrollIntoView({ block: 'start' }); window.scrollBy(0, -60); }
       }, 300);
     }; });
