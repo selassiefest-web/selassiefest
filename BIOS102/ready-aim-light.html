@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><script src="/BIOS102/gate.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1b4d3e">
+<title>Ready, Aim, Light! | BIOS102 Week 3</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,640&family=Source+Sans+3:wght@400;700&display=swap">
+<link rel="stylesheet" href="/BIOS102/course/course.css?v=f8db8e4c43">
+<style>
+.aim{width:100%;max-width:1200px;margin:0 auto;flex:1;display:flex;flex-direction:column;gap:6px;font-size:1.1rem}
+.aim header{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px}
+.aim h1{font-size:1.5rem}
+.aim .where{font-weight:700;color:var(--rust)}
+.aim .card{flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:12px 16px}
+.aim .card>*{width:100%;max-width:1000px;margin-inline:auto}
+.aim .cols{max-width:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px;align-items:center}
+.aim .cols>div{display:flex;flex-direction:column;gap:6px;min-width:0}
+.aim .man{border-left:6px solid var(--forest);background:#fff;border-radius:0 8px 8px 0;padding:10px 14px;display:flex;flex-direction:column;gap:6px;font-size:1.2rem;line-height:1.45}
+.aim .man cite{font-style:normal;font-size:1rem;color:#55605a}
+.aim .period{font-weight:700}
+.aim .write{display:flex;flex-direction:column;gap:3px;font-weight:700}
+.aim textarea{width:100%;font:inherit;font-weight:400;padding:8px 10px;border:2px solid #b9ad94;border-radius:8px;background:#fff;color:var(--ink);resize:vertical}
+.aim .mine{background:var(--rustsoft);border-radius:8px;padding:8px 12px;white-space:pre-wrap}
+.aim .mine span{display:block;font-weight:700}
+.aim .small{font-size:1rem;color:#55605a}
+.aim .q{font-weight:700;font-size:1.25rem}
+.aim .tk{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+.aim .tk input{width:24px;height:24px;flex:none;accent-color:var(--forest)}
+.aim .art{width:100%;height:auto;display:block}
+.aim .art.cannon{max-height:58vh}
+.aim .art.parts{max-height:62vh;border:1px solid var(--line);border-radius:14px}
+.aim .art.parts text{font:700 16px "Source Sans 3",sans-serif}
+.aim .art.dishes{max-height:30vh}
+.aim .art.dishes text{font:700 18px "Source Sans 3",sans-serif;fill:#17241f}
+.aim figure img{display:block;max-width:100%;max-height:60vh;margin:0 auto;border-radius:10px}
+.aim figcaption{font-size:1rem}
+.aim .landing{text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
+.aim .landing h1{font-size:2rem}
+.aim .landing .art{max-width:900px}
+.sway{animation:sway 4.2s ease-in-out infinite alternate}
+.sway.s2{animation-delay:-1.4s}.sway.s3{animation-delay:-2.8s}
+@keyframes sway{from{rotate:-5deg}to{rotate:4deg}}
+.aim .count{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.aim .dish{border:2px solid #cdc3ae;border-radius:10px;padding:6px;text-align:center}
+.aim .dish.d0{background:#fff4c9}.aim .dish.d1{background:#dde1e4}
+.aim .dish>div{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:4px}
+.aim .dish button{min-width:52px;min-height:52px;font-size:1.4rem}
+.aim input[type=number]{width:5.5em;min-width:0;font:inherit;font-weight:700;text-align:center;min-height:44px;border:2px solid #b9ad94;border-radius:8px;background:#fff}
+.aim .clock{display:flex;justify-content:flex-end;align-items:center;gap:10px}
+.aim .clock b{font-size:1.4rem;font-variant-numeric:tabular-nums}
+.aim .clock.over b{color:#a11}
+.aim .tblwrap{overflow-x:auto}
+.aim table{border-collapse:collapse;width:100%;background:#fff;font-size:1rem}
+.aim th,.aim td{border:1px solid #b9ad94;padding:5px 6px;vertical-align:middle}
+.aim td input[type=number]{width:100%}
+.aim .legend{display:flex;flex-wrap:wrap;gap:4px 18px;justify-content:center}
+.aim .legend i{display:inline-block;width:14px;height:14px;margin-right:6px;border-radius:3px}
+.aim .d0 i{background:#d99a14}.aim .d1 i{background:#4a5860}
+.aim .graph{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.aim .graph figure{display:flex;flex-direction:column;gap:4px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px}
+.aim .graph figcaption{order:2;text-align:center;font-size:1rem;line-height:1.25;min-height:3.8em}
+.aim .gbars{display:flex;justify-content:center;gap:12px;height:min(28vh,260px);border-bottom:2px solid var(--ink)}
+.aim .gbar{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;width:42%;max-width:60px}
+.aim .gbar span{font-weight:700}
+.aim .gbar i{display:block;width:100%;max-height:calc(100% - 1.6em);border-radius:5px 5px 0 0}
+.aim .judge{display:flex;flex-direction:column;gap:6px}
+.aim .keytext,.aim .note{background:var(--soft);border-radius:8px;padding:8px 12px}
+.aim .pager2{position:sticky;bottom:0;display:flex;justify-content:space-between;gap:8px;background:var(--bg);padding:4px 0}
+.aim .pager2 .btn{min-width:140px;display:inline-flex;align-items:center;justify-content:center}
+@media(max-width:700px){.aim{font-size:1rem}.aim .man{font-size:1.05rem}.aim .card{padding:10px;justify-content:flex-start}.aim.first .card{justify-content:center}.aim .graph{grid-template-columns:1fr 1fr}.aim .gbars{height:130px}.aim table{font-size:1rem}.aim th,.aim td{padding:3px}.aim .dish button{min-width:44px}.aim .dish input[type=number]{width:3.6em}}
+@media(prefers-reduced-motion:reduce){.sway{animation:none}}
+</style>
+</head>
+<body class="course">
+<nav class="nav" aria-label="Course weeks"></nav>
+<main id="app"></main>
+<script src="/BIOS102/course/weeks-base.js?v=2701011800"></script>
+<script src="/BIOS102/01_Classification_Cyanobacteria/content/week.js?v=820ad0f0ca"></script>
+<script src="/BIOS102/02_Protists/content/week.js?v=2ed7c1dc69"></script>
+<script src="/BIOS102/03_Fungi/content/week.js?v=ec84d8232f"></script>
+<script src="/BIOS102/04_Liverworts_Mosses/content/week.js?v=357f13232c"></script>
+<script src="/BIOS102/05_Seedless_Vascular/content/week.js?v=50b636c2fb"></script>
+<script src="/BIOS102/06_Seed_Plants/content/week.js?v=b147df9220"></script>
+<script src="/BIOS102/07_Sponges_Cnidarians/content/week.js?v=549612efeb"></script>
+<script src="/BIOS102/08_Worms/content/week.js?v=c1a5bde46f"></script>
+<script src="/BIOS102/09_Molluscs/content/week.js?v=1947b7b457"></script>
+<script src="/BIOS102/10_Arthropods/content/week.js?v=2f189a024d"></script>
+<script src="/BIOS102/11_Echinoderms_Chordates/content/week.js?v=06fe69ed42"></script>
+<script src="/BIOS102/course/steps.js?v=2702030200"></script>
+<script src="/BIOS102/course/nav.js?v=2702022600"></script>
+<script src="/BIOS102/course/photos.js?v=2702025000"></script>
+<script src="/BIOS102/03_Fungi/content/aim.js?v=8053868d53"></script>
+<script src="/BIOS102/course/try.js?v=0101p"></script>
+<script src="/BIOS102/course/keys.js?v=0101q"></script>
+<script src="/assets/js/supabase-client.js"></script>
+<script src="/BIOS102/course/aim.js?v=4"></script>
+</body>
+</html>

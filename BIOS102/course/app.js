@@ -608,7 +608,7 @@
     var more = {
       1: [['microscope/', 'Microscope'], ['safety-walkthrough.html', 'Lab safety walkthrough']],
       2: [['mock-quiz-2.html', 'Mock Quiz 2']],
-      3: [['mock-quiz-2.html', 'Mock Quiz 2'], ['pilobolus.html', 'Pilobolus data sheet']],
+      3: [['mock-quiz-2.html', 'Mock Quiz 2'], ['pilobolus.html', 'Pilobolus data sheet'], ['ready-aim-light.html', 'Ready, Aim, Light!']],
       4: [['mock-quiz-3.html', 'Mock Quiz 3'], ['morphemes-ex4.html', 'Word parts']],
       5: [['homosporous-heterosporous.html', 'Homosporous vs. heterosporous']],
       6: [['study-guide.html', 'Exam 1 study guide'], ['mock-exam.html', 'Exam 1 mock'], ['live.html', 'Live presentation'], ['exercise.html?exam=1', 'Exam 1 review table'], ['game.html?exam=1', 'Exam 1 practice quiz'], ['swipe.html?exam=1', 'Exam 1 photo swipe']],
