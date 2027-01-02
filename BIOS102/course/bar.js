@@ -55,7 +55,7 @@
         document.body.insertBefore(nav, document.body.firstChild);
         return load('/BIOS102/course/nav.js');
       }).then(function () {
-        if (WEEK) window.drawNav(WEEK, 'week'); else window.drawNav(0, 'tool');
+        if (WEEK) window.drawNav(WEEK, page === 'fish' ? 'pre' : 'week'); else window.drawNav(0, 'tool');
         if (mine !== undefined) window.STEPS = mine;
         tidyOld();
         new MutationObserver(tidyOld).observe(document.body, { childList: true, subtree: true });

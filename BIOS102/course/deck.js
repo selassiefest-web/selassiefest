@@ -23,6 +23,7 @@
     morphemes: { root: '.wrap', ctx: '.term-section-head' }, 'morphemes-ex4': { root: '.wrap', ctx: '.term-section-head' }, 'morphemes-ex7': { root: '.wrap', ctx: '.term-section-head' },
     pronounce: { root: '.wrap', ctx: '.term-section-head', keep: '.term-controls' },
     exercise: { root: '.wrap', atom: '#table-area' },
+    fish: { keep: 'p.tabs:has([data-part]),p.tabs:has([data-mode])', hide: '.toplinks', next: '.fishnext' },
     'site-map': { ctx: '.head', keep: '.hero' },
     'worm-lab-makeup': { ctx: '.meta' },
     'mock-exam-2': { root: '.wrap', ctx: '.keyline', keep: '#score' },
