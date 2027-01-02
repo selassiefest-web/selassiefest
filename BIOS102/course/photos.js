@@ -2,11 +2,10 @@
 window.PHOTOS = {
  "1": {
   "II B": {
-   "f": "01-ii-b-0.jpg",
-   "what": "Anabaena filaments with heterocysts, stained",
-   "by": "Berkshire Community College Bioscience Image Library",
-   "lic": "CC0",
-   "url": "https://commons.wikimedia.org/wiki/File:Heterocyst_in_Anaboena_(34993459942).jpg"
+   "f": "01-ii-b-student.jpg",
+   "what": "Anabaena filaments with heterocysts",
+   "by": "Photo by a past BIOS102 student",
+   "lic": "used in this course"
   },
   "II A": {
    "f": "b-01-ii-a-1.jpg",

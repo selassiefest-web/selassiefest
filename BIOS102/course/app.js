@@ -248,7 +248,7 @@
   function shots(p) { return p ? [p].concat(p.more || []) : []; }
   function figures(p, s) {
     return shots(p).map(function (x) {
-      return '<figure><img src="/BIOS102/course/img/' + x.f + '" alt="Reference picture: ' + esc(s.name) + '"><figcaption>' + esc(x.what) + ' · ' + esc(x.by) + ', ' + esc(x.lic) + ', <a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.src || 'Wikimedia Commons') + '</a></figcaption></figure>';
+      return '<figure><img src="/BIOS102/course/img/' + x.f + '" alt="Reference picture: ' + esc(s.name) + '"><figcaption>' + esc(x.what) + ' · ' + esc(x.by) + ', ' + esc(x.lic) + (x.url ? ', <a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.src || 'Wikimedia Commons') + '</a>' : '') + '</figcaption></figure>';
     }).join('');
   }
   // the pad beside its tools, as big as the screen allows (BIOS101); the picture comes up on a button (Stephen, Dec 29, 2026)
@@ -279,7 +279,7 @@
   // ---- the other Pre-Lab and Post-Lab steps (BIOS101's site map), built from this week's own data ----
   function seenStep(key) { var S = store(n); S.visit = S.visit || {}; if (!S.visit[key]) { S.visit[key] = 1; save(n); } }
   function photo(s) { return ((window.PHOTOS || {})[n] || {})[s.code]; }
-  function credit(p) { return '<small>' + esc(p.by) + ', ' + esc(p.lic) + ', <a href="' + esc(p.url) + '" target="_blank" rel="noopener">' + esc(p.src || 'Wikimedia Commons') + '</a></small>'; }
+  function credit(p) { return '<small>' + esc(p.by) + ', ' + esc(p.lic) + (p.url ? ', <a href="' + esc(p.url) + '" target="_blank" rel="noopener">' + esc(p.src || 'Wikimedia Commons') + '</a>' : '') + '</small>'; }
   function img(p, alt) { return '<img src="/BIOS102/course/img/' + p.f + '" alt="' + esc(alt) + '">'; }
   function mix(list) { var a = list.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   // one step screen: the bar with this step lit, a title, the content, and the way to the next step
