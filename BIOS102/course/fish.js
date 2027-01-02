@@ -86,6 +86,7 @@
       if (reading_on !== b) return;
       if (i >= list.length) return hush();
       list.forEach(function (s, k) { s.toggleAttribute('data-now-read', k === i); });
+      list[i].scrollIntoView({ block: 'center' });
       var u = new SpeechSynthesisUtterance(list[i].textContent); u.lang = 'en-US'; u.rate = 0.9;
       u.onend = function () { next(i + 1); }; voice.speak(u);
     })(0);
@@ -96,6 +97,26 @@
   });
   app.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.sent')) { e.preventDefault(); tap(e.target); } });
   document.addEventListener('click', function (e) { if (e.target.closest('#deck, [data-part], [data-mode]')) hush(); }, true);
+  // set like the printed handout: the heading, then each diary entry in its box, line for line. One box is one screen.
+  function layout(rows) {
+    var cards = [], c = null;
+    function fresh() { c = { top: '', box: '', list: '', foot: '', text: false }; cards.push(c); }
+    rows.forEach(function (x) {
+      if (!c || (x.k === 'date' && c.text) || (x.k === 'img' && c.text)) fresh();
+      if (x.k === 'title') c.top += '<h2 class="ho-title">' + esc(x.b) + '</h2>';
+      else if (x.k === 'by') c.top += '<p class="ho-by">' + esc(x.b) + '</p>';
+      else if (x.k === 'head') c.top += '<h3 class="ho-head">' + esc(x.b) + '</h3>';
+      else if (x.k === 'date') c.box += '<p class="ho-date">' + esc(x.b) + '</p>';
+      else if (x.k === 'p') { c.box += block(x); c.text = true; }
+      else if (x.k === 'li') { c.list += '<li>' + sentences(x.b) + '</li>'; c.text = true; }
+      else if (x.k === 'img') { if (c.box || c.list) c.foot += block(x); else c.top += block(x); }
+      else c.foot += block(x);
+    });
+    return cards.map(function (d) {
+      return '<div class="card ho" data-atom>' + d.top + (d.text && voice ? '<p><button type="button" data-listen>\u25b6 Listen</button> <small>Computer voice. Tap a sentence to mark it.</small></p>' : '') +
+        (d.box ? '<div class="diary">' + d.box + '</div>' : '') + (d.list ? '<ul class="diary">' + d.list + '</ul>' : '') + d.foot + '</div>';
+    });
+  }
   function story(n) {
     var el = app.querySelector('#story');
     if (!el) return;
@@ -103,13 +124,7 @@
     var token = window.Anon && window.Anon.token(), signed = session && session.sessionToken;
     if (!window.sfSupabase || (!token && !signed)) { el.innerHTML = locked(); return; }
     window.sfSupabase.bios102Rpc('bios102_reading', { p_doc: 'strange-fish', p_part: n, p_token: token || null, p_session: signed || null }).then(function (rows) {
-      // a date stays on the same screen as its entry
-      var out = [], held = '';
-      (rows || []).forEach(function (x, k) {
-        if (x.k === 'date') { held += '<h3>' + esc(x.b) + '</h3>'; return; }
-        var say = (x.k === 'p' || x.k === 'li') && voice ? '<p><button type="button" data-listen>\u25b6 Listen</button> <small>Computer voice. Tap a sentence to mark it.</small></p>' : '';
-        out.push('<div class="card" data-atom>' + held + say + block(x, k) + '</div>'); held = '';
-      });
+      var out = layout(rows || []);
       var how = n === 1 ? 'Tap once for <b data-mark="1">Seen</b>, twice for <b data-mark="2">Felt or guessed</b>. A third tap clears it.' : 'Tap a sentence that <b data-mark="1">Matters</b>. Tap again to clear it.';
       stories[n] = out.length ? '<div class="card" data-atom><p><b>Listen, then mark what matters.</b></p><p>' + how + '</p></div>' + out.join('') +
         '<div class="card" data-atom><h3>What you marked</h3><div id="mine"></div><p><b>Which one matters most, and why? Say it out loud.</b></p></div>' : '<p>The story is not loaded yet. Ask your instructor.</p>';
