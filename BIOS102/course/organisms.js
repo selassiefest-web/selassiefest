@@ -52,12 +52,22 @@ window.ORGANISMS = {
     "Makes its own food, or takes it in?"
    ],
    [
+    "Reproduces by",
+    [
+     "Asexually or sexually",
+     "Daughter colonies inside",
+     "Asexually, into merozoites",
+     "Only sexually"
+    ],
+    "How does it make more of itself?"
+   ],
+   [
     "Know it by",
     [
      "Cell wall, lives alone",
      "Spines on the end cells",
      "Clear envelope around the colony",
-     "Daughter colonies inside",
+     "Big mother colony",
      "Zigzag ribbon chloroplast",
      "Snake shape between red blood cells",
      "Ring inside a red blood cell",
@@ -75,6 +85,7 @@ window.ORGANISMS = {
      1,
      1,
      1,
+     1,
      1
     ]
    ],
@@ -86,6 +97,7 @@ window.ORGANISMS = {
      1,
      1,
      1,
+     0,
      1
     ]
    ],
@@ -97,12 +109,14 @@ window.ORGANISMS = {
      1,
      0,
      1,
+     0,
      1
     ]
    ],
    [
     "Volvox",
     [
+     1,
      1,
      1,
      1,
@@ -119,6 +133,7 @@ window.ORGANISMS = {
      1,
      0,
      1,
+     0,
      1
     ]
    ],
@@ -130,6 +145,7 @@ window.ORGANISMS = {
      1,
      1,
      1,
+     0,
      1
     ]
    ],
@@ -140,6 +156,7 @@ window.ORGANISMS = {
      1,
      1,
      0,
+     1,
      1,
      1
     ]
@@ -152,10 +169,11 @@ window.ORGANISMS = {
      1,
      1,
      1,
+     1,
      1
     ]
    ]
   ],
-  "key": '~251661037e'
+  "key": '~1e80ae2bba'
  }
 };
