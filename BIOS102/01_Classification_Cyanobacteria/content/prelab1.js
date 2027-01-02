@@ -108,9 +108,12 @@ window.PRELAB1 = (function () {
       I("What does your manual call the evolutionary history that a tree like Darwin's shows?", ["Fragmentation","Nomenclature","Phylogeny","Taxonomy"], 243, 217),
       I("What is the goal of the tree of life?", ["To be a library of all life that has ever lived", "To describe how natural selection works", "To explain how all species are related to each other", "To summarize the fossil record"], 262, 249),
       I("Structures two species share because they came from a common ancestor are called what?", ["Analogous structures","Heterocysts","Homologous structures","Vestigial colonies"], 262, 244)] },
-    { id: 'f', label: 'A fossil talks', yt: 'JnIdWdIKmVE', file: '/BIOS102/course/video/fossil.mp4', key: '~26a757f210', items: [
+    { id: 'f', label: 'A fossil talks', yt: 'JnIdWdIKmVE', file: '/BIOS102/course/video/fossil.mp4', key: '~6d5b6deb1e', items: [
+      I("You identify a fossil fish from its tail and jaw bones. Naming and classifying organisms like this is called what?", ["Binary fission","Nitrogen fixation","Phylogeny","Taxonomy"], 38, 12),
       I("A paleontologist studies:", ["Dead animals", "Fossils", "Living fishes", "Pollen"], 57, 45),
+      I("A human and a hominin fossil are placed close together because of shared body structures. Those structures are called what?", ["Analogous structures","Heterocysts","Homologous structures","Isotopes"], 95, 66),
       I("How might a scientist learn about an animal’s behavior from its fossil?", ["By examining other fossils or artifacts found with it", "By examining the size of its braincase", "By sequencing its DNA", "By studying the rock strata"], 186, 148),
+      I("Comparing Neanderthal DNA with ours is an example of which method in your manual?", ["Binomial nomenclature","Comparing only body shape","Gram staining","Molecular systematics"], 208, 181),
       I("Isotopes are:", ["Different forms of the same element", "Different molecules of the same atoms", "Made entirely of neutrons", "Molecules of two of the same atom"], 266, 236),
       I("Different bones of one animal have different 18O/16O ratios. It was an ectotherm because:", ["The bones were made or remodeled at different temperatures", "The bones were only made at different times", "There is more 18O than 16O", "There is very little of either isotope"], 303, 256),
       I("What is an endotherm?", ["A tissue layer lining organs", "An animal that produces its heat internally", "An animal with three tissue layers", "The imprint of a long-dead animal"], 314, 297)] },
