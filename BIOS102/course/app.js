@@ -560,7 +560,7 @@
     var chosen = '<p><b data-chosen></b></p>';
     screen('post', 'postTeach', 'Teach me something', '<div class="tiles">' +
       tile('Pick one idea', buttons(ideas.map(function (x) { return x.t; }), T.idea, 'idea')) +
-      tile('Teach me something', chosen + '<p>Close everything. Explain it in your own words, as if I have never heard of it.</p>' + write('first', 'Your explanation')) +
+      tile('Teach me something', chosen + '<p data-ask></p>' + write('first', 'Your explanation')) +
       tile('How do you see it?', chosen + '<p>Could you teach it right now?</p>' + buttons(['Not yet', 'With my notes', 'Without anything'], T.sure, 'how')) +
       tile('Check yourself', chosen + '<p><a class="btn" data-check href="#">Open the course material</a></p><p>What did you leave out or get wrong?</p>' + write('gap', 'What you left out or got wrong')) +
       tile('Teach it again', chosen + '<p><small>Your first try:</small></p><p data-first style="white-space:pre-wrap"></p>' + write('again', 'Your second explanation') +
@@ -569,6 +569,7 @@
     function show() {
       var x = picked();
       all('[data-chosen]', function (c) { c.textContent = x ? x.t : 'Pick an idea first.'; });
+      all('[data-ask]', function (c) { c.textContent = 'Close everything. ' + ((x && x.ask) || 'Explain it in your own words, as if I have never heard of it.'); });
       all('[data-check]', function (c) { c.hidden = !x; if (x) c.setAttribute('href', x.href); });
       all('[data-first]', function (c) { c.textContent = T.first || 'Nothing written yet.'; });
       all('[data-idea]', function (b) { b.setAttribute('aria-pressed', T.idea === +b.dataset.idea); });

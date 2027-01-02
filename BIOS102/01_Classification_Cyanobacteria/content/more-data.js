@@ -20,10 +20,9 @@ window.SHEETS = Object.assign(window.SHEETS || {}, {
 /* Teach me something: ideas a student can choose to explain, each with where to check it. Course materials only. */
 window.TEACH = Object.assign(window.TEACH || {}, {
  1: [
-  { t: 'Why names and groups follow shared ancestry', href: '/BIOS102/lab.html?w=1&s=post&at=idea' },
   { t: 'Independent and dependent variables in the Pilobolus experiment', href: '/BIOS102/lab.html?w=1&s=pre&at=method' },
   { t: 'The chain of cells and the heterocyst in Anabaena', href: '/BIOS102/lab.html?w=1&s=in&at=II%20B' },
-  { t: 'How a strange fish went from observation to hypothesis to test', href: '/BIOS102/fish.html' },
-  { t: 'Why there was a gap in the coelacanth\u2019s fossil record', href: '/BIOS102/fish.html' }
+  { t: 'Prokaryote versus eukaryote', href: '/BIOS102/lab.html?w=1&s=pre&at=lesson' },
+  { t: 'My own mnemonic for phylogeny', ask: 'Make up your own mnemonic for the order of the taxa, from most inclusive to least inclusive. Then teach it to me.', href: '/BIOS102/lab.html?w=1&s=post&at=idea' }
  ]
 });
