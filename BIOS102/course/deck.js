@@ -11,7 +11,7 @@
   if (window.Deck) return;
   var MAX = 45, ITEMS = 3;
   var SEP = '.tile,.ask1,.card,.one,article,section,.rm-card,.box,.q,.mq-q,.fn,.qcard,.morph-card,.term-card,.organism-card,.gallery figure,.shots figure';
-  var ATOM = 'form,dialog,figure,svg,canvas,video,iframe,fieldset,.one,.q,.mq-q,.fn,.qcard,.morph-card,.term-card,.organism-card,[data-atom]';
+  var ATOM = 'form,dialog,figure,svg,canvas,video,iframe,fieldset,.ask1,.one,.q,.mq-q,.fn,.qcard,.morph-card,.term-card,.organism-card,[data-atom]';
   // what differs from page to page
   var PAGES = {
     lab: { root: '#app', keep: '.top,.tally,.about', ctx: '.allwords', atom: '.sc,.more,#vq,#words .card,.onlylab,.must,.flow,.card:has(#ans)', own: '.more', next: '.top>a.btn', start: '.sc li.next', off: function (q) { var s = q.get('s'); return s === 'in' || (s !== 'pre' && s !== 'post'); } },   // the week page is one whole screen, as in BIOS101 (Stephen, Jan 1, 2027)

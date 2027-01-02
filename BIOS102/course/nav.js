@@ -176,7 +176,9 @@
     var bar = nav.querySelector('.bar1');
     nav.classList.remove('menuonly');
     if (bar.scrollWidth > bar.clientWidth + 1) nav.classList.add('snug');
-    if (bar.scrollWidth > bar.clientWidth + 1) nav.classList.add('menuonly');
+    var cur = nav.querySelector('.pager .cur');
+    var crushed = nav.classList.contains('pg') && cur && cur.clientWidth && cur.clientWidth < 110;   // no room left for the step's name
+    if (crushed || bar.scrollWidth > bar.clientWidth + 1) nav.classList.add('menuonly');
   }
   window.addEventListener('resize', fit);
   if (document.fonts) document.fonts.ready.then(fit);
