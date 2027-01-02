@@ -108,6 +108,61 @@
       ['Supported', 'Not supported', 'Cannot tell yet'].map(function (t) { return '<button type="button" data-pick="' + id + '" data-val="' + t + '" aria-pressed="' + (val(id) === t) + '">' + t + '</button>'; }).join(' ') + '</p></div>';
   }
 
+  // ---- to Canvas, and a backup. Only the student's own words and numbers; the files are made on this device ----
+  var OUT = { hypothesis: 'Pilobolus hypothesis and predictions', writeup: 'Pilobolus Lab Write-Up' };
+  function blocks(kind) {
+    var out = [{ bold: OUT[kind] }];
+    function say(head, pairs) {
+      out.push('', { bold: head });
+      pairs.forEach(function (p) { out.push((p[0] ? p[0] + ': ' : '') + (String(val(p[1])).trim() || '(not written yet)')); });
+    }
+    say('Question', [['', 'question']]);
+    say('Hypothesis', [['If', 'h.if'], ['then', 'h.then'], ['because', 'h.because']]);
+    say('Predictions', [[M.dishes[0] + ' (control)', 'pred.0'], [M.dishes[1], 'pred.1']]);
+    if (kind === 'hypothesis') return out;
+    say('Design', [['What changes', 'd.change'], ['What is measured', 'd.measure'], ['What stays the same', 'd.same']]);
+    out.push('', { bold: 'Results (my group)' }, { table: [['Light conditions'].concat(M.columns)].concat(M.dishes.map(function (d, i) { return [d].concat(COL.map(function (c) { return String(val('n.' + i + '.' + c)); })); })) });
+    say('Other observations', [[M.dishes[0], 'o.0'], [M.dishes[1], 'o.1']]);
+    say('Biggest difference', [['', 'r.see']]);
+    say('Was each prediction supported?', [[M.dishes[0], 'sup.0'], [M.dishes[1], 'sup.1'], ['The numbers that decided it', 'e.why']]);
+    say('Biological reasons for the results', [['', 'w.bio']]);
+    say('What I would change next time', [['', 'e.change']]);
+    say('Reference', [['', 'w.ref']]);
+    return out;
+  }
+  function plain(list) { return list.map(function (b) { return typeof b === 'string' ? b : b.table ? b.table.map(function (r) { return r.join('\t'); }).join('\n') : b.bold.toUpperCase(); }).join('\n'); }
+  function canvas(kind) {
+    return two('<label class="write"><span>Your text</span><textarea readonly rows="12" data-export="' + kind + '">' + esc(plain(blocks(kind))) + '</textarea></label>',
+      '<p><b>Paste it:</b> copy, open the assignment in Canvas, and paste each answer into its box.</p><p><button type="button" class="go" data-copy>Copy all of it</button></p>' +
+      '<p><b>Or upload it:</b> if the assignment takes a file, download it and attach it in Canvas.</p><p><button type="button" class="go" data-docx>Download Word file</button> <button type="button" data-txt>Download plain text</button></p>' +
+      '<p><b>Back up:</b> keep this file. It puts your work back on any device.</p><p><button type="button" data-backup>Save a backup</button> <label class="btn">Restore a backup<input type="file" accept=".json,application/json" data-restore hidden></label></p>' +
+      '<p data-told role="status"></p><p class="small">After you submit, open your submission in Canvas and check that it all arrived.</p>');
+  }
+  function told(t) { var el = app.querySelector('[data-told]'); if (el) el.textContent = t; }
+  app.addEventListener('click', function (e) {
+    var area = app.querySelector('[data-export]');
+    if (!area) return;
+    var kind = area.dataset.export, name = 'bios102-pilobolus-' + kind;
+    if (e.target.closest('[data-copy]')) window.PageFile.copy(area, function (ok) { told(ok ? 'Copied. Paste it into Canvas.' : 'Could not copy. Select the text and copy it yourself.'); });
+    else if (e.target.closest('[data-docx]')) { window.PageFile.give(window.PageFile.docx(blocks(kind)), name + '.docx'); told('Word file saved to your Downloads folder.'); }
+    else if (e.target.closest('[data-txt]')) { window.PageFile.text(plain(blocks(kind)), name + '.txt'); told('Text file saved to your Downloads folder.'); }
+    else if (e.target.closest('[data-backup]')) { window.PageFile.text(JSON.stringify({ bios102aim: 1, v: S.v }), 'bios102-pilobolus-backup.json', 'application/json'); told('Backup saved to your Downloads folder.'); }
+  });
+  app.addEventListener('change', function (e) {
+    var box = e.target.closest('[data-restore]'), file = box && box.files[0];
+    if (!file) return;
+    file.text().then(function (t) {
+      var got = JSON.parse(t), n = 0;
+      if (!got || got.bios102aim !== 1 || !got.v) throw new Error('not a backup');
+      Object.keys(got.v).forEach(function (k) {
+        var x = got.v[k];
+        // an empty box in the backup never wipes something written here
+        if ((typeof x === 'string' || typeof x === 'number') && x !== '') { S.v[k] = x; n++; }
+      });
+      save(); draw(); told('Restored ' + n + (n === 1 ? ' answer.' : ' answers.'));
+    }).catch(function () { told('That is not a backup from this page.'); });
+  });
+
   // ---- the questions: Week 3's own cards; the key opens only after a real try ----
   var W = window.WEEKS.filter(function (w) { return w.n === 3; })[0];
   var ASK = ['What variable do you test', 'In which direction do you predict', 'Why would Pilobolus', 'How do you set up', 'How do you measure growth', 'Describe how Pilobolus']
@@ -131,6 +186,7 @@
       return quoteMine('question', 'Your question') + write('h.if', 'If … (your possible explanation is right)', 2) + write('h.then', 'then … (what you should see)', 2) + write('h.because', 'because …', 2);
     }],
     ['predict', 1, 'Predict each dish', function () { return '<p>Say what you expect to count in each one.</p>' + two(write('pred.0', 'My prediction: ' + M.dishes[0] + ' (control)', 6), write('pred.1', 'My prediction: ' + M.dishes[1] + ' (foil)', 6)); }],
+    ['send', 1, 'Take your predictions to Canvas', function () { return canvas('hypothesis'); }],
     ['variable', 2, 'What is being tested', function () { return para(M.intro) + para(M.variable); }],
     ['design', 2, 'Your design', function () { return write('d.change', 'What changes between the dishes?', 2) + write('d.measure', 'What will you measure?', 3) + write('d.same', 'What stays the same?', 3); }],
     ['group', 2, 'Materials: your group', function () { return man(M.groupHead.p, '<p><b>' + M.groupHead.t + '</b></p>' + M.group.map(function (x, i) { return tick('g.' + i, rich(x)); }).join('')); }],
@@ -161,7 +217,9 @@
     ['graph', 4, 'Your graph', function () { return graph() + write('r.see', 'What is the biggest difference between the dishes?', 2); }],
     ['supported', 5, 'Was it supported?', function () { return '<p>Your hypothesis: ' + (val('h.if') ? 'If ' + esc(val('h.if')) + ', then ' + esc(val('h.then')) + ', because ' + esc(val('h.because')) : '<a href="?at=hypothesis">write it first</a>') + '</p>' + supported(0) + supported(1); }],
     ['change', 5, 'Evidence and next time', function () { return write('e.why', 'Which numbers made you decide?', 4) + write('e.change', 'What would you change next time, and why?', 4); }],
-    ['writeup', 5, 'The write-up', function () { var w = M.writeup; return man(w.p, '<p><b>' + rich(w.head) + '</b></p><p><b>' + w.due.join('<br>') + '</b></p><p>' + rich(w.t) + '</p>'); }]
+    ['reasons', 5, 'Reasons and sources', function () { return '<p>Your write-up notes ask for a biological reason for each result, with a source.</p>' + write('w.bio', 'Biological reasons for each result', 6) + write('w.ref', 'Reference', 3); }],
+    ['writeup', 5, 'The write-up', function () { var w = M.writeup; return man(w.p, '<p><b>' + rich(w.head) + '</b></p><p><b>' + w.due.join('<br>') + '</b></p><p>' + rich(w.t) + '</p>'); }],
+    ['canvas', 5, 'Take your write-up to Canvas', function () { return canvas('writeup'); }]
   );
   ASK.forEach(function (q, i) {
     P.push(['q' + (i + 1), 6, 'Question ' + (i + 1) + ' of ' + ASK.length, function () {
@@ -174,7 +232,8 @@
   function draw() {
     var x = P[at], id = x[0], stage = x[1];
     S.seen[id] = 1; if (at) S.at = id; save();
-    window.drawNav(3, 'in', STAGE.map(function (name, k) {
+    // the dishes are set up in the Week 1 lab, and counted in the Week 3 lab
+    window.drawNav(stage < 0 ? 3 : stage < 3 || /^set/.test(id) ? 1 : 3, 'in', STAGE.map(function (name, k) {
       var mine = P.filter(function (p) { return p[1] === k; });
       return { label: name, href: '?at=' + mine[0][0], done: mine.every(function (p) { return S.seen[p[0]]; }) };
     }), stage);

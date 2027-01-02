@@ -8,6 +8,15 @@
   <link href="https://fonts.googleapis.com/css2?family=Jost:wght@200;300;400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/BIOS102/css/style.css" />
   <style>
+    body.full .wrap { max-width: none; }
+    body.full .steps, body.full .lede { display: none; }
+    body.full table.pilo-table th, body.full table.pilo-table td { padding: 2px 8px; }
+    body.full .section-head { margin-top: 8px; }
+    body.full #topbar, body.full .wrap > p:first-child, body.full h1, body.full #group-picker ~ footer, body.full .site-foot { display: none; }
+    body.full .wrap { padding-top: 4px; padding-bottom: 4px; }
+    body.full .wrap h2 { font-size: 1.15rem; margin: 2px 0; }
+    body.full .group-picker { margin: 0 0 4px; }
+    body.full table.pilo-table .n { display: inline; margin-left: 6px; }
     .group-picker { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 22px; }
     .group-picker button {
       font-family: inherit;
@@ -121,6 +130,9 @@
         <span class="live-note" id="live-note">Loading&hellip;</span>
         <button class="btn btn-ghost" id="refresh-btn" type="button">Refresh</button>
         <button class="btn btn-ghost" id="copy-btn" type="button">Copy table</button>
+        <button class="btn btn-ghost" id="word-btn" type="button">Download Word file</button>
+        <button class="btn btn-ghost" id="csv-btn" type="button">Download for Excel</button>
+        <a class="btn btn-ghost" id="full-link" href="?full">Whole sheet on one screen</a>
       </div>
     </div>
     <p class="lede" style="margin:8px 0 14px;">Averages use only the groups that have entered that value, and <em>n</em> is how many groups that is. Table 2 refreshes on its own every 30 seconds. &ldquo;Copy table&rdquo; copies it in a format you can paste into a spreadsheet or Word for your lab write-up.</p>
@@ -134,6 +146,7 @@
   <script src="/assets/js/supabase-client.js"></script>
   <script src="/BIOS102/js/app.js"></script>
   <script src="/BIOS102/course/anon.js"></script>
+  <script src="/BIOS102/course/files.js?v=1"></script>
   <script>
     (function () {
       // signed out: the page works, and everything stays on this device
@@ -142,7 +155,8 @@
       if (session) BIOS.mountTopbar(session);
       const LOCAL_ROWS = 'bios102_pilobolus_local';   // signed out without a class code: this device only
       const localRows = () => { try { return JSON.parse(localStorage.getItem(LOCAL_ROWS) || '[]'); } catch (e) { return []; } };
-      const coded = () => !session && !!Anon.token();
+      const coded = () => !!Anon.token();
+      let pooled = false;     // true once the class table has loaded: the class pool, by class code or instructor sign-in
 
       const esc = BIOS.escapeHtml;
       const GROUPS = [1, 2, 3, 4, 5, 6];
@@ -271,25 +285,15 @@
         try {
           for (const c of toSave) {
             const p = data[c.key];
-            if (!session) { await saveOpen(c.key, p); continue; }
-            await window.sfSupabase.bios102SavePilobolus({
-              sessionToken: session.sessionToken,
-              groupNumber: myGroup,
-              lightCondition: c.key,
-              myceliumSquares: p.mycelium_squares,
-              developing: p.developing_sporangiophores,
-              developed: p.developed_sporangiophores,
-              shot: p.sporangia_shot,
-              observations: p.observations,
-            });
+            await saveOpen(c.key, p);
           }
           dirty = false;
           await load();
           msg.className = 'form-msg ok';
-          msg.textContent = session || coded() ? 'Saved. Your numbers are now in the class table below.' : 'Saved on this device only.';
+          msg.textContent = pooled ? 'Saved. Your numbers are now in the class table below.' : 'Saved on this device only.';
         } catch (err) {
           msg.className = 'form-msg error';
-          msg.textContent = 'Couldn’t save: ' + (err.message || err) + (session ? '. Try again, or log out and back in if this keeps happening.' : ' Your numbers are still in the boxes.');
+          msg.textContent = 'Couldn’t save: ' + (err.message || err) + ' Your numbers are still in the boxes.';
           if (err.needCode) askForCode();
         } finally {
           btn.disabled = false;
@@ -345,6 +349,28 @@
         setTimeout(() => { btn.textContent = 'Copy table'; }, 1800);
       });
 
+      // ---------------- the completed sheet as a file, to share and to keep as a backup ----------------
+      function sheet() {
+        const out = [['Light conditions', ...FIELDS.map((f) => f.head + (f.sub ? ' [' + f.sub + ']' : '')), 'Other observations']];
+        CONDITIONS.forEach((c) => {
+          GROUPS.forEach((g) => {
+            const r = byKey(g, c.key);
+            out.push([c.label + ', Group ' + g, ...FIELDS.map((f) => fmtNum(r && r[f.key])), (r && r.observations) || '']);
+          });
+          out.push([c.label + ', AVERAGE', ...averages(c.key).map((a) => (a ? fmtAvg(a.avg) : '')), '']);
+        });
+        return out;
+      }
+      const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+      document.getElementById('word-btn').addEventListener('click', () => {
+        PageFile.give(PageFile.docx([{ bold: 'Growth of Pilobolus: pooled class data' }, 'Date: ' + today(), { table: sheet() }]), 'pilobolus-class-data-' + today() + '.docx');
+      });
+      document.getElementById('csv-btn').addEventListener('click', () => {
+        // text a student typed must never run as a spreadsheet formula
+        const cell = (v) => '"' + String(v).replace(/^(?=[=+\-@\t\r])/, "'").replace(/"/g, '""') + '"';
+        PageFile.text('\ufeff' + sheet().map((r) => r.map(cell).join(',')).join('\n'), 'pilobolus-class-data-' + today() + '.csv', 'text/csv');
+      });
+
       // ---------------- signed out ----------------
       function askForCode() {
         const p = document.getElementById('need-code');
@@ -353,14 +379,21 @@
       }
       // with a class code the numbers are pooled with the class; without one they stay here
       async function saveOpen(cond, p) {
-        if (coded()) return Anon.rpc('bios102_class_save', { p_kind: 'pilobolus', p_group_number: myGroup, p_test: CONDITIONS.findIndex((c) => c.key === cond), p_data: p });
+        if (pooled || coded()) return Anon.rpc('bios102_class_save', { p_kind: 'pilobolus', p_group_number: myGroup, p_test: CONDITIONS.findIndex((c) => c.key === cond), p_data: p });
         const kept = localRows().filter((r) => !(r.group_number === myGroup && r.light_condition === cond));
         kept.push(Object.assign({ group_number: myGroup, light_condition: cond, updated_at: new Date().toISOString() }, p));
         try { localStorage.setItem(LOCAL_ROWS, JSON.stringify(kept)); } catch (e) { throw new Error('This browser will not save your numbers.'); }
       }
       async function loadOpen() {
-        if (!coded()) { askForCode(); return localRows(); }
-        const got = await Anon.rpc('bios102_class_load', { p_kind: 'pilobolus' });
+        if (!coded() && !session) { askForCode(); return localRows(); }
+        let got;
+        try { got = await Anon.rpc('bios102_class_load', { p_kind: 'pilobolus' }); }
+        catch (e) {
+          // signed in, but not as an instructor, and no class code
+          if (!coded() && /code session/.test(e.message || '')) { askForCode(); return localRows(); }
+          throw e;
+        }
+        pooled = true;
         document.getElementById('need-code').hidden = true;
         return (got || []).map((r) => Object.assign({}, r.data, { group_number: r.group_number, light_condition: CONDITIONS[r.test].key, updated_at: r.updated_at }));
       }
@@ -375,8 +408,8 @@
       async function load() {
         const note = document.getElementById('live-note');
         try {
-          rows = session ? await window.sfSupabase.bios102LoadPilobolus(session.sessionToken) : await loadOpen();
-          note.textContent = !session && !coded() ? 'This device only' : 'Updated ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+          rows = await loadOpen();
+          note.textContent = !pooled ? 'This device only' : 'Updated ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
         } catch (err) {
           note.textContent = 'Couldn’t load class data: ' + (err.message || err);
           if (err.needCode) { askForCode(); rows = localRows(); }
@@ -399,7 +432,12 @@
     })();
   </script>
 <script src="/BIOS102/search/button.js"></script>
-<script src="/BIOS102/course/fit.js"></script>
-<script src="/BIOS102/course/deck.js?v=2702022900"></script>
+<script>
+/* ?full: the whole sheet at once, for the screen in lab. Otherwise one part at a time, like every other page. */
+if (/[?&]full\b/.test(location.search)) {
+  document.body.classList.add('full');
+  var l = document.getElementById('full-link'); l.href = 'pilobolus.html'; l.textContent = 'One part at a time';
+} else document.write('<script src="/BIOS102/course/fit.js"><\/script><script src="/BIOS102/course/deck.js?v=2702022900"><\/script>');
+</script>
 </body>
 </html>

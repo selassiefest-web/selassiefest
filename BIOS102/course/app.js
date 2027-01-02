@@ -617,7 +617,7 @@
   // the week's quizzes, lessons and tools (they were only on the old dashboard); most ask for a sign-in
   function practice(w) {
     var more = {
-      1: [['microscope/', 'Microscope'], ['safety-walkthrough.html', 'Lab safety walkthrough']],
+      1: [['microscope/', 'Microscope'], ['safety-walkthrough.html', 'Lab safety walkthrough'], ['ready-aim-light.html', 'Ready, Aim, Light!']],
       2: [['mock-quiz-2.html', 'Mock Quiz 2']],
       3: [['mock-quiz-2.html', 'Mock Quiz 2'], ['pilobolus.html', 'Pilobolus data sheet'], ['ready-aim-light.html', 'Ready, Aim, Light!']],
       4: [['mock-quiz-3.html', 'Mock Quiz 3'], ['morphemes-ex4.html', 'Word parts']],
