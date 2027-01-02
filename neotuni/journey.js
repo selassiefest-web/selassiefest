@@ -29,7 +29,10 @@
     { id: 'job', q: 'A job?', opts: [['none', 'No job', 0], ['some', 'Under 10 h', 8], ['half', '10 to 20 h', 15], ['lots', 'Over 20 h', 28]] },
     { id: 'travel', q: 'Getting to campus?', opts: [['on', 'I live on campus', 0], ['near', 'Short drive', 3], ['far', 'Long drive', 8]] },
     { id: 'care', q: 'Caring for someone?', opts: [['no', 'No', 0], ['yes', 'Yes', 12]] },
-    { id: 'team', q: 'On a sports team?', opts: [['no', 'No', 0], ['yes', 'Yes', 20]] }
+    { id: 'team', q: 'On a sports team?', opts: [['no', 'No', 0], ['yes', 'Yes', 20]] },
+    { id: 'plans', q: 'Someone whose time or plans you plan around?', opts: [['no', 'No', 0], ['yes', 'Yes', 0]] },
+    { id: 'charge', q: 'You recharge…', opts: [['people', 'With people', 0], ['alone', 'On my own', 0]] },
+    { id: 'style', q: 'You like…', opts: [['set', 'A set plan', 0], ['room', 'Room to change', 0]] }
   ];
   var LIKE_WHO = { 'People': 'avery', 'Community': 'avery', 'Listening': 'avery', 'Asking questions': 'avery', 'Art': 'jordan', 'Anatomy': 'jordan', 'Drawing': 'jordan', 'Noticing details': 'jordan', 'Useful work': 'casey', 'Staying calm': 'casey', 'Caring for people': 'casey', 'Puzzles': 'riley', 'Labs': 'riley', 'Finishing things': 'riley', 'Music': 'morgan', 'Moving': 'morgan', 'Making people laugh': 'morgan' };
   var STEP = {
@@ -109,9 +112,9 @@
     }).join('') + '</div><p class="dim">You can change your mind. Many students do.</p></div>';
   }
   function life() {
-    return '<div class="jc center"><h2>Your life, around the classes</h2><p class="dim">Optional. It stays on this device.</p>' + LIFE.map(function (q) {
+    return '<div class="jc center"><h2>Your life, around the classes</h2><p class="dim">Optional. It stays on this device.</p><div class="asks">' + LIFE.map(function (q) {
       return '<div class="ask"><b>' + q.q + '</b><div>' + q.opts.map(function (o) { return '<button type="button" class="chip' + (S.life[q.id] === o[0] ? ' on' : '') + '" data-life="' + q.id + ':' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div></div>';
-    }).join('') + '</div>';
+    }).join('') + '</div></div>';
   }
   function head(i) { var y = YEARS[i]; return '<p class="kick">' + ic(y.icon) + ' Year ' + (i + 1) + ' · ' + y.stage + '</p><h2>“' + y.say + '”</h2>'; }
   function yearClasses(i) {
@@ -134,7 +137,11 @@
     return '<div class="jc">' + head(i) + '<div class="cards">' +
       '<section class="card"><h3>' + ic('compass') + ' Go after this</h3><p>' + esc(who.beyond[i]) + '</p></section>' +
       '<section class="card"><h3>' + ic('mountain') + ' The likely hard part</h3><p>' + (fear ? '<b>' + esc(fear) + '.</b> ' + esc(STEP[fear]) : 'Science classes pile up. Start each week by picking the hardest one first.') + '</p></section>' +
+      (S.life.charge || S.life.style ? '<section class="card"><h3>' + ic('bolt') + ' How you work</h3><p>' + [
+        S.life.charge === 'people' ? 'Study with one or two others.' : S.life.charge === 'alone' ? 'Study on your own first, then check with one person.' : '',
+        S.life.style === 'set' ? 'Put your study times on the calendar now.' : S.life.style === 'room' ? 'Set two fixed study times and leave the rest open.' : ''].join(' ') + '</p></section>' : '') +
       (i === 2 ? '<section class="card"><h3>' + ic('flag') + ' ' + esc(t.exam) + '</h3><p>' + esc(t.apply) + '</p></section>' : '') +
+      (i === 2 && S.life.plans === 'yes' ? '<section class="card"><h3>' + ic('people-arrows') + ' Plan it together</h3><p>Before you choose where to apply, talk it through with the people it affects.</p></section>' : '') +
       '<section class="card wide"><h3>' + ic('clock') + ' A week in ' + label(k) + '</h3><div class="week">' + bar(sleep, '#5b6ee1', 'Sleep') + bar(school, '#2ceaa3', 'Class and study') + bar(h.other, '#ffb13d', 'Job, travel, care, team') + bar(free, '#ff5f7e', 'Yours') + '</div>' +
       '<p class="key"><span style="--k:#5b6ee1">sleep ' + sleep + '</span><span style="--k:#2ceaa3">class and study ' + school + '</span>' + (h.other ? '<span style="--k:#ffb13d">job, travel, care, team ' + h.other + '</span>' : '') + '<span style="--k:#ff5f7e">yours ' + free + '</span></p>' +
       '<p class="dim">' + (h.week > 65 ? '<b>That is a very full week.</b> Move a class to summer, or talk about fewer work hours.' : 'Hours a week, counting about 3 for each credit. A rule of thumb, not a promise.') + '</p></section></div></div>';
