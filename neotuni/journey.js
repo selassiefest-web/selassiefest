@@ -37,6 +37,7 @@
   var LIKE_WHO = { 'People': 'avery', 'Community': 'avery', 'Listening': 'avery', 'Asking questions': 'avery', 'Art': 'jordan', 'Anatomy': 'jordan', 'Drawing': 'jordan', 'Noticing details': 'jordan', 'Useful work': 'casey', 'Staying calm': 'casey', 'Caring for people': 'casey', 'Puzzles': 'riley', 'Labs': 'riley', 'Finishing things': 'riley', 'Music': 'morgan', 'Moving': 'morgan', 'Making people laugh': 'morgan' };
   var STEP = {
     'Math': 'Go to math tutoring in week 1, before you are lost.', 'Timed tests': 'Practice with a timer once a week, short and small.',
+    'Chemistry': 'Go to chemistry tutoring in week 1. Work a few problems every week.', 'Physics': 'Go to physics tutoring in week 1. Draw each problem before you calculate.',
     'Not knowing the rules': 'Read each syllabus once and put every due date on your calendar.', 'Studying alone': 'Find one study partner in each science class.',
     'No time': 'Block two study hours on your calendar like a class.', 'Speaking up': 'Ask one question a week, even a small one.',
     'Writing about myself': 'Keep three lines a week about what you did. It becomes your essay.', 'Sitting still': 'Study in 25-minute rounds and stand up between them.',
