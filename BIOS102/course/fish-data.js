@@ -51,7 +51,7 @@ window.FISH = {
         'A list of things learned later, then a picture of how animal groups branch.',
         'Read the diagram from the bottom up and follow one branch at a time.',
         'Later evidence can keep or change an earlier idea.']],
-      video: [['Never extinct', 'LhyQ5z5f-m8', 'x'], ['Coelacanth', '4jl_txxYQEA', 'c']],
+      video: [],
       words: [['extant', 'still living', 'used for one group of fishes'], ['phylogeny', 'how groups are related by descent', 'what the diagram shows']],
       asks: [
         ['f6', '', 'Look again at the title of this case: “A Strange Fish Indeed: The ‘Discovery’ of a Living Fossil” Why might the word “discovery” be in quotation marks?'],
