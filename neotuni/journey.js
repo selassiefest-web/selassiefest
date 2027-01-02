@@ -17,7 +17,7 @@
     pa: { name: 'Physician assistant', icon: 'user-doctor', exam: 'PA admissions', after: 'PA school', apply: 'PA programs want patient-care hours: start them in year 2. Check each program for its tests and courses.' },
     dental: { name: 'Dentist', icon: 'tooth', exam: 'DAT', after: 'Dental school', apply: 'Shadow a dentist early. Take the DAT before you apply. Check each school for its courses.' },
     pharm: { name: 'Pharmacist', icon: 'prescription-bottle-medical', exam: 'Pharmacy application', after: 'Pharmacy school', apply: 'Work or volunteer in a pharmacy. Check each school for its courses.' },
-    nurse: { name: 'Nurse', icon: 'user-nurse', exam: 'Nursing admission', after: 'Your nursing licence exam', apply: 'Nursing courses open only after admission to the major, and admission is not automatic. Meet the nursing adviser this term.' }
+    nurse: { name: 'Nurse', icon: 'user-nurse', exam: 'Nursing admission', after: 'the nursing license exam', apply: 'Nursing courses open only after admission to the major, and admission is not automatic. Meet the nursing adviser this term.' }
   };
   // nursing: the pre-nursing and major courses on the consortial program's catalog page, in one possible order
   var NURSE = {
