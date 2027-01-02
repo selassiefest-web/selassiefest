@@ -588,7 +588,7 @@
   function weekScreen() {
     var S = store(n), next = false;
     var col = function (s, title, verb) {
-      return '<section class="sc"><h2>' + title + ' <span>· ' + verb + '</span></h2><ol>' + stepsOf(s).map(function (t, k) {
+      return '<section class="sc" style="--c:' + Math.max(1, Math.min(3, Math.ceil(stepsOf(s).length / 3))) + '"><h2>' + title + ' <span>· ' + verb + '</span></h2><ol>' + stepsOf(s).map(function (t, k) {
         var isNext = !t.done && !next; if (isNext) next = true;
         return '<li' + (isNext ? ' class="next"' : '') + '><a href="' + t.href + '"><span>' + (k + 1) + '</span><i>' + esc(t.label) + '</i>' + (isNext ? '<b>Next</b>' : '') + '</a>' +
           '<label><input type="checkbox" data-key="' + t.key + '"' + (t.done ? ' checked' : '') + ' aria-label="Done: ' + esc(t.label) + '"></label></li>';
@@ -597,7 +597,7 @@
     drawNav(n, 'week');
     app.innerHTML = '<div class="w101 wk"><header class="wkhero"><div class="in"><div class="top"><h1>Week ' + n + ' · <em>' + esc(W.title) + '</em></h1><button type="button" id="dark">◐<span> Dark mode</span></button><button type="button" id="undo"' + (undo.length ? '' : ' disabled') + '>↶ Undo</button><button type="button" id="clear">Clear my ticks</button></div>' +
       '<div class="stages">' + col('pre', 'Pre-Lab', 'Prime') + col('in', 'In-Lab', 'Perform') + col('post', 'Post-Lab', 'Reflect') + '</div></div></header><div class="in low">' +
-      '<h3>Your Objectives This Week</h3><div class="obj">' + W.goals.map(function (g) { return '<p>' + esc(g) + '</p>'; }).join('') + '</div><p class="pages">Lab manual pages ' + W.pages + '.</p>' + practice(n) + '</div></div>';
+      '<h3>Your Objectives This Week <small>· Lab manual pages ' + W.pages + '</small></h3><div class="obj">' + W.goals.map(function (g) { return '<p>' + esc(g) + '</p>'; }).join('') + '</div>' + practice(n) + '</div></div>';
     $('#dark').onclick = function () { var d = document.documentElement.toggleAttribute('data-wkdark'); try { localStorage.setItem('bios102_theme', d ? 'dark' : 'light'); } catch (e) { /* private window */ } };
     try { document.documentElement.toggleAttribute('data-wkdark', localStorage.getItem('bios102_theme') === 'dark'); } catch (e) { /* private window */ }
     var change = function (fn) { undo.push(JSON.stringify(S.tick)); fn(); save(n); weekScreen(); };
