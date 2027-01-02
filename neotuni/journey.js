@@ -106,7 +106,7 @@
             (sel === id ? '<div class="detail"><p>' + c.cr + ' credits · offered: ' + esc(c.terms || 'see catalog') + (bad ? ' <b>(not offered this term)</b>' : '') + '</p>' + (c.pre ? '<p>Needs first: ' + esc(c.pre) + '</p>' : '') +
               (past ? '' : '<p><button type="button" class="chip" data-move="-1">← earlier</button> <button type="button" class="chip" data-move="1">later →</button></p>') + '</div>' : '');
         }).join('') + (S.plan[k].length ? '' : '<p class="dim">' + (S.track === 'nurse' ? 'Courses to confirm with the nursing adviser.' : 'Open.') + '</p>') + '</section>';
-    }).join('') + '</div><p class="dim">Tap a course to see what it needs, or to move it.</p></div>';
+    }).join('') + '</div>' + (S.track === 'nurse' ? '<p><b>Nursing is only partly filled in.</b> Prerequisites, other required courses and general education are not here yet.</p>' : '') + '<p class="dim">Tap a course to see what it needs, or to move it.</p></div>';
   }
   function yearLife(i) {
     var who = sample(), t = TRACKS[S.track], k = YEARS[i].terms[i === 0 ? 1 : 0], h = hours(k), fear = picked[2][i % Math.max(1, picked[2].length)];
