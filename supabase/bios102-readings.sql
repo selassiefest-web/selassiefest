@@ -10,7 +10,7 @@ create table if not exists bios102_readings (
   primary key (doc, part, seq)
 );
 alter table bios102_readings drop constraint if exists bios102_readings_kind_check;
-alter table bios102_readings add constraint bios102_readings_kind_check check (kind in ('title', 'by', 'head', 'date', 'p', 'li', 'img', 'note'));
+alter table bios102_readings add constraint bios102_readings_kind_check check (kind in ('title', 'by', 'head', 'date', 'p', 'li', 'img', 'note', 'audio'));
 alter table bios102_readings enable row level security;
 revoke all on bios102_readings from anon, authenticated;
 

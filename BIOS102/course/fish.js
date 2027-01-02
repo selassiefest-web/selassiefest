@@ -72,9 +72,10 @@
     localStorage.setItem(draftKey('mark' + part), JSON.stringify(m));
     paint();
   }
-  var voice = window.speechSynthesis, reading_on = null;
+  var voice = window.speechSynthesis, reading_on = null, sound = {}, player = null;
   function hush() {
     if (voice) voice.cancel();
+    if (player) { player.pause(); player = null; }
     app.querySelectorAll('.sent[data-now-read]').forEach(function (s) { s.removeAttribute('data-now-read'); });
     if (reading_on) { reading_on.textContent = '\u25b6 Listen'; reading_on = null; }
   }
@@ -82,11 +83,30 @@
     if (reading_on === b) return hush();
     hush(); reading_on = b; b.textContent = '\u25a0 Stop';
     var list = [].slice.call(b.closest('.card').querySelectorAll('.sent'));
+    var light = function (i) {
+      if (!list[i] || list[i].hasAttribute('data-now-read')) return;
+      list.forEach(function (s, k) { s.toggleAttribute('data-now-read', k === i); });
+      list[i].scrollIntoView({ block: 'center' });
+    };
+    var S = sound[part];
+    if (S && list.length) {   // the recorded narration: play this box's stretch of it, lighting the sentence being read
+      var first = [].indexOf.call(app.querySelectorAll('#story .sent'), list[0]), last = first + list.length - 1;
+      player = new Audio(S.src);
+      player.addEventListener('loadedmetadata', function () { if (first) player.currentTime = S.e[first - 1]; });
+      player.ontimeupdate = function () {
+        var now = player.currentTime, i = -1;
+        for (var k = first; k <= last; k++) if (S.t[k] <= now) i = k - first;
+        if (i >= 0) light(i);
+        if (last < S.t.length - 1 && now >= S.e[last]) hush();
+      };
+      player.onended = hush;
+      player.play();
+      return;
+    }
     (function next(i) {
       if (reading_on !== b) return;
       if (i >= list.length) return hush();
-      list.forEach(function (s, k) { s.toggleAttribute('data-now-read', k === i); });
-      list[i].scrollIntoView({ block: 'center' });
+      light(i);
       var u = new SpeechSynthesisUtterance(list[i].textContent); u.lang = 'en-US'; u.rate = 0.9;
       u.onend = function () { next(i + 1); }; voice.speak(u);
     })(0);
@@ -99,6 +119,7 @@
   document.addEventListener('click', function (e) { if (e.target.closest('#deck, [data-part], [data-mode]')) hush(); }, true);
   // set like the printed handout: the heading, then each diary entry in its box, line for line. One box is one screen.
   function layout(rows) {
+    var n = part;
     var cards = [], c = null;
     function fresh() { c = { top: '', box: '', list: '', foot: '', text: false }; cards.push(c); }
     rows.forEach(function (x) {
@@ -113,7 +134,7 @@
       else c.foot += block(x);
     });
     return cards.map(function (d) {
-      return '<div class="card ho" data-atom>' + d.top + (d.text && voice ? '<p><button type="button" data-listen>\u25b6 Listen</button> <small>Computer voice. Tap a sentence to mark it.</small></p>' : '') +
+      return '<div class="card ho" data-atom>' + d.top + (d.text && (sound[n] || voice) ? '<p><button type="button" data-listen>\u25b6 Listen</button> <small>' + (sound[n] ? 'AI-narrated voice.' : 'Computer voice.') + ' Tap a sentence to mark it.</small></p>' : '') +
         (d.box ? '<div class="diary">' + d.box + '</div>' : '') + (d.list ? '<ul class="diary">' + d.list + '</ul>' : '') + d.foot + '</div>';
     });
   }
@@ -124,7 +145,8 @@
     var token = window.Anon && window.Anon.token(), signed = session && session.sessionToken;
     if (!window.sfSupabase || (!token && !signed)) { el.innerHTML = locked(); return; }
     window.sfSupabase.bios102Rpc('bios102_reading', { p_doc: 'strange-fish', p_part: n, p_token: token || null, p_session: signed || null }).then(function (rows) {
-      var out = layout(rows || []);
+      (rows || []).forEach(function (x) { if (x.k === 'audio') sound[n] = JSON.parse(x.b); });
+      var shown = part; part = n; var out = layout((rows || []).filter(function (x) { return x.k !== 'audio'; })); part = shown;
       var how = n === 1 ? 'Tap once for <b data-mark="1">Seen</b>, twice for <b data-mark="2">Felt or guessed</b>. A third tap clears it.' : 'Tap a sentence that <b data-mark="1">Matters</b>. Tap again to clear it.';
       stories[n] = out.length ? '<div class="card" data-atom><p><b>Listen, then mark what matters.</b></p><p>' + how + '</p></div>' + out.join('') +
         '<div class="card" data-atom><h3>What you marked</h3><div id="mine"></div><p><b>Which one matters most, and why? Say it out loud.</b></p></div>' : '<p>The story is not loaded yet. Ask your instructor.</p>';
