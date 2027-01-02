@@ -78,7 +78,7 @@
       { key: 'post0', label: 'Questions', href: url(n, 'post', '&at=questions'), auto: all(cardsFor(n, 'post')) },
       { key: 'postSheet', label: 'My Sheet', href: url(n, 'post', '&at=sheet'), auto: been('postSheet') },
       { key: 'postStudy', label: 'Study', href: url(n, 'post', '&at=study'), auto: been('postStudy') }
-    ].concat((window.SHEETS || {})[n] ? [{ key: 'postWork', label: 'Worksheet', href: url(n, 'post', '&at=worksheet'), auto: been('postWork') }] : [])
+    ].concat((window.SHEETS || {})[n] ? [{ key: 'postWork', label: 'Worksheet', href: url(n, 'post', '&at=worksheet'), auto: been('postWork') }] : []).concat((window.TEACH || {})[n] ? [{ key: 'postTeach', label: 'Teach me', href: url(n, 'post', '&at=teach'), auto: been('postTeach') }] : [])
       : STEPS[n].map(function (g) { return { label: g[0], codes: g[1], href: stationUrl(byCode(g[1][0])), auto: g[1].every(stationDone) }; });
     // Week 1 only: the online activities before Lab 1, the method first and the rest around the lesson
     if (s === 'pre' && n === 1) {
@@ -547,6 +547,38 @@
     });
     return { week: n, sections: sections.concat(data) };
   }
+  // Teach me something (Stephen): if you can teach it, you know it. One idea, in the student's own words,
+  // then how they see it, a check against the course material, and a second try. The words stay on this device.
+  function teachScreen() {
+    var ideas = window.TEACH[n], key = 'bios102teach.' + n, T;
+    try { T = JSON.parse(localStorage.getItem(key)) || {}; } catch (e) { T = {}; }
+    function keep() { try { localStorage.setItem(key, JSON.stringify(T)); } catch (e) { /* storage full: the words stay on the screen */ } seenStep('postTeach'); }
+    function picked() { return ideas[T.idea] || null; }
+    function buttons(list, now, name) { return '<p class="wpick">' + list.map(function (x, k) { return '<button type="button" data-' + name + '="' + k + '" aria-pressed="' + (now === k) + '">' + esc(x) + '</button>'; }).join(' ') + '</p>'; }
+    function tile(h, inner) { return '<section class="tile" data-atom style="grid-column:1/-1"><h2>' + h + '</h2>' + inner + '</section>'; }
+    function write(id, label) { return '<textarea data-teach="' + id + '" rows="6" style="width:100%;box-sizing:border-box;font:inherit;padding:8px" aria-label="' + label + '">' + esc(T[id] || '') + '</textarea>'; }
+    var chosen = '<p><b data-chosen></b></p>';
+    screen('post', 'postTeach', 'Teach me something', '<div class="tiles">' +
+      tile('Pick one idea', buttons(ideas.map(function (x) { return x.t; }), T.idea, 'idea')) +
+      tile('Teach me something', chosen + '<p>Close everything. Explain it in your own words, as if I have never heard of it.</p>' + write('first', 'Your explanation')) +
+      tile('How do you see it?', chosen + '<p>Could you teach it right now?</p>' + buttons(['Not yet', 'With my notes', 'Without anything'], T.sure, 'how')) +
+      tile('Check yourself', chosen + '<p><a class="btn" data-check href="#">Open the course material</a></p><p>What did you leave out or get wrong?</p>' + write('gap', 'What you left out or got wrong')) +
+      tile('Teach it again', chosen + '<p><small>Your first try:</small></p><p data-first style="white-space:pre-wrap"></p>' + write('again', 'Your second explanation') +
+        '<p>In lab, teach it to your group or to me. Nothing is graded or sent. Your words stay on this device.</p>') +
+      '</div>', afterPost('postTeach'));
+    function show() {
+      var x = picked();
+      all('[data-chosen]', function (c) { c.textContent = x ? x.t : 'Pick an idea first.'; });
+      all('[data-check]', function (c) { c.hidden = !x; if (x) c.setAttribute('href', x.href); });
+      all('[data-first]', function (c) { c.textContent = T.first || 'Nothing written yet.'; });
+      all('[data-idea]', function (b) { b.setAttribute('aria-pressed', T.idea === +b.dataset.idea); });
+      all('[data-how]', function (b) { b.setAttribute('aria-pressed', T.sure === +b.dataset.how); });
+    }
+    all('[data-idea]', function (b) { b.onclick = function () { T.idea = +b.dataset.idea; keep(); show(); }; });
+    all('[data-how]', function (b) { b.onclick = function () { T.sure = +b.dataset.how; keep(); show(); }; });
+    all('[data-teach]', function (c) { c.oninput = function () { T[c.dataset.teach] = c.value; keep(); show(); }; });
+    show();
+  }
   function worksheetScreen() {
     var S = store(n);
     var field = function (id, label) { return '<input type="text" data-val="' + id + '" value="' + esc(S.val[id] || '') + '" aria-label="' + esc(label) + '">'; };
@@ -557,7 +589,7 @@
         return '<tr><th>' + esc(r) + '</th>' + p[3][0].map(function (c, b) { return '<td>' + field('ws' + i + '-' + a + '-' + b, r + ', ' + c) + '</td>'; }).join('') + '</tr>';
       }).join('') + '</table></div>';
       return tile(esc(p[0]), h);
-    }).join('') + '<section class="tile" data-atom style="grid-column:1/-1"><h2>' + (signedIn() ? 'Hand it in' : 'Be ready to talk in lab') + '</h2><div id="handin"></div></section></div>', afterPost('postWork'));
+    }).join('') + '<section class="tile" data-atom style="grid-column:1/-1"><h2>' + (signedIn() ? 'Hand it in' : ((window.TEACH || {})[n] ? 'Your copy' : 'Be ready to talk in lab')) + '</h2><div id="handin"></div></section></div>', afterPost('postWork'));
     wire();
     window.HandIn({ host: $('#handin'), week: n, collect: writeUp });
     all('[data-val]', function (c) { c.addEventListener('input', function () { seenStep('postWork'); }); });
@@ -633,6 +665,6 @@
       cardScreen(open === undefined ? from : open);
     } else (which === 'specimens' ? specimenScreen : which === 'lesson' ? lessonScreen : startScreen)();
     if (n === 2 && which === 'start') { mustHost('later'); ladder('recite'); }
-  } else ({ questions: function () { cardScreen(); }, sheet: sheetScreen, study: studyScreen, idea: ideaScreen, think: ideaScreen, worksheet: window.SHEETS[n] ? worksheetScreen : rebuildScreen }[q.get('at')] || rebuildScreen)();
+  } else ({ questions: function () { cardScreen(); }, sheet: sheetScreen, study: studyScreen, idea: ideaScreen, think: ideaScreen, worksheet: window.SHEETS[n] ? worksheetScreen : rebuildScreen, teach: (window.TEACH || {})[n] ? teachScreen : rebuildScreen }[q.get('at')] || rebuildScreen)();
   if (n === 1 && stage === 'post' && q.get('at') === 'rebuild') mustHost('post');
 })();

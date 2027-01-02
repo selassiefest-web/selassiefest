@@ -16,3 +16,14 @@ window.SHEETS = Object.assign(window.SHEETS || {}, {
   ['Pilobolus hypothesis (manual p. 38)', 'Extra credit, up to 2 points. Due by the beginning of your lab period next week. Before you write, recall: the sporangium (capsule with spores) is discharged as a unit when moisture and light conditions are appropriate. Write your answers here. Be ready to talk about it in lab.', ['My hypothesis', 'My prediction: constant light (control)', 'My prediction: no light (foil)']]
  ]
 });
+
+/* Teach me something: ideas a student can choose to explain, each with where to check it. Course materials only. */
+window.TEACH = Object.assign(window.TEACH || {}, {
+ 1: [
+  { t: 'Why names and groups follow shared ancestry', href: '/BIOS102/lab.html?w=1&s=post&at=idea' },
+  { t: 'Independent and dependent variables in the Pilobolus experiment', href: '/BIOS102/lab.html?w=1&s=pre&at=method' },
+  { t: 'The chain of cells and the heterocyst in Anabaena', href: '/BIOS102/lab.html?w=1&s=in&at=II%20B' },
+  { t: 'How a strange fish went from observation to hypothesis to test', href: '/BIOS102/fish.html' },
+  { t: 'Why there was a gap in the coelacanth\u2019s fossil record', href: '/BIOS102/fish.html' }
+ ]
+});
