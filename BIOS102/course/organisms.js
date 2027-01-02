@@ -5,23 +5,34 @@ window.ORGANISMS = {
   "pages": "23–30",
   "cols": [
    [
-    "Group",
+    "Parasite?",
+    [
+     "Not a parasite",
+     "Malaria, by mosquito",
+     "Sleeping sickness, by tsetse fly"
+    ],
+    "Does it make people sick, and who carries it?"
+   ],
+   [
+    "Supergroup",
     [
      "Archaeplastida",
      "Excavata",
      "SAR",
      "Unikonta"
-    ]
+    ],
+    "Which big family of protists?"
    ],
    [
-    "Cells",
+    "Body form",
     [
      "One cell",
      "Small colony, usually 4",
      "Round colony, 4 to 64",
      "Hollow ball, thousands",
      "Filament"
-    ]
+    ],
+    "One cell, a colony, or a thread of cells?"
    ],
    [
     "Moves by",
@@ -29,14 +40,16 @@ window.ORGANISMS = {
      "Flagella",
      "Cilia",
      "Does not move"
-    ]
+    ],
+    "What does it swim with?"
    ],
    [
     "Feeds as",
     [
      "Autotroph",
      "Heterotroph"
-    ]
+    ],
+    "Makes its own food, or takes it in?"
    ],
    [
     "Know it by",
@@ -49,13 +62,15 @@ window.ORGANISMS = {
      "Snake shape between red blood cells",
      "Ring inside a red blood cell",
      "Two kinds of nucleus"
-    ]
+    ],
+    "The one thing you would look for."
    ]
   ],
   "rows": [
    [
     "Chlamydomonas",
     [
+     1,
      1,
      1,
      1,
@@ -70,12 +85,14 @@ window.ORGANISMS = {
      1,
      1,
      1,
+     1,
      1
     ]
    ],
    [
     "Eudorina",
     [
+     1,
      1,
      1,
      0,
@@ -90,12 +107,14 @@ window.ORGANISMS = {
      1,
      1,
      1,
+     1,
      1
     ]
    ],
    [
     "Spirogyra",
     [
+     1,
      1,
      1,
      0,
@@ -110,12 +129,14 @@ window.ORGANISMS = {
      1,
      1,
      1,
+     1,
      1
     ]
    ],
    [
     "Plasmodium",
     [
+     1,
      1,
      1,
      0,
@@ -130,10 +151,11 @@ window.ORGANISMS = {
      1,
      1,
      1,
+     1,
      1
     ]
    ]
   ],
-  "key": '~c189ebd536'
+  "key": '~251661037e'
  }
 };

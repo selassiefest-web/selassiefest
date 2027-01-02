@@ -11,7 +11,7 @@
 <style>
 .ot{width:100%;border-collapse:collapse;font-size:.9rem;table-layout:fixed;background:#fffcf6;color:#1d2721}
 .ot th,.ot td{border:1px solid #d8cfbb;padding:2px;vertical-align:middle;overflow-wrap:anywhere}
-.ot thead th:first-child{width:17%}
+.ot thead th:first-child{width:16%}
 .ot thead th{background:#1b4d3e;color:#fff;padding:4px;font-size:.82rem}
 .ot tbody th{text-align:left;padding:2px 4px;font-size:.86rem;font-style:italic}
 .ot button{display:block;width:100%;min-height:42px;border:1px dashed #9a927e;border-radius:6px;background:transparent;color:inherit;font:600 .84rem/1.15 'Source Sans 3',system-ui,sans-serif;cursor:pointer;padding:2px}
@@ -35,7 +35,7 @@
 .ot tr{display:grid;grid-template-columns:1fr 1fr;border:1px solid #1b4d3e;border-radius:8px;margin-bottom:8px;overflow:hidden}
 .ot tbody th{grid-column:1/-1;background:#1b4d3e;color:#fff}
 .ot td::before{content:attr(data-h);display:block;font-size:.72rem;color:#5e6a62;padding-left:3px}
-.ot td:last-child{grid-column:1/-1}
+.ot td:first-of-type{grid-column:1/-1}
 }
 </style>
 </head>
@@ -60,7 +60,7 @@
 <script src="/BIOS102/11_Echinoderms_Chordates/content/week.js?v=06fe69ed42"></script>
 <script src="/BIOS102/course/nav.js?v=2702022600"></script>
 <script src="/BIOS102/course/keys.js?v=0101q"></script>
-<script src="/BIOS102/course/organisms.js?v=2702030300"></script>
+<script src="/BIOS102/course/organisms.js?v=2702030400"></script>
 <script>
 (function () {
   'use strict';
@@ -68,7 +68,7 @@
   if (!window.ORGANISMS[n]) n = 2;
   var T = window.ORGANISMS[n], SURE = ['Guessing', 'Think so', 'Sure'];
   // private: this name is not bios102v2.*, so it stays on this device and never follows a sign-in
-  var STORE = 'bios102_orgtable_w' + n, S = {};
+  var STORE = 'bios102_orgtable2_w' + n, S = {};
   try { S = JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { S = {}; }
   S.c = S.c || {};   // cell "row-col": { v: choice, s: how sure, ok: true or false once checked }
   var key = null, open = null, note = '';
@@ -89,7 +89,7 @@
       (wrong ? '<button type="button" class="btn" data-do="fix">Fix the misses from memory</button>' : '') +
       (filled ? '<button type="button" class="btn" data-do="clear">Start over</button>' : '') + '</div>';
     if (right === cells.length) h += '<section class="tile"><h2>All ' + cells.length + ' right</h2><p>Tomorrow, press Start over and fill it again from memory.</p></section>';
-    h += '<table class="ot"><thead><tr><th>Organism</th>' + T.cols.map(function (c) { return '<th>' + esc(c[0]) + '</th>'; }).join('') + '</tr></thead><tbody>' + T.rows.map(function (r, i) {
+    h += '<table class="ot"><thead><tr><th>Organism</th>' + T.cols.map(function (c) { return '<th title="' + esc(c[2]) + '">' + esc(c[0]) + '</th>'; }).join('') + '</tr></thead><tbody>' + T.rows.map(function (r, i) {
       return '<tr><th scope="row">' + esc(r[0]) + '</th>' + r[1].map(function (f, k) {
         var head = T.cols[k][0];
         if (!f) return '<td class="na" data-h="' + esc(head) + '" title="The lab manual does not say">not in manual</td>';
@@ -101,7 +101,7 @@
     }).join('') + '</tbody></table>';
     if (open) {
       var at = open.split('-'), c = S.c[open] || {};
-      h += '<div class="pick"><p><i>' + esc(T.rows[+at[0]][0]) + '</i> · ' + esc(T.cols[+at[1]][0]) + '</p><div>' + T.cols[+at[1]][1].map(function (o) {
+      h += '<div class="pick"><p><i>' + esc(T.rows[+at[0]][0]) + '</i> · ' + esc(T.cols[+at[1]][0]) + '<br><span style="font-weight:400">' + esc(T.cols[+at[1]][2]) + '</span></p><div>' + T.cols[+at[1]][1].map(function (o) {
         return '<button type="button" data-v="' + esc(o) + '"' + (c.v === o ? ' class="sel" aria-pressed="true"' : '') + '>' + esc(o) + '</button>';
       }).join('') + '</div>' + (c.v ? '<p style="margin-top:8px">How sure are you?</p><div>' + SURE.map(function (s, k) { return '<button type="button" data-s="' + k + '">' + s + '</button>'; }).join('') + '</div>' : '') + '</div>';
     }
