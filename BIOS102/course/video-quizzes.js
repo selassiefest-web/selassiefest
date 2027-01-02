@@ -7,12 +7,14 @@ window.VIDEO_QUIZZES = (function () {
   'use strict';
   function I(q, opts, at, from) { return { q: q, opts: opts, at: at, from: from }; }
   return {
-    1: [{ id: 'methodeasy', label: 'Scientific method made easy', yt: 'r_oKpNYRyKc', key: '~5b11723df6', items: [
+    1: [{ id: 'methodeasy', label: 'Scientific method made easy', yt: 'r_oKpNYRyKc', key: '~3b0877a581', items: [
       I("What must a scientific conclusion be based on?", ["A majority vote", "Logic alone", "Observations", "Tradition"], 78, 62),
       I("Jane has a hypothesis. What does she do to find out whether it is right?", ["Asks people whether they agree", "Looks only for results she likes", "Predicts what should happen, then tests it", "Publishes it right away"], 205, 183),
+      I("In your lab manual's isopod study, what is the independent variable?", ["The final conclusion","The one that never changes","The one the scientist changes","The one the scientist measures in response"], 207, 183),
       I("What do other experts in the field do before her paper is published?", ["Look for mistakes in it", "Repeat every experiment", "Vote on the theory", "Write the conclusion"], 234, 217),
       I("What does it mean that results can be replicated?", ["Other researchers can get them too", "They cannot be changed", "They happen only once", "They were copied from a book"], 281, 268),
       I("Why is “the genie will come back in a thousand years” not a scientific claim?", ["It is about the future", "It is too short", "No test could show that it is false", "Nobody has written it down"], 305, 291),
+      I("Your manual pairs each hypothesis with a null hypothesis. What does the null hypothesis state?", ["The experiment was done wrong","The hypothesis is already proven","The results will always differ","There is no significant difference between expected and observed results"], 307, 291),
       I("What is a scientific theory?", ["A guess", "A mathematical proof", "A single observation", "An explanation that fits all the evidence"], 328, 314),
       I("New evidence changes part of a strong theory. What does that usually do?", ["Ends all research on it", "Proves it was useless", "Shows more precisely how it works", "Turns it into a hypothesis"], 364, 345),
       I("A scientist fakes results and they are published. How are they found out over time?", ["Others cannot replicate them", "The journal closes", "They always look fake", "They are never found out"], 460, 440)] },
@@ -162,13 +164,15 @@ window.VIDEO_QUIZZES = (function () {
       I("What short bristles does an earthworm use to help it move?", ["Cilia","Parapodia","Septa","Setae"], 727, 702),
       I("What do earthworms do for the soil?", ["Make it salty", "Remove its nutrients", "Speed up the decay of leaves", "Turn it to rock"], 769, 740)] },
     { id: 'wormrepro', label: 'Earthworm reproduction', yt: 'J_f55aO_cu0',
-      read: '<p>The segment numbers in this video may not match the worm on your tray. In lab, use your manual (p. 103). The video calls the sperm pouches <b>spermathecae</b>. Your manual calls them <b>seminal receptacles</b>.</p>', key: '~91337ab499', items: [
+      read: '<p>The segment numbers in this video may not match the worm on your tray. In lab, use your manual (p. 103). The video calls the sperm pouches <b>spermathecae</b>. Your manual calls them <b>seminal receptacles</b>.</p>', key: '~35988ee617', items: [
       I("Why is an earthworm called a hermaphrodite?", ["It changes sex each year", "It has both testes and ovaries", "It has no mate", "It lays no eggs"], 24, 0),
       I("Which organs mature first?", ["Both together", "The ovaries", "The testes"], 34, 24),
       I("What do the spermathecae (seminal receptacles) do?", ["Digest soil", "Make eggs", "Make the cocoon", "Receive and store sperm from another worm"], 97, 82),
       I("What happens in the seminal vesicles?", ["Blood is pumped", "Eggs are fertilized", "Food is ground", "The worm’s own sperm mature and are stored"], 107, 96),
       I("What do two worms exchange when they mate?", ["Blood", "Cocoons", "Eggs", "Sperm"], 176, 160),
+      I("Earthworms have both sexes. By your manual, what is still necessary for sexual reproduction?", ["A larval stage","Budding","Cross-fertilization: two worms exchange sperm","Self-fertilization"], 177, 160),
       I("Where are the eggs fertilized?", ["In the gut", "Inside the cocoon", "Inside the ovary", "On a leaf"], 216, 199),
+      I("By your manual, which structure secretes the cocoon that receives the eggs?", ["The clitellum","The crop","The nephridia","The septa"], 217, 199),
       I("Is there a larval stage?", ["No", "Yes"], 235, 220)] },
     { id: 'wormdemo', label: 'Earthworm: step by step', yt: '8p-GAX4Xb2A',
       read: '<p>In lab, follow your manual (p. 103), not the video, where they differ: use scissors, start in the middle of the worm, cut just to one side of the dorsal midline, and pin at about 45°. The manual also says seminal vesicles store sperm while it matures.</p>', key: '~172316c8cd', items: [
@@ -247,14 +251,17 @@ window.VIDEO_QUIZZES = (function () {
       I("What did spiders develop to catch flying prey?", ["Gills", "Shells", "Webs", "Wings"], 630, 604),
       I("What do insects carry from flower to flower?", ["Nectar", "Pollen", "Seeds", "Spores"], 742, 723)] },
     { id: 'chisq', label: 'One-variable chi-square', yt: 'zvCQMbymcss',
-      read: '<p>The video says “accept the null hypothesis.” Many scientists say “fail to reject” it: your data did not show a real difference.</p>', key: '~cbfbf51148', items: [
+      read: '<p>The video says “accept the null hypothesis.” Many scientists say “fail to reject” it: your data did not show a real difference.</p>', key: '~59f1e227af', items: [
       I("What does a chi-square test compare?", ["Height and weight", "Observed and expected numbers", "Old and new theories", "Two averages"], 24, 0),
       I("99 people, 3 categories, no preference. How many do you expect in each?", ["3", "33", "50", "99"], 73, 50),
+      I("In your isopod habitat test there are 4 substrates. How do you get the expected number for each?", ["Always use 15","Divide the total number of isopods observed by 4","Multiply the total by 4","Use the number in your favorite chamber"], 140, 117),
       I("What does the null hypothesis say?", ["Observed and expected do not differ", "Observed is always larger", "The test was done wrong", "There is one category"], 190, 166),
       I("You have 4 categories. How many degrees of freedom?", ["2", "3", "4", "5"], 250, 222),
       I("For one category, you subtract expected from observed and square it. What next?", ["Add 1", "Divide by the expected number", "Multiply by the observed number", "Take the square root"], 342, 318),
       I("How do you finish the chi-square value?", ["Add up the results from all categories", "Average them", "Keep only the largest", "Subtract the smallest"], 402, 381),
       I("Which two things do you need to find the critical value in the table?", ["Degrees of freedom and alpha level", "Mean and range", "Observed and expected", "Sample size and date"], 485, 455),
+      I("By your manual, which probability of error do you use for the isopod tests?", ["p = 0.05 (5%)","p = 0.5 (50%)","p = 0.95 (95%)","p = 1.0 (100%)"], 486, 455),
+      I("Your manual's table: with 1 degree of freedom and p = 0.05, what is the chi-square table value?", ["2.71","3.84","5.99","7.82"], 490, 455),
       I("Your calculated value is higher than the critical value. What do you do?", ["Change the alpha level", "Keep the null hypothesis", "Reject the null hypothesis", "Throw out the data"], 508, 485),
       I("In the example, 4.05 is lower than 5.991. What can you say?", ["No real difference was shown", "The difference is proven", "The numbers are identical", "The test failed"], 575, 553),
       I("What would a chi-square of zero mean?", ["Observed and expected are the same", "The null is rejected", "There are no categories", "There is no data"], 622, 603)] }],
