@@ -88,6 +88,23 @@
     .section-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-top: 40px; }
     .live-note { font-size: 0.8rem; color: var(--text-dim); }
     .section-head .btn-ghost { padding: 7px 14px; font-size: 0.85rem; }
+    /* phones: each row is a small card, so no column is cut off and nothing scrolls sideways */
+    @media screen and (max-width: 700px) {
+      .table-scroll { overflow: visible; border: 0; }
+      table.pilo-table, body.full table.pilo-table { display: block; min-width: 0; }
+      table.pilo-table thead { display: none; }
+      table.pilo-table tbody { display: block; }
+      table.pilo-table tr { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 6px; }
+      table.pilo-table th, table.pilo-table td, body.full table.pilo-table th, body.full table.pilo-table td { display: block; border: 0; padding: 4px 8px; overflow-wrap: anywhere; }
+      table.pilo-table th { grid-column: 1 / -1; }
+      table.pilo-table th[scope="row"] { white-space: normal; }
+      table.pilo-table td.num { text-align: left; }
+      table.pilo-table td[data-label]::before { content: attr(data-label); display: block; font-size: 1rem; font-weight: 400; color: var(--text-dim); line-height: 1.2; }
+      table.pilo-table td:last-child { grid-column: 1 / -1; max-width: none; }
+      table.pilo-table td:empty { display: none; }
+      table.pilo-table input[type="number"], table.pilo-table textarea { min-width: 0; }
+      body.full .wrap { padding-bottom: 64px; }
+    }
   </style>
 </head>
 <body>
@@ -183,6 +200,8 @@
       const fmtAvg = (v) => (Number.isInteger(v) ? String(v) : v.toFixed(1));
       const fmtWhen = (iso) => new Date(iso).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 
+      const cellName = (f) => f.head + (f.sub ? ' [' + f.sub + ']' : '');
+
       function headHtml() {
         return '<thead><tr><th scope="col">Light conditions</th>' +
           FIELDS.map((f) => '<th scope="col">' + esc(f.head) + (f.sub ? '<small>[' + esc(f.sub) + ']</small>' : '') + '</th>').join('') +
@@ -220,9 +239,9 @@
           const r = byKey(myGroup, c.key);
           const meta = hasData(r) ? '<span class="row-meta">Saved ' + esc(fmtWhen(r.updated_at)) + (r.updated_by_name ? ' by ' + esc(r.updated_by_name) : '') + '</span>' : '';
           return '<tr data-cond="' + c.key + '"><th scope="row">' + esc(c.label) + meta + '</th>' +
-            FIELDS.map((f) => '<td><input type="number" min="0" step="' + (f.int ? '1' : 'any') + '" inputmode="' + (f.int ? 'numeric' : 'decimal') + '"' +
+            FIELDS.map((f) => '<td data-label="' + esc(cellName(f)) + '"><input type="number" min="0" step="' + (f.int ? '1' : 'any') + '" inputmode="' + (f.int ? 'numeric' : 'decimal') + '"' +
               ' data-field="' + f.key + '" aria-label="' + esc(c.label + ': ' + f.head) + '" value="' + esc(fmtNum(r && r[f.key])) + '" /></td>').join('') +
-            '<td><textarea data-field="observations" maxlength="2000" aria-label="' + esc(c.label + ': other observations') + '">' + esc((r && r.observations) || '') + '</textarea></td></tr>';
+            '<td data-label="Other observations"><textarea data-field="observations" maxlength="2000" aria-label="' + esc(c.label + ': other observations') + '">' + esc((r && r.observations) || '') + '</textarea></td></tr>';
         }).join('');
         document.getElementById('table1').innerHTML = headHtml() + '<tbody>' + body + '</tbody>';
       }
@@ -315,12 +334,13 @@
             const r = byKey(g, c.key);
             const cells = FIELDS.map((f) => {
               const v = r && r[f.key];
-              return v === null || v === undefined ? '<td class="num empty">&mdash;</td>' : '<td class="num">' + esc(fmtNum(v)) + '</td>';
+              const name = ' data-label="' + esc(cellName(f)) + '"';
+              return v === null || v === undefined ? '<td class="num empty"' + name + '>&mdash;</td>' : '<td class="num"' + name + '>' + esc(fmtNum(v)) + '</td>';
             }).join('');
-            const obs = r && r.observations ? '<td class="obs">' + esc(r.observations) + '</td>' : '<td class="empty"></td>';
+            const obs = r && r.observations ? '<td class="obs" data-label="Other observations">' + esc(r.observations) + '</td>' : '<td class="empty"></td>';
             return '<tr class="' + (g === myGroup ? 'mine' : '') + '"><th scope="row">Group ' + g + '</th>' + cells + obs + '</tr>';
           }).join('');
-          const avgCells = averages(c.key).map((a) => a ? '<td class="num">' + fmtAvg(a.avg) + '<span class="n">n = ' + a.n + '</span></td>' : '<td class="num empty">&mdash;</td>').join('');
+          const avgCells = averages(c.key).map((a, i) => { const name = ' data-label="' + esc(cellName(FIELDS[i])) + '"'; return a ? '<td class="num"' + name + '>' + fmtAvg(a.avg) + '<span class="n">n = ' + a.n + '</span></td>' : '<td class="num empty"' + name + '>&mdash;</td>'; }).join('');
           return '<tr class="cond-head"><th colspan="' + cols + '" scope="colgroup">' + esc(c.label) + '</th></tr>' + groupRows +
             '<tr class="avg-row"><th scope="row">AVERAGE</th>' + avgCells + '<td></td></tr>';
         }).join('');

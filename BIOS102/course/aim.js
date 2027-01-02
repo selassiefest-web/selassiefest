@@ -99,7 +99,7 @@
   }
   function table() {
     return '<div class="tblwrap"><table><tr><th>Light conditions</th>' + M.columns.map(function (c) { return '<th>' + c + '</th>'; }).join('') + '</tr>' + M.dishes.map(function (d, i) {
-      return '<tr><th>' + d + '</th>' + COL.map(function (c, k) { var id = 'n.' + i + '.' + c; return '<td><input type="number" min="0" data-v="' + id + '" value="' + esc(val(id)) + '" aria-label="' + M.columns[k] + ', ' + d + '"></td>'; }).join('') + '</tr>';
+      return '<tr><th>' + d + '</th>' + COL.map(function (c, k) { var id = 'n.' + i + '.' + c; return '<td data-label="' + esc(M.columns[k]) + '"><input type="number" min="0" data-v="' + id + '" value="' + esc(val(id)) + '" aria-label="' + M.columns[k] + ', ' + d + '"></td>'; }).join('') + '</tr>';
     }).join('') + '</table></div>';
   }
   function supported(i) {
