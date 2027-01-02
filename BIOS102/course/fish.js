@@ -193,7 +193,7 @@
     var h = '<p><b>' + P.instructions + '</b></p>' + P.big.map(function (b) { return '<div class="card"><b>' + b[0] + '.</b> ' + b[1] + '</div>'; }).join('');
     if (!P.read.length) return h + '<p class="rule">No AI and no new reading in this part. Use your own work from Parts 1 and 2.</p>';
     return h + '<h2>Step 1: Read it here</h2><div id="story"><p>Opening the story…</p></div>' +
-      P.video.map(function (v) { return '<p><a class="btn" href="/BIOS102/lab.html?w=1&s=pre&at=evolution&v=' + v[2] + '">Video quiz: ' + v[0] + '</a></p>'; }).join('') +
+      (P.video.length ? '<div class="card" data-atom><h3>Watch, then answer in the video</h3><p>' + P.video.map(function (v) { return '<a class="btn" href="/BIOS102/lab.html?w=1&s=pre&at=evolution&v=' + v[2] + '">Video quiz: ' + v[0] + '</a>'; }).join(' ') + '</p></div>' : '') +
       box(boxes[0], last);
   }
 
