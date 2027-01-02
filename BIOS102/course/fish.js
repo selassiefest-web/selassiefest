@@ -206,7 +206,25 @@
       P.asks.map(function (q) { return '<div class="card"><b>' + q[2] + '</b>' + words(r.answers[q[0]] || {}) + '</div>'; }).join('');
   }
 
-  // the test screen shows no help at all
+  // two questions ask the student to look at a picture from the reading: it opens over the question, and nothing else does
+  var PICS = { f1: 'coelacanth model', f9: 'Branching diagram' };
+  function picture(b) {
+    var token = window.Anon && window.Anon.token(), signed = session && session.sessionToken;
+    if (!window.sfSupabase || (!token && !signed)) { b.textContent = 'Enter your class code to see the picture'; b.onclick = function () { location.href = '/BIOS102/code.html?back=/BIOS102/fish.html'; }; return; }
+    b.disabled = true;
+    window.sfSupabase.bios102Rpc('bios102_reading', { p_doc: 'strange-fish', p_part: part, p_token: token || null, p_session: signed || null }).then(function (rows) {
+      b.disabled = false;
+      var x = (rows || []).filter(function (r) { return r.k === 'img' && r.b.indexOf(PICS[b.dataset.show]) > -1; })[0];
+      if (!x) { b.textContent = 'The picture is not loaded yet. Ask your instructor.'; return; }
+      var i = x.b.indexOf('|'), d = document.createElement('dialog');
+      d.className = 'picbox';
+      d.innerHTML = '<figure><img alt="' + esc(x.b.slice(0, i)) + '" src="' + esc(x.b.slice(i + 1)) + '"><figcaption>' + esc(x.b.slice(0, i)) + '</figcaption></figure><form method="dialog"><button class="go">Close</button></form>';
+      d.onclose = function () { d.remove(); };
+      document.body.appendChild(d); d.showModal();
+    }, function () { b.disabled = false; b.textContent = 'Could not open the picture. Try again.'; });
+  }
+
+  // the test screen shows no help at all, except a picture the question asks about
   function answering(P) {
     var last = latest(P.n), h = '<p class="rule">' + F.rule + '</p><p><b>' + P.instructions + '</b></p>';
     if (last) {
@@ -220,7 +238,7 @@
       var now = t === null ? old.text : t;
       var entry = q[3] ? q[3].map(function (c) { return '<label style="display:block;min-height:32px"><input type="radio" style="width:auto" required name="' + q[0] + '" data-draft="' + q[0] + '" value="' + esc(c) + '"' + (now === c ? ' checked' : '') + '> ' + esc(c) + '</label>'; }).join('')
         : '<textarea required data-draft="' + q[0] + '" aria-label="Answer ' + (i + 1) + '">' + esc(now) + '</textarea>';
-      return '<div class="card"><p><b>' + (i + 1) + '. ' + q[2] + '</b></p>' + entry +
+      return '<div class="card" data-atom><p><b>' + (i + 1) + '. ' + q[2] + '</b></p>' + (PICS[q[0]] ? '<p><button type="button" data-show="' + q[0] + '">Show the picture</button></p>' : '') + entry +
         '<input required data-draft="' + q[0] + '.s" aria-label="Source ' + (i + 1) + '" placeholder="Where is this from? Reading and page, or video and time" value="' + esc(s === null ? old.source : s) + '"></div>';
     }).join('') + '<p><button class="go">' + (live ? 'Submit Part ' + P.n : 'Download Part ' + P.n) + '</button> ' + (live ? 'Drafts stay on this device until you submit. You cannot change it after you submit unless it is returned.' : 'Your work stays on this device. There is nothing to hand in. Be ready to talk about it in lab.') + '</p><p id="say" role="status"></p></form>';
   }
@@ -258,6 +276,7 @@
     all('[data-mode]', function (b) { b.onclick = function () {
       mode = b.dataset.mode; draw(); setTimeout(function () { show(10); }, 300);
     }; });
+    all('[data-show]', function (b) { b.onclick = function () { picture(b); }; });
     all('[data-draft]', function (c) { c.oninput = function () { localStorage.setItem(draftKey(c.dataset.draft), c.value); }; });
     var form = app.querySelector('form');
     // a box left empty may be on another screen: go to the first one
