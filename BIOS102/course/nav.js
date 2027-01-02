@@ -172,6 +172,11 @@
     if (over()) row.classList.add('names');
     if (over()) nav.classList.add('snug');
     if (over()) nav.classList.add('pg');
+    // still too wide for the window: the ☰ menu already holds these links
+    var bar = nav.querySelector('.bar1');
+    nav.classList.remove('menuonly');
+    if (bar.scrollWidth > bar.clientWidth + 1) nav.classList.add('snug');
+    if (bar.scrollWidth > bar.clientWidth + 1) nav.classList.add('menuonly');
   }
   window.addEventListener('resize', fit);
   if (document.fonts) document.fonts.ready.then(fit);
