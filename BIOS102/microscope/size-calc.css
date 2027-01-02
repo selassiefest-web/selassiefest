@@ -1,0 +1,49 @@
+/* Size Calculator (size-calc.js), Field Diameter Mastery Step 4 */
+.sc { color: #000; } .sc [hidden] { display: none !important; } .sc p { margin: 0; }
+.sc button { min-height: 44px; margin: 0; padding: 4px 12px; border: 2px solid #1b4d3e; border-radius: 8px; background: #fff; color: #000; font: inherit; font-weight: 700; cursor: pointer; }
+.sc button.main { background: #1b4d3e; color: #fff; }
+.sc button:disabled { border-color: #b9b0cc; background: #e4e0ec; color: #000; cursor: default; }
+.sc-q { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 6px 0 8px; font-size: 1.15rem; }
+.sc-pick { display: flex; flex-wrap: wrap; gap: 6px; } .sc select { min-height: 44px; margin: 0; padding: 4px 8px; border: 2px solid #1b4d3e; border-radius: 8px; background: #fff; color: #000; font: inherit; font-size: 1rem; font-weight: 700; }
+.sc-jump, .fd-jump { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin: 0 0 8px; color: #000; }
+.fd-jump button { min-height: 44px; margin: 0; padding: 4px 12px; border: 2px solid #1b4d3e; border-radius: 8px; background: #fff; color: #000; font: inherit; font-weight: 700; cursor: pointer; }
+.sc .sc-jump button[aria-pressed="true"], .sc .sc-units button[aria-pressed="true"], .fd-jump button[aria-pressed="true"] { background: #e3d9f5; box-shadow: inset 0 0 0 1px #1b4d3e; }
+.sc .did::after { content: " \2713"; } .sc .sc-units button { min-width: 44px; padding: 4px 9px; }
+.sc .sc-step .sc-final button { display: inline-block; margin-top: 6px; background: #FFD100; border-color: #000; }
+.sc .sc-final { margin: 4px 0; padding: 6px 10px; border: 2px solid #1b6e3a; border-radius: 8px; background: #e3f3e7; }
+.sc-two { display: grid; gap: 10px 14px; }
+.sc-close { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 14px; margin: 0; padding: 6px 10px; border: 2px solid #b9b0cc; border-radius: 8px; background: #fbf8ec; }
+.app-container .sc-close svg { --h: 84px; width: min(100%, calc(var(--h) * var(--ar))); height: auto; }
+.sc-lens { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; }
+.sc-lens .l4 { border-color: #c62828; } .sc-lens .l10 { border-color: #e0b400; } .sc-lens .l40 { border-color: #1565c0; }
+.sc-lens .l4[aria-pressed="true"] { background: #c62828; color: #fff; } .sc-lens .l10[aria-pressed="true"] { background: #ffd92e; } .sc-lens .l40[aria-pressed="true"] { background: #1565c0; color: #fff; }
+.sc-view { position: relative; max-width: 560px; margin: 0 auto; }
+.app-container .sc-view svg { display: block; width: 100%; height: auto; border-radius: 10px; }
+.sc-item * { touch-action: none; }
+.sc-item { cursor: grab; touch-action: none; user-select: none; } .sc-item:active { cursor: grabbing; }
+.sc-item.on image { filter: drop-shadow(0 0 3px #ffb400); }
+.sc-warn { position: absolute; left: 14%; right: 14%; top: 36%; padding: 10px 14px; border: 3px solid #ffc845; border-radius: 10px; background: #fff; text-align: center; }
+.sc-tools { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 6px; }
+.sc-n { margin-top: 6px !important; padding: 4px 10px; border-radius: 8px; background: #fff3d6; text-align: center; } .sc-n b { font-size: 1.25rem; } .sc-n.ok { background: #e3f3e7; }
+.sc-right { display: grid; gap: 6px; align-content: start; }
+.sc-step { padding: 5px 10px; border: 2px solid #b9b0cc; border-radius: 8px; background: #fff; }
+.sc-step.now { border-color: #1b4d3e; box-shadow: 0 0 0 3px #ffc845; } .sc-step.ok { border-color: #1b6e3a; }
+.app-container .sc-step h3 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 1.05rem; line-height: 1.3; }
+.sc-step h3 span { flex: none; width: 28px; height: 28px; border-radius: 50%; background: #1b4d3e; color: #fff; text-align: center; line-height: 28px; } .sc-step.ok h3 span { background: #1b6e3a; }
+.sc-step.wait .sc-body { display: none; }
+.sc-step.ok .sc-line, .sc-step.ok button, .sc.hid .sc-step[data-step="1"] .sc-body { display: none; }
+.sc-step.ok { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; } .sc-step.ok .sc-body { order: 3; flex: 1 0 100%; margin: 0; } .sc-step.ok .sc-say { margin: 0; padding: 2px 10px; }
+.sc-body { margin-top: 4px; }
+.sc-line { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; margin: 0; } .sc-line + .sc-line { margin-top: 6px; }
+.sc .fraction { display: inline-block; margin: 0; text-align: center; } .sc .fraction > span { padding: 2px 4px; }
+.sc-chip { display: inline-block; padding: 2px 10px; border-radius: 7px; color: #fff; font-weight: 700; } .sc-chip.a { background: #8a1c5a; } .sc-chip.d { background: #1b6e3a; } .sc-chip.n { background: #8a4600; }
+.app-container .sc input { min-height: 40px; margin: 0; padding: 2px 6px; border: 2px solid #6b5a94; border-radius: 8px; background: #fff; color: #000; font: inherit; text-align: center; }
+.sc input.w { width: 9ch; } .sc input.n { width: 8.5ch; }
+.app-container .sc input:disabled { border-color: #b9b0cc; background: #f1eff5; opacity: 1; -webkit-text-fill-color: #000; }
+.sc-say { margin-top: 5px; padding: 5px 10px; border-radius: 6px; } .sc-say.no { background: #fff3d6; } .sc-say.yes { background: #e3f3e7; }
+.sc [data-k="work"] { overflow-x: auto; }
+@media (min-width: 900px) { .sc-two { grid-template-columns: minmax(0, 11fr) minmax(0, 10fr); grid-template-rows: auto 1fr; } .sc-left { grid-row: 1 / 3; } .app-container .sc-close svg { --h: 150px; } .sc-view { max-width: min(560px, calc(100vh - 250px)); min-width: 340px; } }
+@media (max-width: 480px) { .sc-jump > b, .fd-jump > b { display: none; } .sc .sc-jump button, .fd-jump button { padding: 4px 7px; font-size: .88rem; } .sc-tools button { padding: 4px 9px; } .sc-warn { left: 8%; right: 8%; top: 28%; } }
+/* the conversion chart opens from the train track here; its floating button would cover the tools */
+#b101-rt-btn { display: none !important; }
+#fd-btn-to-exam { scroll-margin-bottom: 14px; }

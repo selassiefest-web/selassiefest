@@ -63,6 +63,8 @@
   // ---- the named steps of a week: the same list for the week page and the navbar ----
   function byCode(code) { return W.stations.map(function (x) { return x.code; }).indexOf(code); }
   function stationUrl(j) { return url(n, 'in', '&at=' + encodeURIComponent(W.stations[j].code)); }
+  // the course's seven quizzes: week -> mock quiz page
+  var MOCK = { 1: 1, 2: 2, 4: 3, 5: 4, 7: 5, 9: 6, 10: 7 };
   function stepsOf(s) {
     var S = store(n), all = function (list) { return list.every(function (c) { return !!S.done[c.id]; }); };
     var been = function (key) { return !!(S.visit || {})[key]; };
@@ -78,7 +80,7 @@
       { key: 'post0', label: 'Questions', href: url(n, 'post', '&at=questions'), auto: all(cardsFor(n, 'post')) },
       { key: 'postSheet', label: 'My Sheet', href: url(n, 'post', '&at=sheet'), auto: been('postSheet') },
       { key: 'postStudy', label: 'Study', href: url(n, 'post', '&at=study'), auto: been('postStudy') }
-    ].concat((window.SHEETS || {})[n] ? [{ key: 'postWork', label: 'Worksheet', href: url(n, 'post', '&at=worksheet'), auto: been('postWork') }] : []).concat((window.TEACH || {})[n] ? [{ key: 'postTeach', label: 'Teach me', href: url(n, 'post', '&at=teach'), auto: been('postTeach') }] : [])
+    ].concat((window.SHEETS || {})[n] ? [{ key: 'postWork', label: 'Worksheet', href: url(n, 'post', '&at=worksheet'), auto: been('postWork') }] : []).concat((window.TEACH || {})[n] ? [{ key: 'postTeach', label: 'Teach me', href: url(n, 'post', '&at=teach'), auto: been('postTeach') }] : []).concat(MOCK[n] ? [{ key: 'postMock', label: 'Mock quiz', href: '/BIOS102/mock-quiz-' + MOCK[n] + '.html' }] : [])
       : STEPS[n].map(function (g) { return { label: g[0], codes: g[1], href: stationUrl(byCode(g[1][0])), auto: g[1].every(stationDone) }; });
     // Week 1 only: the online activities before Lab 1, the method first and the rest around the lesson
     if (s === 'pre' && n === 1) {
@@ -603,6 +605,7 @@
   // the week's quizzes, lessons and tools (they were only on the old dashboard); most ask for a sign-in
   function practice(w) {
     var more = {
+      1: [['microscope/', 'Microscope'], ['safety-walkthrough.html', 'Lab safety walkthrough']],
       2: [['mock-quiz-2.html', 'Mock Quiz 2']],
       3: [['mock-quiz-2.html', 'Mock Quiz 2'], ['pilobolus.html', 'Pilobolus data sheet']],
       4: [['mock-quiz-3.html', 'Mock Quiz 3'], ['morphemes-ex4.html', 'Word parts']],

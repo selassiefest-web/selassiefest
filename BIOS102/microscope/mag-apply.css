@@ -1,0 +1,110 @@
+/* Microscope Mastery, Concept 1: the formula in color, the compact Quick Check, and the Application Question.
+   One color per word, the same everywhere: ocular purple, objective = the color of its lens, total green, actual brown, appears plum. */
+#microscope-mastery-app .module > h2 .def { color: #000; font-weight: 400; font-size: 1.05rem; }
+.mf { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 4px 0; }
+.mf .t { display: inline-flex; flex-direction: column; align-items: center; padding: 4px 10px; border-radius: 8px; color: #fff; font-weight: 700; line-height: 1.25; text-align: center; }
+.mf .t b { font-size: 1.25rem; }
+.mf .op { font-size: 1.4rem; font-weight: 700; color: #000; }
+.t.oc { background: #1b4d3e; } .t.tot { background: #1b6e3a; } .t.act { background: #8a4600; } .t.app { background: #8a1c5a; }
+.t.ob { transition: background .3s, color .3s; }
+.t.ob.l4 { background: #c62828; } .t.ob.l10 { background: #ffd92e; color: #000; } .t.ob.l40 { background: #1565c0; }
+.mf .in { animation: mfIn .45s both; animation-delay: calc(var(--i) * .45s); }
+.mf .glow { animation: mfGlow .8s; }
+@keyframes mfIn { from { opacity: 0; transform: translateY(8px) scale(.9); } }
+@keyframes mfGlow { 40% { transform: scale(1.12); box-shadow: 0 0 0 5px #ffc845; } }
+.lens-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.lens-pick button, .cell-pick button { min-height: 44px; padding: 4px 14px; border: 2px solid #1b4d3e; border-radius: 8px; background: #fff; color: #000; font: inherit; font-weight: 700; cursor: pointer; }
+.lens-pick button[aria-pressed="true"], .cell-pick button[aria-pressed="true"] { background: #1b4d3e; color: #fff; }
+.cell-pick button.done::after { content: " ✓"; }
+
+/* every question: answers side by side. Short answers also on a phone, very short ones four on a row */
+#microscope-mastery-app .question-box.short { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; align-content: start; }
+#microscope-mastery-app .question-box > .option { margin: 0; }
+#microscope-mastery-app .question-box > .option + .option { margin-top: 4px; }
+#microscope-mastery-app .question-box.short > .option + .option { margin-top: 0; }
+#microscope-mastery-app .question-box.short > :not(.option) { grid-column: 1 / -1; margin: 0; }
+#microscope-mastery-app .question-box.tiny { grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 480px) { #microscope-mastery-app .question-box.tiny > .option { justify-content: center; padding: 4px 2px; white-space: nowrap; } }
+@media (min-width: 900px) {
+  #microscope-mastery-app .module .question-box { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; align-content: start; }
+  #microscope-mastery-app .module .question-box.tiny { grid-template-columns: repeat(4, 1fr); }
+  #microscope-mastery-app .module .question-box.three { grid-template-columns: repeat(3, 1fr); }
+  #microscope-mastery-app .question-box > .option.option { margin: 0; min-height: 38px; }
+  #microscope-mastery-app .question-box > :not(.option) { grid-column: 1 / -1; margin: 0; }
+}
+.app-container .foot .btn:disabled { background: #e4e0ec; color: #000; box-shadow: none; cursor: default; transform: none; }
+
+/* Application Question */
+#module-application [hidden] { display: none !important; }
+#module-application .cell-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; }
+#module-application .two { display: grid; gap: 8px 12px; }
+#module-application .pic { display: block; width: 100%; height: 220px; object-fit: cover; border: 2px solid #1b4d3e; border-radius: 8px; background: #fff; }
+#module-application .ask { margin: 0 0 6px; font-size: 1.1rem; }
+#module-application .steps { display: grid; gap: 8px; align-content: start; }
+.ap-step { padding: 6px 10px; border: 2px solid #b9b0cc; border-radius: 8px; background: #fff; }
+.ap-step.now { border-color: #1b4d3e; box-shadow: 0 0 0 3px #ffc845; }
+.ap-step.ok { border-color: #1b6e3a; }
+.ap-step h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; font-size: 1.05rem; }
+.ap-step h3 span { flex: none; width: 28px; height: 28px; border-radius: 50%; background: #1b4d3e; color: #fff; text-align: center; line-height: 28px; }
+.ap-step.ok h3 span { background: #1b6e3a; }
+.ap-step .mf { margin: 0; }
+.ap-step input { min-height: 44px; padding: 4px 8px; border: 2px solid #6b5a94; border-radius: 8px; background: #fff; color: #000; font: inherit; text-align: center; }
+.ap-step input.w { width: 21ch; max-width: 100%; } .ap-step input.n { width: 9ch; }
+.ap-step input:disabled { background: #f1eff5; border-color: #b9b0cc; }
+.ap-step input.act { background: #8a4600; border-color: #8a4600; color: #fff; opacity: 1; -webkit-text-fill-color: #fff; }
+.ap-step input.tot { background: #1b6e3a; border-color: #1b6e3a; color: #fff; opacity: 1; -webkit-text-fill-color: #fff; }
+.ap-step button { min-height: 44px; padding: 4px 16px; border: 0; border-radius: 8px; background: #1b4d3e; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.ap-step button:disabled { background: #e4e0ec; color: #000; cursor: default; }
+.ap-say { margin: 6px 0 0; padding: 6px 10px; border-radius: 6px; background: #fff3d6; color: #000; }
+.ap-say.yes { background: #e3f3e7; }
+#module-application .ends { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.app-container #module-application .btn.plain { background: #fff; color: #1b4d3e; border: 2px solid #1b4d3e; }
+@media (min-width: 900px) {
+  #module-application .two { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+  #module-application .pic { height: 260px; }
+}
+@media (max-width: 480px) { .mf .t { padding: 4px 7px; font-size: .95rem; } .mf { gap: 6px 5px; } #module-application .pic { height: 150px; } }
+@media (prefers-reduced-motion: reduce) { .mf .in, .mf .glow { animation: none; } }
+
+/* Field Diameter, Step 1: the millimeter ruler along the diameter */
+.app-container .fov-circle.mm-view { width: 352px; height: auto; aspect-ratio: 1; max-width: 100%; border: 0; }
+.mm-view svg { display: block; width: 100%; height: 100%; }
+
+/* Field Diameter, Steps 2 and 4: formula, button and answer on one line */
+.app-container .calc-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin: 6px 0; padding: 6px 10px; border: 1px solid #ccc; border-radius: 8px; background: #f9f9f9; text-align: left; overflow: visible; }
+.app-container .calc-line.blue { border: 1px dashed #1b4d3e; background: #e3f2fd; }
+.app-container .calc-line > * { margin: 0; }
+.app-container .calc-line .calc-t { flex: 1 0 100%; }
+.app-container .calc-eq { display: inline-flex; align-items: center; gap: 5px; font-size: 1.15rem; white-space: nowrap; }
+.app-container .calc-eq .fraction { display: inline-block; margin: 0; }
+.app-container .calc-eq .fraction > span { padding: 1px 4px; }
+.app-container .fd-card .calc-eq :is(select, input[type="number"]) { width: 76px; height: 40px; min-height: 40px; margin: 0; padding: 2px 4px; font-size: 1rem; text-align: center; }
+.app-container .fd-card .calc-eq.words select { width: 170px; }
+.app-container .calc-ans { display: inline-flex; align-items: center; gap: 4px; }
+.app-container .calc-line .fd-btn { margin: 0; }
+.app-container .calc-line .fd-feedback-box { flex: 1 1 260px; padding: 6px 10px; }
+.app-container .calc-line .calc-note { flex: 1 1 180px; }
+@media (min-width: 900px) { .app-container .lens-lines { display: flex; flex-wrap: wrap; gap: 0 28px; } }
+@media (max-width: 480px) {
+  .app-container .calc-line { gap: 4px 8px; padding: 6px 8px; }
+  .app-container .calc-eq { gap: 3px; font-size: 1rem; }
+  .app-container .fd-card .calc-eq :is(select, input[type="number"]) { width: 62px; padding: 2px; }
+  .app-container .fd-card .calc-eq input[type="number"] { width: 48px; }
+  .app-container .fd-card .calc-eq.words select { width: 150px; }
+  .app-container #fd-build-10 .fd-btn, .app-container #fd-build-est .fd-btn { padding: 4px 8px; width: 78px; line-height: 1.15; }
+}
+@media (max-width: 370px) { .app-container .calc-eq { flex-wrap: wrap; } .app-container .fd-card .calc-eq.words select { width: 140px; } }
+
+/* Back and Next on one line; the old Back row only shows when no step is open (the certificate) */
+.app-container .foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+.app-container .foot > :is(.btn, .fd-btn) { margin: 0; box-shadow: none; }
+.app-container:is(:has(.module.active > .foot), :has(.fd-card:not(.fd-hidden) > .foot)) > .back-row { display: none; }
+/* Next is earned: it pulses gold three times */
+.app-container .foot :is([id^="fd-btn-to-"], [id^="btn-"]:not(:disabled)) { animation: nextUp 1s ease-in-out 3; }
+@keyframes nextUp { 50% { transform: scale(1.07); box-shadow: 0 0 0 6px #ffc845; } }
+@media (max-width: 480px) { .app-container .foot > :is(.btn, .fd-btn) { padding: 6px 10px; font-size: .95rem; } }
+@media (prefers-reduced-motion: reduce) { .app-container .foot * { animation: none !important; } }
+@media (max-width: 480px) {
+  .app-container .foot:not(#ap-ends) { flex-wrap: nowrap; }
+  .app-container .foot .to-all { flex: none; } .app-container .foot .long { display: none; }
+}
