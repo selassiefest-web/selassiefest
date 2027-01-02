@@ -23,7 +23,7 @@
       st('A5', 'A5. Class Hexactinellida', 83, 'Sketch the entire sponge shape as well as a view through the stereomicroscope. This sponge class has silica (glass) as the material that primarily composes its exoskeleton.', ['Entire sponge shape', 'View through the stereomicroscope'], ['Before you look: what is its skeleton made of?', ['Calcium carbonate', 'Glass', 'Spongin']]),
       st('A6', 'A6. Class Demospongiae', 83, 'Sketch a specimen for each class; only one example of each class is required.', ['Demospongiae specimen'], ['Before you look: which class holds most bath sponges?', ['Demospongiae', 'Calcarea']]),
       R('R1', 'Review: sponges', 84, [
-        ['Contrast the terms Parazoa and Eumetazoa.', '~18f771baaa', 81],
+        ['Contrast the terms Parazoa and Eumetazoa.', ''],
         ['Explain how the two types of symmetry can be advantageous for various animals.', '~654e0aaee8'],
         ['Name the three germ layers.', '~53e0ed4e2b', "87 and 135"], ['Give an example of an organ or system derived from each germ layer.', '~1aa391a212', "87 and 135", 'r2b'],
         ['What is the importance of having a body cavity?', '~f48a1a86c7', '157 (Frog Guide)'],

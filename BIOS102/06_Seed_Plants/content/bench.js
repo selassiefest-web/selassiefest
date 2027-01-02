@@ -13,8 +13,8 @@
   var MD = ['Monocot', 'Dicot'];
   BK.week(6, '67–78', [
     ['Cycads', [
-      st('1.1', '1.1 Cycas', 67, 'Sketch a representative below.', ['Whole plant (representative)'], ['Before you look: is Cycas closer to palm trees or pine trees?', ['Palm trees', 'Pine trees']]),
-      st('1.2', '1.2 Zamia', 67, 'Sketch this living example of a cycad which may or may not be exhibiting cones right now.', ['Living Zamia', 'Cones, if present'], ['Before you look: can one Zamia plant be both male and female?', YN]),
+      st('1.1', '1.1 Cycas', 67, 'Cycas resembles palm trees, but are more related to pine trees. Sketch a representative below.', ['Whole plant (representative)'], ['Before you look: is Cycas closer to palm trees or pine trees?', ['Palm trees', 'Pine trees']]),
+      st('1.2', '1.2 Zamia', 67, 'Sketch this living example of a cycad which may or may not be exhibiting cones right now. Cycads are dioecious but without cones it is difficult to distinguish male plants from female plants.', ['Living Zamia', 'Cones, if present'], ['Before you look: can one Zamia plant be both male and female?', YN]),
       st('1.3', '1.3 Zamia cones', 67, 'Find the plastic mount that contains Zamia structures. Make sketches of both a mature male and female cone to emphasize that these plants are gymnosperms and heterosporous.', ['Male cone', 'Female cone'], ['Before you look: why do two kinds of cones matter?', ['Two kinds of spores', 'Two kinds of leaves']])]],
     ['Pine', [
       st('IB1', 'IB1. Pine stem', 68, 'Pinus stem, x.s. (a woody stem) Observe at total magnification of 40X and 100X. Choose the round section to sketch. You only need to sketch a wedge of the ROUND SECTION, and not the whole section.', ['Bark (use bracket)', 'Resin ducts', 'Phloem (use bracket)', 'Vascular cambium', 'Xylem layers (use bracket)', 'Summer wood (late wood)', 'Spring wood (early wood)'], ['Before you look: which wood has the bigger cells?', ['Spring wood', 'Summer wood']], {

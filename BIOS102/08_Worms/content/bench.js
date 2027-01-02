@@ -61,7 +61,7 @@
       R('R2', 'Review: roundworms', 100, [
         ['What are the advantages of a complete digestive tract with a separate entrance and exit?', ''],
         ['Roundworms have a body cavity called a pseudocoel. How does it differ from a true coelom?', '~468708603f', "86, 99 and 111"], ['What does a hydrostatic skeleton mean?', '~72d83f3dc8', "86, 99 and 111", 'r10b'],
-        ['Why do these worms move by thrashing, whip-like motions instead of like earthworms that have the ability to lengthen and shorten their body?', ''],
+        ['Why do these worms move by thrashing, whip-like motions instead of like earthworms that have the ability to lengthen and shorten their body? Read the text to discover which muscles they possess and which they lack.', ''],
         ['Nematodes lack a circulatory system. How are nutrients transported in this organism?', ''],
         ['Discuss reasons why members of this phylum are of great ecological importance.', '~afb45af19e', 99],
         ['Describe how humans become infected with Trichinella spiralis.', '~9837a3a688', 99]], [101, 2])]],

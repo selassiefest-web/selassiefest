@@ -36,12 +36,12 @@
       st('F', 'F. Crustacea', 120, 'Examine the crayfish, the aquatic example (p. 119). In addition to the crayfish, this class also includes crabs, shrimp, and lobsters. These members are mostly aquatic, have two pairs of antennae, and a pair of mandibles. Sketch one specimen on display but be able to recognize any of them as arthropods.', ['Two pairs of antennae', 'Mandibles'], ['Before you look: how many pairs of antennae?', ['One', 'Two']]),
       R('R2', 'Review: arthropods', 122, [
         ['What are the excretory organs in aquatic arthropods?', '~d66f043dfe', '150 (isopod reading, numbered 743)'],
-        ['Compare gas exchange in an aquatic VS a terrestrial arthropod.', '~b6e6d1798f', '152 (isopod reading, numbered 745)'],
+        ['Compare gas exchange in an aquatic VS a terrestrial arthropod.', '~b6e6d1798f', '150 and 152 (isopod reading, numbered 743 and 745)'],
         ['Describe the circulatory system of arthropods.', '']])]],
     ['Isopod predictions', [
       { c: 'H', n: 'Hypotheses and predictions', p: 125, note: 'There is no single right answer. Saved in My Sheet.',
         a: [['What you know about isopods', 'When setting up your hypotheses/predictions for the investigations, think about what you have learned about terrestrial isopods: they live in decaying debris on the moist forest floor where they receive little sunlight. The independent variable is the variable that is changed by the scientist. The dependent variable is the variable that the scientist focuses on to see how it changes in response to the independent variable.', 'Got it']],
-        q: ivdv(1, 'Investigation 1: Habitat Preference').concat(ivdv(2, 'Investigation 2: pH Preference'), ivdv(3, 'Investigation 3: Light Preference'), [
+        q: ivdv(1, 'Investigation 1: Habitat Preference').concat(ivdv(2, 'Investigation 2: pH Preference'), ivdv(3, 'Investigation 3: Light Preference (p. 126)'), [
           ['Your own test', 'Investigation 4: Preference Test of Own Design. There is no chi-square test for this one, so it needs no null hypothesis (p. 126). Give a short description of what preference you plan to investigate:'], ['Hypothesis', 'Investigation 4. Hypothesis:'], ['Prediction', 'Investigation 4. Prediction:'], ['Independent variable', 'Investigation 4. What is the independent variable?'], ['Dependent variable', 'Investigation 4. What is the dependent variable?']]) }]],
     ['Isopod behavior', [
       { c: 'II', n: 'Isopod tests', p: 124, g: ['Before any test: which habitat will the isopods choose most?', ['Sand', 'Bark mulch', 'Moss', 'Pine shavings']],
@@ -57,7 +57,7 @@
           T('Investigation 2: pH preference', ['pH'].concat(COUNT), ['Water', 'Grapefruit Juice', 'Ammonia', 'TOTAL'], 'To determine expected number in class data, take total number observed for class data and divide by 3', 127, 'Substance'),
           T('Investigation 3: Light preference', COUNT, ['No light', 'Visible light', 'TOTAL'], 'To determine expected number in class data, take total number observed for class data and divide by 2', 128, 'Light variable'),
           T('Investigation 4: Your own design', ['What was in the chamber', 'Number of isopods (our group)'], ['Choice 1', 'Choice 2', 'Choice 3', 'Choice 4', 'TOTAL'], 'Preference test of own design (no Chi-square test will be done—you will summarize qualitatively in results section)', 128, 'Variable'),
-          { type: 'chi', head: 'Chi-square on the class data', say: ['Determine degrees of freedom and χ² table value. Assume p = 0.05.', 'Degrees of freedom can be calculated as the number of categories in the problem minus one.', 'If X² (calculated) is GREATER THAN X² (table), then we can REJECT the null hypothesis. If X² (calculated) is LESS THAN X² (table), then we ACCEPT the null hypothesis.'], page: 130 },
+          { type: 'chi', head: 'Chi-square on the class data', say: ['Determine degrees of freedom and χ² table value. Assume p = 0.05.', 'Degrees of freedom can be calculated as the number of categories in the problem minus one.', 'If χ² (calculated) is GREATER THAN χ² (table), then we can REJECT the null hypothesis. If χ² (calculated) is LESS THAN χ² (table), then we ACCEPT the null hypothesis.'], page: 130 },
           { type: 'act', head: 'When you are finished', say: 'When finished with all tests: Place isopods in location determined by instructor for “used isopods”. We will not use the same isopods for more than one lab period per day.', btn: 'Isopods are put away' },
           { type: 'act', head: 'The write-up', say: 'Animal Behavior Lab Write-Up: (20 points). Due by the beginning of your lab period next week.', page: 131, btn: 'I know when it is due' }] }]]
   ]);

@@ -2,7 +2,7 @@
    IDEA: say = the idea; steps = put in order (correct order as written); why = explain from memory; use = [new situation, answer].
    LINKS: [week a, week b, how they belong together]. */
 window.IDEA = Object.assign(window.IDEA || {}, {
- 1: { say: 'Names and groups follow shared ancestry.', steps: ['Class', 'Domain', 'Family', 'Genus', 'Kingdom', 'Order', 'Phylum', 'Species'], stepsKey: '~81c6c0cfed', why: ['Why are homologous structures useful for classifying organisms?', '~d9d1e920a3~16'], use: ['Cyanobacteria used to be called blue-green algae. Why are they classified as bacteria and not as algae?', '~ec9c98fe21~18'] }
+ 1: { say: 'Names and groups follow shared ancestry. Tap the taxa from most inclusive to least inclusive.', steps: ['Class', 'Domain', 'Family', 'Genus', 'Kingdom', 'Order', 'Phylum', 'Species'], stepsKey: '~81c6c0cfed', why: ['Why are homologous structures useful for classifying organisms?', '~d9d1e920a3~16'], use: ['Cyanobacteria used to be called blue-green algae. Why are they classified as bacteria and not as algae?', '~ec9c98fe21~18'] }
 });
 /* The class videos and readings, week by week. They stay with their owners: never copies. [address, name]
    No video is only watched: every video here must be a video quiz, never a plain link (Stephen, Dec 31, 2026). */
@@ -13,6 +13,6 @@ window.VIDEOS = Object.assign(window.VIDEOS || {}, {
    part = [heading, note, [writing lines], table: [column names, row names] or nothing] */
 window.SHEETS = Object.assign(window.SHEETS || {}, {
  1: [
-  ['Pilobolus hypothesis (manual p. 38)', 'Extra credit, up to 2 points. Due by the beginning of your lab period next week. Write it here first. Be ready to talk about it in lab.', ['My hypothesis', 'My prediction: constant light (control)', 'My prediction: no light (foil)']]
+  ['Pilobolus hypothesis (manual p. 38)', 'Extra credit, up to 2 points. Due by the beginning of your lab period next week. Before you write, recall: the sporangium (capsule with spores) is discharged as a unit when moisture and light conditions are appropriate. Write your answers here. Be ready to talk about it in lab.', ['My hypothesis', 'My prediction: constant light (control)', 'My prediction: no light (foil)']]
  ]
 });

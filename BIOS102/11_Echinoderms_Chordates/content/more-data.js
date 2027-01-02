@@ -3,7 +3,7 @@
    LINKS: [week a, week b, how they belong together]. */
 window.IDEA = Object.assign(window.IDEA || {}, {
  11: { say: 'Echinoderms and chordates look unlike but share their early development.',
-  sort: { page: 135, names: ['Crinoidea', 'Holothuroidea', 'Asteroidea', 'Ophiuroidea', 'Echinoidea'], list: ['Flowerlike: sea lilies and feather stars', 'Flexible, elongated body with no spines or arms', 'Five arms, and tube feet with suckers', 'Long arms distinct from the central disc', 'Fused plates covered with movable spines'], key: '~9e16fec07c' },
+  sort: { page: '135–136', names: ['Crinoidea', 'Holothuroidea', 'Asteroidea', 'Ophiuroidea', 'Echinoidea'], list: ['Flowerlike: sea lilies and feather stars', 'Flexible, elongated body with no spines or arms', 'Five arms, and tube feet with suckers', 'Long arms distinct from the central disc', 'Fused plates covered with movable spines'], key: '~9e16fec07c' },
   why: ['What four key features do all chordates share as embryos?', '~26231bc322~139'], use: ['An adult tunicate looks like a small sac. Why is it classified as a chordate?', '~a5fd95121a~144'] }
 });
 /* The class videos and readings, week by week. They stay with their owners: never copies. [address, name]
