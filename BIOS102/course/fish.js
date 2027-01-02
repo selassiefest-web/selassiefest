@@ -157,8 +157,8 @@
       var at = cur[part + '.' + i];
       if (at === undefined) { at = 0; while (at < c.items.length - 1 && P[i + '.' + at] !== undefined) at++; cur[part + '.' + i] = at; }
       var x = c.items[at], key = i + '.' + at, got = P[key];
-      var right = got !== undefined && (x.tap ? got === x.tap : got === x.a);
-      var found = c.items.map(function (y, j) { return y.tap && j <= at && P[i + '.' + j] === y.tap ? y.tap : ''; });
+      var right = got !== undefined && (x.tap ? [].concat(x.tap).indexOf(got) > -1 : got === x.a);
+      var found = [].concat.apply([], c.items.map(function (y, j) { var w = [].concat(y.tap || []); return j <= at && w.indexOf(P[i + '.' + j]) > -1 ? w : []; }));
       var quote = c.s.map(function (k) {
         if (!text[k]) return '';
         return '<p class="diary">' + (!x.tap ? esc(text[k].textContent) : text[k].textContent.trim().split(/\s+/).map(function (w) {
