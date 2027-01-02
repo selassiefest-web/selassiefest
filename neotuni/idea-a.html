@@ -219,6 +219,7 @@ footer i.on{background:var(--c);box-shadow:0 0 10px var(--c)}
     cells.forEach(function (c) {
       if (still) { c.x = c.to.x; c.y = c.to.y; c.rx = c.to.rx; c.ry = c.to.ry; c.a = c.to.a; return; }
       ['x', 'y', 'rx', 'ry'].forEach(function (k) { c['v' + k] = (c['v' + k] + (c.to[k] - c[k]) * 0.018) * 0.87; c[k] += c['v' + k]; });
+      c.rx = Math.max(6, c.rx); c.ry = Math.max(6, c.ry); // a hard jolt must never turn the cell inside out
       c.a += (c.to.a - c.a) * 0.07;
     });
     x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1;
