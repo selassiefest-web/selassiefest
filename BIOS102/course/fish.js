@@ -1,5 +1,5 @@
 /* Read the story, take the key sentences apart, say what is still unclear, then answer with everything closed. The instructor approves each part before the next opens.
-   Not signed in: drafts stay on this device, and each part downloads as a text file. */
+   Not signed in: drafts stay on this device, and answers can be downloaded as a text file. */
 (function () {
   'use strict';
   var F = window.FISH, app = document.getElementById('app'), session, work = [], part = 1, mode = 'read';
@@ -13,7 +13,7 @@
   function draftKey(id) { return 'bios102fish.' + who + '.' + id; }
   // newest submission of a part: rows come oldest first
   function latest(n) { return work.filter(function (w) { return w.part === n; }).pop(); }
-  // the next part opens when this one is answered: signed in, when the instructor approves it; otherwise when it is downloaded
+  // the next part opens when this one is answered: signed in, when the instructor approves it; otherwise when the student finishes it
   function done(n) { return !!localStorage.getItem(draftKey('done' + n)); }
   function open(n) { return n === 1 || (live ? (latest(n - 1) || {}).status === 'approved' : done(n - 1)); }
   function words(a) { return '<p class="ans">' + esc(a.text) + '</p>' + (a.source ? '<p><small>Source: ' + esc(a.source) + '</small></p>' : ''); }
@@ -240,7 +240,7 @@
         : '<textarea required data-draft="' + q[0] + '" aria-label="Answer ' + (i + 1) + '">' + esc(now) + '</textarea>';
       return '<div class="card" data-atom><p><b>' + (i + 1) + '. ' + q[2] + '</b></p>' + (PICS[q[0]] ? '<p><button type="button" data-show="' + q[0] + '">Show the picture</button></p>' : '') + entry +
         '<input required data-draft="' + q[0] + '.s" aria-label="Source ' + (i + 1) + '" placeholder="Where is this from? Reading and page, or video and time" value="' + esc(s === null ? old.source : s) + '"></div>';
-    }).join('') + '<p><button class="go">' + (live ? 'Submit Part ' + P.n : 'Download Part ' + P.n) + '</button> ' + (live ? 'Drafts stay on this device until you submit. You cannot change it after you submit unless it is returned.' : 'Your work stays on this device. There is nothing to hand in. Be ready to talk about it in lab.') + '</p><p id="say" role="status"></p></form>';
+    }).join('') + '<p><button class="go">' + (live ? 'Submit Part ' + P.n : 'Finish Part ' + P.n) + '</button> ' + (live ? '' : '<button type="button" data-save' + (done(P.n) ? '' : ' hidden') + '>Download my answers</button> ') + (live ? 'Drafts stay on this device until you submit. You cannot change it after you submit unless it is returned.' : 'Your work stays on this device. There is nothing to hand in. Be ready to talk about it in lab.') + '</p><p id="say" role="status"></p></form>';
   }
 
   // the button on the last screen: story, then your questions, then the next part
@@ -249,7 +249,7 @@
     var a = document.querySelector('a[data-onward]'); if (!a) return;
     var names = ['', 'Part I', 'Part II', 'Part III'], waiting = mode === 'answer' && !live && !done(part);
     var understood = prep(F.parts[part - 1]).every(function (f) { return val(f[0], latest(part)).trim(); });
-    // every box filled but not downloaded yet: the Download button is the only way on
+    // every box filled but not finished yet: the Finish button is the only way on
     a.classList.toggle('fishnext', !waiting || !understood || !!empty());
     var to = mode === 'read' ? ['#go-answer', 'Next: your questions']
       : waiting && !understood ? ['#go-understood', 'Say what you understood']
@@ -294,19 +294,25 @@
     // a box left empty may be on another screen: go to the first one
     var told = false;
     if (form) form.addEventListener('invalid', function (e) { if (told) return; told = true; if (window.Deck) window.Deck.to(e.target); setTimeout(function () { told = false; e.target.focus(); e.target.reportValidity(); }, 200); }, true);
+    function gather() {
+      var answers = {};
+      P.asks.forEach(function (q) { var el = form.querySelector('[data-draft="' + q[0] + '"]' + (q[3] ? ':checked' : '')); answers[q[0]] = { text: el ? el.value.trim() : '', source: form.querySelector('[data-draft="' + q[0] + '.s"]').value.trim() }; });
+      prep(P).forEach(function (f, i) { answers[f[0]] = { label: f[1], order: i + 1, text: val(f[0], latest(P.n)).trim(), source: '' }; });
+      return answers;
+    }
+    var save = form && form.querySelector('[data-save]');
+    if (save) save.onclick = function () { download(P, gather()); form.querySelector('#say').textContent = 'Saved to your Downloads folder.'; };
     if (form) form.onsubmit = function (e) {
       e.preventDefault();
-      var answers = {}, button = form.querySelector('button.go');
-      P.asks.forEach(function (q) { answers[q[0]] = { text: form.querySelector('[data-draft="' + q[0] + '"]' + (q[3] ? ':checked' : '')).value.trim(), source: form.querySelector('[data-draft="' + q[0] + '.s"]').value.trim() }; });
+      var answers = gather(), button = form.querySelector('button.go');
       var boxes = prep(P), say = form.querySelector('#say');
       var missing = boxes.some(function (f) { return !val(f[0], latest(P.n)).trim(); });
       if (missing) { say.textContent = 'Not yet. First say what you understood, on the “Read” screen.'; return; }
-      boxes.forEach(function (f, i) { answers[f[0]] = { label: f[1], order: i + 1, text: val(f[0], latest(P.n)).trim(), source: '' }; });
       if (!live) {
-        download(P, answers); localStorage.setItem(draftKey('done' + P.n), '1');
+        localStorage.setItem(draftKey('done' + P.n), '1'); save.hidden = false;
         var after = app.querySelector('[data-part="' + (P.n + 1) + '"]');
         if (after) { after.disabled = false; after.textContent = F.parts[P.n].title; }
-        onward(); say.textContent = 'Downloaded. ' + (after ? 'The next part is open.' : 'Be ready to talk about it in lab.'); return;
+        onward(); say.textContent = 'Finished. ' + (after ? 'The next part is open.' : 'Be ready to talk about it in lab.'); return;
       }
       button.disabled = true;
       rpc('bios102_fish_submit', { p_part: P.n, p_answers: answers }).then(load).catch(function () {
