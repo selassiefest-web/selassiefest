@@ -97,12 +97,17 @@ window.PRELAB1 = (function () {
   });
 
   var EVOLUTION = [
-    { id: 'e', label: 'Evolution 101', yt: 'JUM6NOARlO4', file: '/BIOS102/course/video/evolution-101.mp4', key: '~ef0230f6d4', items: [
+    { id: 'e', label: 'Evolution 101', yt: 'JUM6NOARlO4', file: '/BIOS102/course/video/evolution-101.mp4', key: '~e2ed169627', items: [
+      I("The film shows bacteria as part of life's variety. In your manual's three-domain system, which two domains are prokaryotes?", ["Archaea and Plantae","Bacteria and Archaea","Bacteria and Eukarya","Eukarya and Fungi"], 28, 2),
+      I("To talk about all that diversity we name each species. In binomial nomenclature, what are the two parts?", ["Common name and nickname","Domain and kingdom","Family and order","Genus and specific epithet"], 55, 29),
       I("What are the two key ingredients of natural selection?", ["Predation and the environment", "Reproduction and predation", "Reproduction and variation", "The environment and variation"], 112, 78),
       I("A bird eats the insects it can see. How does this illustrate evolution?", ["Camouflaged insects survive more often", "Insects the bird picks survive more often", "The bird survives more often", "The plant is selecting the bird"], 155, 132),
       I("What does “the fittest” mean in an evolutionary sense?", ["The best at avoiding being eaten", "The longest lived", "The most reproductively successful", "The strongest"], 168, 157),
       I("Evolution is:", ["Completely random", "Fixed in one direction", "Neither entirely fixed nor entirely random"], 200, 184),
-      I("What is the goal of the tree of life?", ["To be a library of all life that has ever lived", "To describe how natural selection works", "To explain how all species are related to each other", "To summarize the fossil record"], 262, 249)] },
+      I("Which lists the taxa from most inclusive to least inclusive?", ["Domain, kingdom, phylum, class, order, family, genus, species","Domain, phylum, kingdom, order, class, family, genus, species","Kingdom, domain, class, phylum, family, order, species, genus","Species, genus, family, order, class, phylum, kingdom, domain"], 216, 190),
+      I("What does your manual call the evolutionary history that a tree like Darwin's shows?", ["Fragmentation","Nomenclature","Phylogeny","Taxonomy"], 243, 217),
+      I("What is the goal of the tree of life?", ["To be a library of all life that has ever lived", "To describe how natural selection works", "To explain how all species are related to each other", "To summarize the fossil record"], 262, 249),
+      I("Structures two species share because they came from a common ancestor are called what?", ["Analogous structures","Heterocysts","Homologous structures","Vestigial colonies"], 262, 244)] },
     { id: 'f', label: 'A fossil talks', yt: 'JnIdWdIKmVE', file: '/BIOS102/course/video/fossil.mp4', key: '~26a757f210', items: [
       I("A paleontologist studies:", ["Dead animals", "Fossils", "Living fishes", "Pollen"], 57, 45),
       I("How might a scientist learn about an animal’s behavior from its fossil?", ["By examining other fossils or artifacts found with it", "By examining the size of its braincase", "By sequencing its DNA", "By studying the rock strata"], 186, 148),
@@ -115,9 +120,11 @@ window.PRELAB1 = (function () {
       I("Which features helped Tiktaalik breathe out of water?", ["A flat head", "Fins", "Gills", "Ribs"]),
       I("Why is Tiktaalik a “fishapod”?", ["It has features of fish and of tetrapods", "It has features of neither", "It has lungs and gills", "It has ribs and a flat head"]),
       I("The head of Tiktaalik is more similar to:", ["A crocodile than a fish", "A crocodile than an alligator", "A fish than a mammal", "A fish than a tetrapod"])] },
-    { id: 'c', label: 'Coelacanth', yt: '4jl_txxYQEA', file: '/BIOS102/course/video/coelacanth.mp4', key: '~232fea219f', items: [
+    { id: 'c', label: 'Coelacanth', yt: '4jl_txxYQEA', file: '/BIOS102/course/video/coelacanth.mp4', key: '~71e449282a', items: [
       I("How do the coelacanth’s paired fins move?", ["Both sides beat up and down like wings", "Much as if it were walking through the water", "Only the tail moves", "They stay folded flat"], 169, 139),
-      I("What is special about its tail?", ["It has no fin", "It has three lobes", "It is one long whip", "It is split like a tuna’s"], 178, 165)] },
+      I("The coelacanth's paired fins move like walking legs. If that shared build comes from a common ancestor with four-legged animals, what is it called?", ["Analogy","Binary fission","Homology","Nitrogen fixation"], 172, 139),
+      I("What is special about its tail?", ["It has no fin", "It has three lobes", "It is one long whip", "It is split like a tuna’s"], 178, 165),
+      I("Besides looking at body structure, what can biologists compare to judge how closely a coelacanth is related to us?", ["DNA and protein sequences","Only their color","Only their size","Only where they live"], 179, 165)] },
     { id: 'x', label: 'Never extinct', yt: 'LhyQ5z5f-m8', file: '/BIOS102/course/video/extinction.mp4', key: '~5a74045671', items: [
       I("What is a Lazarus taxon?", ["A group thought to be extinct that turns up again", "A species found in Biblical times", "A species killed by a catastrophe", "A species only recently found as fossils"], 52, 22),
       I("Which fossil wonderland did Charles Walcott discover?", ["Badlands National Park", "Burgess Shale", "Draa Valley", "Hagerman Fossil Beds"], 120, 89),
