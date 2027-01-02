@@ -353,10 +353,10 @@
         <div class="f" id="cityWrap"><label for="city">Neighborhood or city</label><input id="city" placeholder="e.g. South Shore, Calumet City, Gary"></div>
         <div id="detail">
           <div class="row2">
-            <div class="f"><label for="night">Best night</label><select id="night"><option value="">Not sure yet</option><option>Wed</option><option>Thu</option><option>Fri</option><option>Sat</option><option>Sun</option><option>Mon</option><option>Tue</option></select></div>
+            <div class="f"><label for="night_sel">Best night</label><select id="night_sel"><option value="">Not sure yet</option><option>Wed</option><option>Thu</option><option>Fri</option><option>Sat</option><option>Sun</option><option>Mon</option><option>Tue</option></select></div>
             <div class="f"><label for="cadence">How often</label><select id="cadence"><option value="">Not sure yet</option><option value="weekly">Every week</option><option value="biweekly">Every other week</option><option value="monthly">Once a month</option><option value="one night">Just one night to start</option></select></div>
           </div>
-          <div class="f"><label for="deal">Which option</label><select id="deal"><option value="">Not sure yet</option><option value="flat">Option A: a flat fee I set</option><option value="deal">Option B: a door or bar deal</option><option value="talk">Let's talk it through</option></select></div>
+          <div class="f"><label for="deal_sel">Which option</label><select id="deal_sel"><option value="">Not sure yet</option><option value="flat">Option A: a flat fee I set</option><option value="deal">Option B: a door or bar deal</option><option value="talk">Let's talk it through</option></select></div>
         </div>
         <div class="row2">
           <div class="f"><label for="name">Your name</label><input id="name" autocomplete="name"></div>
@@ -422,7 +422,7 @@
       document.title = 'Live Reggae at ' + v.name;
       $('eyebrow').textContent = 'For ' + v.name + (v.preferred_night ? ' · ' + NIGHT[v.preferred_night] : '');
       if (v.offer_note){ $('offer').textContent = v.offer_note; $('offer').hidden = false; }
-      if (v.preferred_night) $('night').value = v.preferred_night;
+      if (v.preferred_night) $('night_sel').value = v.preferred_night;
       $('venueWrap').hidden = true; $('cityWrap').hidden = true;
     } catch(e){ key = ''; }
   })();
@@ -442,8 +442,8 @@
     if ($('website').value) return;
     $('send').disabled = true; msg.textContent = 'Sending…';
     var rec = { pitch_key: key || null, venue_name: key ? venueName : $('venueName').value.trim(), decision: decision,
-      preferred_night: decision === 'not_now' ? null : ($('night').value || null), cadence: decision === 'not_now' ? null : ($('cadence').value || null),
-      deal_pref: decision === 'not_now' ? null : ($('deal').value || null),
+      preferred_night: decision === 'not_now' ? null : ($('night_sel').value || null), cadence: decision === 'not_now' ? null : ($('cadence').value || null),
+      deal_pref: decision === 'not_now' ? null : ($('deal_sel').value || null),
       contact_name: $('name').value.trim() || null, contact_title: $('title').value.trim() || null, phone: $('phone').value.trim() || null,
       email: $('email').value.trim() || null, city: key ? null : ($('city').value.trim() || null), message: $('message').value.trim() || null };
     var out = await window.sfProtectedInsert('lr_venue_responses', rec);
