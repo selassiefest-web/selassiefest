@@ -56,8 +56,8 @@ window.FISH = {
       asks: [
         ['f6', '', 'Look again at the title of this case: “A Strange Fish Indeed: The ‘Discovery’ of a Living Fossil” Why might the word “discovery” be in quotation marks?'],
         ['f7', '', 'Coelacanths are the direct ancestors to the first amphibians.', ['True', 'False']],
-        ['f8', '', 'Which of the following are the most likely reasons that a living coelacanth wasn\'t found for another 14 years after Ms. Courtenay-Latimer discovered it?', ['Coelacants live deep in the oceans.', 'The scientists didn\'t know the techniques to capture it.', 'The coelacants live in small populations.', 'All of these possible reasons are logical.']],
-        ['f9', '', 'Based on the phylogeny image in this reading, what is the most likely direct pathway to the evolution of birds?', ['sarcopterygian-crossopterygians-birds', 'telosts-coelacants-ancestral land vertebrates-birds', 'sharks-lungfishes-amphibians-birds', 'jawless fishes-coelacanth-crosspterygians-birds']]
+        ['f8', '', 'Which of the following are the most likely reasons that a living coelacanth wasn\'t found for another 14 years after Ms. Courtenay-Latimer discovered it?', ['Coelacanths live deep in the oceans.', 'The scientists didn\'t know the techniques to capture it.', 'The coelacanths live in small populations.', 'All of these possible reasons are logical.']],
+        ['f9', '', 'Based on the phylogeny image in this reading, what is the most likely direct pathway to the evolution of birds?', ['sarcopterygian-crossopterygians-birds', 'teleosts-coelacanths-ancestral land vertebrates-birds', 'sharks-lungfishes-amphibians-birds', 'jawless fishes-coelacanth-crossopterygians-birds']]
       ]
     }
   ]
