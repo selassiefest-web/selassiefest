@@ -39,12 +39,16 @@ footer i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.18)
 footer i.on{background:var(--c);box-shadow:0 0 10px var(--c)}
 @media (prefers-reduced-motion:reduce){.body{transition:none;animation:none}}
 </style>
+<link rel="stylesheet" href="journey.css?v=1">
 </head>
 <body>
 <canvas id="sea" aria-hidden="true"></canvas>
 <header><div class="name">NOETUNI</div><h1 id="q" aria-live="polite"></h1><p id="how"></p></header>
 <main id="field"></main>
-<footer><button type="button" id="back">back</button><span id="dots" aria-hidden="true"></span><button type="button" id="next" class="go"></button><a id="tocal" href="/neotuni/path.html#cal" hidden>my calendar</a></footer>
+<footer><button type="button" id="back">back</button><span id="dots" aria-hidden="true"></span><button type="button" id="next" class="go"></button><a id="tocal" href="#" role="button" hidden>grow my four years →</a></footer>
+<script src="/BIOS102/catalog.js"></script>
+<script src="/BIOS102/students.js"></script>
+<script src="journey.js?v=1"></script>
 <script>
 (function () {
   'use strict';
@@ -119,9 +123,10 @@ footer i.on{background:var(--c);box-shadow:0 0 10px var(--c)}
     var col = intro || end ? '#2ceaa3' : G[at].c;
     document.documentElement.style.setProperty('--c', col);
     $('q').innerHTML = intro ? '<em>Uniquely</em> you.' : end ? 'No one else grows this <em>cell</em>.' : G[at].q;
-    $('how').textContent = intro ? 'There is one of you. Wake your cell.' : end ? 'Your cell, today. Nothing here is saved or sent.' : 'Feed your cell. Tap again to take it back.';
+    $('how').textContent = intro ? 'There is one of you. Wake your cell.' : end ? 'Your cell, today. It never leaves this device.' : 'Feed your cell. Tap again to take it back.';
     $('back').hidden = intro;
-    $('tocal').hidden = !end;
+    $('tocal').hidden = !(end || (intro && window.Journey.saved()));
+    $('tocal').textContent = intro ? 'open my saved plan' : 'grow my four years →';
     $('next').textContent = intro ? 'wake my cell' : end ? 'start again' : at === 2 ? 'divide' : 'next';
     $('dots').innerHTML = intro ? '' : [0, 1, 2, 3].map(function (i) { return '<i' + (i <= at ? ' class="on"' : '') + '></i>'; }).join('');
     requestAnimationFrame(place);
@@ -343,6 +348,18 @@ footer i.on{background:var(--c);box-shadow:0 0 10px var(--c)}
     requestAnimationFrame(frame);
   }
 
+  function cellsOnly(off) { document.querySelector('header').style.visibility = field.style.visibility = document.querySelector('footer').style.visibility = off ? 'hidden' : ''; }
+  window.NOE = { back: function () { cellsOnly(false); go(at); } };
+  $('tocal').onclick = function (e) {
+    e.preventDefault();
+    var mine = at === 3 ? [0, 1, 2].map(chosen) : null;
+    cellsOnly(true); field.innerHTML = ''; bodies = [];
+    // one quiet cell behind the four years
+    at = at === 3 ? 3 : -1;
+    var r = Math.min(W, H) * 0.42;
+    [0, 1, 2].forEach(function (i) { aim(i, W / 2, H / 2, r, r, i ? 0 : 0.5, '#2ceaa3'); });
+    window.Journey.start(mine, mine ? 0 : 12);
+  };
   function go(to) {
     at = to; build();
     var c = at < 0 || at === 3 ? '#2ceaa3' : G[at].c;
