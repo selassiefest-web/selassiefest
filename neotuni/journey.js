@@ -3,7 +3,7 @@
    stays on this device: the key starts bios102 (so "Clear my work" removes it) and is not bios102v2 (never synced). */
 (function () {
   'use strict';
-  var KEY = 'bios102device.noetuni';
+  var KEY = 'bios102device.noetuni2';
   var ORDER = ['F2026', 'S2027', 'M2027', 'F2027', 'S2028', 'M2028', 'F2028', 'S2029', 'M2029', 'F2029', 'S2030'];
   var NOW = 'S2027';
   var YEARS = [
@@ -17,13 +17,13 @@
     pa: { name: 'Physician assistant', icon: 'user-doctor', exam: 'PA admissions', after: 'PA school', apply: 'PA programs want patient-care hours: start them in year 2. Check each program for its tests and courses.' },
     dental: { name: 'Dentist', icon: 'tooth', exam: 'DAT', after: 'Dental school', apply: 'Shadow a dentist early. Take the DAT before you apply. Check each school for its courses.' },
     pharm: { name: 'Pharmacist', icon: 'prescription-bottle-medical', exam: 'Pharmacy application', after: 'Pharmacy school', apply: 'Work or volunteer in a pharmacy. Check each school for its courses.' },
-    nurse: { name: 'Nurse', icon: 'user-nurse', exam: 'Nursing admission', after: 'Your nursing licence exam', apply: 'Nursing courses open only after admission to the major. Meet the nursing adviser this term to confirm what you need first.' }
+    nurse: { name: 'Nurse', icon: 'user-nurse', exam: 'Nursing admission', after: 'Your nursing licence exam', apply: 'Nursing courses open only after admission to the major, and admission is not automatic. Meet the nursing adviser this term.' }
   };
-  // the nursing major courses the catalog lists for fall and spring
+  // nursing: the pre-nursing and major courses on the consortial program's catalog page, in one possible order
   var NURSE = {
-    F2026: 'ENGL 101', S2027: 'BIOS 102,PSYC 101', F2027: 'BIOS 101', S2028: 'PSYC 210,SOCA 101',
-    F2028: 'NURS 351,NURS 352,NURS 353,NURS 398,NURS 399', S2029: 'NURS 400,NURS 419,NURS 420,NURS 421,NURS 422',
-    F2029: 'NURS 431,NURS 432,NURS 433,NURS 434', S2030: 'NURS 476,NURS 477'
+    F2026: 'MATH 111,ENGL 101,PSYC 101,CHEM 115', S2027: 'BIOS 102,CHEM 215,BIOS 105,PSYC 210', F2027: 'BIOS 106,BIOS 202,NURS 101,SOCA 101', S2028: 'BIOS 190,ENGL 201',
+    F2028: 'NURS 351,NURS 352,NURS 353,NURS 354,NURS 398,NURS 399', S2029: 'NURS 400,NURS 419,NURS 420,NURS 421,NURS 422,NURS 423',
+    F2029: 'NURS 431,NURS 432,NURS 433,NURS 434,NURS 435', S2030: 'NURS 476,NURS 477,NURS 478,NURS 480'
   };
   var LIFE = [
     { id: 'job', q: 'A job?', opts: [['none', 'No job', 0], ['some', 'Under 10 h', 8], ['half', '10 to 20 h', 15], ['lots', 'Over 20 h', 28]] },
@@ -49,12 +49,31 @@
     return c ? { code: c[0], title: c[1], cr: c[2], terms: c[4] || '', pre: c[6] || '' } : { code: code, title: code, cr: 3, terms: '', pre: '' };
   }
   function offered(c, term) {
-    if (!c.terms) return true;
+    if (!c.terms || /yearly/i.test(c.terms)) return true;
     var season = { F: 'Fall', S: 'Spring', M: 'Summer' }[term[0]], y = +term.slice(1);
     if (c.terms.indexOf(season) < 0) return false;
     if (/odd years/i.test(c.terms)) return y % 2 === 1;
     if (/even years/i.test(c.terms)) return y % 2 === 0;
     return true;
+  }
+  // prerequisites this plan puts too late. A clause with "or" is met by any one course; placement and recommendations are not checked.
+  function early(code, k) {
+    var c = course(code), out = [], now = ORDER.indexOf(k), together = /concurrent/i.test(c.pre);
+    c.pre.split(';').forEach(function (part) {
+      if (/recommended|placement|proficiency/i.test(part)) return;
+      part = part.replace(/,?\s*or (the )?(equivalent|consent).*$/i, '');
+      (/\bor\b/i.test(part) ? [part] : part.split(/,|\band\b/)).forEach(function (clause) {
+        var late = [], met = false;
+        (clause.match(/[A-Z]{2,4} \d{3}/g) || []).forEach(function (need) {
+          var at = ORDER.filter(function (t) { return S.plan[t].indexOf(need) >= 0; })[0];
+          if (!at || need === code) return;
+          var d = ORDER.indexOf(at) - now;
+          if (d < 0 || (d === 0 && together)) met = true; else late.push(need);
+        });
+        if (!met) late.forEach(function (n) { if (out.indexOf(n) < 0) out.push(n); });
+      });
+    });
+    return out;
   }
   function sample() {
     var n = {}, best = 'riley';
@@ -99,14 +118,14 @@
     return '<div class="jc">' + head(i) + '<div class="terms">' + YEARS[i].terms.map(function (k) {
       var h = hours(k), past = ORDER.indexOf(k) < ORDER.indexOf(NOW);
       if (k[0] === 'M' && !S.plan[k].length) return '';
-      return '<section class="term' + (past ? ' past' : '') + '"><h3>' + label(k) + (k === NOW ? ' · now' : past ? ' · behind you' : '') + '<small>' + h.cr + ' credits</small></h3>' +
+      return '<section class="term' + (past ? ' past' : '') + '"><h3>' + label(k) + (k === NOW ? ' · now' : past ? ' · behind you' : '') + '<small>' + h.cr + ' credits' + (h.cr > 18 ? ' · too many' : '') + '</small></h3>' +
         S.plan[k].map(function (code) {
-          var c = course(code), id = k + '|' + code, bad = !offered(c, k);
-          return '<button type="button" class="course' + (sel === id ? ' on' : '') + (bad ? ' bad' : '') + '" data-course="' + esc(id) + '"><b>' + esc(code) + '</b> ' + esc(c.title) + '</button>' +
-            (sel === id ? '<div class="detail"><p>' + c.cr + ' credits · offered: ' + esc(c.terms || 'see catalog') + (bad ? ' <b>(not offered this term)</b>' : '') + '</p>' + (c.pre ? '<p>Needs first: ' + esc(c.pre) + '</p>' : '') +
+          var c = course(code), id = k + '|' + code, bad = !offered(c, k), soon = early(code, k);
+          return '<button type="button" class="course' + (sel === id ? ' on' : '') + (bad || soon.length ? ' bad' : '') + '" data-course="' + esc(id) + '"><b>' + esc(code) + '</b> ' + esc(c.title) + '</button>' +
+            (sel === id ? '<div class="detail"><p>' + c.cr + ' credits · offered: ' + esc(c.terms || 'see catalog') + (bad ? ' <b>(not offered this term)</b>' : '') + '</p>' + (soon.length ? '<p><b>Check the order:</b> ' + soon.join(', ') + ' should come first.</p>' : '') + (c.pre ? '<p>Needs first: ' + esc(c.pre) + '</p>' : '') +
               (past ? '' : '<p><button type="button" class="chip" data-move="-1">← earlier</button> <button type="button" class="chip" data-move="1">later →</button></p>') + '</div>' : '');
         }).join('') + (S.plan[k].length ? '' : '<p class="dim">' + (S.track === 'nurse' ? 'Courses to confirm with the nursing adviser.' : 'Open.') + '</p>') + '</section>';
-    }).join('') + '</div>' + (S.track === 'nurse' ? '<p><b>Nursing is only partly filled in.</b> Prerequisites, other required courses and general education are not here yet.</p>' : '') + '<p class="dim">Tap a course to see what it needs, or to move it.</p></div>';
+    }).join('') + '</div>' + (S.track === 'nurse' ? '<p class="dim">Nursing also needs a medical terminology course. General education is not all shown.</p>' : '') + '<p class="dim">Tap a course to see what it needs, or to move it.</p></div>';
   }
   function yearLife(i) {
     var who = sample(), t = TRACKS[S.track], k = YEARS[i].terms[i === 0 ? 1 : 0], h = hours(k), fear = picked[2][i % Math.max(1, picked[2].length)];
@@ -133,7 +152,7 @@
       '<path d="M300 66 L398 106 L300 146 L202 106 Z" fill="#0d2b33" stroke="#fff" stroke-width="2"/><path d="M244 126 v24 q56 26 112 0 v-24" fill="#0d2b33" stroke="#fff" stroke-width="2"/>' +
       '<path d="M300 106 L384 112 v44" stroke="#ffb13d" stroke-width="3" fill="none"/><circle cx="384" cy="160" r="7" fill="#ffb13d"/></svg>';
     return '<div class="jc center"><p class="kick">' + ic('graduation-cap') + ' May 2030</p><h2>You, <em>graduating</em>.</h2>' + svg +
-      '<p>' + (S.track === 'nurse' ? 'A nursing degree' : 'A Biological Sciences degree') + ' from UW–Parkside. Next: <b>' + esc(t.after) + '</b>.</p></div>';
+      '<p>' + (S.track === 'nurse' ? 'A nursing degree from UW–Milwaukee, studied at UW–Parkside' : 'A Biological Sciences degree from UW–Parkside') + '. Next: <b>' + esc(t.after) + '</b>.</p></div>';
   }
   function whole() {
     return '<div class="jc"><h2>Your whole map</h2><div class="terms all">' + ORDER.filter(function (k) { return S.plan[k].length; }).map(function (k) {
