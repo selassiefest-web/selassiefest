@@ -584,7 +584,6 @@
       '<section class="card more"><h2>More practice</h2><p>' + list.map(function (x) { return '<a class="btn" href="/BIOS102/' + x[0] + '">' + x[1] + '</a>'; }).join('') + '</p></section>';
   }
 
-  // drifting volvox behind the three step lists, as on the BIOS101 lab pages (still when reduced motion is asked for)
   // laid out like a BIOS101 lab overview: title, three step lists, then the objectives. No filler photos.
   function weekScreen() {
     var S = store(n), next = false;
